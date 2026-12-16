@@ -121,6 +121,19 @@ const save=(id,suffix="")=>{
       save("spectro");save("regions","-1")
       $("combined").click();save("regions","-2");assert($("combined").disabled)
       $("overlay").click();$("first-pass").click()
+      if(source.report.sessions){
+        assert($("case-result").textContent.includes("V01"))
+        $("case-next").click();assert($("case-result").textContent.includes("V02"))
+        $("case-next").click();$("case-next").click()
+        assert($("case-result").textContent.includes("no eligible pass"))
+        $("case-prev").click();assert.equal($("case-id").value,"2")
+        for(const [kind,count] of [["D",12],["A",25],["V",20],...(source.report.background?[["G",32]]:[])]){
+          $("case-set").value=kind;$("case-set").onchange()
+          assert.equal($("case-id").querySelectorAll("option").length,count)
+          assert($("case-result").textContent.includes(kind+"01"))
+          assert($("case-prev").disabled)
+        }
+      }
     }
   }
   $("help").click();assert($("modal").open);$("dismiss").click();assert(!$("modal").open)

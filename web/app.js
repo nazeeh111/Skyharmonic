@@ -559,6 +559,59 @@
       SkyMap.stroke(c,path,"#75e3ce",1.5)
     }
   }
+  const fixed=(x,n=1)=>x==null?"—":Number(x).toFixed(n)
+  function comparePage(r){
+    if(!r.replay?.length||!r.comparison)return ""
+    const tr=r.replay,chosen=tr.find(x=>x.key==="uncertainty"),match=r.comparison.uncertainty
+    const focus=r.background?.policy.uncertainty
+    const data=tr.map(row=>{
+      return '<tr><th scope="row">'+esc(row.label)+'</th><td>'+row.answers+' / '+row.n+'</td><td>'+fmt(row.median_m)+'</td><td>'+fmt(row.p90_m)+'</td><td>'+fixed(row.area_km2,2)+'</td><td>'+pct(row.coverage)+'</td><td>'+row.false_confident+'</td></tr>'
+    }).join("")
+    const table=tr.map(row=>{
+      const x=r.comparison[row.key]
+      return '<tr><th scope="row">'+esc(row.label)+'</th><td>'+fixed(x.mean_area_km2,3)+'</td><td>'+fixed(x.median_wait_min)+'</td><td>'+fixed(x.median_cpu_ms)+'</td><td>'+x.inspections_all+'</td></tr>'
+    }).join("")
+    return '<section class="group"><h2>Which passes help?</h2><p>Each of 20 virtual sessions lasts 45 minutes. Forecasts arrive six seconds late. The first three policies can inspect three passes, including discards. The last uses every eligible pass. These opportunities were constructed around selected passages.</p>'+
+      '<div class="tablebox"><table><caption>At each rule’s usual threshold, for accepted answers only</caption><thead><tr><th>Policy</th><th>Answers</th><th>Median, m</th><th>P90, m</th><th>Median area, km²</th><th>Coverage</th><th>Outside region</th></tr></thead><tbody>'+data+'</tbody></table></div>'+
+      '<p>Coverage counts how often the nominal 90% region includes the virtual listener. The uncertainty rule made '+chosen.inspections+' inspections, discarded '+chosen.discards+' and had no eligible pass in '+chosen.empty+' sessions.</p>'+
+      '<p class="experiment-note">With the same rule, wrong times yielded '+r.controls.wrong+' answers, swaps yielded '+r.controls.swap+' and missing tracks yielded '+r.controls.missing+'. Every answer in these controls is a false match.</p>'+
+      '<h3>At the same answer rate and coverage</h3><div class="tablebox"><table><caption>'+match.k+' of 20 virtual sessions each · 90% empirical coverage</caption><thead><tr><th>Policy</th><th>Mean area, km²</th><th>Median wait, min</th><th>Median CPU, ms</th><th>All inspections</th></tr></thead><tbody>'+table+'</tbody></table></div>'+
+      '<p class="meta">This comparison uses the revealed virtual positions to align coverage. It cannot set a threshold for new sites. Wait and CPU are medians for the selected answers. Inspections count every attempt across all 20 sessions.</p></section>'+
+      (focus?'<section class="group"><h2>What changes with independent traffic?</h2><p>The second simulation used a full day of real traffic, frozen before placing virtual listeners. All 32 windows count, even if no pass was eligible. Out of '+fmt(r.background.forecasts)+' forecasts, the uncertainty rule inspected '+focus.inspections+', discarded '+focus.discards+' and answered '+focus.answers+' of 32 windows. The sound was generated for this test.</p></section>':"")+
+      '<section class="group"><div class="switcher"><h2>Inspect a session</h2><label>Set <select id="case-set" aria-label="Session set"><option value="V">Virtual checks</option><option value="D">Development simulation</option><option value="A">Published schedule</option>'+(focus?'<option value="G">Independent traffic</option>':"")+'</select></label><div class="jump"><button id="case-prev" class="plain" aria-label="Previous session">‹</button><select aria-label="Session" id="case-id"></select><button id="case-next" class="plain" aria-label="Next session">›</button></div></div><div id="case-result" aria-live="polite"></div><p class="meta" id="case-note"></p><p><a target="_blank" rel="noreferrer" href="https://github.com/nazeeh111/Skyharmonic/tree/main/results">Read the complete trial ledgers</a></p></section>'
+  }
+  function attachSessions(r){
+    if(!$("case-set"))return
+    const category=$("case-set"),number=$("case-id")
+    let series=[]
+    const choose=(i)=>{
+      if(!series[i])return
+      number.value=String(i)
+      study.caseId=i;study.set=category.value
+      $("case-prev").disabled=i===0
+      $("case-next").disabled=i===series.length-1
+      const example=series[i]
+      const rows=r.replay.map(policy=>{
+        const o=example.arms[policy.key]
+        const outcome=o.answer?(o.excluded?'Truth outside region':'Accepted'):o.reason
+        return '<tr><th scope="row">'+esc(policy.label)+'</th><td class="'+(o.excluded?"exception":"")+'">'+esc(outcome)+'</td><td>'+o.inspections+'</td><td>'+o.discards+'</td><td>'+fmt(o.error_m)+'</td><td>'+fixed(o.wait_s/60)+'</td><td>'+fixed(o.cpu_ms)+'</td></tr>'
+      }).join("")
+      const n=example.arms.uncertainty.eligible
+      $("case-result").innerHTML='<div class="tablebox"><table><caption>'+esc(example.id)+' · '+n+' eligible '+(n===1?"pass":"passes")+' · simulated sound</caption><thead><tr><th>Policy</th><th>Decision</th><th>Inspected</th><th>Discarded</th><th>Error, m</th><th>Wait, min</th><th>CPU, ms</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+      $("case-note").textContent=({A:"Only windows with published passages are shown. The 263 windows without uploaded clips have unknown sound. Flight geometry and listener positions are constructed.",D:"The 12 development scenarios use two virtual sites.",V:"Twenty scenarios use four virtual sites, including two new sites. They exercise the scoring process. They are not field measurements.",G:"Traffic is from an archived day. Listener positions and sound are simulated."})[category.value]
+    }
+    const refresh=(i=0)=>{
+      series=r.sessions.filter(x=>x.id.startsWith(category.value))
+      number.innerHTML=series.map((x,j)=>'<option value="'+j+'">'+esc(x.id)+'</option>').join("")
+      choose(i)
+    }
+    category.onchange=()=>refresh()
+    number.onchange=()=>choose(+number.value)
+    $("case-prev").onclick=()=>choose(+number.value-1)
+    $("case-next").onclick=()=>choose(+number.value+1)
+    category.value=study.set||"V"
+    refresh(study.caseId||0)
+  }
   function studyPage(){
     const r=study.report
     if(!r){$("research").innerHTML=blank("The offline study report is not installed. See the reproduction guide.");return}
@@ -567,23 +620,27 @@
     const k=path.signatures.methods
     const info=method=>'<tr><td>'+method+'</td>'+["P","W","A"].map(a=>'<td>'+W[method][a].hits+" / "+W[method][a].answers+'</td>').join("")+'</tr>'
     const curve=r.demo
-    const trials=r.replay
-    const control=trials?'<section class="group"><h2>Choose a pass</h2><p>Simulated listeners with archived traffic. Each policy sees only reports available by the decision time. Rejected inspections still use the budget.</p><div class="tablebox"><table><thead><tr><th>Policy</th><th>Answers</th><th>Median area, km²</th><th>Median wait, min</th><th>Region coverage</th></tr></thead><tbody>'+
-      trials.map(row=>'<tr><td>'+esc(row.label)+'</td><td>'+row.answers+' / '+row.n+'</td><td>'+(row.area_km2??"—")+'</td><td>'+(row.wait_min??"—")+'</td><td>'+pct(row.coverage)+'</td></tr>').join("")+
-      '</tbody></table></div><p class="meta">Descriptive results at each policy’s decision threshold. See the paper for matched comparisons.</p></section>':""
+    const control=comparePage(r)
+    const gate=align.held_day_gate
+    const signals=r.signals
+    const manuscript=localseed&&window.location?.protocol==="file:"?"https://nazeeh111.github.io/Skyharmonic/output/pdf/Skyharmonic.pdf":(localseed?"output/pdf/Skyharmonic.pdf":"/output/pdf/Skyharmonic.pdf")
     $("research").innerHTML='<div class="study-grid"><section><h2>When the clock is enough</h2><p><span class="metric">'+k.traffic_time.recorded_window_hits+' / 40</span> selected windows identified by time alone</p><p>These published clips were selected around separate passes. The timestamp test compares those windows only. It cannot tell us how well the method works in continuous traffic.</p></section>'+
       '<section><h2>When five passes share a time</h2>'+
       line("Traffic and time",pct(k.traffic_time.tied_five_top1))+line("Endpoint Doppler",pct(k.MI.tied_five_top1))+line("Full-curve Doppler",pct(k.MII.tied_five_top1))+line("Full curve, swapped",pct(k.MII.tied_five_swapped_top1))+
       '<p>Correct pairings across 512 randomized groupings of published measurements. These overlapping times are simulated.</p></section></div>'+
-      '<section class="group"><h2>Can a good fit still be wrong?</h2><p>'+align.association_hits+' of '+align.n+' measured ridges selected their paired trajectory in a shape-only comparison. Without the paired track, '+align.missing_track_answers+' still returned an answer. A small residual alone is weak evidence.</p></section>'+
+      '<section class="group"><h2>Can a good fit still be wrong?</h2><p>'+align.association_hits+' of '+align.n+' measured ridges selected their paired trajectory in a shape-only comparison. Without the paired track, '+align.missing_track_answers+' still returned an answer. A stricter test set aside each day in turn. It answered '+gate.answers+' of '+align.n+' positive cases and still answered '+gate.missing_answers+' with the correct track removed.</p>'+
+      (signals?'<p>The detector found candidate tones in '+signals.original.candidates+' of 12 anonymous waveforms, '+signals.reversed.candidates+' reversed and '+signals.random_phase.candidates+' phase-randomized versions. Only '+align.n_waveforms+' original waveform was paired with a published trajectory in this comparison.</p>':"")+'</section>'+
       (curve?'<div class="study-grid"><section><div class="line"><h2>Frequency over time</h2><label class="muted"><input id="overlay" type="checkbox" checked> Doppler curve</label></div><canvas id="spectro" aria-label="Simulated spectrogram with the estimated arrival frequency in hertz"></canvas><p>Simulated sound · Hz by seconds. The line accounts for travel time from the moving source.</p></section><section><h2>Where a pass leaves doubt</h2><canvas id="regions" aria-label="Alternative regions in a simulated 20 by 20 kilometre square"></canvas><p id="region-text"></p><div class="track-actions"><button id="first-pass" class="plain">One pass</button><button id="combined" class="plain">Two passes</button></div></section></div>':"")+
       control+
       '<section class="group"><h2>AircraftWitness controls</h2><p>Correct within 1 km / answers from 73 selected clips per arm. The original study used a wider clock allowance. We rescored the released rows.</p><div class="tablebox"><table><thead><tr><th>Method</th><th>Recorded</th><th>Wrong time</th><th>Swapped audio</th></tr></thead><tbody>'+["reference","dopplerprint","unheard","consensus"].map(info).join("")+'</tbody></table></div></section>'+
       '<section class="group"><h2>Field study · awaiting enrollment</h2><p>0 of 12 development sessions and 0 of 20 blind trials completed here. No GPS accuracy claim has been established. The study workflow accepts only enrolled, consenting stationary sites and keeps all identifying material local.</p><p>Sources include <a target="_blank" rel="noreferrer" href="https://zenodo.org/records/24075029">Pathak’s 40 passages</a> and <a target="_blank" rel="noreferrer" href="https://arxiv.org/abs/2611.08791">AircraftWitness</a>.</p>'+
-      (r.paper?'<a href="'+(localseed?"output/pdf/Skyharmonic.pdf":"/output/pdf/Skyharmonic.pdf")+'" target="_blank" rel="noreferrer">Open the manuscript</a>':"")+'</section>'
+      (r.paper?'<a href="'+manuscript+'" target="_blank" rel="noreferrer">Open the manuscript</a>':"")+'</section>'
+    attachSessions(r)
     if(curve){
-      const redraw=()=>rhythm($("spectro"),curve)
+      const redraw=()=>{study.overlay=$("overlay").checked;rhythm($("spectro"),curve)}
+      $("overlay").checked=study.overlay??true
       const show=k=>{
+        study.passes=k
         const set=curve.regions[k],el=$("regions"),setup=SkyMap.fit(el)
         if(!setup)return
         const [c,w,h]=setup
@@ -601,7 +658,7 @@
         $("first-pass").disabled=k===0;$("combined").disabled=k===1
       }
       $("overlay").onchange=redraw;$("first-pass").onclick=()=>show(0);$("combined").onclick=()=>show(1)
-      redraw();show(0)
+      redraw();show(study.passes??0)
     }
   }
   function refreshPicker(){

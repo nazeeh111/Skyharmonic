@@ -43,6 +43,24 @@ def illustrative():
                 seconds=duration,curve=np.round(curve,2).tolist(),regions=regions,truth=[.5+v/20000 for v in truth])
 
 
+def casebook(rows):
+    """Only simulated session labels and decision outcomes reach the viewer."""
+    sessions={}
+    for row in rows:
+        if (row['method'],row['control'],row['delay_s'])!=('curve','primary',6):
+            continue
+        key=row['id']
+        entry=sessions.setdefault(key,dict(id=key,arms={}))
+        arm=row['policy']
+        require(arm in LABELS and arm not in entry['arms'],'duplicate policy')
+        outcome={k:row[k] for k in ('inspections','discards','eligible','reason','used','answer','wait_s','cpu_ms','area_km2')}
+        outcome.update(error_m=row['error_m'] if row['answer'] else None,
+                       excluded=bool(row['answer'] and not row['covered']))
+        entry['arms'][arm]=outcome
+    require(all(set(x['arms'])==set(LABELS) for x in sessions.values()),'incomplete comparison')
+    return sorted(sessions.values(),key=lambda r:r['id'])
+
+
 def summarize():
     p=read(RESULTS/'pathak.json');w=read(RESULTS/'witness.json')
     m=read(RESULTS/'replay.json')['cohorts']['virtual']
@@ -50,11 +68,15 @@ def summarize():
     q={"signatures":p['signatures'],"alignment":{k:p['alignment'][k] for k in
          ('n','association_hits','missing_track_answers','swapped_answers','wrong_time_answers','n_waveforms','held_day_gate')}}
     report=dict(pathak=q,witness={"fresh":w["fresh"]},demo=illustrative(),
-                paper=(ROOT/'output/pdf/Skyharmonic.pdf').exists(),replay=[])
+                paper=(ROOT/'output/pdf/Skyharmonic.pdf').exists(),replay=[],
+                sessions=casebook(read(RESULTS/'trials.json')),
+                comparison=m['matched_policies']['levels'][-1],
+                controls={k:v['answers'] for k,v in m['controls'].items()})
     for key,label in LABELS.items():
         r=m["policy"][key]
-        report['replay'].append(dict(label=label,answers=r['answers'],n=r['n'],area_km2=r['median_area_km2'],
-            wait_min=r['median_wait_min'],coverage=r['coverage']))
+        report['replay'].append(dict(key=key,label=label,answers=r['answers'],n=r['n'],area_km2=r['median_area_km2'],
+            wait_min=r['median_wait_min'],coverage=r['coverage'],median_m=r['median_m'],p90_m=r['p90_m'],
+            false_confident=r['false_confident'],empty=r['empty'],inspections=r['inspections'],discards=r['discards']))
     if (RESULTS/'anonymous.json').exists():
         report['signals']=read(RESULTS/'anonymous.json')['arms']
     bg=RESULTS/'background.json'
@@ -62,6 +84,7 @@ def summarize():
         extra=read(bg)
         require(not extra['pilot'],'cannot publish pilot as an independent full day')
         report['background']={k:extra[k] for k in ('n','forecasts','policy')}
+        report['sessions'].extend(casebook(read(RESULTS/'background-trials.json')))
     store(RESULTS/'study.json',report)
 
 

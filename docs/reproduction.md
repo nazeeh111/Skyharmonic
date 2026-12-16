@@ -4,7 +4,9 @@ The map and archive index use Python 3.12 standard library code. The numerical s
 
 ## Offline first use
 
-Open the self-contained HTML directly or serve the project locally with `python3 -m sky`. The default example is simulated. If a verified date index exists in `.local/data`, the Python app prefers it. The online demo never receives your files.
+Open the self-contained HTML directly or serve the project locally with `python3 -m sky`. The default example is simulated. If a verified date index exists in `.local/data`, the Python app prefers it. Files selected in the viewer are read by its local File API.
+
+Use `python3 tools/verify.py` for a standard-library check of the release. It recomputes aggregate errors and resource counts from the scored outcomes, checks the variant grid, opportunity budget, matched counts and plan hashes, and reconciles the abbreviated ledger. A successful check establishes internal consistency. Reproduction from the original licensed inputs is a separate step.
 
 ```sh
 python3 -m unittest -v tests.test_traffic
@@ -53,3 +55,14 @@ Compare [the ledger](../results/ledger.csv) against [all 1,083 policy and contro
 The app's report contains only published counts and simulations. A redacted interpretation preview is available through `python -m sky.interpret`. It has no network side effect. The optional `--approve` flag sends the exact previewed JSON to the OpenAI Responses API only when its digest matches. Use only with authorization, with the process environment configured. No keys are read from files. The request disables response storage. [Provider data controls](https://developers.openai.com/api/docs/guides/your-data) still apply. No model contributes to any measurement, answer or score.
 
 For the prospective, separately custodied field workflow, see [the protocol](protocol/field.md). Do not place consent forms, GPS keys, voice recordings, raw flight logs or private analysis outputs in version control.
+
+### Confirm archive coverage and actual seeks
+
+After indexing the full day, these checks compare four regional windows, including one crossing the date line. They check aircraft searches, track reconstruction, inter-report midpoints, gaps, SQLite query plans, browser byte ranges and a deliberately invalid directory digest. No individual identifiers are printed.
+
+```sh
+node tests/disk.cjs .local/data/2026-12-15.sky > .local/disk.json
+python3 tools/benchmark.py .local/data/2026-12-15.sqlite --require-day --disk-json .local/disk.json
+```
+
+For material you fetched locally, append one `--snapshot PATH` per saved reply. Age in this test uses file modification time and can include substantial human delay. Byte counts are deterministic for the same input file. Wall times are sensitive to caching and other system load.

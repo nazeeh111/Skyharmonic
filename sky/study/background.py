@@ -13,7 +13,7 @@ from .estimator import GRID,cell,region,LABELS
 from .replay import POLICIES,ARMS,DELAY,WINDOW,trial
 from .field import forecasts,project
 from .pathak import read_cases
-from .score import rank_curve,metrics,compare,breakdown
+from .score import rank_curve,metrics,compare,breakdown,sensitivity
 from ..archive import connect,summary,decode,BUCKET,continuous
 from ..live import AIRPORTS
 from .estimator import Reading
@@ -114,7 +114,7 @@ def data_for(rows,j,delay,records,listener,shift,mode="short"):
         for method,m in [('endpoint','MI'),('curve','MII')]:
             fitted_v=v*float(r[m+"_V_kmh"])/float(r['V_ADSB_median_kmh'])
             fitted_s=s*float(r[m+"_Rmin_m"])/float(r['R_ADSB_m'])
-            if not (1<=fitted_v<=600 and 1<=fitted_s<=2e5):
+            if abs(obs-f.tc)>60 or not (1<=fitted_v<=600 and 1<=fitted_s<=2e5):
                 out[i][method]=Reading(float(f.tc),60.,1200.,False)
             else:out[i][method]=Reading(obs,fitted_v,fitted_s)
     return dict(id=f"G{j+1:02d}",cohort="background",site=f"S{j%4+1}",day="B1",
@@ -124,7 +124,8 @@ def data_for(rows,j,delay,records,listener,shift,mode="short"):
 def permute(spec,donor):
     """Withhold true pairings. Swap features between windows, never search for their source."""
     from dataclasses import replace
-    n=len(spec["packets"]);m=len(donor["packets"])
+    m=len(donor["packets"])
+    spec['donor_missing']=not bool(m)
     for i,p in enumerate(spec["packets"]):
         for key in ['curve','endpoint']:
             if m:
@@ -135,8 +136,9 @@ def permute(spec,donor):
                 spec["obs"][i]["swap_"+key]=Reading(p.tc,100.,1500.,False)
         # Substitute another forecast geometry while retaining the current
         # inspection clock. With no alternative the track is simply absent.
-        if n>=2:
-            d=spec["packets"][(i+1)%n]
+        if i:
+            d=spec["packets"][i-1]
+            require(d.received<=p.received,'future replacement geometry')
             spec["distractors"].append(replace(p,ux=d.ux,uy=d.uy,b=d.b,height=d.height,speed=d.speed))
 
 
@@ -179,6 +181,8 @@ def run(cache,expected,dest,mode):
             truth[name]=s['truth']
             for p,m,c in variants(lag):
                 r,w=trial(s,p,m,delay=lag,control=c)
+                if c=='swap':r['no_donor']=s['donor_missing']
+                if c=='missing':r['removed_without_substitute']=len(s['packets'])-len(s['distractors'])
                 key=f"{name}-{p}-{m}-{lag}-{c}"
                 r['token']=key;r['site']=s['site'];r['day']=s['day']
                 records.append(r)
@@ -197,6 +201,10 @@ def run(cache,expected,dest,mode):
         w=np.load(data,allow_pickle=False)
         r['error_m']=round(math.dist(r['point'],t),3) if r['point'] else None
         r["covered"]=bool(region(w)[idx] and r['used'])
+        r["false_confident"]=r["answer"] and not r["covered"]
+        r['modes']=len(r['alternatives'])
+        r['alternative_mass']=[a['mass'] for a in r['alternatives']]
+        r['inspected']=[dict(sequence=i+1,discard=u['discard'],options=u['options']) for i,u in enumerate(r['log'])]
         if r['control']=='primary' and r['delay_s']==DELAY:
             curves[r['token']]=rank_curve(w,idx)
     def sub(p,m='curve',c='primary',lag=DELAY):
@@ -209,14 +217,24 @@ def run(cache,expected,dest,mode):
                 policy={p:metrics(v) for p,v in main.items()},
                 method={m:metrics(v) for m,v in by_method.items()},
                 matched_policies=compare(main,curves),matched_methods=compare(by_method,curves),
-                groups=breakdown(main['uncertainty']),
+                groups=breakdown(main['uncertainty']),sensitivity=sensitivity(main['uncertainty']),
+                missing_donor_windows=sum(r['no_donor'] for r in sub('uncertainty',c='swap')),
+                removed_unpaired=sum(r['removed_without_substitute'] for r in sub('uncertainty',c='missing')),
+                matched_signals=compare({k:by_method[k] for k in ('time','endpoint','curve')},curves),
                 controls={c:metrics(sub('uncertainty',c=c)) for c in ('wrong','swap','missing')},
                 delays={str(d):{p:metrics(sub(p,lag=d)) for p in POLICIES} for d in (0,6,30)})
     out=dest if meta["pilot"] else RESULTS
     stem='background' if mode=='short' else 'background-long'
     store(out/(stem+'.json'),report)
-    store(out/(stem+'-trials.json'),[{k:v for k,v in r.items() if k not in ('log','point','alternatives','clock_s','token')}
-                                       for r in records])
+    safe=[{k:v for k,v in r.items() if k not in ('log','point','alternatives','clock_s','token')} for r in records]
+    store(out/(stem+'-trials.json'),safe)
+    fields=['id','site','day','opportunities','eligible','inspections','discards','used','answer','reason',
+            'error_m','area_km2','covered','false_confident','modes','wait_s','cpu_ms']
+    with (out/(stem+'-ledger.csv')).open('w',newline='') as f:
+        writer=csv.DictWriter(f,fields,extrasaction='ignore',lineterminator='\n')
+        writer.writeheader()
+        for r in main['uncertainty']:
+            writer.writerow(dict(r,error_m=r['error_m'] if r['answer'] else None))
     print(report["policy"]['uncertainty'])
 
 
