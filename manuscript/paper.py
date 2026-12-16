@@ -1,0 +1,442 @@
+"""Editable manuscript. Rebuild from public data only with python manuscript/paper.py."""
+from pathlib import Path
+import argparse
+import csv
+import json
+from layout import Paper,fmt,per,ACCENT,INK,MUTED,WARN
+
+ROOT=Path(__file__).resolve().parents[1]
+DB=ROOT/'results'
+URL='https://github.com/nazeeh111/Skyharmonic'
+SITE='https://nazeeh111.github.io/Skyharmonic/'
+POLICY={'next':'Next pass','geometry':'Geometry','uncertainty':'Uncertainty','all':'All usable'}
+METHOD={'chance':'Uniform','traffic':'Traffic only','time':'Event time','endpoint':'Endpoint','curve':'Full curve'}
+CONTROL={'wrong':'Wrong time','swap':'Swapped sound','missing':'Missing track'}
+BENCH={'reference':'Reference','dopplerprint':'DopplerPrint','unheard':'Unheard','consensus':'Consensus'}
+read=lambda file:json.loads((DB/file).read_text(encoding='utf-8'))
+p=read('pathak.json')
+a=p['alignment']
+gate=a['held_day_gate']
+w=read('witness.json')
+det=read('anonymous.json')
+study=read('study.json')
+sim=read('replay.json')['cohorts']
+v=sim['virtual']
+main=v['policy']['uncertainty']
+lower=lambda x:fmt(x,1)
+interval=lambda xs:'–'.join(per(x,0) for x in xs) if xs and xs[0] is not None else '—'
+fr=lambda d:f"{d['answers']} / {d['n']}"
+pair=lambda u:f"{u['hits']} / {u['answers']}"
+cases=list(csv.DictReader((DB/'ledger.csv').open(encoding='utf8')))
+full=all((DB/k).is_file() for k in ['traffic.json','background.json','background-long.json','background-ledger.csv','background-long-ledger.csv'])
+if full:
+    traffic=read('traffic.json')
+    short=read('background.json')
+    long=read('background-long.json')
+    assert traffic['source_complete'] and all(not z['pilot'] and z['n']==32 for z in (short,long))
+
+
+def title(d):
+    d.page('Research report   /   December 2026','What does an aircraft sound add to a traffic record?',
+           'Skyharmonic  ·  Civil flight playback and an offline test of Doppler evidence',cover=True)
+    d.sub('Abstract')
+    d.para('A passing aircraft can leave both a timed position report and a change in pitch. We asked when that sound distinguishes candidate tracks after accounting for the information in the clock. We rescored two published archives, tested forward predictions at supplied references, and replayed time-limited decisions with virtual listeners. These experiments answer different questions.')
+    m=p['signatures']['methods']
+    d.para(f"Time distinguished all {p['cases']} selected Pathak passages under ±30 s jitter. When five candidates were assigned the same time, the published full-curve estimates identified the correct candidate in {per(m['MII']['tied_five_top1'])} of assignments. The endpoint estimates achieved {per(m['MI']['tied_five_top1'])}. Swapping the full-curve measurements reduced performance to {per(m['MII']['tied_five_swapped_top1'])}.")
+    d.callout('The missing-track test changes the interpretation',
+        f"Of {a['n']} measured frequency curves, {a['association_hits']} ranked the true track first and passed the initial rule. With the true track removed, the rule still returned {a['missing_track_answers']} answers. A close frequency fit can support an incorrect association.",True)
+    d.sub('Three distinct questions')
+    d.table(['Question','Evidence','What can be evaluated'],[
+        ['Was sound informative?','40 released measurements','Association under controlled timing'],
+        ['Did a method decline?','15,276 released benchmark rows','Answers, misses and corrupted inputs'],
+        ['Which pass to inspect?','Virtual listeners and delayed reports','Wait, area, compute and abstention']],
+        [145,167,202],left=(0,1,2),step=20)
+    d.para(f"In the 20 constructed checks the uncertainty rule answered {main['answers']} times, with median error {fmt(main['median_m'])} m and P90 {fmt(main['p90_m'])} m among answers. The outcomes depend on the constructed geometry and event model. "+
+           (f"On independent traffic with simulated sound it answered {short['policy']['uncertainty']['answers']} of 32 windows." if full else 'The independent full-day traffic check is in progress.'))
+    d.note('Field status · Zero enrolled development sessions and zero blind field trials have been scored. There is no claim of field accuracy, external preregistration, or reliability on unknown recordings.')
+    d.link('Interactive explorer and trial browser',SITE)
+    d.link('Source, protocols, outcome tables and reproduction instructions',URL)
+
+
+def evidence(d):
+    d.page('01   /   Evidence','What each archive contributes',
+           'The analysis keeps recordings, extracted curves, published outcomes and generated observations in separate denominators.')
+    d.sub('Two study designs')
+    d.para('AircraftWitness [1, 2] evaluates localization against controls in a 20 km square. Its fresh cohort uses 300 s of clock slack. We validated published result rows and counted answers and errors, with no attempt to recover the location of any recording. The release distinguishes targeted clips, random recordings and fitted legacy cases.')
+    d.para('Pathak [3, 4] supplies measurements for 40 selected flyovers in the Livermore region. We used the declared 20 × 20 km frame containing the two author-supplied references. The archive window runs from 9 May 2026 at 00:00 UTC to 18 May at 00:00 UTC, exclusive. The clips span six dates. We held the references fixed throughout.')
+    d.table(['Input','Count','Operation','Boundary'],[
+        ['Release score rows','15,276','Independent recount','No media processing'],
+        ['Pathak table','40','Paired error, signature tests','Reported estimates'],
+        ['Frequency plus KML',str(a['n']),'Clock and propagation fit','Given references'],
+        ['Paired waveform',str(a['n_waveforms']),'Spectrogram alignment','No unknown site'],
+        ['Anonymous waveforms','12','Tone detection, null tests','No joining to tracks'],
+        ['Selected time bins','25','Playback at published times','Constructed geometry'],
+        ['Development + check','12 + 20','Selection and scoring','Virtual listeners'],
+        ['Independent traffic','32' if full else 'Pending','Consecutive 45 min windows','Simulated acoustics'],
+        ['Field sessions','0','Future custody protocol','No measurements']],
+        [126,54,165,169],left=(0,2,3),step=18)
+    d.sub('Acquisition and scope')
+    d.para('We verified the version 2 measurement table by digest and checked its 40 slant distances against the benchmark. A credited version 1 subset [5] supplied the measured curves and one original waveform. All 12 track digests match AircraftWitness records. The separate demonstration set [6] includes the same waveform once. The two audio counts overlap.')
+    d.callout('One comparison remains open','The complete version 2 raw ZIP could not be retrieved in this environment. The paired waveform result therefore has a denominator of one. A full 40-waveform replication requires the verified original ZIP. No synthetic signal was substituted for a missing recording.',True)
+    d.note('All audio calculations took place offline. The release excludes waveforms, recorded spectrograms, aircraft tracks, recorder coordinates, absolute clip times and identifying metadata.')
+
+
+def benchmark(d):
+    d.page('02   /   Published outcomes','What survives the controls?',
+           'We recomputed raw counts in 876 fresh and 14,400 end-to-end rows. Each cell gives hits within 1 km divided by answers unless stated otherwise.')
+    d.sub('Fresh set · 73 clips at 24 places, per condition')
+    d.table(['Method','Recorded','Wrong time','Swap','Hit places','Place rate, 95%'],
+        [[label,pair(g['P']),pair(g['W']),pair(g['A']),f"{g['P']['groups_with_hit']} / 24",interval(g['P']['place_hits_wilson95'])]
+         for k,label in BENCH.items() for g in [w['fresh'][k]]],[115,79,78,65,78,99],step=16)
+    d.para('DopplerPrint hit four places. Reference hit two places and one under wrong time. Wilson intervals describe the fraction of places with a hit. Many clips produced no answer.')
+    d.sub('End-to-end set · 1,600 packets per method and condition')
+    e=w['e2e']
+    d.table(['Method','Recorded','Wrong time','Swap','Missing P / W / A'],
+        [[BENCH[k],pair(g['P']),pair(g['W']),pair(g['A']),' / '.join(str(g[i]['missing']) for i in 'PWA')] for k,g in e.items()],
+        [113,76,90,65,170],step=18)
+    d.note('P is original, W wrong time, A swapped audio. Only 997 P/W and 599 P/A pairs per method have both runs available. Missing executions are distinct from a negative detection. Statuses are in results/witness.json.')
+    d.sub('Legacy comparison · 40 selected cases, 2 s protocol')
+    aliases={'dopplergeist':'Dopplergeist','ours_planes':'Planes'}
+    def label(name):
+        return ('DopplerPrint / package' if 'PyPI' in name else 'DopplerPrint / source') if name.startswith('dopplerprint') else aliases[name.split()[0]]
+    d.table(['Published method','Answers','Hits at 1 km','Median, m','P90, m','Runtime, s'],
+        [[label(k),g['answers'],g['hits1km'],fmt(g['median_m']),fmt(g['p90_m']),fmt(g['median_runtime_s'],2)]
+          for k,g in w['livermore_legacy_2s'].items()],[157,64,77,76,68,72],step=17)
+    d.note('Runtime is the reported median on different machines. A separate 360-case table gives the center one hit, DopplerPrint 29, Reference 21 and Unheard 12. We keep cohorts separate.')
+    d.callout('Chance benchmark','In 400 km² a uniform independent point has at most pi/400, or 0.785%, probability of lying within 1 km of a fixed point. Summing the chance of at least one hit over the observed clip counts gives at most 0.57 hit places in 24 if every clip gets a guess. Repeated geography and selective answering limit this analogy.')
+
+
+def signatures(d):
+    d.page('03   /   Published Doppler estimates','What happens when time cannot decide?',
+           'The released measurements let us remove the clock advantage without locating any recorder.')
+    d.sub('Error against the reported flight parameters')
+    rows=[]
+    for k,label in [('speed','Speed'),('slant_range','Slant range'),('height','Derived height')]:
+        z=p['published'][k]
+        aa,b=[z['methods'][m] for m in ('MI','MII')]
+        rows.append([label,z['paired_n'],fmt(aa['paired_median_ape'],2),fmt(b['paired_median_ape'],2),
+                      str(aa['missing'])+' / '+str(b['missing']),fmt(z['day_mean_improvement_pp'],2),fmt(z['sign_flip_one_sided'],4)])
+    d.table(['Measure','Pairs','End, %','Curve, %','Missing E / C','Gain, pp','Flip p'],rows,[105,43,61,67,90,80,68])
+    d.note('Paired median absolute percentage errors use only common observations. E denotes Method I, the endpoint method. C denotes Method II, the whole-curve fit. Gain averages the within-day mean differences over six days. The one-sided sign-flip diagnostic enumerates 64 signs per measure. Small day counts and multiple tests limit inference.')
+    d.para('Reported heights depend on the known cross-track offset. We excluded them from the acoustic signature. For candidate j we compared the log speed ratio and log slant-distance ratio, scaled by 0.20 and 0.35, with smallest squared distance winning. The source estimates may reflect upstream tuning.')
+    d.sub('One true passage, four distractors')
+    m=p['signatures']['methods']
+    d.bars([('Time alone',m['traffic_time']['tied_five_top1'],MUTED),
+            ('Endpoint',m['MI']['tied_five_top1'],INK),('Full curve',m['MII']['tied_five_top1'],ACCENT),
+            ('Full curve, swapped',m['MII']['tied_five_swapped_top1'],WARN)],reference=.2)
+    d.note('Figure 1. Correct first choices, with dashed line at uniform chance (20%). The same tie ordering is used for each rule. Swaps rotate the acoustic measurements by one case in UTC order.')
+    d.para('With the original clip starts, one seeded uniform shift in ±30 s per clip left no competing windows. All 40 time-only choices were correct. For the stress test we drew 512 partitions of the 40 records into groups of five, assigning one time to each group. These assignments reuse the same records and are statistically dependent.')
+    d.para('Across partitions, the central 90% of full-curve hit fractions ranged from 67.5% to 82.5%. Without time, among all 40 choices, the full curve picked 14 correctly, the endpoint signature four and the random order one. The time-only result on the separated windows says little about a complete local traffic stream.')
+    d.note('All-pairs scores and simulation seed are in results/pathak.json. The partition ranges describe sensitivity to grouping, not uncertainty over future recordings.')
+
+
+def alignment(d):
+    d.page('04   /   Forward model','From an emitted tone to an arrival',
+           'The recorded clock and the position report refer to different events. Sound takes time to reach a stationary receiver.')
+    d.para('Let u be emission time, x(u) a local position relative to the published reference, R its Euclidean length, c sound speed, and delta a recording clock offset. Positive radial velocity points away. For constant source frequency f0, the predicted frequency follows the derivative of arrival time.')
+    d.equation('t = u + R(u) / c + delta       R(u) = norm(x(u))',
+               'f(t) / f0 = c / (c + dot(x(u), v(u)) / R(u))')
+    d.para('Convert positions to a short WGS84 tangent plane and subtract the published elevation. Solve for emission time by three Newton updates on each supported chord. Velocities use finite differences on contiguous track segments. No derivative or interpolation may bridge a gap above 40 s. The model omits wind, refraction, terrain and changes in engine speed.')
+    d.para('Profile a constant log source frequency on up to 96 evenly indexed ridge points. Try 61 shifts from –30 to +30 seconds in one-second steps at 333, 340 and 347 m/s. Require support of 85% or more. The loss is the root mean squared log residual plus 0.05 times the unsupported fraction. The initial gate requires loss at most 0.03 and log-frequency span above 0.06.')
+    d.spectrum(study['demo'])
+    d.note('Figure 2. Synthetic example only. Vertical scale in hertz, horizontal scale in arrival seconds. Gold is the predicted pitch. The input tone is 192 Hz, speed 85 m/s, perpendicular distance 1,350 m and c is 340 m/s. No recorded spectrogram is published.')
+    d.sub('Waveform check at a supplied reference')
+    wav=a['waveforms'][0]
+    d.para(f"A 4,096 Hz mono signal gives a 0.75 s Hann window, a 0.25 s hop and 1 Hz FFT spacing. We subtract bin and frame medians. In the one paired waveform, a profiled predicted curve scored {fmt(wav['forward']['score'],3)} above adjacent frequency bands, versus {fmt(wav['reversed']['score'],3)} with the curve reversed in time. This is a single descriptive contrast.")
+    d.note('The ridge detector traces a path through 55–950 Hz and fits a constant-speed curve with robust loss. It produced candidates on seven of twelve anonymous originals and on zero reversed or phase-randomized versions. These transformations test detector behavior on selected material. They cannot estimate false alarms in ambient field audio.')
+
+
+def associations(d):
+    d.page('05   /   Association tests','A match needs a plausible alternative',
+           'To remove absolute time as a clue, we compared every measured curve to every candidate trajectory using elapsed time from each clip start.')
+    d.para(f"The initial rule chooses the lowest penalized loss and checks its spectral span. It returned {a['accepted']} answers for {a['n']} curves. The true track had adequate temporal support in {a['supported']} cases. On those tracks, median log RMS × 100 was {fmt(a['median_residual_pct'],2)}. The median width of offsets within 0.005 of the best loss was {fmt(a['median_clock_span_s'],1)} s.")
+    yes=lambda x:'yes' if x else '—'
+    data=[[u['id'],u['points'],per(u['bracket_support'],0),fmt(u['residual_pct'],2),fmt(u['penalized_loss_pct'],2),
+          fmt(u['rank']),yes(u['identified']),yes(u['swapped_answer']),yes(u['missing_answer']),yes(u['held_day_missing_answer'])]
+          for u in a['per_trial']]
+    d.table(['Case','Pts','Support','RMS','Loss','Rank','Hit','Swap','Omit','Strict omit'],data,
+            [44,46,61,52,53,44,40,46,49,79],size=9,step=16)
+    d.note('RMS and loss are 100 times log-frequency error and penalized error respectively. Rank, support and residual refer to the true pair. A dash in a numerical column denotes no supported fit. In a yes/no column it denotes no. Swap and omit flag erroneous acceptances under corruption. Case codes carry no recording names.')
+    d.sub('Three attempts to break the association')
+    d.para(f"Shifting elapsed times by two hours gave {a['wrong_time_answers']} matches, but only {a['wrong_time_support']} comparisons retained support. Rotating the observed curves against the fixed paired tracks gave {a['swapped_answers']} accepted pairs. Removing the true candidate and ranking the rest produced {a['missing_track_answers']} false acceptances. A time check alone is an easy negative control.")
+    d.para(f"With a uniformly permuted true column, the expected number of top choices was {a['expected_random']}. In 9,999 seeded permutations the plus-one tail fraction for {a['association_hits']} or more correct answers was {a['permutation_p']:.4f}. Shared days, aircraft and selection violate strong exchangeability assumptions. This is a conditional diagnostic.")
+    d.callout('Exploratory rejection after inspecting the failure',
+       f"Leave one of {gate['days']} dates out. Require a loss smaller than every supported mismatched pair from the other dates and a runner-up loss above 1.5 times the best. The rule retained {gate['correct']} correct answers in {gate['answers']} positive calls. It still made {gate['missing_answers']} false calls when the true track was absent. This revision requires independent evaluation.",True)
+
+
+def posterior(d):
+    d.page('06   /   Simulation model','Why a single pass can leave two regions',
+           'A scalar closest distance does not give a side of the flight path. A clock offset can also trade against displacement along the path.')
+    d.para('Place a virtual listener at q in a 20 × 20 km square. Discretize into 160 × 160 cells, each 125 m wide. A forecast gives direction e, left normal n, signed offset b, height h, speed v and time T of closest approach to the center. For a candidate q, the predicted emission time U and slant R are')
+    d.equation('U(q) = T + dot(e, q) / v        R(q) = sqrt((dot(n, q) - b)^2 + h^2)',
+               'arrival = U(q) + R(q) / c + delta + noise')
+    d.para('Use a uniform prior over cells. Within a session, integrate one shared clock delta over ±30 s using the Gaussian integral after completing the square. Average the likelihood over c in {333, 340, 347} m/s. Arrival variance combines 1.8 s timing noise and a 0.75 s allowance in quadrature. This is a deliberately simple proxy for correlated errors.')
+    d.region_figure(study['demo'])
+    d.note('Figure 3. Synthetic 90% regions after one and two nonparallel passes. Each square spans 20 km in both directions. The cross is the virtual listener, visible here for explanation only. The mass threshold retains ties and all connected components.')
+    d.para('For slant, use Gaussian width sqrt(160² + (kR)²) m, with k = 0.34 for endpoint and 0.195 for full curve. Reject an absolute log speed error above max(0.45, 2.1k). The time-only comparator receives the event timestamp and quality but no range or speed penalty. A separate traffic rule weights expected proximity with a 3.5 km Gaussian width. The uniform null uses independent digests for point and ordering.')
+    d.para('The estimate is the grid mode. Reject for failed consistency, a second 8-connected region with at least 15% probability, area above 12 km², or less than half the probability within 1 km of the mode. An answer excluding truth from its 90% region is flagged even if point error is small. These thresholds are exploratory.')
+    d.note('This inference exercise operates on virtual sites. It makes no estimate of a third-party recording location.')
+
+
+def selection(d):
+    d.page('07   /   Chronological replay','What was available at the decision?',
+           'The selector has 45 minutes. It pays for an inspection before it learns whether the sound was usable.')
+    d.sub('Two constructed schedules')
+    d.para('A01–A25 use the actual occupied UTC bins of the 40 selected passages. Fourteen bins contain one pass, eight contain two, two contain three and one contains four. The other 263 of 288 bins have no released clip. We count them as unobserved. Quiet conditions cannot be inferred from an absent upload.')
+    d.para('D01–D12 and V01–V20 resample the published signatures in a busier schedule containing explicit empty sessions. The first block uses two virtual sites. The next uses four sites, including two new ones, over five day labels. We sealed the development batch before the check batch. Reconstructible seeds and known published outcomes preclude a blind-study claim.')
+    d.sub('Causal order within each simulated session')
+    d.table(['Step','Information available to the decision rule'],[
+        ['1    Forecast','Track geometry and send time, visible only after receipt.'],
+        ['2    Deadline','Choose among the visible, unexpired forecasts. A skipped deadline expires.'],
+        ['3    Inspect','Charge one attempt. Keep the sound hidden until the planned completion.'],
+        ['4    Update','A discard still costs one attempt. Otherwise update all retained regions.'],
+        ['5    Lock','Freeze the answer or refusal and the region before the scoring operation.']],
+        [102,412],step=20,left=(0,1))
+    d.para('Constructed flights have random headings and the reported cross-track distances relative to the virtual listener. Heights, speeds and estimate errors come from published passages. Arrival uses a uniform common time shift, a sound speed drawn between 333 and 347 m/s, and 1.8 s Gaussian jitter. A 13% quality rejection probability is added to the resampled schedule. Selected traffic can itself be informative by construction.')
+    d.para('At a deadline, next-pass takes the earliest opportunity. Geometry favors an angle distinct from prior reservations and shorter slant. Uncertainty scores the predictive spread of arrival and log range at 256 equal-mass samples, discounts correlation, and penalizes altitude. It approximates potential information before observing quality. The all-pass arm removes the attempt cap only.')
+    d.callout('Timing and cost convention','For constructed passes, commitments are 210 s before the forecast center, with completion 210 s afterward. Feed delays are 0, 6 or 30 s, with 6 s primary. Wait ends at the last completion after three inspections, or at 45 min if fewer occur. All-pass waits the full window. CPU measures the numerical replay, excluding upstream archive preparation and waveform fitting.')
+    d.note('The separate background control freezes a real traffic stream independently of the virtual listener.')
+
+
+def results(d):
+    d.page('08   /   Policy outcomes','How often does each policy answer?',
+           'Constructed evidence. Error summaries condition on accepted answers.')
+    def outcome(g):
+        return [fr(g),g['empty'],f"{g['inspections']} / {g['discards']}",fmt(g['median_m']),fmt(g['p90_m']),g['within_1km'],g['false_confident'],per(g['coverage'],0)]
+    data=[[label]+outcome(v['policy'][k]) for k,label in POLICY.items()]
+    data+= [[label]+outcome(sim[k]['policy']['uncertainty']) for k,label in [('dev','Dev · U'),('schedule','Schedule · U')]]
+    d.table(['Policy','Answers','Empty','Try / drop','Med, m','P90, m','Hit','Out','Cover'],data,
+            [95,66,47,73,58,60,39,33,43],step=16,highlight=(2,))
+    d.note('Top four rows cover 20 virtual checks. U selects by uncertainty. Empty counts windows without eligible forecasts. Hit counts answers within 1 km. Out counts regions excluding truth. Cover is containment among accepted cases.')
+    d.sub('Fixed next-pass policy, changing the evidence')
+    d.table(['Method','Answers','Median, m','P90, m','Hit, 1 km','Area, km²','CPU, ms'],
+            [[label,fr(g),fmt(g['median_m']),fmt(g['p90_m']),g['within_1km'],fmt(g['median_area_km2'],3),fmt(g['median_cpu_ms'],1)]
+             for k,label in METHOD.items() for g in [v['methods'][k]]],[115,60,76,73,65,67,58],step=17)
+    d.note('Area is the median among answers. CPU is the median across all sessions. The event-time comparator gets acoustic event timing. Its accepted subset may be easier.')
+    d.sub('Delay and false confidence')
+    d.table(['Delay','Next','Geometry','Uncertainty','All usable'],
+           [[k+' s']+[fr(g[arm]) for arm in POLICY] for k,g in sorted(v['delay_sensitivity'].items(),key=lambda x:int(x[0]))],
+            [92,100,100,120,102],step=16)
+    d.para('A two-hour shift produced no accepted answer. Swapped measurements produced three, and a substitute geometry for a missing track produced two. Every one of those five accepted corrupted cases excluded the virtual truth. None is a valid identification.')
+    d.callout('Aspirations remain field questions',
+      f"Uncertainty selection gave {fr(main)} answers, {main['within_250m']} within 250 m, {main['within_1km']} within 1 km, and {main['over_1km']} errors above 1 km. The accepted median of {fmt(main['median_m'])} m and P90 of {fmt(main['p90_m'])} m both exceed the desired field thresholds. No simulation counts toward enrollment or field success.",True)
+
+
+def rates(d):
+    d.page('09   /   Matched operating points','Compare like answer rates and coverage',
+           'We rank by concentration, adjusted for area and consistency, before revealing virtual truth.')
+    def compare(level,labels):
+        data=[]
+        for k,label in labels.items():
+            if k not in level:continue
+            g=level[k]
+            data.append([label,g['k'],fmt(g['mean_area_km2'],3),fmt(g['median_wait_min'],2),fmt(g['median_cpu_ms'],2),
+                         per(g['raw_coverage'],0),fmt(g['median_m']),fmt(g['p90_m'])])
+        d.table(['Rule','k','Area, km²','Wait, min','CPU, ms','Raw cov.','Med, m','P90, m'],data,
+                [102,30,72,67,60,66,59,58],step=15.5)
+    def target(q,k):return next(g for g in q['levels'] if next(iter(g.values()))['k']==k)
+    d.sub('Accepted answers only · 12 of 20, by policy')
+    compare(target(v['matched_policies'],12),POLICY)
+    d.para('The common feasible ceiling is 13. Among the 12 top-ranked acceptances per rule, uncertainty used slightly less area than next-pass, with a longer wait. All-pass used the least area and more compute. The sample is small and dependent.')
+    d.sub('Same next-pass policy · eight accepted answers per method')
+    compare(target(v['matched_signals'],8),METHOD)
+    d.note('Each method picked its own eight cases. Event times alone can carry substantial information here. Neither uniform guessing nor traffic alone passes the acceptance rule, so a strict five-method comparison has ceiling zero.')
+    d.sub('Forced responses only · 12 ranks per method')
+    compare(target(v['matched_methods']['ranked_only'],12),METHOD)
+    d.note('Forced ranks override abstentions. Ties keep a uniform square indivisible, so 360 km² averages empty and whole-square regions.')
+    d.callout('Retrospective area at 90% empirical containment','For each truth cell compute the probability mass in strictly denser cells. Take the rank at 90% of k and randomize inclusion at the boundary to achieve the target in expectation. Report mean area, median wait and median CPU on the selected k. Raw coverage is shown separately. Calibration at the corresponding rate is unavailable because the required development rank exceeds the number of eligible development cases.',True)
+
+
+def clusters(d):
+    d.page('10   /   Uncertainty','Results depend on the listener and day',
+           'The primary rule uses full-curve measurements and selection by uncertainty. All sites and days here are virtual.')
+    def groups(rows):
+        d.table(['Group','Answers','Rate, 95%','Median, m','P90, m','Hit','Out','Cover, 95%'],
+            [[k,fr(z),interval(z['answer_wilson95']),fmt(z['median_m']),fmt(z['p90_m']),z['within_1km'],z['false_confident'],interval(z['coverage_wilson95'])] for k,z in rows],
+            [54,64,89,69,66,38,38,96],step=17)
+    d.sub('By virtual site')
+    groups(list(v['by_group']['site'].items()))
+    d.note('The simulation reuses S1 and S2 from development. S3 and S4 have new virtual positions. All four use resampled signatures from the same archive.')
+    d.sub('By virtual day block')
+    groups(list(v['by_group']['day'].items()))
+    d.note('Rate and cover are Wilson intervals on answers per scheduled session and contained regions per accepted answer. The hit count is within 1 km. Out flags a false-confident region. A dash denotes an undefined statistic, including coverage when no answer was returned.')
+    d.sub('Leave one group out')
+    vals=[]
+    bounds=lambda g,t:'–'.join(fmt(x) for x in g[t]) if g[t] else '—'
+    for f in ['site','day']:
+        g=v['sensitivity'][f]['leave_one_out']
+        vals.append([f.capitalize(),interval(g['answer_fraction']),bounds(g,'median_m'),bounds(g,'p90_m'),interval(g['coverage'])])
+    d.table(['Omit one','Answer range','Median, m','P90, m','Coverage range'],vals,[85,119,93,96,121])
+    d.para(f"Overall, {main['answers']} of 20 sessions returned a position (descriptive 95% interval {interval(main['answer_wilson95'])}). Accepted coverage was {per(main['coverage'])} ({interval(main['coverage_wilson95'])}). Counting all scheduled sessions, the 1 km hit rate was {per(main['within_1km']/20)} ({interval(main['hit_wilson95_all'])}).")
+    d.callout('Small clusters limit generalization','Repeated observations at four virtual sites over five blocks do not support an independent-session interpretation. Leave-one-out extremes show sensitivity to a single group. They are not confidence bounds. The P90 is the empirical nearest-rank quantile and is especially unstable here.')
+
+
+def background(d):
+    d.page('11   /   Independent traffic','Do the choices survive continuous traffic?',
+           'This second experiment removes a shortcut in the first simulation. The traffic stream is sealed before placing the four virtual listeners.')
+    d.para('Use all 32 consecutive 45-minute UTC windows on 15 December 2026 around the public SFO airport reference. Keep eligible ADS-B observations with geometric height in a 150 km buffer. A straight-line forecast uses the first qualifying pair of observations 5–40 s apart. Only packets received by commitment may be selected. Sound is simulated at a virtual listener within the 20 km square.')
+    d.para('The short forecast predicts 60–180 s ahead, committing 60 s before the center. An earlier 210–450 s horizon commits 210 s before the center. Both require an arrival within a centered 120 s capture, under 7 km slant and at least 150 m above the reference. The closest supported chord must be available by completion. Apply paired speed and slant error ratios drawn from the 40 published measurements, clock slack and timing jitter.')
+    if not full:
+        d.callout('The exploratory full-day comparison is pending','The pilot is limited to 10,000 flight segments. It motivated a shorter forecast, and its flights will also be present in the full day. An expanded analysis will remain exploratory.',True)
+        d.sub('What the pilot can establish')
+        d.para('The short rule produced 43 forecasts and the long rule 69. Under six seconds of injected delay, uncertainty selection spent 32 attempts on short forecasts and discarded 28. It spent 48 on the longer forecasts and discarded all 48. Both rules abstained in every window. This small partial index can exercise the timing and rejection logic. It cannot estimate a complete day’s opportunity rate.')
+        d.para('Archive traffic is restricted to scheduled services with sufficient geometric position information. The rule also depends on whether a straight-line extrapolation is accurate throughout a turn or descent. The signal gate is hypothetical. Actual audibility varies with source type, propagation path, weather and ambient noise.')
+        d.note('The pilot and full stream share source flights. To avoid double counting, only the complete stream will enter the independent-traffic ledger once available.')
+        return
+    d.sub('Six seconds of injected delay')
+    rows=[]
+    for study_,h in [(short,'Short'),(long,'Long')]:
+        for k,label in POLICY.items():
+            z=study_['policy'][k]
+            rows.append([h,label,fr(z),z['empty'],z['inspections'],z['discards'],fmt(z['median_m']),z['false_confident'],fmt(z['median_wait_min'],1)])
+    d.table(['Lead','Rule','Answers','Empty','Tried','Dropped','Med, m','Out','Wait, min'],rows,
+        [47,87,64,50,48,61,54,40,63],left=(0,1),step=16)
+    d.note(f"Short and long windows use the same {fmt(short['samples'])} filtered trajectory points. There were {fmt(short['forecasts'])} short and {fmt(long['forecasts'])} long forecasts before the deadline test. Empty refers to no eligible opportunity. Wait is over all 32 sessions. Out counts accepted regions excluding truth.")
+    d.para('A pilot on 10,000 flight segments found no usable signal under the long rule. That motivated the added short rule before running the full stream. The pilot is inside the final archive. Both rules are exploratory. In the missing-track test the true association is replaced with an earlier received geometry where available. A substitute is omitted when the stream has none.')
+    d.callout('Traffic was observed. Audio was generated.','The 7 km gate is a modeling choice. Archive position gaps, long extrapolation, altitude uncertainty and the transfer of selected aircraft errors to scheduled traffic can dominate the result. There is no inference that real microphones would hear the flights or that this day describes any other region.',True)
+
+
+def background_results(d):
+    d.page('12   /   Controls','Timing stress and missing associations',
+           'Results for independent archived traffic and simulated observations. All denominators include 32 windows per condition.')
+    d.sub('How much does the feed delay change selection?')
+    rows=[]
+    for g,label in [(short,'Short'),(long,'Long')]:
+        for lag in ('0','6','30'):
+            block=g['delays'][lag]
+            rows.append([label,lag+' s']+[f"{block[k]['answers']} / {block[k]['inspections']}" for k in POLICY])
+    d.table(['Lead','Delay','Next','Geometry','Uncertainty','All usable'],rows,[62,58,84,96,116,98],step=17)
+    d.note('In this table each pair is answers / paid inspections. The all-pass arm may use more than three attempts per window. Other tables specify their own denominators.')
+    d.sub('False matches with the uncertainty rule')
+    rows=[]
+    for key,label in CONTROL.items():
+        sl=short['controls'][key]
+        lg=long['controls'][key]
+        rows.append([label,sl['answers'],sl['discards'],sl['inspections'],lg['answers'],lg['discards'],lg['inspections']])
+    d.table(['Condition','Short ans.','Drops','Tries','Long ans.','Drops','Tries'],rows,[130,78,57,57,78,57,57],step=17)
+    d.note(f"In the short rule, {short['missing_donor_windows']} windows lacked a donor for the cyclic sound swap and {short['removed_unpaired']} opportunities lacked an earlier substitute for an omitted track. Wrong times are shifted by two hours. Every answer under an imposed corruption is a false match in this experiment.")
+    d.sub('Next pass with different evidence · short rule')
+    d.table(['Method','Answers','Median, m','P90, m','Hit, 1 km','Out','CPU, ms'],
+            [[label,fr(g),fmt(g['median_m']),fmt(g['p90_m']),g['within_1km'],g['false_confident'],fmt(g['median_cpu_ms'],2)]
+             for k,label in METHOD.items() for g in [short['method'][k]]],[116,65,79,70,68,45,71],step=17)
+    d.para(f"The common accepted count was at most {short['matched_policies']['max_k']} for all four policies and {short['matched_methods']['max_k']} for all five evidence rules. A ceiling of zero means there is no accepted-only operating point to compare. The JSON contains any feasible matched points and separate forced ranks. Neither can validate a field threshold.")
+    d.note('All-pass error and area are conditional on acceptance. Empty windows, source-class exclusions and unusable inspections can each produce an abstention. Reducing time-to-answer by omitting those windows would change the task.')
+
+
+def traffic_data(d):
+    d.page(('13' if full else '12')+'   /   Explorer','What a reported position means',
+           'The viewer distinguishes an observation, a short supported interpolation and a reporting gap. An empty map cannot establish absence.')
+    d.para('The explorer retains listed airline prefixes, compatible types and unflagged addresses. It omits general aviation and can miss civil traffic or misclassify an operator. Pressure and geometric heights are distinct. Supported time sums brackets at most 45 s apart with consistent ground state and plausible displacement. Longitude and track angle follow the shorter arc.')
+    d.sub('Verification on real inputs')
+    d.para('Two public JFK airport responses contained 38 and 41 records, of which 18 and 19 met the filter. One observation per retained service became 37 records across 21 segments. Sixteen unsupported intervals remained blank. Local acquisition lag on the second response was 1.369 s, with median position age 0.952 s relative to feed time. The first, inspected after 266 s, was stale. These are functional checks.')
+    if full:
+        ag=traffic['aggregate']
+        ds=traffic['disk']
+        d.para(f"After SHA-256 checks, {fmt(ag['members'])} input files contained {fmt(ag['positions_in'])} reports. The index retained {fmt(ag['positions'])} positions from {fmt(ag['aircraft'])} addresses, grouped into {fmt(ag['flights'])} service segments. There were {fmt(ag['breaks'])} unsupported intervals. Duration-weighted support within retained segments was {per(traffic['supported_fraction_by_duration'])}.")
+        d.table(['Region','Candidates','Seek, ms','Repeat, ms','Disk, ms','Midpoints','Gaps'],
+            [[r['region'],r['candidates'],fmt(r['first_ms'],1),fmt(r['repeat_ms'],1),fmt(t),r['interpolated_midpoints'],r['rejected_midpoints']]
+            for r,t in zip(traffic['regions'],ds['window_ms'])],[124,70,58,73,57,76,56],step=17)
+        d.note(f"First and repeated server queries use SQLite. Disk tests execute the browser decoder in Node. It opened {fmt(ds['opened_bytes'])} bytes of {fmt(ds['archive_bytes'])}, reconstructed four tracks, checked {ds['prefix_hits']} searches and rejected a damaged directory. These are single-host timings, sensitive to caching and background load.")
+    else:
+        d.para('The partial archive contains 4,407,349 reports for 10,000 segments. SQLite and the browser decoder both passed four regional checks, including the date line. The browser read 419,666 bytes of an 88,462,758-byte archive to open the directory. Twelve identity searches succeeded. A damaged directory was rejected. A complete-day census is pending.')
+    d.sub('Feed selection · checked December 2026')
+    d.para('adsb.lol [7] offers ODbL data, 500 keyless calls per IP per day, a free daily archive and no latency guarantee. Attribution and share-alike obligations apply to public use of adapted databases. OpenSky [8] offers conditional research access, 400 anonymous daily credits and 10 s anonymous or 5 s authenticated state resolution. A live operational application requires written permission.')
+    d.para('Flightradar24 API [9] offers monthly plans at $9, $90 and $900 with credit limits and a 30-day raw storage rule. FlightAware Firehose [10] is a quoted licensed stream. Its recovery-cursor lag is distinct from aircraft observation age. Neither paid service was purchased. Regional completeness and comparable end-to-end latency remain unmeasured.')
+    d.note('The Pages build requested live data only on demand. A tested browser blocked cross-origin access to the provider. The viewer offers a local JSON reader and the local server can issue direct requests. No third-party relay is used.')
+
+
+def field(d):
+    d.page(('14' if full else '13')+'   /   Prospective work','What would count as a field result?',
+           'Enrollment, preregistration, recordings, independent custody and GPS reveal are all outstanding. This is a candidate protocol.')
+    d.callout('Field evidence remains open','0 / 12 development sessions and 0 / 20 blind sessions. The aspirations are at least 12 accepted blind answers, accepted median at most 250 m and accepted P90 at most 1 km. All conditions must be reported. No simulation or published excerpt can replace a field session.',True)
+    d.sub('Before inspecting recordings')
+    d.para('A custodian prospectively declares one 20 × 20 km square, archive dates, UTC convention, ±30 s clock bound and 45-minute schedule. Use consenting adults at their own authorized, stationary sites only. The custodian verifies stationarity, consent, the reference datum and source clocks, handles withdrawal and excludes speech and third-party material.')
+    d.para('Complete 12 development sessions first. Freeze the code, model, selection rule, calibration and no-match thresholds. Register 20 nonreplaceable sessions at four or more sites on at least three UTC days, with at least two sites absent from development. Commit the protocol and plan with an independent timestamp before collection.')
+    d.sub('Blind analysis and scoring')
+    d.para('Use random codes, relative positions and elapsed times inside the numerical routine. Remove file comments and identity cues, and restrict intake and reports to the local custodian. Commit each GPS reference with a per-session secret. Withhold the GPS file and site mapping from an analyst. Independent custody is essential because software cannot certify that humans remained blind.')
+    d.para('Lock the batch of decisions, regions and inspection logs. Have a second custodian retain the digest before releasing GPS. Preserve no data, withdrawals, clock violations, no eligible pass, abstentions, inconsistent evidence, false confidence and errors exceeding 1 km. Report answered and all-session denominators, intervals and leave-one-site and leave-one-day sensitivity.')
+    d.sub('Interpretation and limits')
+    d.para('All numerical analysis runs offline. No model is involved in selecting, inferring or scoring. A separate optional command previews a fixed count-only request. Any OpenAI Responses API call would require explicit approval of the exact redacted payload. No such call was used. Do not use the system for investigating third-party locations, navigation or operational safety.')
+    d.note('Conclusion · Timing can solve a curated identification problem by itself. When candidates compete in time, spectral shape can help. A low residual alone fails the missing-track test. The next empirical question is the joint frequency of usable signals, alternative tracks and calibrated abstentions in prospectively enrolled sessions.')
+
+
+def references(d):
+    d.page(('15' if full else '14')+'   /   References and availability','Sources and reproducibility',
+           'All reported counts and plots can be read offline. Links below lead to the original publications, provider terms or specific source revisions.')
+    d.link('[1] K. Atallah. AircraftWitness: How Often Aircraft Can Locate Recordings (2026).','https://arxiv.org/abs/2611.08791',
+           'arXiv 2611.08791. The fresh, end-to-end and legacy cohorts use different sampling rules.')
+    d.link('[2] AircraftWitness benchmark and result tables.','https://github.com/nyu-kr/aircraftwitness/tree/9dacbaaa8363a267dd5674429410fb4904f21b1c',
+           'Pinned to 9dacbaaa8363. The verification checks the individual published files and all 21 method/condition totals.')
+    d.link('[3] P. Pathak. Aircraft speed and height from Doppler-shifted sound and flight-track data (2026).','https://arxiv.org/abs/2611.12033',
+           'arXiv 2611.12033. Methods I and II supply the endpoint and fitted estimates.')
+    d.link('[4] P. Pathak. Aeroplane data full analysis and raw files. Version 2, Zenodo.','https://doi.org/10.5281/zenodo.24075029',
+           'DOI 10.5281/zenodo.24075029. CC BY 4.0. Transformed measurement comparisons, no redistributed source media.')
+    d.link('[5] Credited version 1 subset, 12 frequency series and tracks.','https://github.com/Legendile7/aircraft-sound-geolocation/tree/3da2387ca5512dcdf76e8271ba2e145b74c07da9/examples')
+    d.link('[6] Tesselate Doppler Lab. Anonymous waveform examples.','https://tesselate.ca/doppler/')
+    d.link('[7] adsb.lol contributors. Live API and licenses.','https://www.adsb.lol/docs/open-data/api')
+    d.link('      adsb.lol daily archives for 2026.','https://github.com/adsblol/globe_history_2026/releases')
+    d.link('[8] OpenSky Network terms of use.','https://opensky-network.org/about/terms-of-use')
+    d.link('[9] Flightradar24 API credit overview.','https://fr24api.flightradar24.com/docs/credit-overview')
+    d.link('[10] FlightAware Firehose product FAQ.','https://support.flightaware.com/hc/en-us/articles/37737289228311-Firehose-Product-FAQ')
+    d.sub('Reproduction paths')
+    d.para('The source package contains the estimator, numerical simulations, score tables, ledgers and this typesetting program. Run the dependency-free aggregate checks before obtaining any licensed inputs. The numerical path uses Python 3.12, NumPy 2.3.5 and SciPy 1.17.1. Timing varies by machine. The CLI blocks Python sockets during offline computations.')
+    d.link('Reproduction instructions and input digests',URL+'/blob/main/docs/reproduction.md')
+    d.link('Rights, costs, provider documentation and attribution',URL+'/blob/main/docs/data.md')
+    d.link('Prospective field protocol and scoring procedures',URL+'/blob/main/docs/protocol/field.md')
+    d.note('The map uses public-domain Natural Earth and OurAirports data. Traffic information is made available by adsb.lol under ODbL 1.0. Local code credits include Cascade, SoundMap and Second Lab. The repository contains notices and details of reuse. The project publishes no real movement database.')
+
+
+def ledger(d,name,title,subtitle,rows,step=17):
+    d.page('Appendix   /   '+name,title,subtitle)
+    def number(r,key,decimals=0):
+        return fmt(float(r[key]),decimals) if r[key] else '—'
+    def row(r):
+        accepted=r['answer']=='True'
+        text={'no eligible pass':'No pass','no usable observation':'No signal','inconsistent observations':'Inconsistent',
+              'competing regions':'Alternatives','insufficient precision':'Too broad','accepted':'Accepted'}[r['reason']]
+        if accepted and r['false_confident']=='True':text='Outside'
+        return [r['id'],r['site']+' / '+r['day'],r['eligible'],r['inspections']+' / '+r['discards'],text,
+                number(r,'error_m'),number(r,'area_km2',2),r['modes'],fmt(float(r['wait_s'])/60,1),number(r,'cpu_ms',1)]
+    d.table(['Trial','Site / day','Elig.','Try / drop','Outcome','Error','Area','Sets','Wait','CPU'],
+            list(map(row,rows)),[39,59,38,59,82,49,52,37,49,50],size=8.6,step=step,left=(0,1,4))
+    d.note('Six-second delay, uncertainty rule and full curve. Error in metres is shown only for an accepted answer. Area is the nominal 90% region in km², including proposals withheld as ambiguous. Sets counts connected regions. Wait is in minutes and CPU in milliseconds. Outside denotes an accepted answer whose region excluded truth.')
+    d.note('An attempt consumes one slot even if discarded. No pass means no eligible opportunity. No signal means no usable measurement. Trial codes refer only to simulated sessions. All policies, delays and corrupted variants are retained in the accompanying machine-readable ledgers.')
+
+
+def appendix(d):
+    ledger(d,'A','Development simulations','Twelve generated sessions at two virtual listeners. These are distinct from the future development recordings.',
+        [r for r in cases if r['cohort']=='dev'])
+    d.sub('Signal-only diagnostic · anonymous examples')
+    flag=lambda u:'candidate' if u['candidate'] else 'none'
+    d.table(['Code','Original','Reversed','Random phase'],
+       [[r['id']]+[flag(r[k]) for k in ('original','reversed','random_phase')] for r in det['rows']],
+       [80,145,135,154],size=8.8,step=13.7)
+    d.note('An anonymous W code has no published link to a trajectory. Candidate indicates only a detectable tonal path meeting the fitted-curve checks. The phase null preserves Fourier magnitudes.')
+    ledger(d,'B','Virtual checks','Twenty scheduled checks at four virtual sites over five simulated day blocks. Two sites were absent during development.',
+        [r for r in cases if r['cohort']=='virtual'],18)
+    d.callout('All scheduled checks remain in the denominator','The two explicit quiet sessions have zero inspections and a 45-minute wait. Errors are never assigned to abstentions. The machine-readable file also contains diagnostic proposals for forced-rank analysis. Those proposals cannot count as unconditional answers.')
+    ledger(d,'C','Occupied archive windows','One virtual replay for each of 25 UTC bins with a released passage. The other 263 bins are unobserved. No recorder position is inferred.',
+        [r for r in cases if r['cohort']=='schedule'],16.5)
+    if full:
+        for name,lead,fn in [('D','Short','background'),('E','Long','background-long')]:
+            with (DB/(fn+'-ledger.csv')).open(encoding='utf-8') as inp:rows=list(csv.DictReader(inp))
+            assert len(rows)==32
+            ledger(d,name,lead+' horizon · independent traffic','Each of 32 UTC windows contains archived traffic or an explicitly retained absence of eligible traffic. Sound and listeners are simulated.',rows,13.3)
+
+
+def build(out,proof=False):
+    out=Path(out)
+    out.parent.mkdir(exist_ok=True,parents=True)
+    source=(out.parent/'Skyharmonic.md') if proof else ROOT/'manuscript/Skyharmonic.md'
+    d=Paper(out,'Archive analysis and virtual trials' if full else 'Interim archive report')
+    for section in [title,evidence,benchmark,signatures,alignment,associations,posterior,selection,results,rates,
+                    clusters,background,*([background_results] if full else []),traffic_data,field,references,appendix]:
+        section(d)
+    d.save(source,not proof)
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--proof',action='store_true',help='Check draft typesetting in tmp/pdfs without replacing release files')
+    cli=parser.parse_args()
+    build(ROOT/('tmp/pdfs/proof.pdf' if cli.proof else 'output/pdf/Skyharmonic.pdf'),cli.proof)

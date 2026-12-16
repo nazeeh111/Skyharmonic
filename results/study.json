@@ -99197,7 +99197,7 @@
       38
     ]
   },
-  "paper": false,
+  "paper": true,
   "pathak": {
     "alignment": {
       "association_hits": 8,

@@ -1,0 +1,15 @@
+# Manuscript
+
+[Read the PDF](../output/pdf/Skyharmonic.pdf) or [use the text edition](Skyharmonic.md).
+
+The editable source is [paper.py](paper.py), with [layout.py](layout.py) providing typesetting. Both the PDF and Markdown are generated. Change the source when updating the paper. All graphs use public aggregate outcomes or the simulated illustration in the release. Real tracks and recordings are never embedded.
+
+From the repository root with the pinned requirements installed, run the following.
+
+```sh
+python3 tools/verify.py
+python3 manuscript/paper.py --proof
+python3 manuscript/paper.py
+```
+
+The proof goes to `tmp/pdfs`. The production build stops on a page overflow or undersized table entry. It uses a fixed document date for reproducibility. After adding or changing the PDF, run `python3 -m sky.study.report` followed by `python3 -m sky.portable` to update the viewer. The stable report uses the complete set of verified release files. Treat the archive-input preparation and any prospective field collection as separate work.

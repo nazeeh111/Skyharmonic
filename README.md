@@ -2,7 +2,7 @@
 
 **Follow a civil flight, replay its reports and see where the evidence runs out.** Skyharmonic combines a worldwide ADS-B explorer with a separate, offline study of what aircraft sound adds to a known time window.
 
-[Open the explorer](https://nazeeh111.github.io/Skyharmonic/) · [Download the standalone HTML](https://github.com/nazeeh111/Skyharmonic/raw/refs/heads/main/Skyharmonic.html) · [See the study ledger](results/ledger.csv) · [Compare data sources](docs/data.md)
+[Open the explorer](https://nazeeh111.github.io/Skyharmonic/) · [Download the standalone HTML](https://github.com/nazeeh111/Skyharmonic/raw/refs/heads/main/Skyharmonic.html) · [Read the manuscript](output/pdf/Skyharmonic.pdf) · [See the study ledger](results/ledger.csv) · [Compare data sources](docs/data.md)
 
 ![Simulated flights over the US Northeast. A highlighted path distinguishes earlier observations and later archive history.](docs/assets/simulated-map.png)
 
@@ -30,6 +30,9 @@ python3 -m sky.bundle .local/data/2026-12-15.sqlite
 Open `.local/data/2026-12-15.sky` with the folder button. For a multi-day library, repeat the steps for each day and run `python3 -m sky`. Visit the printed loopback address. Neither the publisher nor a map tile server receives your pan, search or playback history. [Data formats and limits](docs/data.md)
 
 ## What can sound add?
+
+Open **Study** to toggle the Doppler overlay, compare one pass with two and inspect each virtual session. Try **V04** for an empty window or **V01** for an example of false confidence. [Manuscript source and text edition](manuscript/) · [Offline scorer](sky/study/field.py) · [How to reproduce the results](docs/reproduction.md)
+
 
 In the 40 selected [Pathak passages](https://zenodo.org/records/24075029), the released clip windows were already separated well enough for the jittered clock to distinguish all 40. When five candidates were deliberately assigned the same time, the published full-curve measurements paired correctly **75.0%** of the time versus **19.2%** with time alone. This tests signature association, not the location of an unknown recorder.
 

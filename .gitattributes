@@ -1,0 +1,7 @@
+*.pdf binary
+*.ttf binary
+*.png binary
+*.jpg binary
+Skyharmonic.html linguist-generated=true
+web/assets/*.json linguist-generated=true
+results/*.json linguist-generated=true

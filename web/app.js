@@ -594,7 +594,8 @@
       const rows=r.replay.map(policy=>{
         const o=example.arms[policy.key]
         const outcome=o.answer?(o.excluded?'Truth outside region':'Accepted'):o.reason
-        return '<tr><th scope="row">'+esc(policy.label)+'</th><td class="'+(o.excluded?"exception":"")+'">'+esc(outcome)+'</td><td>'+o.inspections+'</td><td>'+o.discards+'</td><td>'+fmt(o.error_m)+'</td><td>'+fixed(o.wait_s/60)+'</td><td>'+fixed(o.cpu_ms)+'</td></tr>'
+        const metrics=[["Inspected",o.inspections],["Discarded",o.discards],["Error, m",fmt(o.error_m)],["Wait, min",fixed(o.wait_s/60)],["CPU, ms",fixed(o.cpu_ms)]]
+        return '<tr><th scope="row">'+esc(policy.label)+'</th><td class="'+(o.excluded?"exception":"")+'">'+esc(outcome)+'</td>'+metrics.map(([label,value])=>'<td data-label="'+esc(label)+'">'+esc(value)+'</td>').join("")+'</tr>'
       }).join("")
       const n=example.arms.uncertainty.eligible
       $("case-result").innerHTML='<div class="tablebox"><table><caption>'+esc(example.id)+' · '+n+' eligible '+(n===1?"pass":"passes")+' · simulated sound</caption><thead><tr><th>Policy</th><th>Decision</th><th>Inspected</th><th>Discarded</th><th>Error, m</th><th>Wait, min</th><th>CPU, ms</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
@@ -636,6 +637,9 @@
       '<section class="group"><h2>Field study · awaiting enrollment</h2><p>0 of 12 development sessions and 0 of 20 blind trials completed here. No GPS accuracy claim has been established. The study workflow accepts only enrolled, consenting stationary sites and keeps all identifying material local.</p><p>Sources include <a target="_blank" rel="noreferrer" href="https://zenodo.org/records/24075029">Pathak’s 40 passages</a> and <a target="_blank" rel="noreferrer" href="https://arxiv.org/abs/2611.08791">AircraftWitness</a>.</p>'+
       (r.paper?'<a href="'+manuscript+'" target="_blank" rel="noreferrer">Open the manuscript</a>':"")+'</section>'
     attachSessions(r)
+    for(const el of $("research").querySelectorAll(".tablebox")){
+      if(el.scrollWidth>el.clientWidth){el.tabIndex=0;el.setAttribute("role","region");el.setAttribute("aria-label","Scrollable comparison table")}
+    }
     if(curve){
       const redraw=()=>{study.overlay=$("overlay").checked;rhythm($("spectro"),curve)}
       $("overlay").checked=study.overlay??true
