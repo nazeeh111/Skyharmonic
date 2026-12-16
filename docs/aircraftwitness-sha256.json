@@ -8,5 +8,6 @@
   "data/livermore_published_passes.csv": "4fbff4f60efbe3b87b3f52718968df244e6e8f5fce55eadfb732cb57709b6e0c",
   "data/results.csv": "6674b9fbdf61dadd117d3ad0aef3d8c7c85e2339eba979b67dfd6628617978ed",
   "NOTICE.md": "dfa441e892adbed02e8f58cb1842b04390b67e1c1e55fa274a9e11b3675bec68",
-  "LICENSE": "6a9e80d2c69a7a00257adfbdcebf7c3a30070ec7564537380a8152862ad48271"
+  "LICENSE": "6a9e80d2c69a7a00257adfbdcebf7c3a30070ec7564537380a8152862ad48271",
+  "results/livermore/fit_passes.csv": "1bc90f38bad35af9eb91332343155f3dc7aee814e3f8a18bdb2d35fbca9c01b1"
 }

@@ -71,12 +71,23 @@ def summarize():
                 paper=(ROOT/'output/pdf/Skyharmonic.pdf').exists(),replay=[],
                 sessions=casebook(read(RESULTS/'trials.json')),
                 comparison=m['matched_policies']['levels'][-1],
+                rates=m['matched_policies']['levels'],
                 controls={k:v['answers'] for k,v in m['controls'].items()})
     for key,label in LABELS.items():
         r=m["policy"][key]
         report['replay'].append(dict(key=key,label=label,answers=r['answers'],n=r['n'],area_km2=r['median_area_km2'],
             wait_min=r['median_wait_min'],coverage=r['coverage'],median_m=r['median_m'],p90_m=r['p90_m'],
             false_confident=r['false_confident'],empty=r['empty'],inspections=r['inspections'],discards=r['discards']))
+    if (RESULTS/'figure-tracks.json').exists() and (RESULTS/'refit.json').exists():
+        figures=read(RESULTS/'figure-tracks.json')
+        fit=read(RESULTS/'refit.json')
+        report['figures']=dict(n=fit['n'],points=fit['points'],held=fit['held_points'],
+            validation=fit['extraction'],original=figures['validation']['original_comparison'],
+            propagation=fit['propagation']['holdout_rms_hz']['median'],
+            instantaneous=fit['instant']['holdout_rms_hz']['median'],
+            constant=fit['constant_median_hz'],lower=fit['lower_rms_propagation'],
+            controls={k:figures['comparison'][k] for k in ('correct','missing_answer','swapped_answer',
+                'strict_answer','strict_hit','strict_omit','median_accepted_alternatives','wrong_time_answer')})
     if (RESULTS/'anonymous.json').exists():
         report['signals']=read(RESULTS/'anonymous.json')['arms']
     bg=RESULTS/'background.json'

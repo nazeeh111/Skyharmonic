@@ -117,16 +117,80 @@ def check_reports(rows,obj):
                     check((v['development_rank_required']<=v['development_n'])==v['calibration_available'],'calibration flag')
 
 
+def tie(code):
+    payload=json.dumps(['tie',code],separators=(',',':')).encode()
+    return hashlib.sha256(payload).hexdigest()
+
+
+def verify_coverage(rows,report,profile):
+    """Independently verify retrospective region sizes from non-spatial counts."""
+    check(profile['schema']==1 and profile['side_cells']==160 and profile['cell_km2']==1/64,'wrong grid')
+    cohort=rows[0]['cohort']
+    checks=0
+    for entry,labels in [('matched_policies',POLICIES),('matched_methods',METHODS),
+                         ('matched_signals',('time','endpoint','curve'))]:
+        if entry not in report:continue
+        for forced in (False,True):
+            result=report[entry]
+            if forced:result=result['ranked_only']
+            candidates={}
+            for label in labels:
+                p,m=(label,'curve') if entry=='matched_policies' else ('next',label)
+                items=[r for r in rows if arm(r)==(p,m,'primary',6)]
+                subset=([r for r in items if r['used'] and r['reason']!='inconsistent observations'] if forced
+                        else [r for r in items if r['answer']])
+                candidates[label]=(p,m,sorted(subset,key=lambda r:(-r['score'],tie(r['id']))))
+            common=min(len(q[2]) for q in candidates.values())
+            check(common==result['max_k'],'rank ceiling mismatch')
+            expected=sorted({min(common,k) for k in [4,8,12,math.ceil(len(rows)*.6/len(ARMS))]}) if common else []
+            check([next(iter(level.values()))['k'] for level in result['levels']]==expected,'incomplete matched levels')
+            for level in result['levels']:
+                check(set(level)==set(labels),'incomplete methods')
+                for label,value in level.items():
+                    p,m,order=candidates[label]
+                    k=value['k']
+                    selected=order[:k]
+                    group=profile['groups']['/'.join([cohort,p,m])]
+                    records=[group['cases'][r['id']] for r in selected]
+                    ranks=sorted(rec['ordinal'] for rec in records)
+                    q=ranks[math.ceil(.9*k)-1]
+                    lower=sum(x<q for x in ranks)/k
+                    upper=sum(x<=q for x in ranks)/k
+                    fraction=(.9-lower)/(upper-lower)
+                    areas=[]
+                    for rec in records:
+                        before,after=rec['cells'][q]
+                        check(0<=before<=after<=160**2,'invalid size of boundary set')
+                        areas.append((before*(1-fraction)+after*fraction)/64)
+                    from statistics import mean
+                    check(value['mean_area_km2']==round(mean(areas),5),'matched area disagrees')
+                    check(value['boundary_mass']==round(group['levels'][q],10),'HPD mass mismatch')
+                    check(value['boundary_fraction']==round(fraction,6),'boundary randomization')
+                    check(value['bracket']==[round(lower,5),round(upper,5)] and value['coverage']==.9,'coverage crossing')
+                    check(value['median_wait_min']==mid(r['wait_s']/60 for r in selected),'matched wait')
+                    check(value['median_cpu_ms']==mid(r['cpu_ms'] for r in selected),'matched compute')
+                    check(value['raw_coverage']==round(sum(r['covered'] for r in selected)/k,5),'unadjusted coverage')
+                    check(value['within_1km']==sum(r['error_m']<=1000 for r in selected),'matched hits')
+                    check(value['median_m']==mid(r['error_m'] for r in selected),'matched median')
+                    check(value['p90_m']==round(sorted(r['error_m'] for r in selected)[math.ceil(.9*k)-1],4),'matched P90')
+                    check(value['forced_by_reason']==dict(Counter(r['reason'] for r in selected if not r['answer'])),'hidden override')
+                    checks+=1
+    return checks
+
+
 def verify_replay():
     manifest=read('replay.json')
     rows=read('trials.json')
     for key,h in manifest['design']['source'].items():
         check(hashlib.sha256((ROOT/'sky/study'/key).read_bytes()).hexdigest()==h,'simulation code differs from the plan')
     check(hashlib.sha256((ROOT/'docs/archive-design.md').read_bytes()).hexdigest()==manifest['design']['design'],'archive design digest differs')
+    profiles=read('profiles.json')
+    matched=0
     for name,prefix,count in [('dev','D',12),('virtual','V',20),('schedule','A',25)]:
         group=[r for r in rows if r['cohort']==name]
         check_trials(group,{f'{prefix}{i+1:02d}' for i in range(count)})
         check_reports(group,manifest['cohorts'][name])
+        matched+=verify_coverage(group,manifest['cohorts'][name],profiles)
     primary={r['id']:r for r in rows if arm(r)==PRIMARY}
     check(len(rows)==57*19 and len(primary)==57,'unexpected simulation size')
     with (RESULTS/'ledger.csv').open(newline='',encoding='utf8') as src:
@@ -137,7 +201,7 @@ def verify_replay():
         for key,value in case.items():
             expected=row[key] if key!='error_m' or row['answer'] else None
             check(value==('' if expected is None else str(expected)),'ledger field '+key)
-    return len(rows)
+    return len(rows),matched
 
 
 def verify_inputs():
@@ -166,27 +230,104 @@ def verify_inputs():
                 signal_only=detector['clips'],benchmark_rows=73*12+1600*9)
 
 
+def verify_figures():
+    fits=read('refit.json')
+    report=read('figure-tracks.json')
+    check(report['design']==hashlib.sha256((ROOT/'docs/figure-design.md').read_bytes()).hexdigest(),'figure design changed')
+    check(report['digests']['frequency_vs_time_40_cases.pdf']==fits['digest'],'figure provenance')
+    test=report['comparison']
+    ids=[f'Z{i+1:02d}' for i in range(40)]
+    check([x['id'] for x in fits['cases']]==ids==[x['id'] for x in test['cases']],'missing published profile')
+    check(sum(x['points'] for x in fits['cases'])==fits['points']==14349,'figure point inventory')
+    check(sum(x['held_points'] for x in fits['cases'])==fits['held_points'],'missing holdout markers')
+    check(mid(x['constant_hz'] for x in fits['cases'])==fits['constant_median_hz'],'constant-tone reference')
+    for rule in ('propagation','instant'):
+        model=fits[rule]
+        items=[x[rule] for x in fits['cases']]
+        for key,stat in model.items():
+            if isinstance(stat,dict):
+                xs=sorted(item[key] for item in items if key in item)
+                check(len(xs)==stat['n'] and mid(xs)==stat['median'],'refit denominator or median')
+                check(stat['maximum']==(max(xs) if xs else None),'refit maximum')
+                if xs:check(round(xs[math.ceil(.9*len(xs))-1],4)==stat['p90'],'refit P90')
+            else:
+                flag={'bounded':'on_bound','holdout_bounded':'holdout_bound'}.get(key,key)
+                check(sum(bool(x.get(flag)) for x in items)==stat,'refit status')
+    pairs=[x for x in fits['cases'] if all(x[k]['holdout_fit'] for k in ('propagation','instant'))]
+    check(len(pairs)==fits['n_paired'],'unpaired holdout')
+    check(sum(x['propagation']['holdout_rms_hz']<x['instant']['holdout_rms_hz'] for x in pairs)==fits['lower_rms_propagation'],'held-out comparison')
+    check(sum(x['propagation']['holdout_rms_hz']<x['constant_hz'] for x in pairs)==fits['lower_than_constant'],'held-out null')
+    for name in ('supported','answer','correct','paired_match','wrong_time_supported','wrong_time_answer',
+                 'swapped_answer','missing_answer','strict_answer','strict_hit','strict_omit','jitter_match'):
+        check(sum(x[name] for x in test['cases'])==test[name]==sum(day[name] for day in test['by_day'].values()),'shape tally '+name)
+    check(sum(x['n'] for x in test['by_day'].values())==40,'missing profile days')
+    knots=report['validation']['original_comparison']
+    check(knots['paired_files']==12 and knots['interior_knots']==105,'reference alignment support')
+    check(knots['max_time_s']<.25 and knots['max_horizontal_range_m']<50 and knots['max_height_m']<1,'reference agreement')
+    pts=fits['extraction']
+    check(pts['points']==3763 and pts['curves']==12 and max(pts['max_hz'],pts['max_s'])<.001,'marker agreement')
+    return dict(figure_curves=len(ids),measured_points=fits['points'],shape_hits=test['correct'],
+                answers_without_profile=test['missing_answer'])
+
+
+def verify_traffic():
+    data=read('traffic.json')
+    stats=data['aggregate']
+    disk=data['disk']
+    check(data['source_complete'] and stats['members']==64426 and len(data['parts_sha256'])==2,'not the full release')
+    check(stats['positions']==sum(stats['by_source'].values())==disk['positions'],'retained positions')
+    check(stats['flights']==disk['flights'] and data['histograms']==288,'indexed time bins')
+    check(data['query_indexes']=={'lookup':['by_call','by_hex','by_model','by_reg'],'time':['by_time'],'track':['by_flight']},'index query plan')
+    check(disk['regional_tracks_verified']==4==sum(q['validated'] for q in data['regions']),'regional playback checks')
+    check(disk['corrupt_rejected'] and disk['opened_bytes']<disk['archive_bytes'],'browser range check')
+    return dict(archive_files=stats['members'],retained_reports=stats['positions'],verified_regions=4)
+
+
 def verify_background(name):
     obj=read(name+'.json')
     rows=read(name+'-trials.json')
     check(not obj['pilot'] and obj['real_traffic'] and obj['simulated_acoustics'],'wrong background source')
     check_trials(rows,{f'G{i:02d}' for i in range(1,33)})
     check_reports(rows,obj)
-    return len(rows)
+    with (RESULTS/(name+'-ledger.csv')).open(encoding='utf8',newline='') as fp:ledger=list(csv.DictReader(fp))
+    chosen={row['id']:row for row in rows if arm(row)==PRIMARY}
+    check(Counter(case['id'] for case in ledger)==Counter(chosen.keys()),'independent ledger denominator')
+    for item in ledger:
+        rec=chosen[item['id']]
+        for key,value in item.items():
+            expected=rec[key] if key!='error_m' or rec['answer'] else None
+            check(value==('' if expected is None else str(expected)),'independent ledger field '+key)
+    return len(rows),verify_coverage(rows,obj,read(name+'-profiles.json'))
 
 
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--require-day',action='store_true',help='Fail if either full-day scenario is absent.')
+    cli.add_argument('--show',choices=['dev','virtual','schedule','background','background-long'],
+                     help='Print the decision summary for one simulated cohort after validation.')
     args=cli.parse_args()
     facts=verify_inputs()
-    facts['constructed_variants']=verify_replay()
+    facts.update(verify_figures())
+    if args.require_day or (RESULTS/'traffic.json').exists():facts.update(verify_traffic())
+    facts['constructed_variants'],facts['matched_cells']=verify_replay()
     for name in ('background','background-long'):
         if args.require_day or (RESULTS/(name+'.json')).exists():
-            facts[name+'_variants']=verify_background(name)
+            number,matched=verify_background(name)
+            facts[name+'_variants']=number
+            facts['matched_cells']+=matched
     facts['field_trials']=0
     print(json.dumps(facts,indent=2))
     print('PASS. Verified public counts and ranked decision summaries. See the reproduction guide for raw input checks.')
+    if args.show:
+        if args.show.startswith('background'):
+            if not (RESULTS/(args.show+'.json')).is_file():cli.error('A full-day background run has not been installed.')
+            dataset=read(args.show+'.json')
+        else:dataset=read('replay.json')['cohorts'][args.show]
+        print('Virtual sessions only. Errors and coverage are conditional on acceptance.')
+        print('Rule          Answers   Empty   Median m    P90 m   Excluded    Wait min')
+        for key in POLICIES:
+            q=dataset['policy'][key]
+            print(f"{key:12s}  {q['answers']:2d}/{q['n']:<4d} {q['empty']:6d}   {str(q['median_m']):>9s} {str(q['p90_m']):>9s} {q['false_confident']:8d} {q['median_wait_min']:11.1f}")
 
 
 if __name__=='__main__':

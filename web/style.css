@@ -321,3 +321,6 @@ dialog::backdrop{background:#080b0cad}
 #open-file .icon{display:block}
 @media(max-width:740px){.mode{gap:12px}.mode #open-file{min-width:26px}.mode #archive .icon{display:none}}
 @media(max-width:370px){.mast{padding-inline:10px}.mode{gap:8px}.mode button{font-size:13px}.identity img{width:24px;margin-right:0}.identity{font-size:15px}}
+#detail .gap-control{display:block;font-size:13px;font-weight:500;color:var(--warning);padding:0 6px;margin:0 0 4px -6px;text-decoration:underline;text-underline-offset:3px}
+#detail .gap-note{color:var(--warning);font-size:12px;line-height:1.5}
+@media(max-width:740px){#detail .gap-control{min-height:44px}}

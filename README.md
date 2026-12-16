@@ -11,7 +11,7 @@
 ## Try a flight
 
 1. Open **Skyharmonic.html** in a current browser. Search for **SIM101** and choose the matching row. Select **Isolate track** and play. The time control accepts UTC. Use the bracket keys to move one minute at a time.
-2. Watch what happens at **16:17 UTC**. This example has a deliberate reporting gap. A hollow aircraft normally sits between two reports. Where the interval exceeds 45 seconds, the marker disappears. A dashed path indicates later archived history.
+2. Click **Inspect gap** to jump to the missing interval after **16:17 UTC**. Amber marks the break on the timeline. Select **Resume at next report** to return to an observed position. A hollow aircraft normally sits between two reports. Where the interval exceeds 45 seconds, the marker disappears. A dashed path indicates later archived history.
 3. Select **Live** and choose a public airport such as JFK, LHR or SIN. The local server requests a current 80-nautical-mile snapshot from adsb.lol. On GitHub Pages some responses lack cross-origin permission. Use **Open the airport feed**, save its JSON and select **Choose snapshot file**. The viewer reads the file locally and labels it **Saved**. Direct refresh is on demand and preserves the previous view on error.
 4. To explore an entire day, use the folder control to open a private indexed **.sky** file from disk. Aircraft search accepts callsign, type, registration or ICAO address. City and airport search use a local map.
 
@@ -23,9 +23,11 @@ Use Python 3.12. The explorer needs only the standard library. Keep several giga
 
 ```sh
 python3 tools/prepare.py day --date 2026-12-15
-python3 -m sky.archive .local/sources/v2026.12.15-planes-readsb-prod-0.json .local/sources/v2026.12.15-planes-readsb-prod-0.tar.* -o .local/data/2026-12-15.sqlite
+python3 -m sky.archive --resume .local/sources/v2026.12.15-planes-readsb-prod-0.json .local/sources/v2026.12.15-planes-readsb-prod-0.tar.* -o .local/data/2026-12-15.sqlite
 python3 -m sky.bundle .local/data/2026-12-15.sqlite
 ```
+
+An interrupted index build can be restarted with the same command. Each checkpoint commits 500 input files. The importer verifies the source digests before resuming and preserves existing completed files.
 
 Open `.local/data/2026-12-15.sky` with the folder button. For a multi-day library, repeat the steps for each day and run `python3 -m sky`. Visit the printed loopback address. Neither the publisher nor a map tile server receives your pan, search or playback history. [Data formats and limits](docs/data.md)
 
@@ -34,16 +36,18 @@ Open `.local/data/2026-12-15.sky` with the folder button. For a multi-day librar
 Open **Study** to toggle the Doppler overlay, compare one pass with two and inspect each virtual session. Try **V04** for an empty window or **V01** for an example of false confidence. [Manuscript source and text edition](manuscript/) · [Offline scorer](sky/study/field.py) · [How to reproduce the results](docs/reproduction.md)
 
 
-In the 40 selected [Pathak passages](https://zenodo.org/records/24075029), the released clip windows were already separated well enough for the jittered clock to distinguish all 40. When five candidates were deliberately assigned the same time, the published full-curve measurements paired correctly **75.0%** of the time versus **19.2%** with time alone. This tests signature association, not the location of an unknown recorder.
+We recovered **14,349 frequency measurements across 40 flyovers** from [Pathak’s published plots](https://zenodo.org/records/24075029). The full-curve fit distinguished 75.0% of deliberately simultaneous five-way choices. Time alone got 19.2%, close to the 20% chance level. With the original separated clip windows, timing alone picked all 40. This comparison only asks which supplied track best matches the signal.
 
-The negative control matters. Removing the correct track in a 12-curve comparison still produced **10 answers** with the first rule. The stricter exploratory rule reduced this to two, while answering only three positive cases. No field accuracy has been established.
+The harder question is when to refuse a match. In a separate 40-profile comparison over a common 24-second interval, the initial rule made **17 correct first choices** and still answered **38 times when the true track was removed**. The stricter exploratory rule kept one correct answer and one false match. This failure prevents a reliability claim.
 
-- [Fixed-reference comparisons](results/pathak.json) and [AircraftWitness rescoring](results/witness.json)
-- [Constructed, time-ordered trials](results/ledger.csv) and [matched-rate comparison](results/replay.json)
-- [Archive design](docs/archive-design.md) and [future field protocol](docs/protocol/field.md)
-- [Reproduction and validation](docs/reproduction.md) and [component credits](docs/lineage.md)
+- [40 measured curve refits](results/refit.json), [reconstructed profile controls](results/figure-tracks.json) and [figure validation](docs/figure-design.md)
+- [12 original track comparisons](results/pathak.json), [anonymous signal checks](results/anonymous.json) and [AircraftWitness rescoring](results/witness.json)
+- [Simulated session ledger](results/ledger.csv), [matched-rate comparison](results/replay.json) and [study design](docs/archive-design.md)
+- [How to score a study](docs/protocol/intake.md), [reproduction](docs/reproduction.md) and [component credits](docs/lineage.md)
 
-The 12 development and 20 check scenarios in the ledger use virtual listeners. The separate field study has **zero completed sessions**. Its future enrollment, registration, custody and blind evaluation remain open.
+The publisher’s raw ZIP was unavailable here. We checked the reconstructed curves and profiles against 12 original CSV/KML pairs. One original waveform was paired to a track. A separate set of 12 anonymous signals overlaps by one. The 12 development and 20 check scenarios use virtual listeners. The separate field study has **zero completed sessions**.
+
+Run `python3 tools/verify.py --show virtual` for an offline check of the published comparisons. [Download verification and package contents](docs/release.md)
 
 ## Privacy and rights
 

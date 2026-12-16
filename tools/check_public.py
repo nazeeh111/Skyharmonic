@@ -1,6 +1,6 @@
 """Fail closed if a private source or a live recording enters a release."""
 from pathlib import Path
-import hashlib,json,subprocess,re
+import csv,hashlib,json,subprocess,re
 ROOT=Path(__file__).resolve().parents[1]
 FORBIDDEN={'.local','.venv','private','.git','.stackplus-review','.taste-skill','node_modules','tmp','__pycache__'}
 REJECT={'.wav','.flac','.mp3','.aac','.mov','.kml','.geojson','.key','.npy','.npz','.pem','.log','.zip','.sky','.sqlite','.db','.env','.tar','.gz','.pyc','.bin'}
@@ -28,12 +28,27 @@ def verify(name,raw):
         raise ValueError("Unexpected asset: "+name)
     if any(v in raw for v in (b'/Users'+b'/',b'chatgpt.com'+b'/c/',b'/home/'+b'runner/')):
         raise ValueError('Local path or private link in '+name)
-    if p.suffix in {'.png','.pdf','.ttf'}:return
+    if p.suffix.lower() in {'.jpg','.jpeg'}:
+        if not name.startswith('docs/assets/') or not raw.startswith(b'\xff\xd8') or b'Exif\x00' in raw:
+            raise ValueError('Only metadata-free display captures are allowed')
+        return
+    if p.suffix=='.pdf':
+        if name!='output/pdf/Skyharmonic.pdf' or not raw.startswith(b'%PDF-') or b'/EmbeddedFiles' in raw:
+            raise ValueError('Unexpected PDF')
+        return
+    if p.suffix in {'.png','.ttf'}:return
     content=raw.decode('utf8')
     if re.search(r'(?i)(?:sk-[a-z0-9_-]{35,}|gh[pousr]_[A-Za-z0-9]{28,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)',content):
         raise ValueError("Potential secret")
     if name.startswith("results/") and p.suffix==".json":
         check(json.loads(content))
+    if name.startswith('results/') and p.suffix=='.csv':
+        rows=list(csv.DictReader(content.splitlines()))
+        check(rows)
+        if not rows or not all(re.fullmatch(r'[ADVGCWZ]\d{2}',r['id']) for r in rows):
+            raise ValueError('Only anonymous archive or generated codes in public CSVs')
+        if any(str(x).startswith(('=','@','+')) for r in rows for x in r.values()):
+            raise ValueError('Unexpected spreadsheet formula')
     if name=="Skyharmonic.html":
         seed=json.loads(content.split('<script>window.SKY_START=',1)[1].split('</script>',1)[0])
         if seed['data']['summary']['source']['kind']!='demo':raise ValueError("Live data in public viewer")

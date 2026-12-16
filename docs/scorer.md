@@ -1,0 +1,22 @@
+# Skyharmonic offline scorer
+
+Start in the folder containing this distribution’s `sky`, `results`, `tests` and `tools` directories. You can check the shipped, already-scored results with Python 3.12 alone.
+
+```sh
+python3 tools/verify.py --show virtual
+```
+
+This reconstructs answer counts, inspection budgets, precision, matched areas, waits and computation from the anonymous records. The error table covers simulated listeners only. [Run from original data](docs/reproduction.md) to check published numerical inputs separately.
+
+For the prospective study, install the pinned packages in a local virtual environment, disconnect, then run the synthetic rehearsal.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m unittest -v tests.test_field tests.test_figures tests.test_study
+.venv/bin/python -m sky.study.field --help
+```
+
+The workflow has three stages. Register a consented, stationary-site plan in advance. Lock every decision before releasing GPS. Score only after the custodian verifies the external commitments. See the [protocol](docs/protocol/field.md) and [custodian’s file guide](docs/protocol/intake.md). A local checksum alone cannot establish consent or prove independent custody.
+
+No eligible field recordings are included. Do not supply unknown-origin media, share the private study vault or investigate another person’s location. The study code does not need an API key. The [complete repository](https://github.com/nazeeh111/Skyharmonic) contains the explorer and manuscript.

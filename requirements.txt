@@ -2,5 +2,8 @@
 # Offline study:
 numpy==2.3.5
 scipy==1.17.1
+# Parse checksum-pinned publisher figures:
+pypdf==6.21.4
 # Manuscript generation:
 reportlab==4.4.10
+pillow==13.0.0

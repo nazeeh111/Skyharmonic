@@ -58,7 +58,7 @@ for(const script of scripts.slice(1))new vm.Script(script.textContent).runInCont
 const wait=ms=>new Promise(r=>setTimeout(r,ms))
 const input=(el,v)=>{el.value=v;el.dispatchEvent(new win.Event("input",{bubbles:true}))}
 const save=(id,suffix="")=>{
- if(!process.env.SKY_RENDER)return
+ if(!process.env.SKY_RENDER||source.data.summary.source.kind!=='demo')return
  mkdirSync(".local/verify",{recursive:true})
  writeFileSync(".local/verify/"+id+suffix+".png",canvases.get($(id)).toBuffer("image/png"))
 }
@@ -89,6 +89,17 @@ const save=(id,suffix="")=>{
   assert($("matches").hidden)
   $("jump-track").click();await wait(100);assert.equal($("support").textContent,"Observed")
   $("follow").click();assert.equal(Number($('seek').min),s.focus().t0)
+  assert.equal(s.onscreen().length,1)
+  if(source.data.summary.source.kind==='demo'){
+    assert($('gap'));$('gap').click()
+    assert.equal(s.onscreen().length,0)
+    assert($("timing").textContent.includes("110 s"))
+    assert($("count").textContent.includes("No position"))
+    $("gap").click()
+    assert.equal($("support").textContent,"Observed")
+    assert.equal(s.onscreen().length,1)
+    $("jump-track").click()
+  }
   $("follow").click()
   if(source.data.summary.source.kind==='demo'){
     const setUTC=value=>{$("time").value=value;$("time").onchange({target:$("time")})}
@@ -123,6 +134,11 @@ const save=(id,suffix="")=>{
       $("overlay").click();$("first-pass").click()
       if(source.report.sessions){
         assert($("case-result").textContent.includes("V01"))
+        assert($("match-caption").textContent.includes("12 of 20"))
+        $("match-rate").value="0";$("match-rate").onchange()
+        assert($("match-caption").textContent.includes("4 of 20"))
+        assert($("match-rows").textContent.includes("Geometry"))
+        assert($("research").textContent.includes("14,349"))
         $("case-next").click();assert($("case-result").textContent.includes("V02"))
         $("case-next").click();$("case-next").click()
         assert($("case-result").textContent.includes("no eligible pass"))
@@ -173,6 +189,33 @@ const save=(id,suffix="")=>{
       $("archive").click();await wait(100)
       assert.equal($("archive").getAttribute("aria-pressed"),"true")
     }
+  }
+  if(process.env.SKY_DISK){
+    const fs=require("node:fs")
+    const file=await fs.openAsBlob(process.env.SKY_DISK)
+    await s.addLocal(file)
+    assert($("day").value.startsWith("disk-"))
+    const selected=s.focus()
+    assert(selected&&selected.n>2&&s.onscreen().length>0)
+    const hits=await s.api("find",{q:selected.hex})
+    assert(hits.some(x=>x.id===selected.id))
+    const j=selected.points.findIndex((p,index)=>index&&map.canJoin(selected.points[index-1],p))
+    assert(j>0)
+    $("follow").click()
+    const first=selected.points[j-1],second=selected.points[j]
+    s.seek(first[0]);assert.equal($("support").textContent,"Observed")
+    s.seek((first[0]+second[0])/2);assert.equal($("support").textContent,"Interpolated")
+    const before=s.clock()
+    $("play").click();advance(1);advance(101);advance(201)
+    assert(s.clock()>before)
+    if($("play").getAttribute("aria-label")==="Pause")$("play").click()
+    const didGap=!!$("gap")
+    if(didGap){
+      s.seek(first[0]);$("gap").click()
+      assert.equal($("support").textContent,"No position")
+      $("gap").click();assert.equal($("support").textContent,"Observed")
+    }
+    console.log("Indexed local UI verified",JSON.stringify({size:file.size,visible:s.onscreen().length,points:selected.n,gap:didGap,play:true}))
   }
   assert(!errors.length)
   console.log("PASS · search, selector, UTC entry, replay, gaps, map layers, filters, study, live failure, local snapshot and recovery")

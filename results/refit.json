@@ -1,0 +1,1261 @@
+{
+  "cases": [
+    {
+      "constant_hz": 33.832891,
+      "held_points": 38,
+      "id": "Z01",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 10.456704,
+        "on_bound": false,
+        "rms_hz": 8.788525,
+        "slant_ape": 12.16239,
+        "speed_ape": 5.60349
+      },
+      "points": 184,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 10.87219,
+        "on_bound": false,
+        "rms_difference_hz": 1e-06,
+        "rms_hz": 8.69832,
+        "slant_ape": 11.61374,
+        "slant_difference_m": 0.00026,
+        "speed_ape": 4.48438,
+        "speed_difference_kmh": 2.2e-05
+      }
+    },
+    {
+      "constant_hz": 14.75957,
+      "held_points": 73,
+      "id": "Z02",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 5.88344,
+        "on_bound": false,
+        "rms_hz": 5.727269,
+        "slant_ape": 41.71487,
+        "speed_ape": 12.45133
+      },
+      "points": 358,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 6.265252,
+        "on_bound": false,
+        "rms_difference_hz": 1e-06,
+        "rms_hz": 5.784085,
+        "slant_ape": 41.16363,
+        "slant_difference_m": 0.000477,
+        "speed_ape": 12.33346,
+        "speed_difference_kmh": 5.8e-05
+      }
+    },
+    {
+      "constant_hz": 17.52267,
+      "held_points": 23,
+      "id": "Z03",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 2.703183,
+        "on_bound": false,
+        "rms_hz": 2.160435,
+        "slant_ape": 20.74731,
+        "speed_ape": 5.20681
+      },
+      "points": 107,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 2.247109,
+        "on_bound": false,
+        "rms_difference_hz": 0.0,
+        "rms_hz": 2.115126,
+        "slant_ape": 19.42694,
+        "slant_difference_m": 4.6e-05,
+        "speed_ape": 4.9192,
+        "speed_difference_kmh": 1e-06
+      }
+    },
+    {
+      "constant_hz": 18.450706,
+      "held_points": 29,
+      "id": "Z04",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 5.274885,
+        "on_bound": false,
+        "rms_hz": 3.574951,
+        "slant_ape": 52.17219,
+        "speed_ape": 27.00119
+      },
+      "points": 123,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 4.912613,
+        "on_bound": false,
+        "rms_difference_hz": 2e-06,
+        "rms_hz": 3.494756,
+        "slant_ape": 50.86223,
+        "slant_difference_m": 2.8e-05,
+        "speed_ape": 26.47325,
+        "speed_difference_kmh": 9e-06
+      }
+    },
+    {
+      "constant_hz": 38.714928,
+      "held_points": 29,
+      "id": "Z05",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 21.898542,
+        "on_bound": false,
+        "rms_hz": 10.420578,
+        "slant_ape": 5.55343,
+        "speed_ape": 5.84676
+      },
+      "points": 147,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 19.602011,
+        "on_bound": false,
+        "rms_difference_hz": 3e-06,
+        "rms_hz": 10.171762,
+        "slant_ape": 2.20646,
+        "slant_difference_m": 0.000137,
+        "speed_ape": 7.0658,
+        "speed_difference_kmh": 1e-05
+      }
+    },
+    {
+      "constant_hz": 19.87391,
+      "held_points": 23,
+      "id": "Z06",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 0.59193,
+        "on_bound": false,
+        "rms_hz": 0.913816,
+        "slant_ape": 2.82021,
+        "speed_ape": 1.0951
+      },
+      "points": 108,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 0.438227,
+        "on_bound": false,
+        "rms_difference_hz": 1e-06,
+        "rms_hz": 0.760817,
+        "slant_ape": 2.34483,
+        "slant_difference_m": 0.000168,
+        "speed_ape": 0.537,
+        "speed_difference_kmh": 6.4e-05
+      }
+    },
+    {
+      "constant_hz": 87.73914,
+      "held_points": 36,
+      "id": "Z07",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 11.179241,
+        "on_bound": false,
+        "rms_hz": 7.810051,
+        "slant_ape": 10.30113,
+        "speed_ape": 21.433
+      },
+      "points": 170,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 9.833153,
+        "on_bound": false,
+        "rms_difference_hz": 3e-06,
+        "rms_hz": 7.362316,
+        "slant_ape": 9.05242,
+        "slant_difference_m": 1.1e-05,
+        "speed_ape": 19.95666,
+        "speed_difference_kmh": 9e-06
+      }
+    },
+    {
+      "constant_hz": 15.414862,
+      "held_points": 79,
+      "id": "Z08",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 1.753881,
+        "on_bound": false,
+        "rms_hz": 1.856241,
+        "slant_ape": 36.04175,
+        "speed_ape": 14.61748
+      },
+      "points": 340,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 2.568255,
+        "on_bound": false,
+        "rms_difference_hz": 0.0,
+        "rms_hz": 1.875523,
+        "slant_ape": 31.93219,
+        "slant_difference_m": 0.000662,
+        "speed_ape": 13.66497,
+        "speed_difference_kmh": 6.9e-05
+      }
+    },
+    {
+      "constant_hz": 9.756554,
+      "held_points": 89,
+      "id": "Z09",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 5.308256,
+        "on_bound": false,
+        "rms_hz": 1.750767,
+        "slant_ape": 20.46303,
+        "speed_ape": 2.46738
+      },
+      "points": 440,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 4.761575,
+        "on_bound": false,
+        "rms_difference_hz": 0.0,
+        "rms_hz": 1.611834,
+        "slant_ape": 17.76533,
+        "slant_difference_m": 0.000195,
+        "speed_ape": 1.91142,
+        "speed_difference_kmh": 1.2e-05
+      }
+    },
+    {
+      "constant_hz": 14.616236,
+      "held_points": 82,
+      "id": "Z10",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 0.48552,
+        "on_bound": false,
+        "rms_hz": 2.712006,
+        "slant_ape": 5.03631,
+        "speed_ape": 0.30703
+      },
+      "points": 403,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 0.512531,
+        "on_bound": false,
+        "rms_difference_hz": 1e-06,
+        "rms_hz": 2.702212,
+        "slant_ape": 1.61626,
+        "slant_difference_m": 0.000292,
+        "speed_ape": 0.47163,
+        "speed_difference_kmh": 1.6e-05
+      }
+    },
+    {
+      "constant_hz": 28.844746,
+      "held_points": 51,
+      "id": "Z11",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 3.748477,
+        "on_bound": false,
+        "rms_hz": 2.227124,
+        "slant_ape": 11.30733,
+        "speed_ape": 6.42608
+      },
+      "points": 217,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 5.391596,
+        "on_bound": false,
+        "rms_difference_hz": 2e-06,
+        "rms_hz": 2.286624,
+        "slant_ape": 10.41529,
+        "slant_difference_m": 0.000288,
+        "speed_ape": 6.53129,
+        "speed_difference_kmh": 7e-06
+      }
+    },
+    {
+      "constant_hz": 20.176243,
+      "held_points": 71,
+      "id": "Z12",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 1.626339,
+        "on_bound": false,
+        "rms_hz": 2.125924,
+        "slant_ape": 56.63581,
+        "speed_ape": 2.4053
+      },
+      "points": 272,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 2.190299,
+        "on_bound": false,
+        "rms_difference_hz": 0.0,
+        "rms_hz": 2.214795,
+        "slant_ape": 55.33121,
+        "slant_difference_m": 0.000211,
+        "speed_ape": 2.03079,
+        "speed_difference_kmh": 4.4e-05
+      }
+    },
+    {
+      "constant_hz": 10.003953,
+      "held_points": 55,
+      "id": "Z13",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 4.056898,
+        "on_bound": false,
+        "rms_hz": 2.74081,
+        "slant_ape": 6.81923,
+        "speed_ape": 1.89972
+      },
+      "points": 244,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 3.911965,
+        "on_bound": false,
+        "rms_difference_hz": 0.0,
+        "rms_hz": 2.698175,
+        "slant_ape": 10.77661,
+        "slant_difference_m": 0.000468,
+        "speed_ape": 2.59274,
+        "speed_difference_kmh": 2.8e-05
+      }
+    },
+    {
+      "constant_hz": 17.700622,
+      "held_points": 69,
+      "id": "Z14",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 2.914205,
+        "on_bound": false,
+        "rms_hz": 4.16006,
+        "slant_ape": 5.34177,
+        "speed_ape": 4.67859
+      },
+      "points": 309,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 2.724989,
+        "on_bound": false,
+        "rms_difference_hz": 1e-06,
+        "rms_hz": 4.119567,
+        "slant_ape": 8.65992,
+        "slant_difference_m": 0.00046,
+        "speed_ape": 5.55847,
+        "speed_difference_kmh": 4.8e-05
+      }
+    },
+    {
+      "constant_hz": 8.425806,
+      "held_points": 106,
+      "id": "Z15",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 1.602806,
+        "on_bound": false,
+        "rms_hz": 1.998958,
+        "slant_ape": 84.04551,
+        "speed_ape": 28.60703
+      },
+      "points": 514,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 1.591121,
+        "on_bound": false,
+        "rms_difference_hz": 0.0,
+        "rms_hz": 2.009766,
+        "slant_ape": 94.36339,
+        "slant_difference_m": 0.000771,
+        "speed_ape": 29.76682,
+        "speed_difference_kmh": 1.8e-05
+      }
+    },
+    {
+      "constant_hz": 139.12083,
+      "held_points": 129,
+      "id": "Z16",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 12.726171,
+        "on_bound": false,
+        "rms_hz": 13.390004,
+        "slant_ape": 29.12238,
+        "speed_ape": 9.36248
+      },
+      "points": 642,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 25.506131,
+        "on_bound": false,
+        "rms_difference_hz": 4e-06,
+        "rms_hz": 16.546348,
+        "slant_ape": 52.18781,
+        "slant_difference_m": 0.000497,
+        "speed_ape": 10.56801,
+        "speed_difference_kmh": 1.6e-05
+      }
+    },
+    {
+      "constant_hz": 18.277235,
+      "held_points": 22,
+      "id": "Z17",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 8.377159,
+        "on_bound": false,
+        "rms_hz": 4.67662,
+        "slant_ape": 66.75,
+        "speed_ape": 27.1935
+      },
+      "points": 130,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 6.215346,
+        "on_bound": false,
+        "rms_difference_hz": 2e-06,
+        "rms_hz": 4.303216,
+        "slant_ape": 60.17388,
+        "slant_difference_m": 0.000194,
+        "speed_ape": 25.71529,
+        "speed_difference_kmh": 6.2e-05
+      }
+    },
+    {
+      "constant_hz": 13.574767,
+      "held_points": 58,
+      "id": "Z18",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 3.283178,
+        "on_bound": false,
+        "rms_hz": 2.429676,
+        "slant_ape": 20.61827,
+        "speed_ape": 12.22948
+      },
+      "points": 276,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 3.630672,
+        "on_bound": false,
+        "rms_difference_hz": 1e-06,
+        "rms_hz": 2.518859,
+        "slant_ape": 33.57313,
+        "slant_difference_m": 1e-05,
+        "speed_ape": 15.7734,
+        "speed_difference_kmh": 3e-06
+      }
+    },
+    {
+      "constant_hz": 59.663796,
+      "held_points": 55,
+      "id": "Z19",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 2.149375,
+        "on_bound": false,
+        "rms_hz": 2.488874,
+        "slant_ape": 0.20623,
+        "speed_ape": 3.71284
+      },
+      "points": 235,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 2.638357,
+        "on_bound": false,
+        "rms_difference_hz": 0.0,
+        "rms_hz": 2.569458,
+        "slant_ape": 11.05988,
+        "slant_difference_m": 0.000737,
+        "speed_ape": 3.94107,
+        "speed_difference_kmh": 0.000117
+      }
+    },
+    {
+      "constant_hz": 32.202899,
+      "held_points": 129,
+      "id": "Z20",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 0.921011,
+        "on_bound": false,
+        "rms_hz": 1.360498,
+        "slant_ape": 5.99375,
+        "speed_ape": 4.11878
+      },
+      "points": 608,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 1.308751,
+        "on_bound": false,
+        "rms_difference_hz": 0.0,
+        "rms_hz": 1.420127,
+        "slant_ape": 4.35034,
+        "slant_difference_m": 0.000171,
+        "speed_ape": 2.87282,
+        "speed_difference_kmh": 3e-06
+      }
+    },
+    {
+      "constant_hz": 8.754566,
+      "held_points": 84,
+      "id": "Z21",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 3.037649,
+        "on_bound": false,
+        "rms_hz": 2.600858,
+        "slant_ape": 31.13573,
+        "speed_ape": 7.83128
+      },
+      "points": 381,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 3.049576,
+        "on_bound": false,
+        "rms_difference_hz": 0.0,
+        "rms_hz": 2.616785,
+        "slant_ape": 26.37902,
+        "slant_difference_m": 0.00135,
+        "speed_ape": 6.29983,
+        "speed_difference_kmh": 7.2e-05
+      }
+    },
+    {
+      "constant_hz": 21.981874,
+      "held_points": 93,
+      "id": "Z22",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 1.445559,
+        "on_bound": false,
+        "rms_hz": 1.17034,
+        "slant_ape": 8.97186,
+        "speed_ape": 2.45739
+      },
+      "points": 360,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 1.723187,
+        "on_bound": false,
+        "rms_difference_hz": 1e-06,
+        "rms_hz": 1.346699,
+        "slant_ape": 7.907,
+        "slant_difference_m": 0.000349,
+        "speed_ape": 3.2272,
+        "speed_difference_kmh": 7e-06
+      }
+    },
+    {
+      "constant_hz": 16.623954,
+      "held_points": 142,
+      "id": "Z23",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 1.423419,
+        "on_bound": false,
+        "rms_hz": 1.702716,
+        "slant_ape": 1.15531,
+        "speed_ape": 0.82141
+      },
+      "points": 476,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 1.497397,
+        "on_bound": false,
+        "rms_difference_hz": 1e-06,
+        "rms_hz": 1.692361,
+        "slant_ape": 6.30855,
+        "slant_difference_m": 0.001188,
+        "speed_ape": 1.40179,
+        "speed_difference_kmh": 5e-05
+      }
+    },
+    {
+      "constant_hz": 25.050921,
+      "held_points": 125,
+      "id": "Z24",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 4.473369,
+        "on_bound": false,
+        "rms_hz": 3.252336,
+        "slant_ape": 31.51589,
+        "speed_ape": 12.7192
+      },
+      "points": 485,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 5.487943,
+        "on_bound": false,
+        "rms_difference_hz": 0.0,
+        "rms_hz": 3.159217,
+        "slant_ape": 27.83111,
+        "slant_difference_m": 0.000484,
+        "speed_ape": 12.39847,
+        "speed_difference_kmh": 1.1e-05
+      }
+    },
+    {
+      "constant_hz": 41.662824,
+      "held_points": 111,
+      "id": "Z25",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 4.460881,
+        "on_bound": false,
+        "rms_hz": 6.419248,
+        "slant_ape": 6.64409,
+        "speed_ape": 6.36217
+      },
+      "points": 553,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 4.697528,
+        "on_bound": false,
+        "rms_difference_hz": 2e-06,
+        "rms_hz": 6.546386,
+        "slant_ape": 8.14494,
+        "slant_difference_m": 0.001089,
+        "speed_ape": 4.42631,
+        "speed_difference_kmh": 2.9e-05
+      }
+    },
+    {
+      "constant_hz": 7.995151,
+      "held_points": 68,
+      "id": "Z26",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 2.971895,
+        "on_bound": false,
+        "rms_hz": 2.453335,
+        "slant_ape": 62.41923,
+        "speed_ape": 25.22704
+      },
+      "points": 322,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 2.886895,
+        "on_bound": false,
+        "rms_difference_hz": 1e-06,
+        "rms_hz": 2.438895,
+        "slant_ape": 61.70995,
+        "slant_difference_m": 0.000371,
+        "speed_ape": 24.84767,
+        "speed_difference_kmh": 1e-06
+      }
+    },
+    {
+      "constant_hz": 48.486542,
+      "held_points": 130,
+      "id": "Z27",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 11.079672,
+        "on_bound": false,
+        "rms_hz": 4.800146,
+        "slant_ape": 8.13577,
+        "speed_ape": 0.24359
+      },
+      "points": 582,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 11.909387,
+        "on_bound": false,
+        "rms_difference_hz": 2e-06,
+        "rms_hz": 4.965454,
+        "slant_ape": 3.13352,
+        "slant_difference_m": 0.000296,
+        "speed_ape": 0.83517,
+        "speed_difference_kmh": 4e-05
+      }
+    },
+    {
+      "constant_hz": 17.60641,
+      "held_points": 49,
+      "id": "Z28",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 3.569029,
+        "on_bound": false,
+        "rms_hz": 3.442583,
+        "slant_ape": 6.64989,
+        "speed_ape": 0.18074
+      },
+      "points": 322,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 3.629372,
+        "on_bound": false,
+        "rms_difference_hz": 1e-06,
+        "rms_hz": 3.668432,
+        "slant_ape": 21.71188,
+        "slant_difference_m": 0.001772,
+        "speed_ape": 3.40739,
+        "speed_difference_kmh": 7.4e-05
+      }
+    },
+    {
+      "constant_hz": 17.420151,
+      "held_points": 67,
+      "id": "Z29",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 4.150384,
+        "on_bound": false,
+        "rms_hz": 2.997598,
+        "slant_ape": 5.33607,
+        "speed_ape": 2.93456
+      },
+      "points": 341,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 3.486399,
+        "on_bound": false,
+        "rms_difference_hz": 1e-06,
+        "rms_hz": 2.86328,
+        "slant_ape": 1.85216,
+        "slant_difference_m": 0.00027,
+        "speed_ape": 1.52681,
+        "speed_difference_kmh": 2.7e-05
+      }
+    },
+    {
+      "constant_hz": 7.808849,
+      "held_points": 51,
+      "id": "Z30",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 3.064958,
+        "on_bound": false,
+        "rms_hz": 2.271546,
+        "slant_ape": 20.82655,
+        "speed_ape": 26.58234
+      },
+      "points": 295,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 3.155411,
+        "on_bound": false,
+        "rms_difference_hz": 0.0,
+        "rms_hz": 2.336293,
+        "slant_ape": 21.42784,
+        "slant_difference_m": 0.001336,
+        "speed_ape": 25.79979,
+        "speed_difference_kmh": 8.3e-05
+      }
+    },
+    {
+      "constant_hz": 13.685346,
+      "held_points": 96,
+      "id": "Z31",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 2.6754,
+        "on_bound": false,
+        "rms_hz": 3.16683,
+        "slant_ape": 0.29416,
+        "speed_ape": 1.82744
+      },
+      "points": 451,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 2.66156,
+        "on_bound": false,
+        "rms_difference_hz": 0.0,
+        "rms_hz": 3.142548,
+        "slant_ape": 3.98182,
+        "slant_difference_m": 0.000113,
+        "speed_ape": 2.13465,
+        "speed_difference_kmh": 1e-05
+      }
+    },
+    {
+      "constant_hz": 26.633735,
+      "held_points": 78,
+      "id": "Z32",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 2.221613,
+        "on_bound": false,
+        "rms_hz": 4.308511,
+        "slant_ape": 91.92394,
+        "speed_ape": 43.09161
+      },
+      "points": 365,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 2.093052,
+        "on_bound": false,
+        "rms_difference_hz": 1e-06,
+        "rms_hz": 4.261816,
+        "slant_ape": 81.58951,
+        "slant_difference_m": 0.000485,
+        "speed_ape": 34.2881,
+        "speed_difference_kmh": 4e-05
+      }
+    },
+    {
+      "constant_hz": 7.974218,
+      "held_points": 73,
+      "id": "Z33",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 1.689557,
+        "on_bound": false,
+        "rms_hz": 1.999929,
+        "slant_ape": 28.68923,
+        "speed_ape": 10.27248
+      },
+      "points": 346,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 1.621729,
+        "on_bound": false,
+        "rms_difference_hz": 0.0,
+        "rms_hz": 1.981656,
+        "slant_ape": 16.62068,
+        "slant_difference_m": 0.000311,
+        "speed_ape": 6.49396,
+        "speed_difference_kmh": 2.7e-05
+      }
+    },
+    {
+      "constant_hz": 9.792452,
+      "held_points": 77,
+      "id": "Z34",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 1.760587,
+        "on_bound": false,
+        "rms_hz": 2.00874,
+        "slant_ape": 37.76684,
+        "speed_ape": 18.51469
+      },
+      "points": 306,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 1.741793,
+        "on_bound": false,
+        "rms_difference_hz": 0.0,
+        "rms_hz": 1.99198,
+        "slant_ape": 53.64802,
+        "slant_difference_m": 0.004522,
+        "speed_ape": 19.85206,
+        "speed_difference_kmh": 0.000115
+      }
+    },
+    {
+      "constant_hz": 83.691947,
+      "held_points": 117,
+      "id": "Z35",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 28.721107,
+        "on_bound": false,
+        "rms_hz": 9.532602,
+        "slant_ape": 9.35154,
+        "speed_ape": 6.7302
+      },
+      "points": 419,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": true,
+        "holdout_fit": true,
+        "holdout_rms_hz": 26.086272,
+        "on_bound": false,
+        "rms_difference_hz": 0.0,
+        "rms_hz": 9.412274,
+        "slant_ape": 34.02402,
+        "slant_difference_m": 0.010118,
+        "speed_ape": 12.22194,
+        "speed_difference_kmh": 0.00049
+      }
+    },
+    {
+      "constant_hz": 20.269165,
+      "held_points": 121,
+      "id": "Z36",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 10.519058,
+        "on_bound": false,
+        "rms_hz": 4.325516,
+        "slant_ape": 28.8783,
+        "speed_ape": 5.9699
+      },
+      "points": 541,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 9.546816,
+        "on_bound": false,
+        "rms_difference_hz": 1e-06,
+        "rms_hz": 4.186134,
+        "slant_ape": 29.40269,
+        "slant_difference_m": 0.001186,
+        "speed_ape": 6.87261,
+        "speed_difference_kmh": 4.7e-05
+      }
+    },
+    {
+      "constant_hz": 19.767648,
+      "held_points": 150,
+      "id": "Z37",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 4.100506,
+        "on_bound": false,
+        "rms_hz": 3.646573,
+        "slant_ape": 5.18681,
+        "speed_ape": 1.47226
+      },
+      "points": 748,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 4.755433,
+        "on_bound": false,
+        "rms_difference_hz": 2e-06,
+        "rms_hz": 3.765411,
+        "slant_ape": 14.69988,
+        "slant_difference_m": 0.001232,
+        "speed_ape": 3.54149,
+        "speed_difference_kmh": 8.8e-05
+      }
+    },
+    {
+      "constant_hz": 22.490877,
+      "held_points": 116,
+      "id": "Z38",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 2.290115,
+        "on_bound": false,
+        "rms_hz": 2.148619,
+        "slant_ape": 7.79275,
+        "speed_ape": 0.12801
+      },
+      "points": 531,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 3.049126,
+        "on_bound": false,
+        "rms_difference_hz": 1e-06,
+        "rms_hz": 2.102505,
+        "slant_ape": 4.46958,
+        "slant_difference_m": 0.000123,
+        "speed_ape": 0.14893,
+        "speed_difference_kmh": 1.6e-05
+      }
+    },
+    {
+      "constant_hz": 11.311317,
+      "held_points": 63,
+      "id": "Z39",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 3.443564,
+        "on_bound": false,
+        "rms_hz": 3.229344,
+        "slant_ape": 32.62122,
+        "speed_ape": 15.11808
+      },
+      "points": 269,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 3.491883,
+        "on_bound": false,
+        "rms_difference_hz": 0.0,
+        "rms_hz": 3.251373,
+        "slant_ape": 29.48668,
+        "slant_difference_m": 0.000259,
+        "speed_ape": 14.51749,
+        "speed_difference_kmh": 7e-06
+      }
+    },
+    {
+      "constant_hz": 14.930912,
+      "held_points": 91,
+      "id": "Z40",
+      "instant": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 2.429142,
+        "on_bound": false,
+        "rms_hz": 3.250455,
+        "slant_ape": 18.70294,
+        "speed_ape": 0.14633
+      },
+      "points": 429,
+      "propagation": {
+        "fit": true,
+        "holdout_bound": false,
+        "holdout_fit": true,
+        "holdout_rms_hz": 2.406652,
+        "on_bound": false,
+        "rms_difference_hz": 0.0,
+        "rms_hz": 3.234391,
+        "slant_ape": 15.77542,
+        "slant_difference_m": 0.000162,
+        "speed_ape": 1.48962,
+        "speed_difference_kmh": 2.6e-05
+      }
+    }
+  ],
+  "constant_median_hz": 17.9889,
+  "digest": "1de906bc1cfaad36c47e16d83088f5c8",
+  "extraction": {
+    "curves": 12,
+    "max_hz": 6.6342e-05,
+    "max_s": 3.3038e-05,
+    "median_hz": 8.247e-06,
+    "median_s": 5.187e-06,
+    "points": 3763
+  },
+  "held_points": 3148,
+  "holdout": "Middle 20 percent of elapsed time in each plot, inclusive. No waveform redetection.",
+  "instant": {
+    "bounded": 0,
+    "fit": 40,
+    "holdout_bounded": 0,
+    "holdout_fit": 40,
+    "holdout_rms_hz": {
+      "maximum": 28.721107,
+      "median": 3.1741,
+      "n": 40,
+      "p90": 11.0797
+    },
+    "rms_hz": {
+      "maximum": 13.390004,
+      "median": 2.8692,
+      "n": 40,
+      "p90": 7.8101
+    },
+    "slant_ape": {
+      "maximum": 91.92394,
+      "median": 15.4327,
+      "n": 40,
+      "p90": 56.6358
+    },
+    "speed_ape": {
+      "maximum": 43.09161,
+      "median": 5.9083,
+      "n": 40,
+      "p90": 26.5823
+    }
+  },
+  "lower_rms_propagation": 19,
+  "lower_than_constant": 40,
+  "n": 40,
+  "n_paired": 40,
+  "points": 14349,
+  "propagation": {
+    "bounded": 0,
+    "fit": 40,
+    "holdout_bounded": 1,
+    "holdout_fit": 40,
+    "holdout_rms_hz": {
+      "maximum": 26.086272,
+      "median": 3.3209,
+      "n": 40,
+      "p90": 10.8722
+    },
+    "rms_difference_hz": {
+      "maximum": 4e-06,
+      "median": 0.0,
+      "n": 40,
+      "p90": 0.0
+    },
+    "rms_hz": {
+      "maximum": 16.546348,
+      "median": 2.7827,
+      "n": 40,
+      "p90": 7.3623
+    },
+    "slant_ape": {
+      "maximum": 94.36339,
+      "median": 17.193,
+      "n": 40,
+      "p90": 55.3312
+    },
+    "slant_difference_m": {
+      "maximum": 0.010118,
+      "median": 0.0003,
+      "n": 40,
+      "p90": 0.0013
+    },
+    "speed_ape": {
+      "maximum": 34.2881,
+      "median": 5.9291,
+      "n": 40,
+      "p90": 25.7153
+    },
+    "speed_difference_kmh": {
+      "maximum": 0.00049,
+      "median": 0.0,
+      "n": 40,
+      "p90": 0.0001
+    }
+  },
+  "sound_speed_m_s": 340.0,
+  "source": "Zenodo 24075029, vector plots of selected frequency points"
+}

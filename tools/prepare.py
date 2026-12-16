@@ -13,7 +13,9 @@ Z=CACHE/'zenodo'
 ZENODO={
  "README.txt":"0b770c69a67d64c59ee1c62ee30a07ba",
  "final_results_40_cases.csv":"33e249ce500f678d533150a65ec67118",
- "raw_flight_data.zip":"3f41bfd6ebaaddb86bdc50ae306c4093"
+ "raw_flight_data.zip":"3f41bfd6ebaaddb86bdc50ae306c4093",
+ "frequency_vs_time_40_cases.pdf":"1de906bc1cfaad36c47e16d83088f5c8",
+ "results_for_all40_flights.pdf":"450816d44c6019e709e2380662c1919f"
 }
 AW="9dacbaaa8363a267dd5674429410fb4904f21b1c"
 
@@ -55,8 +57,9 @@ def accept(stream,length,name):
     print("Verified",name,flush=True)
 
 
-def load_zenodo(directory,table_only=False):
+def load_zenodo(directory,table_only=False,figures=False):
     for name in ZENODO:
+        if figures!=name.endswith('.pdf'):continue
         if table_only and name.endswith(".zip"):continue
         if present(name):
             print("Already verified",name)
@@ -67,28 +70,49 @@ def load_zenodo(directory,table_only=False):
         else:
             with urlopen(Request(public_url(name),headers={"User-Agent":"Skyharmonic/1 (research)"}),timeout=180) as response:
                 with tempfile.TemporaryFile(dir=Z) as f:
-                    shutil.copyfileobj(response,f)
-                    n=f.tell()
+                    n=0
+                    while block:=response.read(1048576):
+                        n+=len(block)
+                        if n>145000000:raise ValueError("Unexpected length")
+                        f.write(block)
                     f.seek(0)
                     accept(f,n,name)
 
 
-def get_aw():
+def get_aw(directory=None):
     folder=CACHE/'aircraftwitness-main'
-    if folder.exists():
-        raise FileExistsError("Existing benchmark retained. Run the offline checks.")
-    # Select data only. The archive experiment does not execute any downloaded code.
-    with urlopen("https://codeload.github.com/nyu-kr/aircraftwitness/zip/"+AW,timeout=120) as r:
-        data=r.read(12_000_000)
-    with zipfile.ZipFile(io.BytesIO(data)) as f:
-        if f.comment!=AW.encode():
-            raise ValueError("Wrong AircraftWitness revision")
-        for name in ("results/fresh_rows.csv","results/e2e_rows.csv","results/fresh_results.json",
-                     "results/e2e_results.json","data/benchmark_answers.jsonl","data/coverage.jsonl",
-                     "data/livermore_published_passes.csv","data/results.csv","NOTICE.md","LICENSE"):
-            out=folder/name
-            out.parent.mkdir(parents=True,exist_ok=True)
-            out.write_bytes(f.read("aircraftwitness-"+AW+"/"+name))
+    pins=json.loads((BASE/'docs/aircraftwitness-sha256.json').read_bytes())
+    missing={}
+    for name,pin in pins.items():
+        path=Path(name)
+        if path.is_absolute() or '..' in path.parts or not re.fullmatch(r'[a-zA-Z0-9._/-]+',name):
+            raise ValueError("Unexpected benchmark path")
+        dest=folder/path
+        if dest.exists():
+            if hashlib.sha256(dest.read_bytes()).hexdigest()!=pin:
+                raise ValueError("Existing benchmark retained. Check its version.")
+        else:missing[name]=pin
+    payload={}
+    if missing and directory:
+        payload={name:(Path(directory)/name).read_bytes() for name in missing}
+    elif missing:
+        # Select data only. The experiment never runs code from a downloaded archive.
+        with urlopen("https://codeload.github.com/nyu-kr/aircraftwitness/zip/"+AW,timeout=120) as r:
+            data=r.read(12_000_000)
+        with zipfile.ZipFile(io.BytesIO(data)) as source:
+            if source.comment!=AW.encode():
+                raise ValueError("Wrong AircraftWitness revision")
+            roots={entry.split('/')[0] for entry in source.namelist()}
+            if len(roots)!=1:raise ValueError("Ambiguous archive root")
+            prefix=roots.pop()+'/'
+            payload={name:source.read(prefix+name) for name in missing}
+    for name,raw in payload.items():
+        if hashlib.sha256(raw).hexdigest()!=missing[name]:raise ValueError("Unexpected published file")
+    for name,raw in payload.items():
+        dest=folder/name
+        dest.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
+        with dest.open('xb') as fp:fp.write(raw)
+    print('Verified',len(pins),'pinned AircraftWitness inputs')
 
 
 def get_day(day):
@@ -115,7 +139,7 @@ def get_day(day):
             if "sha256:"+hashlib.file_digest(f,"sha256").hexdigest()!=a["digest"]:
                 raise ValueError("Archive part checksum mismatch")
         print("Verified",dest.name)
-    print(f"Index with python -m sky.archive .local/sources/{tag}.json .local/sources/{tag}.tar* -o .local/data/{day}.sqlite")
+    print(f"Index with python -m sky.archive --resume .local/sources/{tag}.json .local/sources/{tag}.tar* -o .local/data/{day}.sqlite")
 
 
 def get_subset():
@@ -158,7 +182,7 @@ if __name__=="__main__":
     os.umask(0o077)
     Z.mkdir(parents=True,exist_ok=True)
     parser=argparse.ArgumentParser()
-    parser.add_argument("source",choices=("zenodo","aircraftwitness","day","subset","anonymous"))
+    parser.add_argument("source",choices=("zenodo","figures","aircraftwitness","day","subset","anonymous"))
     parser.add_argument("--from-dir",type=Path)
     parser.add_argument("--date",default="2026-12-15")
     parser.add_argument("--table-only",action="store_true")
@@ -167,8 +191,10 @@ if __name__=="__main__":
         get_day(opt.date)
     elif opt.source=="zenodo":
         load_zenodo(opt.from_dir,opt.table_only)
+    elif opt.source=="figures":
+        load_zenodo(opt.from_dir,figures=True)
     elif opt.source=="aircraftwitness":
-        get_aw()
+        get_aw(opt.from_dir)
     elif opt.source=="subset":
         get_subset()
     else:

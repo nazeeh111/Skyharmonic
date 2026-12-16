@@ -11,7 +11,7 @@ from pathlib import Path
 from .common import *
 from .estimator import GRID,cell,region,LABELS
 from .replay import POLICIES,ARMS,DELAY,WINDOW,trial
-from .field import forecasts,project
+from .field import forecasts,project,missing_tracks
 from .pathak import read_cases
 from .score import rank_curve,metrics,compare,breakdown,sensitivity
 from ..archive import connect,summary,decode,BUCKET,continuous
@@ -134,12 +134,7 @@ def permute(spec,donor):
                 spec["obs"][i]["swap_"+key]=replace(audio,arrival=audio.arrival-f.tc+p.tc)
             else:
                 spec["obs"][i]["swap_"+key]=Reading(p.tc,100.,1500.,False)
-        # Substitute another forecast geometry while retaining the current
-        # inspection clock. With no alternative the track is simply absent.
-        if i:
-            d=spec["packets"][i-1]
-            require(d.received<=p.received,'future replacement geometry')
-            spec["distractors"].append(replace(p,ux=d.ux,uy=d.uy,b=d.b,height=d.height,speed=d.speed))
+    spec['distractors']=missing_tracks(spec['packets'])
 
 
 def scenarios(cache,receipt,lag,mode):
@@ -226,6 +221,8 @@ def run(cache,expected,dest,mode):
     out=dest if meta["pilot"] else RESULTS
     stem='background' if mode=='short' else 'background-long'
     store(out/(stem+'.json'),report)
+    from .profiles import release_profile
+    release_profile(records,curves,out/(stem+'-profiles.json'))
     safe=[{k:v for k,v in r.items() if k not in ('log','point','alternatives','clock_s','token')} for r in records]
     store(out/(stem+'-trials.json'),safe)
     fields=['id','site','day','opportunities','eligible','inspections','discards','used','answer','reason',

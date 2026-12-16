@@ -1,6 +1,6 @@
 # Reproduction
 
-The map and archive index use Python 3.12 standard library code. The numerical suite uses NumPy and SciPy. The document build uses ReportLab. The working directory for all commands is the repository root.
+The map and archive index use Python 3.12 standard library code. The numerical suite uses NumPy and SciPy. Vector reconstruction uses pypdf. The document build uses ReportLab. The working directory for all commands is the repository root.
 
 ## Offline first use
 
@@ -28,12 +28,17 @@ Run this stage before disconnecting. The [provider notes](data.md) specify licen
 ```sh
 .venv/bin/python tools/prepare.py aircraftwitness
 .venv/bin/python tools/prepare.py zenodo --table-only
+.venv/bin/python tools/prepare.py figures
 .venv/bin/python tools/prepare.py subset
 ```
 
+If a checked-out copy of the pinned AircraftWitness revision is already available, use `tools/prepare.py aircraftwitness --from-dir PATH`. The script verifies all eleven required files, including the KML digest table.
+
 For the exact fixed-reference experiment, use the credited subset, not the entire raw archive. The release includes neither input. If downloading is unavailable, place the publisher's README.txt and final_results_40_cases.csv in a local folder, then run `tools/prepare.py zenodo --table-only --from-dir PATH` with the same Python interpreter. Input digests are checked. The subset archive contributes KML and measured frequency tables, each linked to a case by the KML digest in the benchmark. The independent anonymous detector diagnostic uses the twelve original WAV examples from [Tesselate’s Doppler Lab](https://tesselate.ca/doppler/), loaded one at a time. Save as Sample-01.wav through Sample-12.wav in a private directory and run `tools/prepare.py anonymous --from-dir PATH`. The helper checks a collection digest before copying anything. No sample-to-flight join is performed.
 
-If the version 2 raw archive is available, `tools/prepare.py zenodo` also retrieves the complete ZIP. Running the forward experiment with that ZIP present requests a distinct 40-waveform extension. Do not pool that extension with the 12-curve run. The results shipped here use the 40-row table, 12 measured curves, one paired WAV and a 12-clip anonymous signal test. These denominators overlap.
+If the version 2 raw archive is available, `tools/prepare.py zenodo` also retrieves the complete ZIP. Running the forward experiment with that ZIP present requests a distinct 40-waveform extension. Do not pool that extension with the 12-curve run. The original-file results use the 40-row table, 12 frequency CSVs, one paired WAV and a 12-clip anonymous signal test. These denominators overlap.
+
+The separate [figure comparison](figure-design.md) uses the publisher’s two vector documents, `frequency_vs_time_40_cases.pdf` and `results_for_all40_flights.pdf`. The Zenodo record has a Preview and Download option for each. For an existing local copy use `python3 tools/prepare.py figures --from-dir PATH`. Both MD5 checks must pass. Local geometric paths and numerical series are processed in memory. The output retains comparison statistics. The 40 plotted curves include the 12 cases with original files.
 
 ## Compute offline
 
@@ -42,13 +47,17 @@ Disconnect before processing. The modules block Python socket creation and name 
 ```sh
 .venv/bin/python -m sky.study.witness
 .venv/bin/python -m sky.study.pathak
+.venv/bin/python -m sky.study.figure_tracks
 .venv/bin/python -m sky.study.anonymous
 .venv/bin/python -m sky.study.simulate reproduction-1
+.venv/bin/python -m sky.study.profiles reproduction-1 --pin DIGEST
 .venv/bin/python -m sky.study.report
 .venv/bin/python -m sky.portable
 ```
 
-The simulation seals its plan, predictions and surfaces before evaluating. The run name must be unused. Keep the final digest outside the results directory. Rerun scoring with `python -m sky.study.simulate reproduction-1 --verify DIGEST`. Execution times depend on machine load. The 12 development and 20 check simulations exercise workload and budget accounting. Anyone with the seed can recreate the virtual sites, so these are not blinded field data.
+The simulation seals its plan, predictions and surfaces before evaluating. The run name must be unused. Substitute the exact 64-character value printed by the previous command for `DIGEST` and keep it outside the results directory. Rerun scoring with `python -m sky.study.simulate reproduction-1 --verify DIGEST`. Execution times depend on machine load. The 12 development and 20 check simulations exercise workload and budget accounting. Anyone with the seed can recreate the virtual sites, so these are not blinded field data.
+
+The profiles command discards all spatial information. For each synthetic probability surface it keeps the rank of the truth cell and counts of grid cells included just below and above each candidate boundary. This allows `tools/verify.py` to recalculate every empirical matched-coverage area, forced abstention count, wait and median CPU value directly from the distributed files.
 
 Compare [the ledger](../results/ledger.csv) against [all 1,083 policy and control outcomes](../results/trials.json). The 25 occupied UTC windows, 12 virtual development sessions and 20 virtual checks each have 19 variants. The other 263 bins of the nine-day reference interval have no archived clip. An empty bin is not a quiet recording. If processing the background stream, prepare the full index from [the main instructions](../README.md), then run `python -m sky.study.background day-1 --index .local/data/2026-12-15.sqlite`. That control uses measured traffic and simulated sound.
 

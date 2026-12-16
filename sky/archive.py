@@ -92,6 +92,18 @@ class Parts(io.RawIOBase):
         super().close()
 
 
+def trace_member(archive,member):
+    if member.size > 16*1024*1024:
+        raise ValueError("Unexpectedly large trace member")
+    buf = archive.extractfile(member).read()
+    if buf[:2] == b"\x1f\x8b":
+        with gzip.GzipFile(fileobj=io.BytesIO(buf)) as gz:
+            buf = gz.read(64*1024*1024+1)
+            if len(buf) > 64*1024*1024:
+                raise ValueError("Oversized expanded trace")
+    return json.loads(buf)
+
+
 def read_bulk(paths, audit, limit=None):
     with io.BufferedReader(Parts(paths), 2**20) as fh, tarfile.open(fileobj=fh,mode="r|*",bufsize=2**20) as archive:
         for member in archive:
@@ -100,15 +112,7 @@ def read_bulk(paths, audit, limit=None):
             if limit and audit["members"] >= limit:
                 break
             audit["members"] += 1
-            if member.size > 16*1024*1024:
-                raise ValueError("Unexpectedly large trace member")
-            buf = archive.extractfile(member).read()
-            if buf[:2] == b"\x1f\x8b":
-                with gzip.GzipFile(fileobj=io.BytesIO(buf)) as gz:
-                    buf = gz.read(64*1024*1024+1)
-                    if len(buf) > 64*1024*1024:
-                        raise ValueError("Oversized expanded trace")
-            raw = json.loads(buf)
+            raw=trace_member(archive,member)
             audit["positions_in"] += len(raw["trace"])
             kept = False
             for triple in traces(raw):
@@ -131,6 +135,25 @@ def gaps(points):
     return round(coverage,3), missing, round(longest,3)
 
 
+def insert_segment(con,air,call,pts,modes,total):
+    """Shared packed representation for single-run and checkpointed imports."""
+    ok,ng,lg = gaps(pts)
+    rec = (air.hex,air.reg,air.model,air.name,call,pts[0].t,pts[-1].t,len(pts),ok,ng,lg)
+    key = con.execute("INSERT INTO flights VALUES(NULL,?,?,?,?,?,?,?,?,?,?,?)",rec).lastrowid
+    modes.update(p.mode for p in pts)
+    total.update(flights=1,positions=len(pts),breaks=ng)
+    for slot, group in itertools.groupby(pts,lambda p:int(p.t//BUCKET)):
+        rows = list(group)
+        west,south,east,north = (min(p.lon for p in rows),min(p.lat for p in rows),
+                                 max(p.lon for p in rows),max(p.lat for p in rows))
+        if east-west>180:
+            west,east = -180,180
+        con.execute("INSERT INTO slices VALUES(NULL,?,?,?,?,?,?,?,?,?,?)",
+                    (key,slot,len(rows),rows[0].t,rows[-1].t,west,south,east,north,encode(rows)))
+        total["slices"]+=1
+    return key
+
+
 def write_index(path, records, metadata, audit=None):
     """Construct beside the destination and commit only after validation."""
     path = Path(path)
@@ -141,34 +164,18 @@ def write_index(path, records, metadata, audit=None):
     start = time.monotonic()
     total = Counter()
     modes = Counter()
-    per_slot = defaultdict(lambda:[0,0])
     con = sqlite3.connect(tmp)
     try:
         con.executescript(SCHEMA)
         for air,call,pts in records:
             if not pts:
                 continue
-            ok,ng,lg = gaps(pts)
-            rec = (air.hex,air.reg,air.model,air.name,call,pts[0].t,pts[-1].t,len(pts),ok,ng,lg)
-            key = con.execute("INSERT INTO flights VALUES(NULL,?,?,?,?,?,?,?,?,?,?,?)",rec).lastrowid
-            modes.update(p.mode for p in pts)
-            total.update(flights=1,positions=len(pts),breaks=ng)
-            for slot, group in itertools.groupby(pts,lambda p:int(p.t//BUCKET)):
-                rows = list(group)
-                west,south,east,north = (min(p.lon for p in rows),min(p.lat for p in rows),
-                                         max(p.lon for p in rows),max(p.lat for p in rows))
-                if east-west>180:
-                    west,east = -180,180
-                con.execute("INSERT INTO slices VALUES(NULL,?,?,?,?,?,?,?,?,?,?)",
-                            (key,slot,len(rows),rows[0].t,rows[-1].t,west,south,east,north,encode(rows)))
-                total["slices"]+=1
-                per_slot[slot][0] += len(rows)
-                per_slot[slot][1] += 1
+            key=insert_segment(con,air,call,pts,modes,total)
             if key%5000==0:
                 con.commit()
         if not total["positions"]:
             raise ValueError("No eligible civil positions found.")
-        con.executemany("INSERT INTO counts VALUES(?,?,?)",((k,*v) for k,v in per_slot.items()))
+        con.execute("INSERT INTO counts SELECT slot,sum(n),count(*) FROM slices GROUP BY slot")
         con.executescript(INDICES)
         stats = dict(total)
         stats.update(audit or {})
@@ -189,7 +196,7 @@ def write_index(path, records, metadata, audit=None):
         tmp.unlink(missing_ok=True)
 
 
-def bulk(paths, manifest, path, limit=None):
+def verified_inputs(paths, manifest, limit=None):
     listing=json.loads(Path(manifest).read_text())
     paths=[Path(p) for p in paths]
     wanted={a["name"]:a for a in listing["assets"] if ".tar." in a["name"] or a["name"].endswith(".tar")}
@@ -205,9 +212,19 @@ def bulk(paths, manifest, path, limit=None):
         if info["digest"]!="sha256:"+h:
             raise ValueError("Release SHA-256 mismatch")
         checksums.append(h)
-    audit=Counter()
     metadata={"provider":"adsb.lol","release":listing["tag_name"],"sha256":checksums,
               "license":"ODbL 1.0","member_limit":limit,"kind":"archive"}
+    if limit is not None and limit<1:
+        raise ValueError("The member limit must be positive.")
+    return paths,metadata
+
+
+def bulk(paths,manifest,path,limit=None,*,resume=False):
+    paths,metadata=verified_inputs(paths,manifest,limit)
+    if resume:
+        from .checkpoint import import_day
+        return import_day(paths,metadata,path)
+    audit=Counter()
     return write_index(path,read_bulk(paths,audit,limit),metadata,audit)
 
 
@@ -286,5 +303,7 @@ if __name__=="__main__":
     p.add_argument("parts",nargs="+",type=Path)
     p.add_argument("-o","--output",type=Path,required=True)
     p.add_argument("--limit",type=int,help="Smoke test only. Retain this many source airframe files.")
+    p.add_argument("--resume",action="store_true",help="Save and resume checkpoints for a split, uncompressed tar of compressed traces.")
     args=p.parse_args()
-    print(json.dumps(bulk(args.parts,args.manifest,args.output,args.limit),indent=2))
+    os.umask(0o077)
+    print(json.dumps(bulk(args.parts,args.manifest,args.output,args.limit,resume=args.resume),indent=2))

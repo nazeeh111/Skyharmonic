@@ -10,7 +10,7 @@ Time distinguished all 40 selected Pathak passages under ±30 s jitter. When fiv
 
 > **The missing-track test changes the interpretation**
 >
-> Of 12 measured frequency curves, 8 ranked the true track first and passed the initial rule. With the true track removed, the rule still returned 10 answers. A close frequency fit can support an incorrect association.
+> We recovered 14,349 plotted measurements and 40 published flight profiles. Under a common 24-second comparison, 17 of 40 first choices were correct. Removing the true candidate still yielded 38 answers. A low residual can accompany an incorrect association.
 
 ### Three distinct questions
 
@@ -30,7 +30,7 @@ Field status · Zero enrolled development sessions and zero blind field trials h
 
 ## What each archive contributes
 
-The analysis keeps recordings, extracted curves, published outcomes and generated observations in separate denominators.
+We report each collection separately. Several denominators overlap.
 
 ### Two study designs
 
@@ -42,6 +42,7 @@ Pathak [3, 4] supplies measurements for 40 selected flyovers in the Livermore re
 | --- | --- | --- | --- |
 | Release score rows | 15,276 | Independent recount | No media processing |
 | Pathak table | 40 | Paired error, signature tests | Reported estimates |
+| Published vector panels | 40 | Refit and 40-way test | Reconstructed profiles |
 | Frequency plus KML | 12 | Clock and propagation fit | Given references |
 | Paired waveform | 1 | Spectrogram alignment | No unknown site |
 | Anonymous waveforms | 12 | Tone detection, null tests | No joining to tracks |
@@ -52,7 +53,7 @@ Pathak [3, 4] supplies measurements for 40 selected flyovers in the Livermore re
 
 ### Acquisition and scope
 
-We verified the version 2 measurement table by digest and checked its 40 slant distances against the benchmark. A credited version 1 subset [5] supplied the measured curves and one original waveform. All 12 track digests match AircraftWitness records. The separate demonstration set [6] includes the same waveform once. The two audio counts overlap.
+We verified the version 2 measurement table by digest and checked its 40 slant distances against the benchmark. A credited version 1 subset [5] supplied the measured curves and one original waveform. All 12 track digests match AircraftWitness records. The separate signal set [6] contains that same waveform.
 
 > **One comparison remains open**
 >
@@ -158,6 +159,38 @@ A 4,096 Hz mono signal gives a 0.75 s Hann window, a 0.25 s hop and 1 Hz FFT spa
 
 The ridge detector traces a path through 55–950 Hz and fits a constant-speed curve with robust loss. It produced candidates on seven of twelve anonymous originals and on zero reversed or phase-randomized versions. These transformations test detector behavior on selected material. They cannot estimate false alarms in ambient field audio.
 
+## Recovering all 40 measured curves
+
+The publisher released plots as vector graphics. Their drawn markers supply a way to check the reported fits without a second round of frequency selection.
+
+Both version 2 PDFs matched the checksums on Zenodo [4]. We calibrated the grid lines against numeric tick labels and read the center of each circular marker. The 14,349 points in 40 panels matched all published case counts. The second PDF reproduces the same points with a different time origin. Maximum cross-document discrepancy was 0.000229 Hz.
+
+| Independent comparison | Support | Largest absolute discrepancy |
+| --- | --- | --- |
+| CSV versus marker times | 3,763 points | 0.0330 ms |
+| CSV versus marker frequency | 3,763 points | 0.0000663 Hz |
+| KML versus emission time | 105 knots | 0.01693 s |
+| KML versus horizontal range | 105 knots | 6.052 m |
+| KML versus height | 105 knots | 0.0446 m |
+
+The comparison uses 12 checksum-paired cases. Conversion choices were informed by this overlap. The remaining plots lack a direct original-file check. Error against the original KML concerns range from the supplied reference, never an estimate of the recorder location.
+
+### Refit and prediction through a missing middle
+
+We fit four free parameters by unweighted least squares on frequency in hertz. These were source tone, speed, closest slant distance and reception time at closest emission. We used two initial distances, selecting the converged solution with lower residual. Neither starting values nor bounds use a reference track or published fit.
+
+| Model | Fits | Speed, % | Slant, % | Fit RMS, Hz | Omitted RMS, Hz |
+| --- | --- | --- | --- | --- | --- |
+| Travel time | 40 | 5.93 | 17.19 | 2.78 | 3.32 |
+| Instantaneous | 40 | 5.91 | 15.43 | 2.87 | 3.17 |
+| Constant tone | 40 | — | — | — | 17.99 |
+
+Each entry is a median over cases. Speed and slant use absolute percentage error against the published aircraft measurements. The instantaneous fit sets arrival and emission times equal. The constant baseline is the mean training frequency.
+
+Maximum differences from Method II were approximately 0.00049 km/h and 0.0101 m. Withholding the middle fifth of each duration removed 3,148 markers. Travel time beat a constant prediction on 40 curves and the instantaneous fit on 19 of 40. One propagation fit reached a bound in this interpolation test and was retained.
+
+Agreement verifies a numerical reproduction on the same upstream selections. It cannot validate the underlying choice of harmonic, the raw audio detector or the physical accuracy of the idealized flight model.
+
 ## A match needs a plausible alternative
 
 To remove absolute time as a clue, we compared every measured curve to every candidate trajectory using elapsed time from each clip start.
@@ -191,6 +224,33 @@ With a uniformly permuted true column, the expected number of top choices was 1.
 >
 > Leave one of 5 dates out. Require a loss smaller than every supported mismatched pair from the other dates and a runner-up loss above 1.5 times the best. The rule retained 3 correct answers in 3 positive calls. It still made 2 false calls when the true track was absent. This revision requires independent evaluation.
 
+## Forty candidates under a shared clock
+
+The second Zenodo document gives ground paths and profiles of height and speed in a local frame. Each panel uses its own fixed, published reference.
+
+We reconstructed 565 vertices on 40 paths, including clipped endpoints. The speed and height panels are drawn in arrival time. We subtract slant distance divided by 340 m/s, then choose the alternating sequence of vertices that agrees best with interior chord speeds and midpoint times. This choice uses the plotted geometry. No frequency fit selects the vertices.
+
+The largest median absolute log speed residual was 0.0022 and the largest median time discrepancy at midpoints was 0.0011 s. We required these errors to be below 0.03 and 0.20 s respectively. The published profiles lack the original out-of-window track. Their errors and coverage differ from those of full KML files.
+
+### Central 24 s, all candidates aligned by clip midpoint
+
+| Condition | Rate |
+| --- | --- |
+| Correct first choice | 42.5% |
+| Correct track absent | 95.0% |
+| Swapped curve | 80.0% |
+| Two-hour shift | 0.0% |
+
+Figure 3. Each row uses 40 comparisons. The first bar counts correct accepted choices. The next three count false acceptances. The dashed line is one hit in 40 under a uniform choice. The swap checks a particular wrong pairing, while the omission test searches the 39 remaining profiles.
+
+The original gate accepted 39 of the 40 labeled pairs when tested alone. Searching all candidates yielded 40 answers and 17 correct choices, versus 1 expected by chance. The median number of other passing profiles was 36. The 9,999-permutation diagnostic gave p = 0.0001.
+
+A two-hour shift left no temporal support. In a separate check on the known pair we injected one integer offset per curve, uniformly between –30 and +30 seconds. The recovered shift was within 2 s in 29 of 40, with median absolute residual 1 s. This tests internal timing recovery on plots already aligned by the publisher.
+
+> **The low-error rule rarely identifies absence**
+>
+> With the correct track removed, 38 of 40 searches still returned a match. The held-day rule retained 1 correct answer in 1 positive call, with 1 answer on missing-profile trials. A single retained success cannot establish reliability.
+
 ## Why a single pass can leave two regions
 
 A scalar closest distance does not give a side of the flight path. A clock offset can also trade against displacement along the path.
@@ -206,7 +266,7 @@ Use a uniform prior over cells. Within a session, integrate one shared clock del
 
 Illustrated 90% regions in a synthetic 20 km square. One pass gives 30.8 km². Two passes give 2.06 km².
 
-Figure 3. Synthetic 90% regions after one and two nonparallel passes. Each square spans 20 km in both directions. The cross is the virtual listener, visible here for explanation only. The mass threshold retains ties and all connected components.
+Figure 4. Synthetic 90% regions after one and two nonparallel passes. Each square spans 20 km in both directions. The cross is the virtual listener, visible here for explanation only. The mass threshold retains ties and all connected components.
 
 For slant, use Gaussian width sqrt(160² + (kR)²) m, with k = 0.34 for endpoint and 0.195 for full curve. Reject an absolute log speed error above max(0.45, 2.1k). The time-only comparator receives the event timestamp and quality but no range or speed penalty. A separate traffic rule weights expected proximity with a 3.5 km Gaussian width. The uniform null uses independent digests for point and ordering.
 
@@ -364,7 +424,7 @@ Overall, 14 of 20 sessions returned a position (descriptive 95% interval 48%–8
 
 > **Small clusters limit generalization**
 >
-> Repeated observations at four virtual sites over five blocks do not support an independent-session interpretation. Leave-one-out extremes show sensitivity to a single group. They are not confidence bounds. The P90 is the empirical nearest-rank quantile and is especially unstable here.
+> Four virtual sites over five blocks provide few independent units. Leave-one-out extremes show sensitivity to a single group. They are not confidence bounds. The P90 is the empirical nearest-rank quantile and is especially unstable here.
 
 ## Do the choices survive continuous traffic?
 
@@ -468,9 +528,11 @@ DOI 10.5281/zenodo.24075029. CC BY 4.0. Transformed measurement comparisons, no 
 
 ### Reproduction paths
 
-The source package contains the estimator, numerical simulations, score tables, ledgers and this typesetting program. Run the dependency-free aggregate checks before obtaining any licensed inputs. The numerical path uses Python 3.12, NumPy 2.3.5 and SciPy 1.17.1. Timing varies by machine. The CLI blocks Python sockets during offline computations.
+The source package contains the estimator, numerical simulations, score tables, ledgers and this typesetting program. Run the dependency-free aggregate checks before obtaining any licensed inputs. The numerical path uses Python 3.12, NumPy 2.3.5, SciPy 1.17.1 and pypdf 6.21.4. Timing varies by machine. The CLI blocks Python sockets during offline computations.
 
 [Reproduction instructions and input digests](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/reproduction.md)
+
+[Published-figure extraction, validation and assumptions](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/figure-design.md)
 
 [Rights, costs, provider documentation and attribution](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/data.md)
 
@@ -590,3 +652,78 @@ One virtual replay for each of 25 UTC bins with a released passage. The other 26
 Six-second delay, uncertainty rule and full curve. Error in metres is shown only for an accepted answer. Area is the nominal 90% region in km², including proposals withheld as ambiguous. Sets counts connected regions. Wait is in minutes and CPU in milliseconds. Outside denotes an accepted answer whose region excluded truth.
 
 An attempt consumes one slot even if discarded. No pass means no eligible opportunity. No signal means no usable measurement. Trial codes refer only to simulated sessions. All policies, delays and corrupted variants are retained in the accompanying machine-readable ledgers.
+
+## Published-curve checks  01–20
+
+Z codes identify the same plots in both documents. All curve and flight-profile calculations use the supplied references.
+
+| Code | Pts | V, % | R, % | Fit | Gap | Rank | Rivals | Hit | Swap | Omit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Z01 | 184 | 4.5 | 11.6 | 8.70 | 10.87 | 2 | 11 | — | — | yes |
+| Z02 | 358 | 12.3 | 41.2 | 5.78 | 6.27 | 8 | 35 | — | — | yes |
+| Z03 | 107 | 4.9 | 19.4 | 2.12 | 2.25 | 1 | 28 | yes | yes | yes |
+| Z04 | 123 | 26.5 | 50.9 | 3.49 | 4.91 | 9 | 35 | — | yes | yes |
+| Z05 | 147 | 7.1 | 2.2 | 10.17 | 19.60 | 1 | 0 | yes | yes | — |
+| Z06 | 108 | 0.5 | 2.3 | 0.76 | 0.44 | 1 | 7 | yes | — | yes |
+| Z07 | 170 | 20.0 | 9.1 | 7.36 | 9.83 | 5 | 2 | — | yes | yes |
+| Z08 | 340 | 13.7 | 31.9 | 1.88 | 2.57 | 4 | 33 | — | — | yes |
+| Z09 | 440 | 1.9 | 17.8 | 1.61 | 4.76 | 4 | 37 | — | yes | yes |
+| Z10 | 403 | 0.5 | 1.6 | 2.70 | 0.51 | 1 | 32 | yes | yes | yes |
+| Z11 | 217 | 6.5 | 10.4 | 2.29 | 5.39 | 10 | 36 | — | yes | yes |
+| Z12 | 272 | 2.0 | 55.3 | 2.21 | 2.19 | 2 | 37 | — | yes | yes |
+| Z13 | 244 | 2.6 | 10.8 | 2.70 | 3.91 | 1 | 37 | yes | yes | yes |
+| Z14 | 309 | 5.6 | 8.7 | 4.12 | 2.72 | 2 | 37 | — | yes | yes |
+| Z15 | 514 | 29.8 | 94.4 | 2.01 | 1.59 | 1 | 35 | yes | yes | yes |
+| Z16 | 642 | 10.6 | 52.2 | 16.55 | 25.51 | 1 | 3 | yes | yes | yes |
+| Z17 | 130 | 25.7 | 60.2 | 4.30 | 6.22 | 1 | 0 | yes | — | — |
+| Z18 | 276 | 15.8 | 33.6 | 2.52 | 3.63 | 1 | 36 | yes | — | yes |
+| Z19 | 235 | 3.9 | 11.1 | 2.57 | 2.64 | 2 | 29 | — | yes | yes |
+| Z20 | 608 | 2.9 | 4.4 | 1.42 | 1.31 | 1 | 36 | yes | yes | yes |
+
+Pts is the number of recovered frequency samples. V and R are absolute percentage errors against flight measurements. Fit and Gap give RMS in hertz for the propagation-aware model on all points and on the withheld middle fifth, respectively.
+
+Rank and Rivals refer to the central 24-second comparison. Rivals counts additional candidates passing the rule. Hit requires the correct candidate to rank first and pass. Swap and Omit are false acceptances. A dash in a flag column means no.
+
+> **All exclusions remain visible**
+>
+> Neither the complete fit nor the internal interpolation exercise lost a case. The time-shift control had no supported profiles, so its zero false answers carry little weight. Per-case losses, support, offsets and strict decisions are available in the public result tables.
+
+## Published-curve checks  21–40
+
+Z codes identify the same plots in both documents. All curve and flight-profile calculations use the supplied references.
+
+| Code | Pts | V, % | R, % | Fit | Gap | Rank | Rivals | Hit | Swap | Omit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Z21 | 381 | 6.3 | 26.4 | 2.62 | 3.05 | 5 | 36 | — | yes | yes |
+| Z22 | 360 | 3.2 | 7.9 | 1.35 | 1.72 | 1 | 30 | yes | yes | yes |
+| Z23 | 476 | 1.4 | 6.3 | 1.69 | 1.50 | 1 | 37 | yes | — | yes |
+| Z24 | 485 | 12.4 | 27.8 | 3.16 | 5.49 | 1 | 37 | yes | yes | yes |
+| Z25 | 553 | 4.4 | 8.1 | 6.55 | 4.70 | 1 | 37 | yes | yes | yes |
+| Z26 | 322 | 24.8 | 61.7 | 2.44 | 2.89 | 9 | 36 | — | yes | yes |
+| Z27 | 582 | 0.8 | 3.1 | 4.97 | 11.91 | 13 | 35 | — | yes | yes |
+| Z28 | 322 | 3.4 | 21.7 | 3.67 | 3.63 | 9 | 36 | — | yes | yes |
+| Z29 | 341 | 1.5 | 1.9 | 2.86 | 3.49 | 3 | 11 | — | yes | yes |
+| Z30 | 295 | 25.8 | 21.4 | 2.34 | 3.16 | 30 | 37 | — | — | yes |
+| Z31 | 451 | 2.1 | 4.0 | 3.14 | 2.66 | 2 | 37 | — | yes | yes |
+| Z32 | 365 | 34.3 | 81.6 | 4.26 | 2.09 | 4 | 33 | — | yes | yes |
+| Z33 | 346 | 6.5 | 16.6 | 1.98 | 1.62 | 1 | 37 | yes | yes | yes |
+| Z34 | 306 | 19.9 | 53.6 | 1.99 | 1.74 | 1 | 37 | yes | yes | yes |
+| Z35 | 419 | 12.2 | 34.0 | 9.41 | 26.09 | 14 | 37 | — | yes | yes |
+| Z36 | 541 | 6.9 | 29.4 | 4.19 | 9.55 | 9 | 37 | — | yes | yes |
+| Z37 | 748 | 3.5 | 14.7 | 3.77 | 4.76 | 8 | 36 | — | yes | yes |
+| Z38 | 531 | 0.1 | 4.5 | 2.10 | 3.05 | 1 | 27 | yes | yes | yes |
+| Z39 | 269 | 14.5 | 29.5 | 3.25 | 3.49 | 3 | 36 | — | yes | yes |
+| Z40 | 429 | 1.5 | 15.8 | 3.23 | 2.41 | 6 | 36 | — | yes | yes |
+
+Pts is the number of recovered frequency samples. V and R are absolute percentage errors against flight measurements. Fit and Gap give RMS in hertz for the propagation-aware model on all points and on the withheld middle fifth, respectively.
+
+Rank and Rivals refer to the central 24-second comparison. Rivals counts additional candidates passing the rule. Hit requires the correct candidate to rank first and pass. Swap and Omit are false acceptances. A dash in a flag column means no.
+
+| Day group | Curves | Hits | Swap calls | Omit calls | Strict hits | Strict omit |
+| --- | --- | --- | --- | --- | --- | --- |
+| B1 | 3 | 1 | 1 | 3 | 0 | 0 |
+| B2 | 2 | 1 | 2 | 1 | 0 | 0 |
+| B3 | 3 | 1 | 1 | 3 | 0 | 0 |
+| B4 | 3 | 1 | 3 | 3 | 1 | 1 |
+| B5 | 11 | 7 | 9 | 10 | 0 | 0 |
+| B6 | 18 | 6 | 16 | 18 | 0 | 0 |

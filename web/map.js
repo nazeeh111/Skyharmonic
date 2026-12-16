@@ -15,6 +15,23 @@ const SkyMap = (() => {
     while(l<r){const i=(l+r)>>1;if(points[i][0]<t)l=i+1;else r=i}
     return l
   }
+  function breakAt(points,t){
+    const i=lower(points,t),a=points[i-1],b=points[i]
+    if(!a||!b||b[0]===t||canJoin(a,b))return null
+    const reason=b[0]-a[0]>45?"More than 45 seconds apart":a[8]!==b[8]?"Ground status changed":"Position jump"
+    return {a,b,reason}
+  }
+  function nextBreak(points,t){
+    if(!points?.length)return null
+    let first=null
+    for(let i=1;i<points.length;i++){
+      const a=points[i-1],b=points[i]
+      if(canJoin(a,b))continue
+      if(a[0]>=t)return [a,b]
+      if(!first)first=[a,b]
+    }
+    return first
+  }
   function position(points,t){
     if(!points?.length)return null
     const i=lower(points,t),b=points[i],a=points[i-1]
@@ -312,12 +329,31 @@ const SkyMap = (() => {
     const needle=(t-start)/duration*w
     stroke(c,[[needle,0],[needle,h]],accent,1.5)
   }
+  function trackIntervals(el,track,t){
+    const cf=fit(el);if(!cf)return
+    const [c,w,h]=cf,p=track.points
+    const at=x=>w*(x-track.t0)/Math.max(.001,track.t1-track.t0)
+    const split=at(t)
+    c.fillStyle="#3e4851";c.fillRect(0,5,w,h-5)
+    c.fillStyle="#558b86";c.fillRect(0,5,split,h-5)
+    for(let i=1;i<p.length;i++){
+      const a=p[i-1],b=p[i]
+      const x=at(a[0]),dx=Math.max(1,at(b[0])-x)
+      if(canJoin(a,b)){
+        if(dx>=5){c.fillStyle="#12141788";c.fillRect(x,5,1,h-5)}
+        continue
+      }
+      c.fillStyle=surface;c.fillRect(x,5,dx,h-5)
+      c.fillStyle="#ebbe69";c.fillRect(x,h-4,dx,4)
+    }
+    stroke(c,[[split,0],[split,h]],accent,1.5)
+  }
   function profile(el,track,t){
     const cf=fit(el);if(!cf)return
     const [c,w,h]=cf
     const points=track.points
     const height=p=>p[8]?0:p[3]
-    const max=Math.max(5000,Math.ceil(Math.max(...points.map(p=>height(p)||0))/5000)*5000)
+    const max=Math.max(5000,Math.ceil(points.reduce((m,p)=>Math.max(m,height(p)||0),0)/5000)*5000)
     const x=ts=>31+(w-35)*(ts-track.t0)/Math.max(1,track.t1-track.t0)
     const y=v=>10+(h-34)*(1-v/max)
     for(let i=0;i<3;i++){
@@ -332,7 +368,14 @@ const SkyMap = (() => {
     c.beginPath()
     for(let i=1;i<points.length;i++){
       const a=points[i-1],b=points[i]
-      if(height(a)==null||height(b)==null||!canJoin(a,b))continue
+      if(!canJoin(a,b)){
+        c.fillStyle="#ebbe6918"
+        c.fillRect(x(a[0]),7,Math.max(1,x(b[0])-x(a[0])),h-30)
+        c.fillStyle="#ebbe69"
+        c.fillRect(x(a[0]),h-25,Math.max(1,x(b[0])-x(a[0])),2)
+        continue
+      }
+      if(height(a)==null||height(b)==null)continue
       c.moveTo(x(a[0]),y(height(a)));c.lineTo(x(b[0]),y(height(b)))
     }
     c.strokeStyle=accent;c.lineWidth=1.5;c.stroke()
@@ -344,5 +387,5 @@ const SkyMap = (() => {
       }
     }
   }
-  return {MapView,wrap,clamp,position,canJoin,fit,profile,density,minute,label,stroke}
+  return {MapView,wrap,clamp,position,canJoin,breakAt,nextBreak,fit,profile,density,trackIntervals,minute,label,stroke}
 })()
