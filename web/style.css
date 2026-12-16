@@ -8,7 +8,7 @@
 }
 *{box-sizing:border-box}
 body,h1,h2,h3,p,dl,dd{margin:0}
-body{height:100vh;height:100dvh;overflow:hidden;display:grid;grid-template-rows:var(--top) minmax(0,1fr)}
+body{height:100vh;height:100dvh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--top) minmax(0,1fr)}
 #shapes{position:absolute;width:0;height:0}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -33,7 +33,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;height:22px;mi
 .identity{gap:8px;font-weight:550;font-size:20px;letter-spacing:-.4px}
 .identity img{margin-right:8px}
 .identity span{font-size:11px;font-weight:500;color:var(--muted);border-left:1px solid var(--control);padding-left:12px;margin-left:6px;letter-spacing:.035em}
-.finder{position:relative;width:min(46vw,536px)}
+.finder{position:relative;min-width:0;width:min(46vw,536px)}
 .searchbox{background:var(--surface);padding:0 10px 0 14px;gap:12px;border:1px solid var(--control);border-radius:8px;color:var(--muted);height:38px}
 .searchbox:focus-within{border-color:var(--accent)}
 #query{padding:4px 0;height:100%;color:var(--text);flex:1}
@@ -93,7 +93,7 @@ main,.view{height:100%}
 select,#time,.filters input,#dialog-body input,.plain,#live-bar button,#span{background:var(--raised);padding:0 10px;border:1px solid var(--control);height:36px;color:var(--text)}
 select{font-size:13px}
 #day{max-width:205px}
-#time{background:transparent;border:none;padding:0 0 0 8px;color:var(--text);width:126px;font-size:13px}
+#time{background:var(--surface);border:1px solid var(--control);padding:3px 5px;color:var(--text);width:87px;text-align:center;font-size:14px;cursor:text}
 .time{font-size:12px;color:var(--muted);gap:4px;white-space:nowrap}
 #span{font-size:12px}
 #live-summary{flex:1;color:var(--secondary)}
@@ -172,6 +172,9 @@ dialog::backdrop{background:#080b0cad}
 #dialog-body button{background:var(--raised);padding:0 14px;min-height:42px}
 #dialog-body button:hover{background:var(--control)}
 #dialog-body button.confirm{background:var(--text);color:var(--surface)}
+.file-option{border-top:1px solid var(--control);padding-top:16px;display:grid;gap:10px;justify-items:start}
+#dialog-body #feed-error{color:var(--warning);font-size:13px;line-height:1.5}
+#dialog-body .file-option p{color:var(--muted);font-size:13px}
 @media(max-width:1150px){
  :root{--side:310px;--rail:52px}
  .mast{gap:20px;padding-right:20px}
@@ -179,7 +182,6 @@ dialog::backdrop{background:#080b0cad}
  #transport,#live-bar{padding:14px}
  .controls{gap:8px}
  .controls #span{display:none}
- #time{width:122px}
  .clockgroup{gap:6px}
  #day{max-width:165px}
  .study-grid{grid-template-columns:1fr}
@@ -205,7 +207,7 @@ dialog::backdrop{background:#080b0cad}
 @media(max-width:900px) and (min-width:741px){
  .clockgroup{display:grid;justify-items:end}
  .clockgroup select{height:28px}
- #time{height:22px}
+ #time{height:30px}
  .map-key{flex-wrap:wrap}
 }
 @media(max-width:740px){
@@ -244,7 +246,7 @@ dialog::backdrop{background:#080b0cad}
  #day{max-width:160px;font-size:12px}
  .clockgroup{display:grid;justify-items:end;gap:2px}
  #day,#time{height:26px}
- #time{width:125px;padding-left:0}
+ #time{font-size:16px;height:32px;width:94px}
  .timeline{height:28px;margin-top:6px}
  .time-labels{margin-top:5px}
  #rate{padding:0 3px;width:54px;height:36px}
@@ -268,7 +270,7 @@ dialog::backdrop{background:#080b0cad}
  #day{max-width:142px}
  .clockgroup{gap:0}
  .clockgroup .time{gap:0;font-size:11px}
- #time{font-size:12px;width:114px}
+ #time{width:90px}
  #play-controls button{min-width:30px}
  .identity{font-size:16px}
  .mode{gap:12px}

@@ -15,6 +15,10 @@ python3 -m venv .venv
 
 Use Python 3.12 on macOS or Linux. Optional interaction checks require Node 22+ and the developer dependencies in package.json. With them installed, run `npm test` and `node tests/disk.cjs PATH.sky`. These checks use a DOM implementation, a native canvas renderer and local byte ranges. They are distinct from a deployed browser test. The HTTP test exercises the real handler using a socket pair.
 
+### Inspect a live response
+
+Run `python3 -m sky.live --airport JFK --output .local/data/check.sqlite` to fetch once and reject a stale reply. The server also fetches on demand when you press **Get live traffic**. On a static site a browser can deny cross-origin access. Choose the airport in **Live**, open the provider link, save the JSON locally and select it through **Choose snapshot file**. To replay multiple saved responses, use `python3 -m sky.live .local/sources/hub01.json .local/sources/hub02.json --output .local/data/captures.sqlite` with your own local file names and run `python3 -m sky`. Reports more than 45 seconds apart cannot create a continuous path. Keep these source files and all indexes out of the release.
+
 ## Retrieve the public inputs
 
 Run this stage before disconnecting. The [provider notes](data.md) specify licenses and sources. The study does not take a private upload or query live traffic.

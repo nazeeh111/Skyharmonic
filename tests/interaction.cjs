@@ -90,6 +90,17 @@ const save=(id,suffix="")=>{
   $("jump-track").click();await wait(100);assert.equal($("support").textContent,"Observed")
   $("follow").click();assert.equal(Number($('seek').min),s.focus().t0)
   $("follow").click()
+  if(source.data.summary.source.kind==='demo'){
+    const setUTC=value=>{$("time").value=value;$("time").onchange({target:$("time")})}
+    setUTC("16:17:30")
+    assert.equal(new Date(1000*s.clock()).toISOString().slice(11,19),"16:17:30")
+    assert.equal($("support").textContent,"No position")
+    const gap=s.clock()
+    setUTC("28:25:59");assert.equal(s.clock(),gap)
+    setUTC("161605");assert.equal(s.clock(),gap-85)
+    assert.equal($("support").textContent,"Interpolated")
+    $("jump-track").click();await wait(100)
+  }
   const t=s.clock();$("next").click();await wait(140)
   assert(Math.abs(s.clock()-Math.min(t+60,source.data.summary.t1))<.1)
   $("back").click();await wait(140)
@@ -118,17 +129,39 @@ const save=(id,suffix="")=>{
   input($("hub-code"),"JFK");assert(!$("connect").disabled)
   $("connect").click();await wait(40);assert($("notice").textContent.includes("unavailable"))
   assert.equal($("archive").getAttribute("aria-pressed"),"true")
+  assert($("modal").open);assert($("snapshot-link").getAttribute("href").startsWith("https://api.adsb.lol/v2/point/"))
+  async function importJSON(data){
+    const field=$("snapshot-file")
+    Object.defineProperty(field,"files",{value:[{size:data.length,text:async()=>data}],configurable:true})
+    await field.onchange()
+  }
+  await importJSON("invalid json")
+  assert(!$("feed-error").hidden)
+  assert($("modal").open)
+  const saved=JSON.stringify({now:1750000000,ac:[]})
+  await importJSON(saved)
+  assert.equal($("live").getAttribute("aria-pressed"),"true")
+  assert($("live-summary").textContent.includes("Saved"))
+  assert($("live-summary").textContent.includes("0 eligible of 0"))
+  $("archive").click();await wait(100)
   for(const which of ["hub01","hub02"]){
     const path=".local/sources/"+which+".json"
     if(existsSync(path)){
       const raw=JSON.parse(readFileSync(path))
       const data=s.normalise(raw)
       assert.equal(data.stats.eligible,which==="hub01"?18:19)
-      raw.now=Date.now()
-      context.fetch=async url=>{assert.equal(url,"https://api.adsb.lol/v2/point/40.64/-73.78/80");return {ok:true,json:async()=>raw}}
+      $("live").click()
+      await importJSON(JSON.stringify(raw))
+      assert.equal($("live").getAttribute("aria-pressed"),"true")
+      assert($("live-summary").textContent.includes("Saved"))
+      assert($("live-summary").textContent.includes(data.stats.eligible+" eligible of "+data.stats.reported))
+      assert(s.onscreen().length>0)
+      assert(s.focus())
+      $("archive").click();await wait(100)
+      assert.equal($("archive").getAttribute("aria-pressed"),"true")
     }
   }
   assert(!errors.length)
-  console.log("PASS · search, selector, clock, replay, gap handling, map layers, filters, study, live error and snapshot contract")
+  console.log("PASS · search, selector, UTC entry, replay, gaps, map layers, filters, study, live failure, local snapshot and recovery")
   await win.happyDOM.abort()
 })().catch(e=>{console.error(e);process.exitCode=1;win.happyDOM.abort()})

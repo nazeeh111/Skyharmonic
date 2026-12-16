@@ -79,6 +79,12 @@ def render(file,data,private=False):
     html=html.replace('<script src="/app.js"></script>','<script>'+(WEB/'app.js').read_text()+'</script>')
     html=html.replace('<meta charset="utf-8">','''<meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.adsb.lol; base-uri 'none'; form-action 'none'">''')
+    licenses=sorted((ROOT/'docs'/'attribution').glob('*.txt'))
+    if not any(p.name=='PublicSans-OFL.txt' for p in licenses):
+        raise ValueError('Missing font license')
+    notices='\n\n'.join(p.name+'\n'+p.read_text() for p in licenses)
+    if '-->' in notices:raise ValueError('Invalid notice')
+    html=html.replace('</html>','<!--\n'+notices+'\n-->\n</html>')
     file.parent.mkdir(exist_ok=True,parents=True)
     file.write_text(html)
     if private:file.chmod(0o600)

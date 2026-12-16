@@ -79,7 +79,7 @@
        <button id="next" title="Forward one minute" aria-label="Forward one minute"><svg class="icon"><use href="#next-i"/></svg></button>
        <select id="rate" aria-label="Playback speed"><option value="1">1×</option><option value="5">5×</option><option selected value="15">15×</option><option value="30">30×</option><option value="60">60×</option></select>
       </div>
-      <div class="clockgroup"><select id="day" aria-label="Local archive"></select><label class="time"><input type="time" id="time" step="1" aria-label="Jump to UTC time"> UTC</label></div>
+      <div class="clockgroup"><select id="day" aria-label="Local archive"></select><label class="time"><input type="text" id="time" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="8" placeholder="HH:MM:SS" title="24-hour UTC. Enter HH:MM:SS or six digits." aria-label="Jump to UTC time"> UTC</label></div>
       <button id="span" title="Switch between the selected flight and the whole day">Full day</button>
      </div>
      <div class="timeline"><canvas id="density" aria-label="Observation counts by time"></canvas>
@@ -115,7 +115,7 @@
     <p>Solid paths connect compatible observations no more than 45 seconds apart. A hollow marker denotes an interpolated position. A break can mean a reception gap, an implausible jump or a change between air and ground. A blank map gives no assurance of clear skies.</p>
     <p>The time strip counts local observations, including reports from outside the viewport. Aircraft positions come from ADS-B, rebroadcast, TIS-B or multilateration as indicated. Pressure altitude and geometric altitude have different reference surfaces.</p>
    </section>
-   <section class="group"><h2>Use and licensing</h2><p>Contains information from <a href="https://www.adsb.lol/docs/open-data/api" target="_blank" rel="noreferrer">adsb.lol contributors</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">Open Database License 1.0</a>. Derived traffic databases remain under ODbL. The local map uses Natural Earth and OurAirports. Read the provider comparison in the release for alternatives.</p>
+   <section class="group"><h2>Use and licensing</h2><p>Contains information from <a href="https://www.adsb.lol/docs/open-data/api" target="_blank" rel="noreferrer">adsb.lol contributors</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">Open Database License 1.0</a>. Derived traffic databases remain under ODbL. The local map uses Natural Earth and OurAirports. <a href="https://github.com/nazeeh111/Skyharmonic/blob/main/docs/data.md" target="_blank" rel="noreferrer">Compare providers, costs and latency</a>.</p>
    <p>Live sends only a public airport query to adsb.lol. All track searches stay local. Recordings and site identities have no input path on this page. This is a research viewer. Use certified navigation services for operational decisions.</p></section>
   </section>
  </main>

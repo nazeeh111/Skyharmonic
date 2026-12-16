@@ -287,7 +287,7 @@
     }
     const list=activeRows()
     visible=view.draw(list,clock,focus,live)
-    const caveat=live?(liveStats?.fresh?"Live snapshot":"Last snapshot"):partial?"Partial archive":index.source.kind==="demo"?"Simulated":index.source.kind==="snapshot"?"Saved capture":"Archive"
+    const caveat=live?(liveStats?.saved?"Saved capture":liveStats?.fresh?"Live snapshot":"Last snapshot"):partial?"Partial archive":index.source.kind==="demo"?"Simulated":index.source.kind==="snapshot"?"Saved capture":"Archive"
     $("count").textContent=caveat+" · "+(block?fmt(visible.length)+" in view":"Loading…")+(block?.capped?" · sample":"")
     if(!live){
       updateTime()
@@ -372,14 +372,23 @@
     $("dialog-title").textContent=title;$("dialog-body").innerHTML=html
     if(!$("modal").open)$("modal").showModal()
   }
-  function openHub(code="JFK"){
-    modal("Live traffic by airport",'<p>Request a snapshot within 80 nautical miles of a public airport from adsb.lol. Your own position is never read. Each refresh uses one provider request.</p><label>Airport code<input id="hub-code" list="airport-list" maxlength="3" autocomplete="off" value="'+esc(code)+'"></label><datalist id="airport-list"></datalist><p id="hub-note" class="muted"></p><button id="connect" class="confirm">Get live traffic</button>')
+  const feedURL=a=>"https://api.adsb.lol/v2/point/"+airportLat(a).toFixed(2)+"/"+airportLon(a).toFixed(2)+"/80"
+  function openHub(code="JFK",failure=""){
+    const route=localseed?
+      '<div class="file-option"><h3>Open a saved snapshot</h3><p>If your browser blocks the feed, <a id="snapshot-link" target="_blank" rel="noreferrer">open the airport feed</a>, save the JSON response, then choose that file here. The file stays on this device.</p>'+
+      '<input type="file" id="snapshot-file" hidden accept=".json,application/json,.txt"><button id="snapshot-open">Choose snapshot file</button></div>':""
+    modal("Live traffic by airport",'<p>Request traffic within 80 nautical miles of a public airport from adsb.lol. Your own position is never read. Each refresh uses one provider request.</p><label>Airport code<input id="hub-code" list="airport-list" maxlength="3" autocomplete="off" value="'+esc(code)+'"></label><datalist id="airport-list"></datalist><p id="hub-note" class="muted"></p><button id="connect" class="confirm">Get live traffic</button><p id="feed-error" role="alert" '+(failure?'':'hidden')+'>'+esc(failure)+'</p>'+route)
     const input=$("hub-code")
     const check=()=>{
       const q=input.value.trim().toUpperCase(),a=airportByCode.get(q)
       $("airport-list").innerHTML=airports.filter(r=>r[0].startsWith(q)).slice(0,12).map(r=>'<option value="'+esc(r[0])+'">'+esc(r[2])+'</option>').join("")
       $("hub-note").textContent=a?a[2]+" · "+a[4]:"Enter a three-letter airport code, such as LHR, JFK or SIN."
       $("connect").disabled=!a
+      if(localseed){
+        $("snapshot-open").disabled=!a
+        if(a)$("snapshot-link").href=feedURL(a)
+        else $("snapshot-link").removeAttribute("href")
+      }
     }
     input.oninput=check
     input.onkeydown=e=>{if(e.key==="Enter")$("connect").click()}
@@ -388,12 +397,39 @@
       if(!a)return
       $("modal").close();loadLive(a)
     }
+    if(localseed){
+      const fileInput=$("snapshot-file")
+      $("snapshot-open").onclick=()=>fileInput.click()
+      fileInput.onchange=async()=>{
+        const file=fileInput.files?.[0],a=airportByCode.get(input.value.trim().toUpperCase())
+        if(!file||!a)return
+        const id=++requestID
+        try{
+          if(!file.size||file.size>12*1024*1024)throw Error()
+          const data=normalise(JSON.parse(await file.text()))
+          if(id!==requestID||!$("modal").open||fileInput!==$("snapshot-file"))return
+          if(data.flights.length&&!data.flights.some(f=>dist([f.points[0][2],f.points[0][1]],[a[5],a[6]])<=1.7)){
+            $("feed-error").textContent="The saved traffic is outside this airport area. Select the matching airport."
+            $("feed-error").hidden=false
+            return
+          }
+          data.stats.saved=true;data.stats.fresh=false
+          $("modal").close()
+          await loadLive(a,data)
+        }catch{
+          if($("feed-error")){
+            $("feed-error").textContent="Choose an adsb.lol point response in JSON format, up to 12 MiB."
+            $("feed-error").hidden=false
+          }
+        }finally{fileInput.value=""}
+      }
+    }
     check();input.select()
   }
   function normalise(raw){
     const info=localseed.eligibility,ac=raw?.ac
     const now=Number(raw?.now)/(raw?.now>1e12?1000:1)
-    if(!Array.isArray(ac)||!Number.isFinite(now)||now<1e9||now>4102444800)throw Error("Unexpected snapshot.")
+    if(!Array.isArray(ac)||ac.length>50000||typeof raw.now!=="number"||!Number.isFinite(now)||now<1e9||now>4102444800)throw Error("Unexpected snapshot.")
     const received=Date.now()/1000,age=received-now,flights=[]
     const valid=(x,lo,hi)=>Number.isFinite(x)&&x>=lo&&x<=hi?x:null
     const modelPattern=new RegExp(info.pattern)
@@ -417,20 +453,22 @@
     $("live").setAttribute("aria-pressed",String(live));$("archive").setAttribute("aria-pressed",String(!live))
     $("transport").hidden=live;$("live-bar").hidden=!live
     if(live&&liveStats){
-      $("live-summary").textContent=hub[0]+" · "+utc(liveStats.utc)+" UTC · "+(liveStats.fresh?"Live":"Stale")+" · "+liveStats.eligible+" eligible of "+liveStats.reported
+      $("live-summary").textContent=hub[0]+" · "+(liveStats.fresh?"":stamp(liveStats.utc)+" ")+utc(liveStats.utc)+" UTC · "+(liveStats.saved?"Saved":liveStats.fresh?"Live":"Stale")+" · "+liveStats.eligible+" eligible of "+liveStats.reported
     }
   }
-  async function loadLive(a){
+  async function loadLive(a,saved=null){
     setView("explore");stop()
     const wait=15-(Date.now()-lastAttempt)/1000
-    if(wait>0)return tip("Wait "+Math.ceil(wait)+" s before refreshing.",true)
-    lastAttempt=Date.now();const id=++requestID
-    tip("Requesting traffic near "+a[0]+"…",false,true)
+    if(!saved&&wait>0)return tip("Wait "+Math.ceil(wait)+" s before refreshing.",true)
+    if(!saved)lastAttempt=Date.now()
+    const id=++requestID
+    tip(saved?"Opening saved snapshot…":"Requesting traffic near "+a[0]+"…",false,true)
     $("refresh").disabled=true
     try{
       let data
-      if(localseed){
-        const url="https://api.adsb.lol/v2/point/"+airportLat(a).toFixed(2)+"/"+airportLon(a).toFixed(2)+"/80"
+      if(saved)data=saved
+      else if(localseed){
+        const url=feedURL(a)
         const r=await fetch(url,{credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(15000)})
         if(!r.ok)throw Error(r.status===429?"Provider limit reached. Retry later.":"Provider returned "+r.status+".")
         data=normalise(await r.json())
@@ -440,11 +478,14 @@
       }
       if(id!==requestID)return
       if(!live){storedClock=clock;storedView=[view.x,view.y,view.width,$("area").textContent]}
-      const old=live&&a[0]===hub?.[0]?block?.flights||[]:[]
+      const old=live&&!saved&&!liveStats?.saved&&a[0]===hub?.[0]?block?.flights||[]:[]
+      if(old.length&&data.stats.utc<liveStats.utc)throw Error("Provider returned an older snapshot.")
       const previous=new Map(old.map(f=>[f.id,f]))
       for(const f of data.flights){
         const history=previous.get(f.id)
-        if(!history||f.t1<=history.t1)continue
+        if(!history)continue
+        if(f.t1===history.t1){Object.assign(f,history);continue}
+        if(f.t1<history.t1)continue
         f.points=[...history.points,...f.points].slice(-100)
         f.t0=f.points[0][0];f.n=f.points.length
         for(let i=1;i<f.n;i++){
@@ -460,11 +501,19 @@
       $("area").textContent=a[0]+" · "+(a[3]||a[4])
       status();detail();draw()
       if(!focus&&visible.length)await selectTrack(visible[0].f)
-      if(!data.stats.fresh)tip("The feed clock is stale. Showing a saved snapshot.",true,true)
+      if(saved)tip("Showing saved observations for "+a[0]+".")
+      else if(!data.stats.fresh)tip("The feed clock is stale. Showing a saved snapshot.",true,true)
       else if(!data.flights.length)tip("The feed returned no eligible aircraft here.",false,true)
       else tip("")
     }catch(e){
-      if(id===requestID)tip("Live feed unavailable. "+(live?"Last snapshot retained. ":"Archive retained. ")+e.message,true,true)
+      if(id===requestID){
+        const message="Live feed unavailable. "+(live?"Last snapshot retained.":"Archive retained.")
+        tip(message,true)
+        if(localseed&&!saved&&active==="explore"&&!$("modal").open){
+          const reason=e.name==="TimeoutError"?"The request timed out.":e.name==="TypeError"?"The network or browser blocked the request.":e.message
+          openHub(a[0],message+" "+reason)
+        }else if(!saved)tip(message+" "+e.message,true)
+      }
     }finally{$("refresh").disabled=false}
   }
   function returnArchive(){
@@ -484,7 +533,7 @@
       (s.kind==="demo"?blank("These are simulated traffic reports. Switch to Live for a provider snapshot."):Object.entries(counts).map(([k,v])=>line(k,fmt(v))).join(""))+'</section></div>'+
       '<p>'+(partial?"Partial archive. Results only cover the local extraction. ":s.kind==="archive"?"All archive files were read before filtering to listed civil services. ":"")+
       'A report count measures what reached this index. Missing aircraft, receiver outages and provider filtering can all reduce it.</p>'+
-      (liveStats?line("Last snapshot",stamp(liveStats.utc)+" · "+utc(liveStats.utc)+" UTC")+line("Age when received",liveStats.age_s.toFixed(1)+" s")+line("Civil records",liveStats.eligible+" of "+liveStats.reported):"")+
+      (liveStats?line(liveStats.saved?"Saved snapshot":"Last snapshot",stamp(liveStats.utc)+" · "+utc(liveStats.utc)+" UTC")+line(liveStats.saved?"Age when opened":"Age when received",liveStats.age_s.toFixed(1)+" s")+line("Civil records",liveStats.eligible+" of "+liveStats.reported):"")+
       '</div>'
   }
   function rhythm(canvas,caseData){
@@ -584,9 +633,18 @@
     $("play").onclick=()=>playing?stop():play()
     $("back").onclick=()=>seek(clock-60)
     $("next").onclick=()=>seek(clock+60)
+    $("time").onfocus=e=>{stop();e.target.select()}
+    $("time").onkeydown=e=>{
+      if(e.key==="Escape"||e.key==="Enter"){
+        e.stopPropagation();e.preventDefault()
+        if(e.key==="Escape")e.target.value=utc(clock)
+        e.target.blur()
+      }
+    }
     $("time").onchange=e=>{
-      const [hh,mm,ss=0]=e.target.value.split(":").map(Number)
-      if(!Number.isFinite(hh+mm+ss))return
+      const match=/^([01]?\d|2[0-3]):?([0-5]\d)(?::?([0-5]\d))?$/.exec(e.target.value.trim())
+      if(!match){tip("Use 24-hour UTC, such as 16:17:30 or 161730.",true);e.target.value=utc(clock);return}
+      const [hh,mm,ss=0]=match.slice(1).map(x=>Number(x||0))
       const at=86400*Math.floor(index.t0/86400)+3600*hh+60*mm+ss
       if(at<index.t0||at>index.t1)tip("That time falls outside the local window. Showing its nearest edge.")
       seek(at,true)

@@ -12,7 +12,7 @@
 
 1. Open **Skyharmonic.html** in a current browser. Search for **SIM101** and choose the matching row. Select **Isolate track** and play. The time control accepts UTC. Use the bracket keys to move one minute at a time.
 2. Watch what happens at **16:17 UTC**. This example has a deliberate reporting gap. A hollow aircraft normally sits between two reports. Where the interval exceeds 45 seconds, the marker disappears. A dashed path indicates later archived history.
-3. Select **Live** and choose a public airport such as JFK, LHR or SIN. This requests a current 80-nautical-mile snapshot from adsb.lol. Refresh on demand. An old feed is marked stale. A failed request keeps the previous data available.
+3. Select **Live** and choose a public airport such as JFK, LHR or SIN. The local server requests a current 80-nautical-mile snapshot from adsb.lol. On GitHub Pages some responses lack cross-origin permission. Use **Open the airport feed**, save its JSON and select **Choose snapshot file**. The viewer reads the file locally and labels it **Saved**. Direct refresh is on demand and preserves the previous view on error.
 4. To explore an entire day, use the folder control to open a private indexed **.sky** file from disk. Aircraft search accepts callsign, type, registration or ICAO address. City and airport search use a local map.
 
 Civil coverage is deliberately conservative. A missing report does not establish that an aircraft was absent. This is a research tool and is unsuitable for navigation or operational decisions.
