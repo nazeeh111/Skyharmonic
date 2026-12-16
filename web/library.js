@@ -1,0 +1,153 @@
+/* Indexed traffic only. Parse bounded, deflated records locally with the File
+   API, using the exact same 30-byte observations as sky.archive. */
+const SkyLibrary=(()=>{
+  const decoder=new TextDecoder('utf-8',{fatal:true})
+  const need=(condition,message="Not a valid Skyharmonic traffic archive.")=>{
+    if(!condition)throw Error(message)
+  }
+  const view=bytes=>new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+  const bytes=async(file,offset,length,limit=32*1024*1024)=>{
+    need(Number.isSafeInteger(offset)&&offset>=0&&Number.isSafeInteger(length)&&length>=0&&length<=limit&&offset+length<=file.size)
+    const body=new Uint8Array(await file.slice(offset,offset+length).arrayBuffer())
+    need(body.byteLength===length)
+    return body
+  }
+  async function inflate(input,limit){
+    const reader=new Blob([input]).stream().pipeThrough(new DecompressionStream('deflate')).getReader()
+    const parts=[]
+    let n=0
+    for(;;){
+      const {done,value}=await reader.read()
+      if(done)break
+      n+=value.byteLength
+      if(n>limit){await reader.cancel();throw Error("Archive record exceeds its safety limit.")}
+      parts.push(value)
+    }
+    const arr=new Uint8Array(n)
+    let cursor=0
+    for(const part of parts){arr.set(part,cursor);cursor+=part.byteLength}
+    return arr
+  }
+  async function points(blob){
+    const data=await inflate(blob,30*15000)
+    need(data.length&&data.length%30===0)
+    const d=view(data),out=[]
+    for(let i=0;i<data.length;i+=30){
+      const t=d.getFloat64(i,true),y=d.getInt32(i+8,true)*1e-6,x=d.getInt32(i+12,true)*1e-6
+      const ft=d.getInt32(i+16,true),geo=d.getInt32(i+20,true)
+      const speed=d.getUint16(i+24,true),bearing=d.getUint16(i+26,true)
+      const mode=d.getUint8(i+28),ground=d.getUint8(i+29)
+      need(t>=0&&t<4102444800&&Math.abs(x)<=180&&Math.abs(y)<=90&&mode<=4&&ground<=1)
+      out.push([t,y,x,ft===-2147483648?null:ft,speed===65535?null:speed/10,
+                bearing===65535?null:bearing/10,mode,geo===-2147483648?null:geo,!!ground])
+    }
+    return out
+  }
+  function flight(row){
+    const [id,hex,reg,model,name,call,t0,t1,n,covered,gaps,max_gap,start,len]=row
+    need(Number.isSafeInteger(id)&&[hex,reg,model,name,call].every(x=>typeof x==="string"&&x.length<=70)&&
+      [t0,t1,n,covered,gaps,max_gap,start,len].every(Number.isFinite)&&t1>=t0&&n>=1&&n<=300000&&len>0)
+    return {id,hex,reg,model,name,call,t0,t1,n,covered,gaps,max_gap,start,len}
+  }
+  async function open(file){
+    need(file.size>56&&file.size<20000000000)
+    const tail=await bytes(file,file.size-44,44)
+    need(decoder.decode(tail.slice(36))==="SKYTRK01"&&decoder.decode(await bytes(file,0,8))==="SKYTRK01")
+    const size=view(tail).getUint32(32,true)
+    const head=await bytes(file,file.size-44-size,size)
+    need(!!crypto.subtle,"Use a current browser with file integrity checks.")
+    const hash=new Uint8Array(await crypto.subtle.digest("SHA-256",head))
+    need(hash.every((x,i)=>x===tail[i]),"Archive directory checksum failed.")
+    const manifest=JSON.parse(decoder.decode(await inflate(head,128*1024*1024)))
+    const {summary,blocks,flights}=manifest
+    need(manifest.version===1&&manifest.slot_seconds===300&&manifest.point_bytes===30)
+    need(summary?.flights===flights.length&&flights.length>0&&flights.length<800000)
+    need(typeof summary.key==='string'&&summary.key.length<=80&&typeof summary.source?.provider==="string"&&
+      typeof summary.source.release==="string"&&summary.t0>0&&summary.t1>=summary.t0&&summary.t1<4102444800)
+    need(Array.isArray(summary.histogram)&&summary.histogram.length<=576&&summary.histogram.every(r=>r.length===3&&r.every(Number.isFinite)))
+    const lookup=new Map(flights.map(item=>{const f=flight(item);return [f.id,f]}))
+    need(lookup.size===flights.length)
+    const slots=new Map()
+    async function block(slot){
+      if(slots.has(slot))return slots.get(slot)
+      if(!Object.hasOwn(blocks,slot))return null
+      const [offset,length]=blocks[slot]
+      need(length%32===0)
+      const data=view(await bytes(file,offset,length,6000000))
+      if(slots.size>4)slots.delete(slots.keys().next().value)
+      slots.set(slot,data)
+      return data
+    }
+    const trackCache=new Map()
+    async function track(id){
+      if(trackCache.has(id))return trackCache.get(id)
+      const f=lookup.get(id)
+      need(f)
+      const buf=await bytes(file,f.start,f.len,24000000),d=view(buf)
+      const list=[]
+      for(let i=0;i<buf.length;){
+        const n=d.getUint32(i,true);i+=4
+        need(n>0&&i+n<=buf.length&&list.length<=580)
+        list.push(buf.subarray(i,i+n));i+=n
+      }
+      const all=[]
+      for(let i=0;i<list.length;i+=24)all.push(...await Promise.all(list.slice(i,i+24).map(points)))
+      const joined=all.flat()
+      need(joined.length===f.n&&joined.every((p,i)=>!i||joined[i-1][0]<p[0]))
+      const record={...f,points:joined}
+      if(trackCache.size>=8)trackCache.delete(trackCache.keys().next().value)
+      trackCache.set(id,record)
+      return record
+    }
+    async function windowAt(at,box){
+      const start=Math.floor(at/60)*60,end=start+60,a=start-45,b=end+45
+      let [west,south,east,north]=box.split(',').map(Number)
+      const px=.27/Math.max(.01745,Math.cos(Math.max(Math.abs(north),Math.abs(south))*Math.PI/180))
+      if((east-west+360)%360+2*px>=360||west===-180&&east===180){west=-180;east=180}
+      else{west=SkyMap.wrap(west-px);east=SkyMap.wrap(east+px)}
+      const ids=new Map()
+      let capped=false
+      for(let slot=Math.floor(a/300);slot<=Math.floor(b/300);slot++){
+        const d=await block(slot)
+        if(!d)continue
+        for(let i=0;i<d.byteLength;i+=32){
+          const minX=d.getInt32(i+16,true)/1e6,minY=d.getInt32(i+20,true)/1e6
+          const maxX=d.getInt32(i+24,true)/1e6,maxY=d.getInt32(i+28,true)/1e6
+          if(minY>north+.27||maxY<south-.27||(west<=east?(minX>east||maxX<west):(minX>east&&maxX<west)))continue
+          const id=d.getUint32(i,true),f=lookup.get(id)
+          need(f)
+          if(f.t1<a||f.t0>b)continue
+          if(!ids.has(id)){
+            if(ids.size>=1100){capped=true;continue}
+            ids.set(id,[])
+          }
+          const offset=Number(d.getBigUint64(i+4,true)),len=d.getUint32(i+12,true)
+          need(offset>=f.start+4&&offset+len<=f.start+f.len)
+          ids.get(id).push([offset,len])
+        }
+      }
+      const selected=[...ids.keys()]
+      const rows=[]
+      async function readOne(id){
+        const p=[]
+        for(const [offset,len] of ids.get(id)){
+          const values=await points(await bytes(file,offset,len,512000))
+          p.push(...values.filter(q=>q[0]>=a&&q[0]<=b))
+        }
+        if(p.length)rows.push({...lookup.get(id),points:p})
+      }
+      for(let i=0;i<selected.length;i+=24)await Promise.all(selected.slice(i,i+24).map(readOne))
+      rows.sort((a,b)=>a.id-b.id)
+      return {start,end,capped,flights:rows}
+    }
+    function find(q){
+      const out=[]
+      for(const f of lookup.values())if([f.call,f.hex,f.reg,f.model].some(x=>x.startsWith(q)))out.push(f)
+      out.sort((a,b)=>Number(b.call===q)-Number(a.call===q)||Number(b.hex===q)-Number(a.hex===q)||b.n-a.n||a.id-b.id)
+      return out.slice(0,40)
+    }
+    summary.key="disk-"+Array.from(hash.slice(0,12)).join("-")
+    return {summary,track,windowAt,find}
+  }
+  return {open}
+})()

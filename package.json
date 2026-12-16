@@ -1,0 +1,9 @@
+{
+  "name":"skyharmonic",
+  "version":"1.0.0",
+  "private":true,
+  "description":"Optional DOM and canvas verification for the self-contained release",
+  "engines":{"node":">=22"},
+  "scripts":{"test":"node tests/interaction.cjs"},
+  "devDependencies":{"@napi-rs/canvas":"^0.1.80","happy-dom":"20.9.0"}
+}

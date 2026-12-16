@@ -1,0 +1,58 @@
+cohort,id,site,day,opportunities,eligible,inspections,discards,used,answer,reason,error_m,area_km2,covered,false_confident,modes,wait_s,cpu_ms
+dev,D01,S1,B1,3,3,3,0,3,True,accepted,177.14,0.375,True,False,1,2113.106,50.656
+dev,D02,S2,B1,6,6,3,0,3,True,accepted,1434.961,0.40625,False,True,1,1634.577,57.661
+dev,D03,S1,B2,7,6,3,0,3,True,accepted,301.055,0.40625,True,False,1,1466.126,53.167
+dev,D04,S2,B2,0,0,0,0,0,False,no eligible pass,,,False,False,0,2700,0.061
+dev,D05,S1,B3,5,4,3,1,2,True,accepted,1225.857,1.15625,True,False,1,2374.267,38.163
+dev,D06,S2,B3,4,4,3,0,3,True,accepted,156.243,0.875,True,False,1,2187.9,56.509
+dev,D07,S1,B1,1,0,0,0,0,False,no eligible pass,,,False,False,0,2700,0.264
+dev,D08,S2,B1,8,8,3,1,2,True,accepted,1196.788,0.796875,True,False,1,1950.394,43.012
+dev,D09,S1,B2,3,2,2,1,1,False,competing regions,,32.0625,True,False,2,2700,22.547
+dev,D10,S2,B2,6,6,3,2,1,False,competing regions,,14.453125,True,False,2,1599.866,24.501
+dev,D11,S1,B3,7,6,3,0,3,True,accepted,240.114,0.25,True,False,1,1734.034,51.169
+dev,D12,S2,B3,2,2,2,0,2,False,insufficient precision,,3.734375,False,False,1,2700,36.006
+virtual,V01,S1,B4,6,5,3,1,2,True,accepted,4113.932,1.734375,False,True,2,1523.103,38.325
+virtual,V02,S2,B4,7,7,3,0,3,True,accepted,197.84,0.234375,True,False,1,730.506,53.957
+virtual,V03,S3,B4,2,2,2,0,2,True,accepted,1033.671,3.984375,True,False,1,2700,36.976
+virtual,V04,S4,B4,0,0,0,0,0,False,no eligible pass,,,False,False,0,2700,0.206
+virtual,V05,S1,B5,4,4,3,0,3,True,accepted,361.446,0.1875,True,False,1,1115.289,54.511
+virtual,V06,S2,B5,1,1,1,0,1,False,insufficient precision,,14.890625,True,False,1,2700,20.257
+virtual,V07,S3,B5,8,8,3,0,3,True,accepted,776.553,0.6875,True,False,1,1248.825,57.952
+virtual,V08,S4,B5,3,3,3,1,2,False,competing regions,,4.34375,True,False,2,1487.529,41.806
+virtual,V09,S1,B6,6,6,3,0,3,True,accepted,162.161,0.28125,True,False,1,1748.611,56.264
+virtual,V10,S2,B6,7,6,3,1,2,True,accepted,388.311,0.65625,True,False,1,1935.717,34.412
+virtual,V11,S3,B6,2,1,1,0,1,True,accepted,754.947,2.140625,True,False,1,2700,19.751
+virtual,V12,S4,B6,5,5,3,0,3,True,accepted,106.111,0.25,True,False,1,1587.676,59.352
+virtual,V13,S1,B7,4,4,3,0,3,True,accepted,359.045,0.40625,True,False,1,1739.75,53.316
+virtual,V14,S2,B7,1,1,1,0,1,False,competing regions,,14.453125,True,False,2,2700,24.478
+virtual,V15,S3,B7,8,7,3,0,3,True,accepted,499.911,0.390625,True,False,1,1953.045,57.23
+virtual,V16,S4,B7,3,3,3,0,3,True,accepted,106.111,0.09375,True,False,1,2347.084,50.5
+virtual,V17,S1,B8,0,0,0,0,0,False,no eligible pass,,,False,False,0,2700,0.116
+virtual,V18,S2,B8,7,6,3,0,3,True,accepted,127.088,0.296875,True,False,1,1005.52,52.286
+virtual,V19,S3,B8,2,1,1,0,1,False,competing regions,,28.125,True,False,2,2700,25.026
+virtual,V20,S4,B8,5,5,3,0,3,True,accepted,236.158,0.296875,True,False,1,1285.423,52.12
+schedule,A01,S1,B1,1,1,1,0,1,False,insufficient precision,,8.578125,True,False,1,2700,22.184
+schedule,A02,S2,B1,2,2,2,0,2,True,accepted,220.547,0.25,False,True,1,2700,35.847
+schedule,A03,S3,B2,1,1,1,0,1,True,accepted,806.168,3.5625,True,False,1,2700,20.927
+schedule,A04,S4,B2,1,1,1,0,1,False,competing regions,,15.5625,True,False,2,2700,18.618
+schedule,A05,S1,B3,1,1,1,0,1,False,insufficient precision,,10.0625,True,False,1,2700,22.692
+schedule,A06,S2,B3,1,1,1,0,1,False,insufficient precision,,8.484375,True,False,1,2700,20.83
+schedule,A07,S3,B3,1,1,1,0,1,False,competing regions,,18.515625,True,False,2,2700,20.951
+schedule,A08,S4,B4,3,2,2,0,2,True,accepted,236.158,0.828125,True,False,2,2700,37.75
+schedule,A09,S1,B5,3,2,2,0,2,True,accepted,449.335,1.65625,True,False,1,2700,33.413
+schedule,A10,S2,B5,1,1,1,0,1,False,competing regions,,39.078125,False,False,2,2700,20.823
+schedule,A11,S3,B5,2,1,1,0,1,False,competing regions,,55.203125,False,False,2,2700,21.988
+schedule,A12,S4,B5,1,1,1,0,1,False,insufficient precision,,18.9375,True,False,1,2700,22.559
+schedule,A13,S1,B5,1,0,0,0,0,False,no eligible pass,,,False,False,0,2700,0.107
+schedule,A14,S2,B5,1,1,1,0,1,False,insufficient precision,,11.875,True,False,1,2700,20.765
+schedule,A15,S3,B5,1,1,1,0,1,False,competing regions,,25.625,True,False,2,2700,22.772
+schedule,A16,S4,B5,1,1,1,0,1,False,insufficient precision,,14.890625,True,False,1,2700,19.512
+schedule,A17,S1,B6,2,1,1,0,1,False,competing regions,,28.03125,True,False,2,2700,20.442
+schedule,A18,S2,B6,2,2,2,0,2,True,accepted,1849.865,0.90625,False,True,1,2700,37.48
+schedule,A19,S3,B6,2,2,2,0,2,True,accepted,421.177,0.96875,True,False,1,2700,38.557
+schedule,A20,S4,B6,1,0,0,0,0,False,no eligible pass,,,False,False,0,2700,0.108
+schedule,A21,S1,B6,1,1,1,0,1,False,insufficient precision,,12.296875,True,False,1,2700,20.38
+schedule,A22,S2,B6,2,1,1,0,1,False,competing regions,,25.25,True,False,2,2700,20.178
+schedule,A23,S3,B6,2,0,0,0,0,False,no eligible pass,,,False,False,0,2700,0.079
+schedule,A24,S4,B6,4,3,3,0,3,True,accepted,457.21,0.5625,True,False,1,2319.58,53.715
+schedule,A25,S1,B6,2,2,2,0,2,True,accepted,320.201,0.890625,True,False,1,2700,37.858

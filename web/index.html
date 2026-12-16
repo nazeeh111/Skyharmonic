@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>Skyharmonic · Civil flight explorer</title>
+<link rel="icon" href="/assets/mark.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<svg aria-hidden="true" id="shapes" xmlns="http://www.w3.org/2000/svg">
+<symbol id="map-i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+<symbol id="plane-i" viewBox="0 0 24 24"><path d="M20 4c-1-1-2-1-4 1l-4 4-8-2-1 2 6 4-3 4-3-.5-.5 1.5 3.5 1 1 3 1.5-.5L8 19l4-3 4 6 2-1-2-8 4-4q3-3 0-5Z" transform="translate(0 -1)"/></symbol>
+<symbol id="wave-i" viewBox="0 0 24 24"><path d="M2 10v4m4-8v12m4-16v20m4-15v10m4-12v14m4-9v4"/></symbol>
+<symbol id="stack-i" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="folder-i" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18"/></symbol>
+<symbol id="help-i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.3c-1.4 1-2 1.2-2 2.7m0 3h.01"/></symbol>
+<symbol id="find-i" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.75"/><path d="m15.3 15.3 5.5 5.5"/></symbol>
+<symbol id="close-i" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="plus-i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="minus-i" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="focus-i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1.5"/></symbol>
+<symbol id="play-i" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z" fill="currentColor"/></symbol>
+<symbol id="pause-i" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+<symbol id="next-i" viewBox="0 0 24 24"><path d="M18 5v14M6 5l8 7-8 7Z"/></symbol>
+<symbol id="back-i" viewBox="0 0 24 24"><path d="M6 5v14m12-14-8 7 8 7Z"/></symbol>
+<symbol id="refresh-i" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></symbol>
+<symbol id="clock-i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
+<symbol id="pin-i" viewBox="0 0 24 24"><path d="M19 10q0 4-7 12-7-8-7-12a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="up-i" viewBox="0 0 24 24"><path d="m6 16 6-7 6 7"/></symbol>
+</svg>
+<header class="mast">
+ <div class="identity"><img src="/assets/mark.svg" alt="" width="36" height="36"><div>Skyharmonic</div></div>
+ <div class="finder">
+  <label for="query" class="sr">Search flights, aircraft, airports and cities</label>
+  <div class="searchbox"><svg class="icon"><use href="#find-i"/></svg><input id="query" type="search" autocapitalize="characters" spellcheck="false" autocomplete="off" placeholder="Flight, registration, airport or city" aria-controls="matches" maxlength="60"><kbd>/</kbd></div>
+  <div id="matches" hidden></div>
+ </div>
+ <div class="mode" aria-label="Data source">
+  <input hidden id="disk-file" type="file" accept=".sky"><button id="open-file" aria-label="Open local .sky archive" title="Open local .sky archive"><svg class="icon"><use href="#folder-i"/></svg></button>
+  <button id="archive" aria-pressed="true"><svg class="icon"><use href="#clock-i"/></svg>Archive</button>
+  <button id="live" aria-pressed="false"><span class="status-light"></span>Live</button>
+ </div>
+</header>
+<div class="shell">
+ <nav aria-label="Workspace" id="rail">
+  <button data-view="explore" aria-current="page" aria-label="Explorer" title="Explorer"><svg class="icon"><use href="#map-i"/></svg><span>Map</span></button>
+  <button data-view="fleet" aria-label="Aircraft list" title="Aircraft list"><svg class="icon"><use href="#plane-i"/></svg><span>Aircraft</span></button>
+  <button data-view="study" aria-label="Acoustic study" title="Acoustic study"><svg class="icon"><use href="#wave-i"/></svg><span>Study</span></button>
+  <button data-view="sources" aria-label="Sources and coverage" title="Sources and coverage"><svg class="icon"><use href="#stack-i"/></svg><span>Sources</span></button>
+  <button id="help" title="Help and shortcuts" aria-label="Help and shortcuts"><svg class="icon"><use href="#help-i"/></svg><span>Help</span></button>
+ </nav>
+ <main>
+  <section id="explore" class="view" aria-label="Flight explorer">
+   <div class="stage">
+    <div class="map-wrap">
+     <canvas id="chart" tabindex="0" aria-label="Traffic map. Arrow keys pan. Plus and minus zoom. The aircraft list provides the same selection by keyboard."></canvas>
+     <div class="map-header">
+      <h1 id="area">Traffic map</h1>
+      <div id="count" aria-live="polite">Opening local index…</div>
+     </div>
+     <div class="tools">
+      <button id="recenter" title="Center selected track" aria-label="Center selected track"><svg class="icon"><use href="#focus-i"/></svg></button>
+      <button id="world" title="World view" aria-label="World view"><svg class="icon"><use href="#map-i"/></svg></button>
+      <button id="zoom-in" title="Zoom in" aria-label="Zoom in"><svg class="icon"><use href="#plus-i"/></svg></button>
+      <button id="zoom-out" title="Zoom out" aria-label="Zoom out"><svg class="icon"><use href="#minus-i"/></svg></button>
+     </div>
+     <div class="map-key"><span id="scale"></span><span id="attribution">Natural Earth · OurAirports</span></div>
+     <div id="map-tip" hidden></div>
+     <div id="notice" role="status" hidden></div>
+    </div>
+    <div id="transport">
+     <div class="controls">
+      <div class="cluster" id="play-controls">
+       <button id="back" title="Back one minute" aria-label="Back one minute"><svg class="icon"><use href="#back-i"/></svg></button>
+       <button id="play" title="Play" aria-label="Play"><svg class="icon"><use href="#play-i"/></svg></button>
+       <button id="next" title="Forward one minute" aria-label="Forward one minute"><svg class="icon"><use href="#next-i"/></svg></button>
+       <select id="rate" aria-label="Playback speed"><option value="1">1×</option><option value="5">5×</option><option selected value="15">15×</option><option value="30">30×</option><option value="60">60×</option></select>
+      </div>
+      <div class="clockgroup"><select id="day" aria-label="Local archive"></select><label class="time"><input type="time" id="time" step="1" aria-label="Jump to UTC time"> UTC</label></div>
+      <button id="span" title="Switch between the selected flight and the whole day">Full day</button>
+     </div>
+     <div class="timeline"><canvas id="density" aria-label="Observation counts by time"></canvas>
+       <input id="seek" type="range" min="0" max="1" step="1" value="0" aria-label="Seek in UTC">
+     </div>
+     <div class="time-labels" id="ticks"></div>
+    </div>
+    <div id="live-bar" hidden>
+      <span id="live-summary">Select an airport to see local traffic</span>
+      <button id="choose-hub">Change airport</button><button id="refresh"><svg class="icon"><use href="#refresh-i"/></svg>Refresh</button>
+    </div>
+   </div>
+   <aside id="inspector" aria-label="Aircraft detail">
+    <div class="side-head"><h2 id="inspector-title">Track detail</h2><button id="unselect" title="Clear selection" aria-label="Clear selection"><svg class="icon"><use href="#close-i"/></svg></button></div>
+    <div id="detail"></div>
+    <div class="side-head fleet-head"><h2>In view</h2><button id="show-all">View all</button></div>
+    <div id="near"></div>
+   </aside>
+  </section>
+  <section id="fleet" class="view scroll" hidden>
+   <div class="page-head"><div><h1>Aircraft in view</h1><p id="fleet-scope"></p></div><button class="plain return">Back to map</button></div>
+   <div class="filters"><label>Filter aircraft<input id="filter" type="search" placeholder="Callsign, registration, type or ICAO"></label><label>Altitude<select id="alt-filter"><option value="any">All heights</option><option value="low">Below 10,000 ft</option><option value="high">At least 10,000 ft</option><option value="ground">On the ground</option></select></label><label>Sort by<select id="sort"><option value="call">Callsign</option><option value="height">Highest first</option><option value="speed">Fastest first</option><option value="reports">Most reports</option></select></label></div>
+   <div id="fleet-result"></div>
+  </section>
+  <section id="study" class="view scroll" hidden>
+   <div class="page-head"><div><h1>What does sound add?</h1><p>Offline study · fixed references and simulated listeners</p></div><button class="plain return">Back to map</button></div>
+   <div id="research"></div>
+  </section>
+  <section id="sources" class="view scroll" hidden>
+   <div class="page-head"><div><h1>Sources and coverage</h1><p>Observation times, scope and rights</p></div><button class="plain return">Back to map</button></div>
+   <div id="inventory"></div>
+   <section class="group"><h2>What a marker means</h2><p>We show callsigns that match a listed airline and airliner type, and exclude flagged records. This conservative filter misses general aviation and some airlines. It cannot certify the operator of every aircraft.</p>
+    <p>Solid paths connect compatible observations no more than 45 seconds apart. A hollow marker denotes an interpolated position. A break can mean a reception gap, an implausible jump or a change between air and ground. A blank map gives no assurance of clear skies.</p>
+    <p>The time strip counts local observations, including reports from outside the viewport. Aircraft positions come from ADS-B, rebroadcast, TIS-B or multilateration as indicated. Pressure altitude and geometric altitude have different reference surfaces.</p>
+   </section>
+   <section class="group"><h2>Use and licensing</h2><p>Contains information from <a href="https://www.adsb.lol/docs/open-data/api" target="_blank" rel="noreferrer">adsb.lol contributors</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">Open Database License 1.0</a>. Derived traffic databases remain under ODbL. The local map uses Natural Earth and OurAirports. Read the provider comparison in the release for alternatives.</p>
+   <p>Live sends only a public airport query to adsb.lol. All track searches stay local. Recordings and site identities have no input path on this page. This is a research viewer. Use certified navigation services for operational decisions.</p></section>
+  </section>
+ </main>
+</div>
+<dialog id="modal"><div class="side-head"><h2 id="dialog-title">Help</h2><button id="dismiss" aria-label="Close dialog"><svg class="icon"><use href="#close-i"/></svg></button></div><div id="dialog-body"></div></dialog>
+<noscript>This local viewer needs JavaScript. The study results and manuscript are also available in the release.</noscript>
+<script src="/map.js"></script>
+<script src="/library.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

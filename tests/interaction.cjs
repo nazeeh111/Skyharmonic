@@ -1,0 +1,134 @@
+// Exercise the actual shipping scripts, DOM events, embedded data and Canvas
+// renderer. This is a DOM test, not a browser-layout or networking test.
+const {readFileSync,writeFileSync,existsSync,mkdirSync}=require("node:fs")
+const assert=require("node:assert/strict")
+const {Window}=require(process.env.SKY_TEST_DOM||"happy-dom")
+const {createCanvas,GlobalFonts}=require(process.env.SKY_TEST_CANVAS||"@napi-rs/canvas")
+const vm=require('node:vm')
+GlobalFonts.registerFromPath("web/assets/PublicSans.ttf","Public Sans")
+const filename=process.argv[2]||"Skyharmonic.html"
+const html=readFileSync(filename,"utf8")
+const win=new Window({settings:{disableJavaScriptEvaluation:true,disableJavaScriptFileLoading:true,
+  disableCSSFileLoading:true,disableIframePageLoading:true,enableFileSystemHttpRequests:false}})
+const doc=win.document
+const $=id=>doc.getElementById(id)
+doc.write(html)
+doc.close()
+const scripts=[...doc.querySelectorAll("script")]
+assert.equal(scripts.length,4)
+assert(!doc.querySelector('script[src]'))
+const source=JSON.parse(scripts[0].textContent.slice('window.SKY_START='.length))
+assert(source.data.flights.length>0)
+assert(source.airports.length>3500)
+assert(source.atlas.cities.length>1000)
+assert.equal(source.data.summary.positions,source.data.flights.reduce((s,f)=>s+f.n,0))
+if(!filename.includes(".local"))assert.equal(source.data.summary.source.kind,"demo")
+const canvases=new WeakMap()
+let width=1440,height=900
+const rect=(w,h)=>({width:w,height:h,top:0,left:0,bottom:h,right:w})
+win.HTMLCanvasElement.prototype.getBoundingClientRect=function(){
+  const chart=width<=740?[width,Math.max(390,.62*height)-125]:[width-(width<=980?328:410),height-68-148]
+  if(this.id==='chart')return rect(...chart)
+  if(this.id==='profile')return rect(width<741?width-36:310,104)
+  if(this.id==='density')return rect(chart[0]-56,40)
+  return rect(width<=740?width-64:480,210)
+}
+win.HTMLCanvasElement.prototype.getContext=function(){
+  if(!canvases.has(this)||canvases.get(this).width!==this.width||canvases.get(this).height!==this.height)
+    canvases.set(this,createCanvas(this.width||1,this.height||1))
+  const ctx=canvases.get(this).getContext("2d")
+  if(!ctx.patched){
+    const draw=ctx.drawImage.bind(ctx)
+    ctx.drawImage=(el,...args)=>draw(canvases.get(el)||el,...args)
+    ctx.patched=true
+  }
+  return ctx
+}
+win.SKY_START=source
+const errors=[]
+let ready
+const done=new Promise((res,rej)=>{ready=res;win.SKY_TEST_READY=res;setTimeout(()=>rej(Error("boot timeout")),90000).unref()})
+const frameQueue=[]
+function advance(ts){for(const cb of frameQueue.splice(0))cb(ts)}
+const context=vm.createContext({window:win,document:doc,console:{...console,error:e=>{errors.push(e);console.error(e)}},
+  innerWidth:width,URLSearchParams,AbortSignal,TextDecoder,crypto:globalThis.crypto,Blob,DecompressionStream,setTimeout,clearTimeout,queueMicrotask,
+  requestAnimationFrame:f=>frameQueue.push(f),setInterval:()=>{},
+  fetch:async()=>{throw Error("Offline check")}})
+for(const script of scripts.slice(1))new vm.Script(script.textContent).runInContext(context)
+const wait=ms=>new Promise(r=>setTimeout(r,ms))
+const input=(el,v)=>{el.value=v;el.dispatchEvent(new win.Event("input",{bubbles:true}))}
+const save=(id,suffix="")=>{
+ if(!process.env.SKY_RENDER)return
+ mkdirSync(".local/verify",{recursive:true})
+ writeFileSync(".local/verify/"+id+suffix+".png",canvases.get($(id)).toBuffer("image/png"))
+}
+;(async()=>{
+  const s=await done
+  const size=s.onscreen().length
+  console.log("Collection",source.data.summary.source.kind,"in view",size)
+  assert(size>0);assert(s.focus());assert($("profile"))
+  for(const [w,h] of [[1440,900],[768,1024],[390,844]]){
+    width=w;height=h;context.innerWidth=w;s.draw()
+    assert(s.onscreen().some(x=>x.f.id===s.focus().id))
+    save("chart","-"+w)
+  }
+  width=1440;height=900;s.draw()
+  save("profile");save("density")
+  const map=vm.runInContext("SkyMap",context)
+  const p=[0,0,179.999,2000,200,359,0,2100,false],b=[5,0,-179.999,3000,220,1,0,3100,false]
+  const mid=map.position([p,b],2.5)
+  assert(!mid.exact);assert(Math.abs(Math.abs(mid.p[2])-180)<1e-4);assert.equal(mid.p[5],0)
+  assert.equal(map.position([p,[85,...b.slice(1)]],4),null)
+  assert.equal(map.position([p,b],-1),null)
+  const chosen=s.focus().call
+  input($('query'),chosen)
+  await wait(25)
+  assert($('matches').textContent.includes(chosen))
+  const row=[...$('matches').querySelectorAll('button')].find(b=>b.textContent.includes(chosen))
+  row.click();await wait(25);assert.equal(s.focus().call,chosen)
+  assert($("matches").hidden)
+  $("jump-track").click();await wait(100);assert.equal($("support").textContent,"Observed")
+  $("follow").click();assert.equal(Number($('seek').min),s.focus().t0)
+  $("follow").click()
+  const t=s.clock();$("next").click();await wait(140)
+  assert(Math.abs(s.clock()-Math.min(t+60,source.data.summary.t1))<.1)
+  $("back").click();await wait(140)
+  input($("seek"),String((s.focus().t0+s.focus().t1)/2));await wait(100)
+  const start=s.clock()
+  $("play").click();advance(1000);advance(1090);await wait(10);advance(1180);$("play").click();assert(s.clock()>start,JSON.stringify({start,after:s.clock()}))
+  const oldWidth=s.view.width;$("zoom-in").click();assert(s.view.width<oldWidth)
+  $("world").click();await wait(100);assert.equal(s.view.width,360);save("chart","-world")
+  $("recenter").click();await wait(60)
+  $("show-all").click();assert(!$("fleet").hidden)
+  input($("filter"),"zz-nothing");assert($("fleet-result").textContent.includes("No aircraft"))
+  input($("filter"),"")
+  doc.querySelector('[data-view=sources]').click();assert($("inventory").textContent.includes("Reports"))
+  doc.querySelector('[data-view=study]').click()
+  if(source.report){
+    assert($("research").textContent.includes("AircraftWitness"))
+    if(source.report.demo){
+      save("spectro");save("regions","-1")
+      $("combined").click();save("regions","-2");assert($("combined").disabled)
+      $("overlay").click();$("first-pass").click()
+    }
+  }
+  $("help").click();assert($("modal").open);$("dismiss").click();assert(!$("modal").open)
+  $("live").click();assert($("modal").open)
+  input($("hub-code"),"x-x");assert($("connect").disabled)
+  input($("hub-code"),"JFK");assert(!$("connect").disabled)
+  $("connect").click();await wait(40);assert($("notice").textContent.includes("unavailable"))
+  assert.equal($("archive").getAttribute("aria-pressed"),"true")
+  for(const which of ["hub01","hub02"]){
+    const path=".local/sources/"+which+".json"
+    if(existsSync(path)){
+      const raw=JSON.parse(readFileSync(path))
+      const data=s.normalise(raw)
+      assert.equal(data.stats.eligible,which==="hub01"?18:19)
+      raw.now=Date.now()
+      context.fetch=async url=>{assert.equal(url,"https://api.adsb.lol/v2/point/40.64/-73.78/80");return {ok:true,json:async()=>raw}}
+    }
+  }
+  assert(!errors.length)
+  console.log("PASS · search, selector, clock, replay, gap handling, map layers, filters, study, live error and snapshot contract")
+  await win.happyDOM.abort()
+})().catch(e=>{console.error(e);process.exitCode=1;win.happyDOM.abort()})

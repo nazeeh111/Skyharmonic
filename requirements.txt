@@ -1,0 +1,6 @@
+# The explorer, bulk index and live ingestion use Python 3.12's standard library.
+# Offline study:
+numpy==2.3.5
+scipy==1.17.1
+# Manuscript generation:
+reportlab==4.4.10

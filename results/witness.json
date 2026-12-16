@@ -1,0 +1,580 @@
+{
+  "e2e": {
+    "dopplerprint": {
+      "A": {
+        "answers": 0,
+        "groups": 885,
+        "groups_with_hit": 0,
+        "hits": 0,
+        "median_m": null,
+        "missing": 1001,
+        "n": 1600,
+        "p90_m": null,
+        "paired_available": {
+          "control_hits": 0,
+          "n": 599,
+          "primary_hits": 0
+        },
+        "statuses": {
+          "missing": 1001,
+          "no_match": 6,
+          "no_pass": 54,
+          "out_of_scope": 539
+        }
+      },
+      "P": {
+        "answers": 7,
+        "groups": 885,
+        "groups_with_hit": 0,
+        "hits": 0,
+        "median_m": 8110.274,
+        "missing": 292,
+        "n": 1600,
+        "p90_m": 17491.5668,
+        "statuses": {
+          "late": 3,
+          "missing": 292,
+          "no_match": 38,
+          "no_pass": 247,
+          "ok": 7,
+          "out_of_scope": 1013
+        }
+      },
+      "W": {
+        "answers": 0,
+        "groups": 885,
+        "groups_with_hit": 0,
+        "hits": 0,
+        "median_m": null,
+        "missing": 603,
+        "n": 1600,
+        "p90_m": null,
+        "paired_available": {
+          "control_hits": 0,
+          "n": 997,
+          "primary_hits": 0
+        },
+        "statuses": {
+          "missing": 603,
+          "no_match": 7,
+          "no_pass": 87,
+          "out_of_scope": 899,
+          "prep_failure": 4
+        }
+      }
+    },
+    "reference": {
+      "A": {
+        "answers": 3,
+        "groups": 885,
+        "groups_with_hit": 1,
+        "hits": 1,
+        "median_m": 7185.3425,
+        "missing": 1001,
+        "n": 1600,
+        "p90_m": 12589.0931,
+        "paired_available": {
+          "control_hits": 1,
+          "n": 599,
+          "primary_hits": 0
+        },
+        "statuses": {
+          "missing": 1001,
+          "no_match": 93,
+          "no_pass": 503,
+          "ok": 3
+        }
+      },
+      "P": {
+        "answers": 13,
+        "groups": 885,
+        "groups_with_hit": 2,
+        "hits": 2,
+        "median_m": 7086.5833,
+        "missing": 291,
+        "n": 1600,
+        "p90_m": 13672.4049,
+        "statuses": {
+          "crash": 2,
+          "late": 4,
+          "missing": 291,
+          "no_match": 189,
+          "no_pass": 1101,
+          "ok": 13
+        }
+      },
+      "W": {
+        "answers": 4,
+        "groups": 885,
+        "groups_with_hit": 0,
+        "hits": 0,
+        "median_m": 9196.2742,
+        "missing": 603,
+        "n": 1600,
+        "p90_m": 13772.3248,
+        "paired_available": {
+          "control_hits": 0,
+          "n": 997,
+          "primary_hits": 1
+        },
+        "statuses": {
+          "missing": 603,
+          "no_match": 150,
+          "no_pass": 839,
+          "ok": 4,
+          "prep_failure": 4
+        }
+      }
+    },
+    "unheard": {
+      "A": {
+        "answers": 1,
+        "groups": 885,
+        "groups_with_hit": 0,
+        "hits": 0,
+        "median_m": 4310.5311,
+        "missing": 1001,
+        "n": 1600,
+        "p90_m": 4310.5311,
+        "paired_available": {
+          "control_hits": 0,
+          "n": 599,
+          "primary_hits": 1
+        },
+        "statuses": {
+          "missing": 1001,
+          "no_answer": 211,
+          "no_tone": 387,
+          "ok": 1
+        }
+      },
+      "P": {
+        "answers": 20,
+        "groups": 885,
+        "groups_with_hit": 1,
+        "hits": 1,
+        "median_m": 8709.6465,
+        "missing": 293,
+        "n": 1600,
+        "p90_m": 16826.5544,
+        "statuses": {
+          "crash": 1,
+          "late": 1,
+          "missing": 293,
+          "no_answer": 405,
+          "no_tone": 880,
+          "ok": 20
+        }
+      },
+      "W": {
+        "answers": 7,
+        "groups": 885,
+        "groups_with_hit": 1,
+        "hits": 1,
+        "median_m": 10144.941,
+        "missing": 603,
+        "n": 1600,
+        "p90_m": 16787.2442,
+        "paired_available": {
+          "control_hits": 1,
+          "n": 997,
+          "primary_hits": 1
+        },
+        "statuses": {
+          "missing": 603,
+          "no_answer": 342,
+          "no_tone": 644,
+          "ok": 7,
+          "prep_failure": 4
+        }
+      }
+    }
+  },
+  "fresh": {
+    "consensus": {
+      "A": {
+        "answers": 1,
+        "groups": 24,
+        "groups_with_hit": 0,
+        "hits": 0,
+        "median_m": 16961.9717,
+        "missing": 0,
+        "n": 73,
+        "p90_m": 16961.9717,
+        "paired_available": {
+          "control_hits": 0,
+          "n": 73,
+          "primary_hits": 2
+        },
+        "place_hits_wilson95": [
+          0,
+          0.13798
+        ],
+        "statuses": {
+          "abstain": 72,
+          "ok": 1
+        },
+        "uniform_expected_groups": 0.56715,
+        "uniform_expected_if_answered": 0.00785
+      },
+      "P": {
+        "answers": 4,
+        "groups": 24,
+        "groups_with_hit": 2,
+        "hits": 2,
+        "median_m": 2266.3578,
+        "missing": 0,
+        "n": 73,
+        "p90_m": 18360.9481,
+        "place_hits_wilson95": [
+          0.02316,
+          0.25849
+        ],
+        "statuses": {
+          "abstain": 69,
+          "ok": 4
+        },
+        "uniform_expected_groups": 0.56715,
+        "uniform_expected_if_answered": 0.03142
+      },
+      "W": {
+        "answers": 1,
+        "groups": 24,
+        "groups_with_hit": 0,
+        "hits": 0,
+        "median_m": 11794.1008,
+        "missing": 0,
+        "n": 73,
+        "p90_m": 11794.1008,
+        "paired_available": {
+          "control_hits": 0,
+          "n": 73,
+          "primary_hits": 2
+        },
+        "place_hits_wilson95": [
+          0,
+          0.13798
+        ],
+        "statuses": {
+          "abstain": 72,
+          "ok": 1
+        },
+        "uniform_expected_groups": 0.56715,
+        "uniform_expected_if_answered": 0.00785
+      }
+    },
+    "dopplerprint": {
+      "A": {
+        "answers": 7,
+        "groups": 24,
+        "groups_with_hit": 0,
+        "hits": 0,
+        "median_m": 14778.3346,
+        "missing": 0,
+        "n": 73,
+        "p90_m": 20564.7386,
+        "paired_available": {
+          "control_hits": 0,
+          "n": 73,
+          "primary_hits": 4
+        },
+        "place_hits_wilson95": [
+          0,
+          0.13798
+        ],
+        "statuses": {
+          "no_match": 59,
+          "no_pass": 6,
+          "ok": 7,
+          "timeout": 1
+        },
+        "uniform_expected_groups": 0.56715,
+        "uniform_expected_if_answered": 0.05485
+      },
+      "P": {
+        "answers": 16,
+        "groups": 24,
+        "groups_with_hit": 4,
+        "hits": 4,
+        "median_m": 5537.9268,
+        "missing": 0,
+        "n": 73,
+        "p90_m": 18087.3535,
+        "place_hits_wilson95": [
+          0.06679,
+          0.35853
+        ],
+        "statuses": {
+          "no_match": 49,
+          "no_pass": 5,
+          "ok": 16,
+          "timeout": 3
+        },
+        "uniform_expected_groups": 0.56715,
+        "uniform_expected_if_answered": 0.12517
+      },
+      "W": {
+        "answers": 10,
+        "groups": 24,
+        "groups_with_hit": 0,
+        "hits": 0,
+        "median_m": 11100.4185,
+        "missing": 0,
+        "n": 73,
+        "p90_m": 20218.9359,
+        "paired_available": {
+          "control_hits": 0,
+          "n": 73,
+          "primary_hits": 4
+        },
+        "place_hits_wilson95": [
+          0,
+          0.13798
+        ],
+        "statuses": {
+          "no_match": 59,
+          "no_pass": 2,
+          "ok": 10,
+          "timeout": 2
+        },
+        "uniform_expected_groups": 0.56715,
+        "uniform_expected_if_answered": 0.07817
+      }
+    },
+    "reference": {
+      "A": {
+        "answers": 31,
+        "groups": 24,
+        "groups_with_hit": 0,
+        "hits": 0,
+        "median_m": 11334.8968,
+        "missing": 0,
+        "n": 73,
+        "p90_m": 17859.2702,
+        "paired_available": {
+          "control_hits": 0,
+          "n": 73,
+          "primary_hits": 3
+        },
+        "place_hits_wilson95": [
+          0,
+          0.13798
+        ],
+        "statuses": {
+          "no_match": 39,
+          "no_pass": 3,
+          "ok": 31
+        },
+        "uniform_expected_groups": 0.56715,
+        "uniform_expected_if_answered": 0.24175
+      },
+      "P": {
+        "answers": 30,
+        "groups": 24,
+        "groups_with_hit": 2,
+        "hits": 3,
+        "median_m": 10158.7268,
+        "missing": 0,
+        "n": 73,
+        "p90_m": 18637.1868,
+        "place_hits_wilson95": [
+          0.02316,
+          0.25849
+        ],
+        "statuses": {
+          "no_match": 41,
+          "no_pass": 2,
+          "ok": 30
+        },
+        "uniform_expected_groups": 0.56715,
+        "uniform_expected_if_answered": 0.23427
+      },
+      "W": {
+        "answers": 32,
+        "groups": 24,
+        "groups_with_hit": 1,
+        "hits": 1,
+        "median_m": 12992.983,
+        "missing": 0,
+        "n": 73,
+        "p90_m": 18353.3725,
+        "paired_available": {
+          "control_hits": 1,
+          "n": 73,
+          "primary_hits": 3
+        },
+        "place_hits_wilson95": [
+          0.00739,
+          0.20242
+        ],
+        "statuses": {
+          "no_match": 39,
+          "no_pass": 2,
+          "ok": 32
+        },
+        "uniform_expected_groups": 0.56715,
+        "uniform_expected_if_answered": 0.24985
+      }
+    },
+    "unheard": {
+      "A": {
+        "answers": 11,
+        "groups": 24,
+        "groups_with_hit": 0,
+        "hits": 0,
+        "median_m": 9678.7801,
+        "missing": 0,
+        "n": 73,
+        "p90_m": 17000.5419,
+        "paired_available": {
+          "control_hits": 0,
+          "n": 73,
+          "primary_hits": 1
+        },
+        "place_hits_wilson95": [
+          0,
+          0.13798
+        ],
+        "statuses": {
+          "no_answer": 60,
+          "no_tone": 2,
+          "ok": 11
+        },
+        "uniform_expected_groups": 0.56715,
+        "uniform_expected_if_answered": 0.08621
+      },
+      "P": {
+        "answers": 15,
+        "groups": 24,
+        "groups_with_hit": 1,
+        "hits": 1,
+        "median_m": 6745.3507,
+        "missing": 0,
+        "n": 73,
+        "p90_m": 19387.0455,
+        "place_hits_wilson95": [
+          0.00739,
+          0.20242
+        ],
+        "statuses": {
+          "no_answer": 57,
+          "no_tone": 1,
+          "ok": 15
+        },
+        "uniform_expected_groups": 0.56715,
+        "uniform_expected_if_answered": 0.11744
+      },
+      "W": {
+        "answers": 16,
+        "groups": 24,
+        "groups_with_hit": 0,
+        "hits": 0,
+        "median_m": 9217.1344,
+        "missing": 0,
+        "n": 73,
+        "p90_m": 18896.5857,
+        "paired_available": {
+          "control_hits": 0,
+          "n": 73,
+          "primary_hits": 1
+        },
+        "place_hits_wilson95": [
+          0,
+          0.13798
+        ],
+        "statuses": {
+          "no_answer": 56,
+          "no_tone": 1,
+          "ok": 16
+        },
+        "uniform_expected_groups": 0.56715,
+        "uniform_expected_if_answered": 0.12511
+      }
+    }
+  },
+  "inventory": {
+    "cut_status": {
+      "invalid_metadata": 20,
+      "missing": 2054,
+      "present": 9533,
+      "withheld": 40
+    },
+    "pass_labels": 4020,
+    "positive_pass_count": 2137,
+    "rows": 11647,
+    "unknown_counts": 0,
+    "zero_counts": 9510
+  },
+  "livermore_legacy_2s": {
+    "dopplergeist 0.1.0(abb7d6d;beelink py3.14)": {
+      "answers": 34,
+      "hits1km": 4,
+      "hits500m": 4,
+      "median_m": 6705.6,
+      "median_runtime_s": 272.61,
+      "n": 40,
+      "p90_m": 16052.7
+    },
+    "dopplerprint 0.1.0(PyPI)": {
+      "answers": 38,
+      "hits1km": 19,
+      "hits500m": 16,
+      "median_m": 1354.9,
+      "median_runtime_s": 6.11,
+      "n": 40,
+      "p90_m": 12995.4
+    },
+    "dopplerprint 0.1.0(src447dbed)": {
+      "answers": 39,
+      "hits1km": 20,
+      "hits500m": 19,
+      "median_m": 901.4,
+      "median_runtime_s": 8.485,
+      "n": 40,
+      "p90_m": 11249.9
+    },
+    "ours_planes 29e4d70fcb97": {
+      "answers": 35,
+      "hits1km": 23,
+      "hits500m": 19,
+      "median_m": 289.7391,
+      "median_runtime_s": 9.0,
+      "n": 40,
+      "p90_m": 12155.5113
+    }
+  },
+  "test360_published_cells": {
+    "centre": {
+      "ans": 360,
+      "hits": 1,
+      "sites": 1
+    },
+    "dopplerprint": {
+      "ans": 157,
+      "hits": 29,
+      "sites": 13,
+      "wa": 0,
+      "wt": 1
+    },
+    "reference": {
+      "ans": 98,
+      "hits": 21,
+      "n": 360,
+      "sites": 13,
+      "wa": 1,
+      "wt": 0
+    },
+    "unheard": {
+      "ans": 92,
+      "hits": 12,
+      "sites": 9,
+      "wa": 1,
+      "wt": 0
+    }
+  },
+  "uniform_20km": {
+    "expected_20_at_1km": 0.15707963267948966,
+    "per_1000m": 0.007853981633974483,
+    "per_250m": 0.0004908738521234052
+  }
+}

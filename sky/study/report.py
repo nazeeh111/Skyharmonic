@@ -1,0 +1,86 @@
+"""Prepare the public, coordinate-free app report and a compact trial ledger."""
+from __future__ import annotations
+import csv,math
+from pathlib import Path
+import numpy as np
+from .common import read,store,med,require,offline,RESULTS,PRIVATE,ROOT
+from .audio import spectrum
+from .estimator import Belief,Forecast,Reading,GRID,region,terms,LABELS,CELL_AREA
+
+
+def illustrative():
+    # A wholly synthetic tone using an independent forward time transformation.
+    fs=4096
+    duration=60
+    speed,radius,f0=85.,1350.,192.
+    emission=np.arange(-50*fs,50*fs)/fs
+    r=np.hypot(radius,speed*emission)
+    t=np.arange(fs*duration)/fs-30
+    # Interpolate on emission time; no resynthesis of archived recordings.
+    u=np.interp(t,emission+r/340,emission)
+    waveform=np.sin(2*np.pi*f0*u)*(.10+.17*radius/np.hypot(radius,speed*u))
+    rng=np.random.default_rng(7735)
+    sp=spectrum(waveform+rng.normal(0,.21,size=len(t)),fs)
+    target=sp.t-30
+    y=np.interp(target,emission+r/340,emission)
+    curve=f0/(1+speed**2*y/(340*np.hypot(radius,speed*y)))
+    lo,hi=100,300
+    sel=(sp.f>=lo)&(sp.f<hi)
+    z=sp.z[sel]
+    img=np.clip((z+.45)*59,0,255).astype('uint8')
+    truth=(-1200,750)
+    belief=Belief()
+    regions=[]
+    for i,(theta,b) in enumerate([(0.,3850.),(1.1,-300.)]):
+        f=Forecast(i,100.,90.,200.,620.,410.,math.cos(theta),math.sin(theta),b,1250.,90.)
+        time_,r=terms(f,*truth)
+        obs=Reading(float(time_+r/340+5.),90.,float(r))
+        belief.add(f,obs)
+        mask=region(belief.w)
+        vals=np.where(mask,np.ceil(255*belief.w/belief.w.max()),0).astype('uint8')
+        regions.append(dict(n=GRID,values=vals.tolist(),area=round(float(mask.sum()*CELL_AREA),2)))
+    return dict(times=img.shape[1],bins=img.shape[0],low=lo,high=hi,z=img.ravel().tolist(),
+                seconds=duration,curve=np.round(curve,2).tolist(),regions=regions,truth=[.5+v/20000 for v in truth])
+
+
+def summarize():
+    p=read(RESULTS/'pathak.json');w=read(RESULTS/'witness.json')
+    m=read(RESULTS/'replay.json')['cohorts']['virtual']
+    # Serve aggregate metrics plus a deterministic, wholly simulated graphic.
+    q={"signatures":p['signatures'],"alignment":{k:p['alignment'][k] for k in
+         ('n','association_hits','missing_track_answers','swapped_answers','wrong_time_answers','n_waveforms','held_day_gate')}}
+    report=dict(pathak=q,witness={"fresh":w["fresh"]},demo=illustrative(),
+                paper=(ROOT/'output/pdf/Skyharmonic.pdf').exists(),replay=[])
+    for key,label in LABELS.items():
+        r=m["policy"][key]
+        report['replay'].append(dict(label=label,answers=r['answers'],n=r['n'],area_km2=r['median_area_km2'],
+            wait_min=r['median_wait_min'],coverage=r['coverage']))
+    if (RESULTS/'anonymous.json').exists():
+        report['signals']=read(RESULTS/'anonymous.json')['arms']
+    bg=RESULTS/'background.json'
+    if bg.exists():
+        extra=read(bg)
+        require(not extra['pilot'],'cannot publish pilot as an independent full day')
+        report['background']={k:extra[k] for k in ('n','forecasts','policy')}
+    store(RESULTS/'study.json',report)
+
+
+def ledger():
+    rows=read(RESULTS/'trials.json')
+    fields=['cohort','id','site','day','opportunities','eligible','inspections','discards','used',
+        'answer','reason','error_m','area_km2','covered','false_confident','modes','wait_s','cpu_ms']
+    selected=[r for r in rows if r['method']=='curve' and r['control']=='primary' and
+              r['policy']=='uncertainty' and r['delay_s']==6]
+    require(len(selected)==57,'complete schedule and virtual trial ledger required')
+    with (RESULTS/'ledger.csv').open('w',newline='') as fp:
+        out=csv.DictWriter(fp,fields,extrasaction='ignore',lineterminator='\n')
+        out.writeheader()
+        for r in selected:
+            out.writerow({**r,"error_m":r["error_m"] if r["answer"] else None})
+    print(len(selected),"constructed sessions, zero field results")
+
+
+if __name__=="__main__":
+    with offline():
+        ledger()
+        summarize()

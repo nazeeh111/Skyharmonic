@@ -1,0 +1,685 @@
+/* Skyharmonic. No location permission, storage, analytics or study uploads. */
+(() => {
+  "use strict"
+  const $=id=>document.getElementById(id)
+  const {MapView,wrap,clamp,position,minute}=SkyMap
+  const display=new Intl.NumberFormat("en",{maximumFractionDigits:0})
+  const fmt=x=>x==null?"—":display.format(x)
+  const pct=n=>n==null?"—":(n*100).toFixed(1)+"%"
+  const esc=x=>String(x??"").replace(/[&<>"']/g,t=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[t])
+  const icon=name=>'<svg class="icon" aria-hidden="true"><use href="#'+name+'-i"/></svg>'
+  const iso=t=>new Date(t*1000).toISOString()
+  const utc=t=>iso(t).slice(11,19)
+  const stamp=t=>new Date(t*1000).toLocaleDateString("en-GB",{timeZone:"UTC",day:"numeric",month:"short",year:"numeric"})
+  const localseed=window.SKY_START
+  const labels=["ADS-B","ADS-B NT","ADS-R","MLAT","TIS-B"]
+  const nameMode=code=>labels[code]||"Mixed"
+  const dist=(a,b)=>Math.hypot(wrap(a[0]-b[0])*Math.cos(b[1]*Math.PI/180),a[1]-b[1])
+  const line=(text,value)=>'<div class="subrow"><span>'+esc(text)+'</span><b>'+esc(value)+'</b></div>'
+  const facts=(text,id)=>'<div><dt>'+text+'</dt><dd id="'+id+'">—</dd></div>'
+  const airportLat=a=>a[6],airportLon=a=>a[5]
+  let atlas,airports,airportByCode,view,catalog,index,focus=null,block=null,visible=[],active="explore"
+  let clock=0,playing=false,lastTick=0,rate=15,raf=0,lastDraw=0,partial=false
+  let live=false,liveStats=null,hub=null,lastAttempt=0,requestID=0,trackID=0,searchID=0
+  let pending=null,cacheNext=null,delayedMove=0,pinnedSpan=false,booting=true,follow=false
+  let storedClock=null,storedView=null,latestSeen=null
+  const study={},dynamicFiles=new Map()
+  let timer=null
+  const blank=text=>'<p class="blank">'+esc(text)+'</p>'
+  function tip(message,error=false,sticky=false){
+    clearTimeout(timer)
+    $("notice").hidden=!message
+    $("notice").textContent=message||""
+    $("notice").dataset.kind=error?"error":"info"
+    if(!sticky)timer=setTimeout(()=>$("notice").hidden=true,error?8000:3500)
+  }
+  async function get(path,params={},options={}){
+    const url=path+(Object.keys(params).length?"?"+new URLSearchParams(params):"")
+    const res=await fetch(url,options)
+    const body=await res.json()
+    if(!res.ok)throw Error(body.error||"No reply from the local library.")
+    return body
+  }
+  async function api(path,params={}){
+    const data=dynamicFiles.get(index?.key)
+    if(!data)return get("/api/"+path,{index:index.key,...params})
+    if(data.windowAt){
+      if(path==="track")return data.track(params.id)
+      if(path==="find")return data.find(params.q.toUpperCase())
+      if(path==="window")return data.windowAt(params.at,params.box)
+    }
+    if(path==="track"){
+      const f=data.flights.find(t=>t.id===params.id)
+      if(!f)throw Error("Track is outside this collection.")
+      return f
+    }
+    if(path==="find"){
+      const q=params.q.toUpperCase()
+      return data.flights.filter(f=>[f.call,f.hex,f.reg,f.model].some(x=>x?.startsWith(q)))
+          .sort((a,b)=>Number(b.call===q)-Number(a.call===q)||b.n-a.n).slice(0,40)
+    }
+    if(path==="window"){
+      const start=60*Math.floor(params.at/60)
+      const flights=data.flights.filter(f=>f.t0<=start+105&&f.t1>=start-45)
+      return {start,end:start+60,flights,capped:false}
+    }
+    throw Error("Unsupported library query.")
+  }
+  function activeRows(){
+    if(!block)return []
+    if(!focus)return block.flights
+    return [...block.flights.filter(f=>f.id!==focus.id),focus]
+  }
+  function updateTime(){
+    if(document.activeElement!==$("time"))$("time").value=utc(clock)
+    $("seek").value=String(clock)
+    $("seek").setAttribute("aria-valuetext",utc(clock)+" UTC")
+  }
+  function timeBounds(){
+    const local=pinnedSpan&&focus&&focus.t1>focus.t0
+    return local?[focus.t0,focus.t1]:[index.t0,index.t1]
+  }
+  function setRange(){
+    const [a,b]=timeBounds()
+    $("seek").min=a;$("seek").max=b;$("seek").step="any"
+    $("span").textContent=pinnedSpan?"Full day":"Track span"
+    $("span").disabled=!focus||focus.t1<=focus.t0
+    const k=innerWidth<680?4:6
+    $("ticks").innerHTML=Array.from({length:k+1},(_,i)=>'<span>'+minute(a+(b-a)*i/k)+'</span>').join("")
+    updateTime()
+  }
+  function setView(next){
+    if(next!=="explore")stop()
+    active=next
+    document.querySelectorAll(".view").forEach(el=>el.hidden=el.id!==next)
+    document.querySelectorAll("#rail button[data-view]").forEach(el=>{
+      if(el.dataset.view===next)el.setAttribute("aria-current","page")
+      else el.removeAttribute("aria-current")
+    })
+    closeSearch()
+    if(next==="fleet")table()
+    if(next==="study")studyPage()
+    if(next==="sources")sources()
+    if(next==="explore"){
+      $("explore").scrollTop=0
+      if(index&&view){setRange();draw()}
+    }
+  }
+  function mapMove(done){
+    follow=false
+    $("area").textContent=view.width>230?"World traffic":"Traffic map"
+    $("recenter").setAttribute("aria-pressed","false")
+    if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})
+    if(!live&&done){
+      clearTimeout(delayedMove)
+      delayedMove=setTimeout(()=>loadBlock(false,true),120)
+    }
+  }
+  function selectRegion(x,y,width,name){
+    setView("explore")
+    view.go(x,y,width);follow=false
+    $("area").textContent=name
+    draw()
+    if(!live)loadBlock(true,true)
+    else draw()
+  }
+  function have(rows,time){return rows&&time>=rows.start&&time<rows.end}
+  async function loadBlock(autopick=false,force=false){
+    if(live||!view||active!=="explore")return
+    if(!force&&have(block,clock))return draw()
+    const id=++requestID
+    const t=clock
+    const box=view.box().join(",")
+    cacheNext=null
+    try{
+      const result=await api("window",{at:t,box})
+      if(id!==requestID||live)return
+      block=result;draw()
+      if(autopick&&visible.length){
+        const pick=visible.find(r=>!r.match.p[8]&&r.f.n>30&&r.f.t0<clock-30&&r.f.t1>clock+30)||visible[0]
+        await selectTrack(pick.f,false,false)
+      }
+    }catch(e){if(id===requestID){stop();tip("Couldn’t open that interval. "+e.message,true);block=null;draw()}}
+  }
+  function prefetch(){
+    if(!block||cacheNext||block.end>=index.t1||live)return
+    const id=requestID
+    const next=block.end
+    pending=api("window",{at:next,box:view.box().join(",")}).then(result=>{
+      if(id===requestID&&!live)cacheNext=result
+    }).catch(()=>{}).finally(()=>{if(id===requestID)pending=null})
+  }
+  function stop(){
+    playing=false;lastTick=0
+    $("play").innerHTML=icon("play");$("play").setAttribute("aria-label","Play");$("play").title="Play"
+  }
+  function tick(ts){
+    if(!playing)return
+    if(!lastTick)lastTick=ts
+    const next=Math.min(clock+Math.min(.25,(ts-lastTick)/1000)*rate,timeBounds()[1]);lastTick=ts
+    if(have(cacheNext,next)){block=cacheNext;cacheNext=null}
+    if(have(block,next)||next===timeBounds()[1]){
+      clock=next
+      if(ts-lastDraw>55||clock===timeBounds()[1]){draw();lastDraw=ts}
+      if(block&&block.end-clock<Math.max(15,2*rate)&&!pending)prefetch()
+    }else if(!pending){
+      stop();clock=next;loadBlock().then(()=>{if(have(block,clock)&&active==="explore"&&!live)play()})
+      return
+    }
+    if(clock>=timeBounds()[1])return stop()
+    requestAnimationFrame(tick)
+  }
+  function play(){
+    if(live||playing)return
+    if(clock>=timeBounds()[1]-.001){seek(timeBounds()[0]);return}
+    playing=true
+    $("play").innerHTML=icon("pause");$("play").setAttribute("aria-label","Pause");$("play").title="Pause"
+    requestAnimationFrame(tick)
+  }
+  function seek(t,manual=false){
+    if(live||!Number.isFinite(t))return
+    stop()
+    if(manual&&pinnedSpan&&(t<focus.t0||t>focus.t1)){pinnedSpan=false;setRange()}
+    clock=clamp(t,...timeBounds())
+    if(!have(block,clock)){
+      block=null;pending=null;cacheNext=null;requestID++
+      clearTimeout(delayedMove);delayedMove=setTimeout(()=>loadBlock(),70)
+    }
+    draw()
+  }
+  function current(f){
+    if(!f)return null
+    return live?{p:f.points.at(-1),exact:true}:position(f.points,clock)
+  }
+  function center(){
+    if(!focus)return
+    const p=current(focus)?.p||focus.points[Math.floor(focus.points.length/2)]
+    follow=true
+    $("recenter").setAttribute("aria-pressed","true")
+    view.go(p[2],p[1],clamp(view.width,2,17))
+    $("area").textContent=focus.call
+    draw();if(!live)loadBlock(false,true)
+  }
+  async function selectTrack(f,jump=false,pan=false){
+    const id=++trackID
+    if(!f){focus=null;pinnedSpan=false;follow=false;detail();setRange();draw();return}
+    if(jump)stop()
+    try{
+      const full=live?f:await api("track",{id:f.id})
+      if(id!==trackID)return
+      focus=full;pinnedSpan=false;follow=false
+      if(jump&&!live){
+        const points=full.points
+        const mid=points[Math.floor(points.length/2)]
+        clock=mid[0]
+        if(!have(block,clock))block=null
+      }
+      setView("explore")
+      setRange();detail()
+      if(pan)center();else draw()
+      $("inspector").scrollTop=0
+    }catch(e){tip(e.message,true)}
+  }
+  function closeSearch(){$("matches").hidden=true;searchID++}
+  function hover(f,x,y){
+    const tip=$("map-tip")
+    tip.hidden=!f
+    if(f){
+      const p=current(f)?.p
+      tip.textContent=f.call+" · "+f.model+" · "+(p?.[8]?"Ground":fmt(p?.[3])+" ft")
+      tip.style.left=clamp(x+16,6,Math.max(6,view.w-225))+"px"
+      tip.style.top=clamp(y+16,6,view.h-45)+"px"
+    }
+  }
+  function detail(){
+    $("unselect").hidden=!focus
+    $("recenter").disabled=!focus
+    if(!focus){
+      $("detail").innerHTML=blank("Choose an aircraft on the map or search for a callsign, airline code, registration or ICAO address.")
+      return
+    }
+    const f=focus
+    const model=(f.name||"").replace(/\s+/g," ").trim()
+    const coverage=f.t1>f.t0?pct(f.covered/(f.t1-f.t0)):null
+    $("detail").innerHTML='<div class="line"><div class="hero-call">'+esc(f.call)+'</div><span id="support" class="tag"></span></div>'+
+      '<div class="name">'+esc(model||f.model)+'</div><div class="idline"><span>'+esc(f.model)+'</span><span>'+esc(f.reg||"Unlisted")+'</span><span>ICAO '+esc(f.hex)+'</span></div>'+
+      '<dl class="facts">'+facts("Pressure altitude","alt")+facts("Ground speed","speed")+facts("True track","bearing")+facts("Position source","mode")+'</dl>'+
+      (f.n>1?'<div class="line"><h3>Altitude</h3><small>ft · UTC</small></div><canvas id="profile" class="profile" aria-label="Observed and continuous altitude profile in feet"></canvas>':'')+
+      '<div id="timing"></div>'+
+      (f.n>1?line("Observed reports",fmt(f.n))+line("Time supported",coverage||"—")+line("Track breaks",fmt(f.gaps))+line("Longest interval",fmt(f.max_gap)+" s"):"")+
+      '<details><summary>Where this came from</summary><p>'+esc(live?"adsb.lol · public airport snapshot":index.source.provider+" · "+index.source.release)+'</p><p>'+(live?"Age uses the last position, which may predate the latest message.":'Supported time counts intervals up to 45 seconds with plausible movement and unchanged ground status. The dashed line is later archived history, never a forecast.')+'</p><div id="extra"></div></details>'+
+      '<div class="track-actions"><button class="plain" id="jump-track">'+(live?"Center on map":"Go to first report")+'</button>'+(f.n>1&&!live?'<button class="plain" id="follow">'+(pinnedSpan?"Full day":"Isolate track")+'</button>':'')+'</div>'
+    $("jump-track").onclick=()=>{if(!live)seek(f.t0);center()}
+    if($("follow"))$("follow").onclick=()=>toggleRange()
+    showPoint()
+  }
+  function toggleRange(){
+    if(!focus||focus.t1<=focus.t0)return
+    pinnedSpan=!pinnedSpan
+    if(pinnedSpan&&!position(focus.points,clock))clock=focus.points[0][0]
+    if($("follow"))$("follow").textContent=pinnedSpan?"Full day":"Isolate track"
+    setRange();seek(clock)
+  }
+  function showPoint(){
+    if(!focus||!$("support"))return
+    const point=current(focus),p=point?.p
+    $("support").className="tag "+(!point?"warn":point.exact?"solid":"")
+    $("support").textContent=!point?"No position":point.exact?"Observed":"Interpolated"
+    const put=(id,v,units)=>{$(id).innerHTML=v==null?"—":esc(v)+' <small>'+esc(units)+'</small>'}
+    put("alt",p?.[8]?"On ground":p?.[3]!=null?fmt(p[3]):null,p?.[8]?"":"ft")
+    put("speed",p?.[4]!=null?fmt(p[4]):null,"kt")
+    put("bearing",p?.[5]!=null?String(Math.round(p[5])%360).padStart(3,'0'):null,"°")
+    $("mode").textContent=!p?"—":index.source.kind==="demo"&&!live?"Simulated":nameMode(p[6])
+    if($("profile"))SkyMap.profile($("profile"),focus,clock)
+    $("timing").innerHTML=!point?'<p class="blank">No supported position at this time. Jump to an observation to resume.</p>':
+      point.exact?line("Observed UTC",iso(p[0]).slice(11,23)):
+        line("Bracketing reports",utc(point.prior[0])+" – "+utc(point.next[0]))
+    $("extra").innerHTML=(p?line("Geometric altitude",p[7]==null?"—":fmt(p[7])+" ft"):"")+
+      (point&&!point.exact?line("Interval",(point.next[0]-point.prior[0]).toFixed(2)+" s")+line("Sources",nameMode(point.prior[6])+" / "+nameMode(point.next[6])):"")+
+      (focus.n>1?line("Trace UTC",utc(focus.t0)+" – "+utc(focus.t1)):"")
+  }
+  function draw(){
+    if(active!=="explore"||!view||!index)return
+    const pos=current(focus)
+    if(follow&&pos&&!view.visible(view.project(pos.p[2],pos.p[1]),-35)){
+      view.go(pos.p[2],pos.p[1],view.width)
+      if(!live)queueMicrotask(()=>loadBlock(false,true))
+    }
+    const list=activeRows()
+    visible=view.draw(list,clock,focus,live)
+    const caveat=live?(liveStats?.fresh?"Live snapshot":"Last snapshot"):partial?"Partial archive":index.source.kind==="demo"?"Simulated":index.source.kind==="snapshot"?"Saved capture":"Archive"
+    $("count").textContent=caveat+" · "+(block?fmt(visible.length)+" in view":"Loading…")+(block?.capped?" · sample":"")
+    if(!live){
+      updateTime()
+      const [a,b]=timeBounds()
+      SkyMap.density($("density"),index.histogram,clock,a,b)
+    }
+    showPoint()
+    const near=visible.slice(0,8)
+    // Preserve keyboard focus while a playing interval updates.
+    if(!$("near").contains(document.activeElement)){
+      $("near").innerHTML=near.map(({f,match},i)=>'<button class="plane-row" '+(focus?.id===f.id?'aria-current="true"':'')+' data-r="'+i+'"><span>'+esc(f.call)+'<small>'+esc(f.model)+'</small></span><span>'+fmt(match.p[4])+' kt</span><span>'+(match.p[8]?"Ground":fmt(match.p[3])+" ft")+'</span></button>').join("")||blank(!block?"Loading observations…":"No supported positions here. Zoom out or change time.")
+      for(const b of $("near").querySelectorAll("button"))b.onclick=()=>selectTrack(near[b.dataset.r].f)
+    }
+  }
+  function searchLocations(q){
+    q=q.toUpperCase()
+    const names=airports.filter(([iata,icao,name,city])=>[iata,icao,city,name].some(a=>a?.toUpperCase().startsWith(q)))
+      .sort((a,b)=>Number(b[0]===q||b[1]===q)-Number(a[0]===q||a[1]===q))
+      .slice(0,5).map(a=>({title:a[0]+" · "+(a[3]||a[2]),sub:a[2],action:()=>{
+        if(live)openHub(a[0]);else selectRegion(a[5],a[6],6,a[0]+" · "+(a[3]||a[4]))
+      }}))
+    if(!live)for(const c of atlas.cities.filter(c=>c[0].toUpperCase().startsWith(q)).slice(0,3)){
+      names.push({title:c[0],sub:c[1],action:()=>selectRegion(c[2],c[3],10,c[0])})
+    }
+    return names
+  }
+  function selectResult(item){
+    closeSearch();$("query").value="";$("query").blur();item.action()
+  }
+  async function search(){
+    if(!index)return
+    const id=++searchID,q=$("query").value.trim().toUpperCase()
+    if(!q){closeSearch();return}
+    const result=$("matches")
+    result.hidden=false;result.innerHTML=blank("Searching locally…")
+    const places=searchLocations(q)
+    let rows
+    try{
+      rows=live?(block?.flights||[]).filter(f=>[f.call,f.hex,f.reg,f.model].some(x=>x.startsWith(q))):await api("find",{q})
+    }catch(e){if(id===searchID)result.innerHTML=blank(e.message);return}
+    if(id!==searchID)return
+    const hits=rows.map(f=>({title:f.call+" · "+f.model,sub:(f.reg||"Unlisted")+" · "+f.hex,
+      note:live?utc(f.t0):minute(f.t0)+" – "+minute(f.t1),action:()=>selectTrack(f,true,true)}))
+    const items=[]
+    const group=(title,list,sign)=>!list.length?"":"<h3>"+esc(title)+"</h3>"+list.map(item=>{
+      const i=items.push(item)-1
+      return '<button class="result" data-option="'+i+'">'+icon(sign)+'<span><strong>'+esc(item.title)+'</strong><small>'+esc(item.sub)+'</small></span><em>'+esc(item.note)+'</em></button>'
+    }).join("")
+    result.innerHTML=group(live?"Search another airport":"Airports and cities",places,"pin")+
+      group(live?"Latest local snapshot":"Flight segments · "+stamp(index.t0)+" UTC"+(rows.length===40?" · first 40":""),hits,"plane")||
+      blank(live?"No match in this snapshot. Try an airport code.":"No matches in this archive. Try a callsign, registration, ICAO address, aircraft type or city.")
+    const buttons=[...result.querySelectorAll("button")]
+    for(const [i,b] of buttons.entries()){
+      b.onclick=()=>selectResult(items[i])
+      b.onkeydown=e=>{
+        if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();(buttons[i+(e.key==="ArrowDown"?1:-1)]||$("query")).focus()}
+      }
+    }
+  }
+  function table(){
+    const q=$("filter").value.trim().toUpperCase(),mode=$("alt-filter").value,order=$("sort").value
+    const data=visible.filter(({f,match})=>{
+      const p=match.p
+      return [f.call,f.hex,f.reg,f.model].some(x=>x.includes(q))&&
+      (mode==="any"||mode==="ground"&&p[8]||mode==="low"&&!p[8]&&p[3]!=null&&p[3]<10000||mode==="high"&&p[3]>=10000)
+    })
+    const number=({match,f})=>order==="speed"?match.p[4]:order==="reports"?f.n:match.p[3]
+    data.sort((a,b)=>order==="call"?a.f.call.localeCompare(b.f.call):(number(b)??-1e9)-(number(a)??-1e9))
+    $("fleet-scope").textContent=fmt(data.length)+" of "+fmt(visible.length)+" · "+utc(clock)+" UTC · "+(live?"Last snapshot":index.source.provider)+(block?.capped?" · limited to map sample":"")
+    if(!data.length){$("fleet-result").innerHTML=blank("No aircraft meet these filters in the visible area.");return}
+    let size=80
+    function rows(){
+      const list=data.slice(0,size)
+      $("fleet-result").innerHTML='<div class="tablebox"><table><thead><tr><th>Callsign</th><th>Type</th><th>Registration</th><th>ICAO</th><th>Altitude, ft</th><th>Speed, kt</th><th>Reports</th><th>Position</th></tr></thead><tbody>'+
+      list.map(({f,match},i)=>'<tr><td><button data-idx="'+i+'">'+esc(f.call)+'</button></td><td>'+esc(f.model)+'</td><td>'+esc(f.reg||"—")+'</td><td>'+esc(f.hex)+'</td><td>'+(match.p[8]?"Ground":fmt(match.p[3]))+'</td><td>'+fmt(match.p[4])+'</td><td>'+fmt(f.n)+'</td><td>'+(match.exact?"Observed":"Interpolated")+'</td></tr>').join("")+'</tbody></table></div>'+(size<data.length?'<button id="more" class="plain">Show more</button>':"")
+      for(const b of $("fleet-result").querySelectorAll("[data-idx]"))b.onclick=()=>selectTrack(list[b.dataset.idx].f,false,true)
+      if($("more"))$("more").onclick=()=>{size+=80;rows()}
+    }
+    rows()
+  }
+  function modal(title,html){
+    $("dialog-title").textContent=title;$("dialog-body").innerHTML=html
+    if(!$("modal").open)$("modal").showModal()
+  }
+  function openHub(code="JFK"){
+    modal("Live traffic by airport",'<p>Request a snapshot within 80 nautical miles of a public airport from adsb.lol. Your own position is never read. Each refresh uses one provider request.</p><label>Airport code<input id="hub-code" list="airport-list" maxlength="3" autocomplete="off" value="'+esc(code)+'"></label><datalist id="airport-list"></datalist><p id="hub-note" class="muted"></p><button id="connect" class="confirm">Get live traffic</button>')
+    const input=$("hub-code")
+    const check=()=>{
+      const q=input.value.trim().toUpperCase(),a=airportByCode.get(q)
+      $("airport-list").innerHTML=airports.filter(r=>r[0].startsWith(q)).slice(0,12).map(r=>'<option value="'+esc(r[0])+'">'+esc(r[2])+'</option>').join("")
+      $("hub-note").textContent=a?a[2]+" · "+a[4]:"Enter a three-letter airport code, such as LHR, JFK or SIN."
+      $("connect").disabled=!a
+    }
+    input.oninput=check
+    input.onkeydown=e=>{if(e.key==="Enter")$("connect").click()}
+    $("connect").onclick=()=>{
+      const a=airportByCode.get(input.value.trim().toUpperCase())
+      if(!a)return
+      $("modal").close();loadLive(a)
+    }
+    check();input.select()
+  }
+  function normalise(raw){
+    const info=localseed.eligibility,ac=raw?.ac
+    const now=Number(raw?.now)/(raw?.now>1e12?1000:1)
+    if(!Array.isArray(ac)||!Number.isFinite(now)||now<1e9||now>4102444800)throw Error("Unexpected snapshot.")
+    const received=Date.now()/1000,age=received-now,flights=[]
+    const valid=(x,lo,hi)=>Number.isFinite(x)&&x>=lo&&x<=hi?x:null
+    const modelPattern=new RegExp(info.pattern)
+    for(const a of ac){
+      if(!a||typeof a!=="object")continue
+      const hex=String(a.hex||"").trim().toUpperCase(),model=String(a.t||"").trim().toUpperCase(),call=String(a.flight||"").trim().toUpperCase()
+      const mode=info.modes.indexOf(a.type)
+      if(mode<0||(a.dbFlags!==undefined&&a.dbFlags!==0)||!modelPattern.test(model)||
+          !/^[A-F0-9]{6}$/.test(hex)||["000000","FFFFFF"].includes(hex)||
+          !/^[A-Z]{3}[0-9][A-Z0-9]{0,4}$/.test(call)||!info.operators.includes(call.slice(0,3))||
+          valid(a.lat,-90,90)==null||valid(a.lon,-180,180)==null||valid(a.seen_pos,0,90)==null)continue
+      const t=now-a.seen_pos
+      flights.push({id:hex+"-"+call,hex,reg:String(a.r||"").slice(0,16),name:String(a.desc||"").slice(0,64),model,call,
+        t0:t,t1:t,n:1,covered:0,gaps:0,max_gap:0,
+        points:[[t,a.lat,a.lon,valid(a.alt_baro,-2500,80000),valid(a.gs,0,800),valid(a.track,0,360),mode,valid(a.alt_geom,-2500,85000),a.alt_baro==="ground"]]})
+    }
+    return {flights,stats:{provider:"adsb.lol",utc:now,received,age_s:age,eligible:flights.length,reported:ac.length,fresh:age<=60&&age>=-5}}
+  }
+  function status(){
+    $("live").classList.toggle("fresh",!!(live&&liveStats?.fresh))
+    $("live").setAttribute("aria-pressed",String(live));$("archive").setAttribute("aria-pressed",String(!live))
+    $("transport").hidden=live;$("live-bar").hidden=!live
+    if(live&&liveStats){
+      $("live-summary").textContent=hub[0]+" · "+utc(liveStats.utc)+" UTC · "+(liveStats.fresh?"Live":"Stale")+" · "+liveStats.eligible+" eligible of "+liveStats.reported
+    }
+  }
+  async function loadLive(a){
+    setView("explore");stop()
+    const wait=15-(Date.now()-lastAttempt)/1000
+    if(wait>0)return tip("Wait "+Math.ceil(wait)+" s before refreshing.",true)
+    lastAttempt=Date.now();const id=++requestID
+    tip("Requesting traffic near "+a[0]+"…",false,true)
+    $("refresh").disabled=true
+    try{
+      let data
+      if(localseed){
+        const url="https://api.adsb.lol/v2/point/"+airportLat(a).toFixed(2)+"/"+airportLon(a).toFixed(2)+"/80"
+        const r=await fetch(url,{credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(15000)})
+        if(!r.ok)throw Error(r.status===429?"Provider limit reached. Retry later.":"Provider returned "+r.status+".")
+        data=normalise(await r.json())
+      }else{
+        const h={"X-Skyharmonic":"live"}
+        data=await get("/api/live",{code:a[0]},{headers:h})
+      }
+      if(id!==requestID)return
+      if(!live){storedClock=clock;storedView=[view.x,view.y,view.width,$("area").textContent]}
+      const old=live&&a[0]===hub?.[0]?block?.flights||[]:[]
+      const previous=new Map(old.map(f=>[f.id,f]))
+      for(const f of data.flights){
+        const history=previous.get(f.id)
+        if(!history||f.t1<=history.t1)continue
+        f.points=[...history.points,...f.points].slice(-100)
+        f.t0=f.points[0][0];f.n=f.points.length
+        for(let i=1;i<f.n;i++){
+          const p=f.points[i-1],q=f.points[i],dt=q[0]-p[0]
+          f.max_gap=Math.max(f.max_gap,dt)
+          if(SkyMap.canJoin(p,q))f.covered+=dt
+          else f.gaps++
+        }
+      }
+      live=true;liveStats=data.stats;hub=a;clock=liveStats.utc;block=data;trackID++
+      focus=data.flights.find(f=>focus?.id===f.id)||null;follow=false;pinnedSpan=false
+      if(!old.length)view.go(a[5],a[6],6)
+      $("area").textContent=a[0]+" · "+(a[3]||a[4])
+      status();detail();draw()
+      if(!focus&&visible.length)await selectTrack(visible[0].f)
+      if(!data.stats.fresh)tip("The feed clock is stale. Showing a saved snapshot.",true,true)
+      else if(!data.flights.length)tip("The feed returned no eligible aircraft here.",false,true)
+      else tip("")
+    }catch(e){
+      if(id===requestID)tip("Live feed unavailable. "+(live?"Last snapshot retained. ":"Archive retained. ")+e.message,true,true)
+    }finally{$("refresh").disabled=false}
+  }
+  function returnArchive(){
+    requestID++;trackID++;stop();tip("")
+    if(!live){setView("explore");return}
+    live=false;clock=storedClock;focus=null;follow=false;pinnedSpan=false;block=null;pending=null
+    view.go(...storedView.slice(0,3));$("area").textContent=storedView[3]
+    status();setView("explore");detail();loadBlock(true,true)
+  }
+  function sources(){
+    const s=index.source
+    const counts=index.by_source||{}
+    $("inventory").innerHTML='<div class="group"><h2>'+esc(s.provider)+" · "+esc(s.release)+'</h2>'+
+      '<div class="study-grid"><section><h3>Local archive</h3>'+
+      line("Window",stamp(index.t0)+" UTC")+line("Civil aircraft",fmt(index.aircraft))+line("Flight segments",fmt(index.flights))+
+      line("Reports",fmt(index.positions))+line("Unsupported intervals",fmt(index.breaks))+'</section><section><h3>Report types</h3>'+
+      (s.kind==="demo"?blank("These are simulated traffic reports. Switch to Live for a provider snapshot."):Object.entries(counts).map(([k,v])=>line(k,fmt(v))).join(""))+'</section></div>'+
+      '<p>'+(partial?"Partial archive. Results only cover the local extraction. ":s.kind==="archive"?"All archive files were read before filtering to listed civil services. ":"")+
+      'A report count measures what reached this index. Missing aircraft, receiver outages and provider filtering can all reduce it.</p>'+
+      (liveStats?line("Last snapshot",stamp(liveStats.utc)+" · "+utc(liveStats.utc)+" UTC")+line("Age when received",liveStats.age_s.toFixed(1)+" s")+line("Civil records",liveStats.eligible+" of "+liveStats.reported):"")+
+      '</div>'
+  }
+  function rhythm(canvas,caseData){
+    const setup=SkyMap.fit(canvas)
+    if(!setup)return
+    const [c,w,h]=setup
+    const {bins,times,z,curve}=caseData
+    const dx=(w-48)/times,dy=(h-34)/bins
+    const x=i=>37+i*dx,y=i=>h-24-i*dy
+    c.fillStyle="#0f161b";c.fillRect(37,10,w-48,h-34)
+    for(let i=0;i<bins;i++)for(let j=0;j<times;j++){
+      const level=z[i*times+j]/255
+      c.fillStyle="rgb("+[18+103*level,27+135*level,35+163*level].map(Math.round).join(",")+")"
+      c.fillRect(x(j),y(i+1),dx+.5,dy+.5)
+    }
+    for(let i=0;i<=4;i++){
+      const level=Math.round(caseData.low+(caseData.high-caseData.low)*i/4)
+      SkyMap.label(c,String(level),31,y(bins*i/4),"#b8c1c9",11,"right")
+      SkyMap.label(c,Math.round(caseData.seconds*i/4)+"s",x(times*i/4),h-8,"#b8c1c9",11,i===0?"left":i===4?"right":"center")
+    }
+    if($("overlay").checked){
+      const path=curve.map((f,i)=>[x(i+.5),y(bins*(f-caseData.low)/(caseData.high-caseData.low))])
+      SkyMap.stroke(c,path,"#75e3ce",1.5)
+    }
+  }
+  function studyPage(){
+    const r=study.report
+    if(!r){$("research").innerHTML=blank("The offline study report is not installed. See the reproduction guide.");return}
+    const path=r.pathak,align=path.alignment
+    const W=r.witness.fresh
+    const k=path.signatures.methods
+    const info=method=>'<tr><td>'+method+'</td>'+["P","W","A"].map(a=>'<td>'+W[method][a].hits+" / "+W[method][a].answers+'</td>').join("")+'</tr>'
+    const curve=r.demo
+    const trials=r.replay
+    const control=trials?'<section class="group"><h2>Choose a pass</h2><p>Simulated listeners with archived traffic. Each policy sees only reports available by the decision time. Rejected inspections still use the budget.</p><div class="tablebox"><table><thead><tr><th>Policy</th><th>Answers</th><th>Median area, km²</th><th>Median wait, min</th><th>Region coverage</th></tr></thead><tbody>'+
+      trials.map(row=>'<tr><td>'+esc(row.label)+'</td><td>'+row.answers+' / '+row.n+'</td><td>'+(row.area_km2??"—")+'</td><td>'+(row.wait_min??"—")+'</td><td>'+pct(row.coverage)+'</td></tr>').join("")+
+      '</tbody></table></div><p class="meta">Descriptive results at each policy’s decision threshold. See the paper for matched comparisons.</p></section>':""
+    $("research").innerHTML='<div class="study-grid"><section><h2>When the clock is enough</h2><p><span class="metric">'+k.traffic_time.recorded_window_hits+' / 40</span> selected windows identified by time alone</p><p>These published clips were selected around separate passes. The timestamp test compares those windows only. It cannot tell us how well the method works in continuous traffic.</p></section>'+
+      '<section><h2>When five passes share a time</h2>'+
+      line("Traffic and time",pct(k.traffic_time.tied_five_top1))+line("Endpoint Doppler",pct(k.MI.tied_five_top1))+line("Full-curve Doppler",pct(k.MII.tied_five_top1))+line("Full curve, swapped",pct(k.MII.tied_five_swapped_top1))+
+      '<p>Correct pairings across 512 randomized groupings of published measurements. These overlapping times are simulated.</p></section></div>'+
+      '<section class="group"><h2>Can a good fit still be wrong?</h2><p>'+align.association_hits+' of '+align.n+' measured ridges selected their paired trajectory in a shape-only comparison. Without the paired track, '+align.missing_track_answers+' still returned an answer. A small residual alone is weak evidence.</p></section>'+
+      (curve?'<div class="study-grid"><section><div class="line"><h2>Frequency over time</h2><label class="muted"><input id="overlay" type="checkbox" checked> Doppler curve</label></div><canvas id="spectro" aria-label="Simulated spectrogram with the estimated arrival frequency in hertz"></canvas><p>Simulated sound · Hz by seconds. The line accounts for travel time from the moving source.</p></section><section><h2>Where a pass leaves doubt</h2><canvas id="regions" aria-label="Alternative regions in a simulated 20 by 20 kilometre square"></canvas><p id="region-text"></p><div class="track-actions"><button id="first-pass" class="plain">One pass</button><button id="combined" class="plain">Two passes</button></div></section></div>':"")+
+      control+
+      '<section class="group"><h2>AircraftWitness controls</h2><p>Correct within 1 km / answers from 73 selected clips per arm. The original study used a wider clock allowance. We rescored the released rows.</p><div class="tablebox"><table><thead><tr><th>Method</th><th>Recorded</th><th>Wrong time</th><th>Swapped audio</th></tr></thead><tbody>'+["reference","dopplerprint","unheard","consensus"].map(info).join("")+'</tbody></table></div></section>'+
+      '<section class="group"><h2>Field study · awaiting enrollment</h2><p>0 of 12 development sessions and 0 of 20 blind trials completed here. No GPS accuracy claim has been established. The study workflow accepts only enrolled, consenting stationary sites and keeps all identifying material local.</p><p>Sources include <a target="_blank" rel="noreferrer" href="https://zenodo.org/records/24075029">Pathak’s 40 passages</a> and <a target="_blank" rel="noreferrer" href="https://arxiv.org/abs/2611.08791">AircraftWitness</a>.</p>'+
+      (r.paper?'<a href="'+(localseed?"output/pdf/Skyharmonic.pdf":"/output/pdf/Skyharmonic.pdf")+'" target="_blank" rel="noreferrer">Open the manuscript</a>':"")+'</section>'
+    if(curve){
+      const redraw=()=>rhythm($("spectro"),curve)
+      const show=k=>{
+        const set=curve.regions[k],el=$("regions"),setup=SkyMap.fit(el)
+        if(!setup)return
+        const [c,w,h]=setup
+        const side=Math.min(w-54,h-8),dx=(w-side)/2,d=side/set.n
+        c.fillStyle="#1b242a";c.fillRect(dx,2,side,side)
+        for(let i=0;i<set.values.length;i++)if(set.values[i]){
+          c.fillStyle="rgba(117,227,206,"+(.25+.75*set.values[i]/255)+")"
+          c.fillRect(dx+i%set.n*d,2+side-(Math.floor(i/set.n)+1)*d,d+.4,d+.4)
+        }
+        c.strokeStyle="#637682";c.strokeRect(dx,2,side,side)
+        const x=dx+curve.truth[0]*side,y=2+(1-curve.truth[1])*side
+        SkyMap.stroke(c,[[x-4,y],[x+4,y]],"#fff",1.5)
+        SkyMap.stroke(c,[[x,y-4],[x,y+4]],"#fff",1.5)
+        $("region-text").textContent=set.area+" km² in the 90% region · simulated 20 km square. The cross marks the virtual listener."
+        $("first-pass").disabled=k===0;$("combined").disabled=k===1
+      }
+      $("overlay").onchange=redraw;$("first-pass").onclick=()=>show(0);$("combined").onclick=()=>show(1)
+      redraw();show(0)
+    }
+  }
+  function refreshPicker(){
+    $("day").innerHTML=catalog.map((r,i)=>'<option value="'+esc(r.key)+'">'+esc(r.source.kind==="demo"?"Offline example":stamp(r.t0)+(r.key.startsWith("disk-")?" · local "+i:""))+'</option>').join("")
+    $("day").disabled=catalog.length===1
+    if(index)$("day").value=index.key
+  }
+  async function addLocal(file){
+    setView("explore");stop();tip("Checking the archive directory…",false,true)
+    try{
+      const data=await SkyLibrary.open(file)
+      if(!dynamicFiles.has(data.summary.key)){
+        catalog.push(data.summary);dynamicFiles.set(data.summary.key,data)
+      }
+      refreshPicker()
+      booting=true;await openIndex(data.summary)
+      tip("Opened "+fmt(data.summary.positions)+" local observations")
+    }catch(e){tip("Couldn’t open that archive. "+e.message,true,true)}
+  }
+  function setupControls(){
+    $("open-file").onclick=()=>$("disk-file").click()
+    $("disk-file").onchange=async e=>{const f=e.target.files[0];if(f)await addLocal(f);e.target.value=""}
+    document.querySelectorAll("#rail [data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view))
+    document.querySelectorAll(".return").forEach(b=>b.onclick=()=>setView("explore"))
+    $("archive").onclick=returnArchive
+    $("live").onclick=()=>openHub(hub?.[0])
+    $("refresh").onclick=()=>loadLive(hub)
+    $("choose-hub").onclick=()=>openHub(hub?.[0])
+    $("play").onclick=()=>playing?stop():play()
+    $("back").onclick=()=>seek(clock-60)
+    $("next").onclick=()=>seek(clock+60)
+    $("time").onchange=e=>{
+      const [hh,mm,ss=0]=e.target.value.split(":").map(Number)
+      if(!Number.isFinite(hh+mm+ss))return
+      const at=86400*Math.floor(index.t0/86400)+3600*hh+60*mm+ss
+      if(at<index.t0||at>index.t1)tip("That time falls outside the local window. Showing its nearest edge.")
+      seek(at,true)
+    }
+    $("time").onblur=()=>{$("time").value=utc(clock)}
+    $("seek").oninput=e=>seek(+e.target.value)
+    $("rate").onchange=e=>rate=+e.target.value
+    $("span").onclick=toggleRange
+    $("zoom-in").onclick=()=>view.zoom(.6);$("zoom-out").onclick=()=>view.zoom(1/.6)
+    $("world").onclick=()=>selectRegion(0,0,360,"World traffic")
+    $("recenter").onclick=center
+    $("unselect").onclick=()=>selectTrack(null)
+    $("show-all").onclick=()=>setView("fleet")
+    $("query").oninput=search;$("query").onfocus=search
+    $("query").onkeydown=e=>{
+      if(e.key==="Enter"||e.key==="ArrowDown"){
+        const btn=$("matches").querySelector("button")
+        if(!btn||$("matches").hidden)return
+        e.preventDefault();if(e.key==="Enter")btn.click();else btn.focus()
+      }
+    }
+    $("filter").oninput=table;$("alt-filter").onchange=table;$("sort").onchange=table
+    $("dismiss").onclick=()=>$("modal").close()
+    $("help").onclick=()=>modal("Explore the sky",
+      '<p>Search for an airport like JFK or SIN, an aircraft type like A320, or the callsign shown on a flight. Select a row or aircraft to open the full track.</p>'+
+      '<p>Use the folder to open an indexed .sky archive from disk. A filled plane marks a report. A hollow plane is between two reports. Bright trails show earlier observations. Dashes show later archive history. Pan by dragging, or use two fingers to zoom.</p>'+
+      line("Focus search","/")+line("Play or pause","Space")+line("Move one minute","[ or ]")+line("Pan the focused map","Arrow keys")+line("Zoom","− or +")+line("Close selection","Esc")+
+      '<p>Live requests a public airport snapshot. Flights can move between updates. No coverage or navigation guarantee.</p>')
+    document.addEventListener("pointerdown",e=>{if(!e.target.closest(".finder"))closeSearch()})
+    document.addEventListener("keydown",e=>{
+      if($("modal").open||e.ctrlKey||e.altKey||e.metaKey)return
+      if(e.key==="Escape"){
+        if(!$("matches").hidden){closeSearch();$("query").blur()}else if(active!=="explore")setView("explore")
+        else if(focus)selectTrack(null)
+        return
+      }
+      if(["INPUT","SELECT","TEXTAREA","BUTTON"].includes(e.target.tagName))return
+      if(e.key==="/"){e.preventDefault();$("query").focus();return}
+      if(active==="explore"&&!live&&[" ","[","]"].includes(e.key)){
+        e.preventDefault();if(e.key===" ")playing?stop():play()
+        else seek(clock+(e.key==="["?-60:60))
+      }
+    })
+    $("day").onchange=e=>openIndex(catalog.find(i=>i.key===e.target.value))
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()})
+    window.addEventListener("resize",()=>{
+      if(active==="study")studyPage()
+      if(active==="explore"){setRange();draw();if(!live)mapMove(true)}
+    })
+    setInterval(()=>{
+      if(liveStats&&liveStats.fresh&&Date.now()/1000-liveStats.utc>60){
+        liveStats.fresh=false;status();draw()
+        if(live)tip("Last snapshot is over a minute old. Refresh to check for new data.",false,true)
+      }
+    },5000)
+  }
+  async function openIndex(info){
+    stop();requestID++;trackID++;searchID++
+    index=info;focus=null;follow=false;pending=null;cacheNext=null;block=null;pinnedSpan=false;live=false
+    partial=!!info.source.member_limit
+    clock=info.source.kind==="snapshot"?info.t1:info.preferred??info.t0+(info.t1-info.t0)*(info.source.kind==="demo"?.5:.6875)
+    if(booting){
+      const start=info.start||[-74.05,40.7,info.source.kind==="demo"?13:partial?30:9,"New York"]
+      view.go(...start);$("area").textContent=start[3];booting=false
+    }
+    $("day").value=info.key
+    $("day").disabled=catalog.length===1
+    status();detail();setRange();draw()
+    await loadBlock(true,true)
+    if(!visible.length&&!live&&index.source.kind==="snapshot"&&block?.flights.length)centerFirst(block.flights[0])
+  }
+  function centerFirst(f){
+    const p=f.points.at(-1);selectRegion(p[2],p[1],8,"Saved traffic")
+  }
+  async function boot(){
+    if(localseed){
+      atlas=localseed.atlas;airports=localseed.airports;catalog=[localseed.data.summary]
+      dynamicFiles.set(catalog[0].key,localseed.data);study.report=localseed.report
+    }else{
+      ;[atlas,airports,catalog]=await Promise.all([get("/assets/atlas.json"),get("/assets/airports.json"),get("/api/index")])
+      study.report=await get("/results/study.json").catch(()=>null)
+    }
+    if(!catalog.length)throw Error("No index was loaded.")
+    airportByCode=new Map(airports.map(a=>[a[0],a]))
+    view=new MapView($("chart"),atlas,airports,{
+      pick:f=>selectTrack(f),move:mapMove,hover,
+      scale:(km,pixels)=>{$("scale").style.setProperty("--ruler",pixels+"px");$("scale").textContent=km+" km"}
+    })
+    refreshPicker()
+    setupControls()
+    await openIndex(catalog[0])
+    if(document.fonts)document.fonts.ready.then(()=>{view.cacheKey="";draw()})
+    if(window.SKY_TEST_READY)window.SKY_TEST_READY({addLocal,view,selectTrack,normalise,loadBlock,seek,draw,go:setView,api,clock:()=>clock,focus:()=>focus,onscreen:()=>visible})
+  }
+  boot().catch(e=>{tip("Couldn’t load the local library. "+e.message,true,true);$("count").textContent="No archive loaded";console.error(e)})
+})()

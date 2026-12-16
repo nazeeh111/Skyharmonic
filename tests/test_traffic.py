@@ -1,0 +1,164 @@
+from __future__ import annotations
+import contextlib
+import hashlib
+import io
+import http.client
+import socket
+import tempfile
+import threading
+import unittest
+import gzip
+import tarfile
+from pathlib import Path
+from types import SimpleNamespace
+import json
+from sky import traffic as ta
+from sky import archive as db
+from sky import server
+from sky import bundle
+from sky.live import snapshot,live_url
+from sky.demo import EPOCH
+
+
+def service():
+    return dict(hex="a12345",type="adsb_icao",flight="UAL42   ",r="DEMO",t="B738",
+                lat=20.1,lon=179.95,alt_baro=32000,seen_pos=.25,gs=400,track=359,alt_geom=32150)
+
+
+def archive_object():
+    rows=[]
+    for i in [0,5,10,60,65,70]:
+        rows.append([i,20.1,179.950+i*.002 if i<60 else -179.928+(i-60)*.002,32000,404,88,0,0,
+                     {"flight":"UAL42"} if i==0 else None,"adsb_icao",32150,None,None,None])
+    return dict(icao="a12345",r="DEMO",t="B738",dbFlags=0,timestamp=EPOCH+298,trace=rows)
+
+
+def temp():
+    return tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1]/'.local',ignore_cleanup_errors=True)
+
+
+def request(lib,url,body=None,host='127.0.0.1:8181',origin=None):
+    """Exercise the real HTTP handler on a connected local socket pair."""
+    srv=SimpleNamespace(library=lib,server_port=8181)
+    a,b=socket.socketpair()
+    def run():
+        with b:server.Handler(b,("127.0.0.1",5051),srv)
+    thread=threading.Thread(target=run)
+    thread.start()
+    try:
+        with a:
+            method='POST' if body is not None else 'GET'
+            headers=[method+" "+url+" HTTP/1.0","Host: "+host,"Accept-Encoding: gzip"]
+            if origin:headers.append("Origin: "+origin)
+            if body is not None:
+                headers+=['Content-Type: application/json','X-Skyharmonic: live','Content-Length: '+str(len(body))]
+            a.sendall(("\r\n".join(headers)+"\r\n\r\n").encode()+(body or b''))
+            resp=http.client.HTTPResponse(a)
+            resp.begin();payload=resp.read()
+            if resp.getheader("Content-Encoding")=="gzip":payload=gzip.decompress(payload)
+            return resp.status,dict(resp.getheaders()),payload
+    finally:
+        thread.join(15)
+
+
+class Traffic(unittest.TestCase):
+    def setUp(self):
+        (server.ROOT/'.local').mkdir(mode=0o700,exist_ok=True)
+
+    def test_live_filter_clocks_and_units(self):
+        row=service();received=EPOCH+1.
+        stats,records=snapshot(json.dumps({"now":EPOCH*1000,"ac":[row]}).encode(),received)
+        self.assertTrue(stats['fresh'])
+        self.assertEqual(stats['median_position_age_s'],.25)
+        p=records[0][-1]
+        self.assertEqual((p.ft,p.kt,p.geo,p.t),(32000,400,32150,EPOCH-.25))
+        for key,value in [('hex','~a12345'),('flight','BADFLIGHT'),('t','UNKNOWN'),('dbFlags',1),
+                          ('dbFlags',8),('dbFlags',4),('lat',91.),('lon',-181.),('seen_pos',91.),('type','other')]:
+            self.assertFalse(ta.parse_live({"now":EPOCH,"ac":[dict(row,**{key:value})]})[1],key)
+        self.assertTrue(snapshot(json.dumps(dict(now=EPOCH,ac=[])).encode(),received)[0]['reported']==0)
+        self.assertFalse(snapshot(json.dumps(dict(now=EPOCH,ac=[row])).encode(),received+62)[0]['fresh'])
+        with self.assertRaises(ValueError):ta.parse_live({"now":0,"ac":[]})
+        self.assertTrue(live_url("JFK").startswith("https://api.adsb.lol/v2/point/"))
+        with self.assertRaises(ValueError):live_url("../../anything")
+
+    def test_continuity_and_correct_wrapping(self):
+        a=ta.Point(0,0,179.999,0,0,359,0,40,False)
+        b=ta.Point(5,0,-179.999,10,20,1,0,None,False)
+        mid=ta.sample([a,b],2.5)[0]
+        self.assertAlmostEqual(abs(mid.lon),180)
+        self.assertAlmostEqual(mid.deg,0)
+        self.assertEqual(mid.kt,10)
+        self.assertIsNone(mid.geo)
+        self.assertIsNone(ta.sample([a,b],-1));self.assertIsNone(ta.sample([a,b],6))
+        self.assertEqual(ta.sample([a,b],0),(a,(0,0)))
+        for v in [b._replace(t=46),b._replace(ground=True),b._replace(lon=10)]:
+            self.assertFalse(ta.continuous(a,v));self.assertIsNone(ta.sample([a,v],1))
+        self.assertEqual(db.decode(db.encode([a,b])),[a,b])
+
+    def test_origin_flags_and_nonmonotonic_reports(self):
+        raw=archive_object()
+        raw['trace'][0][8]=None
+        raw['trace'][1][8]={"flight":"UAL42"}
+        raw['trace'][3][8]={"flight":"DAL43"}
+        raw['trace'].append(raw['trace'][-1])
+        rows=list(ta.traces(raw))
+        self.assertEqual([(r[1],len(r[2])) for r in rows],[("UAL42",2),("DAL43",3)])
+        raw.pop("dbFlags")
+        self.assertFalse(list(ta.traces(raw)))
+
+    def test_split_bulk_utc_coverage_and_http(self):
+        with temp() as t:
+            tmp=Path(t)
+            record=archive_object()
+            data=io.BytesIO()
+            with tarfile.open(mode="w",fileobj=data) as tf:
+                for k,raw in enumerate([record,dict(record,dbFlags=1)]):
+                    b=gzip.compress(json.dumps(raw).encode())
+                    entry=tarfile.TarInfo("traces/00/trace_full_"+str(k)+'.json')
+                    entry.size=len(b);tf.addfile(entry,io.BytesIO(b))
+            b=data.getvalue()
+            parts=[tmp/'test.tar.aa',tmp/'test.tar.ab']
+            manifest={"tag_name":"test","assets":[]}
+            for path,value in zip(parts,[b[:563],b[563:]]):
+                path.write_bytes(value)
+                manifest['assets'].append(dict(name=path.name,size=len(value),digest='sha256:'+hashlib.sha256(value).hexdigest()))
+            file=tmp/'release.json';file.write_text(json.dumps(manifest))
+            path=tmp/'day.sqlite'
+            stats=db.bulk(parts,file,path)
+            self.assertEqual((stats['members'],stats['positions'],stats['breaks']),(2,6,1))
+            with self.assertRaises(FileExistsError):db.bulk(parts,file,path)
+            self.assertEqual(db.PACK.size,30)
+            with contextlib.closing(db.connect(path)) as conn:
+                self.assertEqual(len(db.search(conn,"UA")),1)
+                for q in ["A12345","DEMO","B738","UAL42"]:
+                    self.assertEqual(db.search(conn,q)[0]["n"],6)
+                self.assertFalse(db.search(conn,"UA",start=EPOCH+500))
+                self.assertFalse(db.search(conn,"' OR 1"))
+                row,pts=db.get_track(conn,1)
+                self.assertEqual(row["covered"],20)
+                self.assertIsNone(ta.sample(pts,EPOCH+330))
+                self.assertEqual(len(db.candidates(conn,EPOCH,EPOCH+500,(179,19,-179,21))[0][1]),6)
+                self.assertFalse(db.candidates(conn,EPOCH,EPOCH+500,(-2,19,2,21))[0])
+                self.assertEqual(conn.execute('pragma integrity_check').fetchone()[0],"ok")
+            bundle.make_bundle(path,tmp/'private.sky')
+            self.assertTrue((tmp/'private.sky').read_bytes().endswith(bundle.MAGIC))
+            parts[1].write_bytes(b'bad')
+            with self.assertRaises(ValueError):db.bulk(parts,file,tmp/'bad.sqlite')
+            self.assertFalse((tmp/'bad.sqlite').exists())
+            app=server.Library([path])
+            status,h,html=request(app,'/')
+            self.assertEqual(status,200)
+            self.assertIn("geolocation=()",h['Permissions-Policy'])
+            self.assertIn(b'Skyharmonic',html)
+            for target in ["/api/index","/api/find?index=day&q=UAL","/api/track?index=day&id=1",
+                            "/api/window?index=day&at="+str(EPOCH+300)+"&box=179,19,-179,21"]:
+                status,_,body=request(app,target)
+                self.assertEqual(status,200);self.assertTrue(json.loads(body))
+            for target in ["/.local/vault","/../README.md","/results/../../intake","/api/not-there"]:
+                self.assertEqual(request(app,target)[0],404)
+            self.assertEqual(request(app,"/api/window?index=day&at=nan&box=0,0,1,1")[0],400)
+            self.assertEqual(request(app,'/',host="remote.example")[0],403)
+            self.assertEqual(request(app,'/',origin="https://example.org")[0],403)
+            blob=json.dumps(dict(now=EPOCH,ac=[service()])).encode()
+            self.assertEqual(request(app,"/api/normalize",blob)[0],403)
+            self.assertEqual(request(app,"/api/normalize",blob,origin='http://127.0.0.1:8181')[0],200)
