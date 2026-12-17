@@ -322,6 +322,93 @@ def verify_event():
     return dict(event_profiles=data['n'],partitions=data['draws'],day_blocks=len(blocks))
 
 
+def verify_waveforms():
+    report=read('waveforms.json')
+    for key,filename in [('design','waveform-design.md'),('pins','waveform-sources.json')]:
+        check(report[key]==hashlib.sha256((ROOT/'docs'/filename).read_bytes()).hexdigest(),'waveform input '+key)
+    audit=report['input_audit']
+    check(audit['version1_archives']==4 and audit['version2_pcm_checked']==0,'archive editions')
+    check(audit['track_hashes']==audit['in_bounds']==audit['distinct_pcm']==report['n']==40,
+          'unpaired signal')
+    check(audit['points']==14349 and max(audit['max_marker_hz'],audit['max_marker_s'])<.001,'marker check')
+    shape=report['shape']
+    raw=report['raw']
+    ids=[f'Z{i+1:02d}' for i in range(40)]
+    days={f'B{i+1}' for i in range(6)}
+    check([x['id'] for x in raw['rows']]==ids==[x['id'] for x in shape['cases']],'waveform ledger')
+    check(set(raw['days'])==days=={x['block'] for x in raw['rows']},'waveform day labels')
+    check(set(shape['by_day'])==days,'original track day labels')
+    check(raw['seed']==387126 and raw['draws']==512 and raw['clock_seed']==14090261,'waveform seed')
+    def check_signals(rows,r):
+        check(len(rows)==r['n'],'number of waveforms')
+        for name in ('candidate','reversed','phase','short_candidate','excluded_ratios'):
+            check(sum(row[name] for row in rows)==r[name],'signal count '+name)
+        check(all(bool(x['ape_pct'])==x['candidate'] for x in rows),'detector error support')
+        for i,key in enumerate(['speed_pct','range_pct']):
+            xs=sorted(x['ape_pct'][i] for x in rows if x['candidate'])
+            check(r[key]['n']==len(xs) and r[key]['median']==mid(xs) and
+                  r[key]['p90']==(round(xs[math.ceil(.9*len(xs))-1],4) if xs else None),'acoustic parameter errors')
+        pair=[x for x in rows if all(x[k] is not None for k in ('forward','reverse_path','constant'))]
+        check(r['nominal_pairs']==len(pair),'spectral support')
+        for name in ('forward','reverse_path','constant'):
+            check(mid(x[name] for x in pair)==r[name],'waveform spectral score')
+        for label,key in [('beats_reversed','reverse_path'),('beats_constant','constant')]:
+            check(r[label]==sum(x['forward']>x[key] for x in pair),'spectral controls')
+    def check_shapes(rows,r):
+        check(r['n']==len(rows),'shape denominator')
+        for k in ('supported','answer','correct','paired_match','wrong_time_supported','wrong_time_answer',
+                 'swapped_answer','missing_answer','strict_answer','strict_hit','strict_omit','jitter_match'):
+            check(sum(x[k] for x in rows)==r[k],'original shape '+k)
+    check_signals(raw['rows'],raw['signals'])
+    check_shapes(shape['cases'],shape)
+    for day in days:
+        keep=lambda i:raw['rows'][i]['block']==day
+        check_signals([r for i,r in enumerate(raw['rows']) if keep(i)],raw['days'][day])
+        check_shapes([r for i,r in enumerate(shape['cases']) if keep(i)],shape['by_day'][day])
+    def rate(n,d):return round(n/d,6) if d else None
+    methods={'clock','support','peak','event','features','spectrum'}
+    def reconcile(rows,r):
+        check(len(rows)==r['n'] and r['queries']==512*len(rows),'wrong raw denominator')
+        for key in ('queries','answers','correct','omitted','swapped','late','late_supported','event_hits','feature_hits',
+                    'harmed','rescued','detected'):
+            check(sum(x[key] for x in rows)==r[key],'bad direct control total '+key)
+        check(set(r['hits'])==set(r['rates'])==methods,'raw arm set')
+        for key in methods:
+            hits=sum(x['hits'][key] for x in rows)
+            check(r['hits'][key]==hits and r['rates'][key]==rate(hits,r['queries']),'raw hit rate '+key)
+        check(r['precision']==rate(r['correct'],r['answers']),'raw conditional precision')
+        check(r['detector_time']==rate(r['event_hits'],r['detected']) and
+              r['detector_features']==rate(r['feature_hits'],r['detected']),'paired detection comparison')
+        check(r['gain_pp']==round(100*(r['rescued']-r['harmed'])/r['queries'],4),'raw gain')
+    check(set(raw['cohorts'])=={'0','30'},'waveform clocks')
+    event=read('event.json')['cohorts']
+    for clock,branch in raw['cohorts'].items():
+        rows=branch['rows']
+        check(set(branch['days'])==days,'missing clock day')
+        for r,signal,ref in zip(rows,raw['rows'],event[clock]['rows'],strict=True):
+            check(r['id']==signal['id']==ref['id'] and r['block']==signal['block']==ref['block'],'unpaired recording')
+            check(r['queries']==512 and r['detected']==512*signal['short_candidate'],'detection denominator')
+            check(0<=r['late']<=r['late_supported']<=512 and 0<=r['correct']<=r['answers']<=512 and
+                  all(0<=r[k]<=512 for k in ('omitted','swapped','harmed','rescued')),'false answer bounds')
+            h=r['hits']
+            check(set(h)==methods and all(0<=v<=512 for v in h.values()),'per-waveform first choice')
+            check(h['clock']==ref['methods']['clock']['correct'],'shared random ties')
+            check(h['spectrum']-h['peak']==r['rescued']-r['harmed'] and
+                  r['rescued']<=min(512-h['peak'],h['spectrum']) and r['harmed']<=min(512-h['spectrum'],h['peak']),
+                  'paired raw disagreements')
+            for name,key in [('event','event_hits'),('features','feature_hits')]:
+                check(r[key]==(h[name] if r['detected'] else 0),'detector tally')
+                if not r['detected']:check(h[name]==h['clock'],'failed detection received information')
+        reconcile(rows,branch['summary'])
+        for day in days:
+            reconcile([x for x in rows if x['block']==day],branch['days'][day])
+        gains=[x['gain_pp'] for x in branch['days'].values()]
+        check(branch['gain_range_pp']==[min(gains),max(gains)] and branch['positive_days']==sum(v>0 for v in gains),
+              'raw day sensitivity')
+    return dict(whole_recordings=report['n'],raw_shape_hits=shape['correct'],
+                spectral_queries_per_clock=raw['cohorts']['30']['summary']['queries'])
+
+
 def verify_traffic():
     data=read('traffic.json')
     stats=data['aggregate']
@@ -361,6 +448,7 @@ def main():
     facts=verify_inputs()
     facts.update(verify_figures())
     facts.update(verify_event())
+    facts.update(verify_waveforms())
     if args.require_day or (RESULTS/'traffic.json').exists():facts.update(verify_traffic())
     facts['constructed_variants'],facts['matched_cells']=verify_replay()
     for name in ('background','background-long'):

@@ -138,7 +138,8 @@ def comparison(rows,series,tracks):
     masked=loss.copy()
     np.fill_diagonal(masked,np.inf)
     omission=match[ids,np.argmin(masked,axis=1)]&np.isfinite(masked.min(axis=1))
-    swap=match[np.roll(ids,1),ids]
+    # Keep the same cyclic pairs, but group every outcome by its signal.
+    swap=match[ids,np.roll(ids,-1)]
     strict=gate(loss,match,days)
     for i,item in enumerate(ledger):
         item.update(strict[i],answer=bool(answers[i]),correct=bool(correct[i]),

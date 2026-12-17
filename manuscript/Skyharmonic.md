@@ -6,17 +6,17 @@ Skyharmonic  ·  Civil flight playback and an offline test of Doppler evidence
 
 A passing aircraft can leave both a timed position report and a change in pitch. We asked when that sound distinguishes candidate tracks after accounting for the information in the clock. We rescored two published archives, tested forward predictions at supplied references, and replayed time-limited decisions with virtual listeners. These experiments answer different questions.
 
-Time distinguished all 40 selected Pathak passages under ±30 s jitter. When five candidates were assigned the same time, published full-curve estimates identified 75.0% correctly. In a separate five-way comparison a fitted arrival time gave 26.5%. Adding refitted speed and slant gave 77.7%. Swapping those values while keeping arrival fixed reduced that to 24.2%.
+With ±30 s of clock error the original clip windows distinguished all 40 passages. After aligning five candidates at their midpoints, a direct spectral comparison of the middle 24 s ranked the correct flight first in 59.9% of assignments. Peak energy timing gave 20.4% and chance was 20%. A separate fit using the publisher’s selected tones reached 77.7%.
 
-> **The missing-track test changes the interpretation**
+> **Ranking and rejection differ**
 >
-> We recovered 14,349 plotted measurements and 40 published flight profiles. Under a common 24-second comparison, 17 of 40 first choices were correct. Removing the true candidate still yielded 38 answers. A low residual can accompany an incorrect association.
+> The automatic rule with abstention answered for only two recordings, both from one day. It was correct on 56.3% of its answers. In a separate comparison of measured curves and 40 original tracks, the initial rule gave 15 correct first choices and still answered 38 times after the correct track was removed.
 
 ### Three distinct questions
 
 | Question | Evidence | What can be evaluated |
 | --- | --- | --- |
-| Was sound informative? | 40 released measurements | Association under controlled timing |
+| Was sound informative? | 40 recorded flyovers | Association under controlled timing |
 | Did a method decline? | 15,276 released benchmark rows | Answers, misses and corrupted inputs |
 | Which pass to inspect? | Virtual listeners and delayed reports | Wait, area, compute and abstention |
 
@@ -44,7 +44,7 @@ Pathak [3, 4] supplies measurements for 40 selected flyovers in the Livermore re
 | Pathak table | 40 | Paired error, signature tests | Reported estimates |
 | Published vector panels | 40 | Refit and 40-way test | Reconstructed profiles |
 | Frequency plus KML | 12 | Clock and propagation fit | Given references |
-| Paired waveform | 1 | Spectrogram alignment | No unknown site |
+| Paired waveforms | 40 | Direct spectral comparison | Given references |
 | Anonymous waveforms | 12 | Tone detection, null tests | No joining to tracks |
 | Selected time bins | 25 | Playback at published times | Constructed geometry |
 | Development + check | 12 + 20 | Selection and scoring | Virtual listeners |
@@ -53,11 +53,11 @@ Pathak [3, 4] supplies measurements for 40 selected flyovers in the Livermore re
 
 ### Acquisition and scope
 
-We verified the version 2 measurement table by digest and checked its 40 slant distances against the benchmark. A credited version 1 subset [5] supplied the measured curves and one original waveform. All 12 track digests match AircraftWitness records. The separate signal set [6] contains that same waveform.
+We verified the version 2 table by digest and checked all 40 slant distances against the benchmark. A credited subset [5] supplied 12 track pairs and one WAV for the first check. The anonymous detector exercise [6] overlaps that set. The full study uses all 40 passages from the original ZIPs [11].
 
-> **One comparison remains open**
+> **Which versions were tested?**
 >
-> The complete version 2 raw ZIP could not be retrieved in this environment. The paired waveform result therefore has a denominator of one. A full 40-waveform replication requires the verified original ZIP. No synthetic signal was substituted for a missing recording.
+> The full experiment uses version 1 recordings and tracks with the publisher’s version 2 reference table and first-sample times. We checked every original frequency marker against version 2. The second raw ZIP was unavailable, so exact PCM identity across editions remains open.
 
 All audio calculations took place offline. The release excludes waveforms, recorded spectrograms, aircraft tracks, recorder coordinates, absolute clip times and identifying metadata.
 
@@ -185,7 +185,7 @@ Figure 2. Synthetic example only. Vertical scale in hertz, horizontal scale in a
 
 ### Waveform check at a supplied reference
 
-A 4,096 Hz mono signal gives a 0.75 s Hann window, a 0.25 s hop and 1 Hz FFT spacing. We subtract bin and frame medians. In the one paired waveform, a profiled predicted curve scored 1.593 above adjacent frequency bands, versus 0.261 with the curve reversed in time. This is a single descriptive contrast.
+A 4,096 Hz mono signal gives a 0.75 s Hann window, a 0.25 s hop and 1 Hz FFT spacing. We subtract bin and frame medians. In the first subset’s paired waveform, a profiled predicted curve scored 1.593 above adjacent frequency bands, versus 0.261 with the curve reversed in time. This is a single descriptive contrast.
 
 The ridge detector traces a path through 55–950 Hz and fits a constant-speed curve with robust loss. It produced candidates on seven of twelve anonymous originals and on zero reversed or phase-randomized versions. These transformations test detector behavior on selected material. They cannot estimate false alarms in ambient field audio.
 
@@ -203,7 +203,7 @@ Both version 2 PDFs matched the checksums on Zenodo [4]. We calibrated the grid 
 | KML versus horizontal range | 105 knots | 6.052 m |
 | KML versus height | 105 knots | 0.0446 m |
 
-The comparison uses 12 checksum-paired cases. Conversion choices were informed by this overlap. The remaining plots lack a direct original-file check. Error against the original KML concerns range from the supplied reference, never an estimate of the recorder location.
+The comparison uses 12 checksum-paired cases. Conversion choices were informed by this overlap. A later test covered all 40 original curves. Error against the original KML concerns range from the supplied reference, never an estimate of the recorder location.
 
 ### Refit and prediction through a missing middle
 
@@ -221,7 +221,7 @@ Maximum differences from Method II were approximately 0.00049 km/h and 0.0101 m.
 
 Agreement verifies a numerical reproduction on the same upstream selections. It cannot validate the underlying choice of harmonic, the raw audio detector or the physical accuracy of the idealized flight model.
 
-## A match needs a plausible alternative
+## The initial 12-track comparison
 
 To remove absolute time as a clue, we compared every measured curve to every candidate trajectory using elapsed time from each clip start.
 
@@ -280,6 +280,72 @@ A two-hour shift left no temporal support. In a separate check on the known pair
 > **The low-error rule rarely identifies absence**
 >
 > With the correct track removed, 38 of 40 searches still returned a match. The held-day rule retained 1 correct answer in 1 positive call, with 1 answer on missing-profile trials. A single retained success cannot establish reliability.
+
+## Back to the recordings
+
+The full audio test follows the published-curve analysis. Both use the same 40 passages at known research references.
+
+The four version 1 archives [11] passed their size and MD5 checks. The 40 original KML files matched the reference hashes in AircraftWitness. All 14,349 original CSV markers agree with the version 2 frequency plots within 0.0382 ms and 0.000166 Hz. All measured points fall inside the corresponding WAV using the version 2 sample origin.
+
+### The original tracks change the controls
+
+| Central 24 seconds of selected ridge | Plot profiles | Original KML |
+| --- | --- | --- |
+| Paired track supported | 40 | 36 |
+| Paired curve passes | 39 | 35 |
+| Correct first choice | 17 | 15 |
+| Swapped curve accepted | 32 | 30 |
+| Own track removed, any answer | 38 | 38 |
+| Two hours late, track supported | 0 | 7 |
+| Two hours late, any answer | 0 | 2 |
+
+All rows have 40 opportunities. These comparisons use published frequency selections, allowing ±30 s and three sound speeds. Swaps are assigned to the source signal day. Restricting the plots to the interval on the page limits both support and false matches.
+
+> **Do not assume that a wrong time makes a match impossible**
+>
+> Our first run stopped when we discovered original tracks with observations two hours later. We removed the assumption, retained all later comparisons and found 2 false answers among 7 supported pairs. The clipped plots could never expose this failure.
+
+### Starting from samples only
+
+On whole recordings, the prespecified ridge detector found a candidate in 23 of 40, versus 0 reversed and 0 phase-randomized recordings. Among detections, median absolute errors were 9.8% in speed and 21.2% in slant. These conditional errors omit every failed detection.
+
+At the supplied clock, 34 whole recordings had adequate temporal support. Forward spectra beat the reversed path in 34 and a static tone in 34. Median scores in the same order were 1.694, 0.245 and 0.205. These are relative contrasts, without physical amplitude calibration.
+
+We compared the same admissible ratios in each fixed-track control. A frame must have a bracket no longer than 40 s and a predicted frequency multiplier between 0.50 and 1.55. Each score requires at least 80% frame support.
+
+## Can sound choose among five tracks?
+
+Use only the central 24 seconds of the waveform. Remove absolute time and compare aligned recording midpoints. Each candidate set contains one correct track.
+
+Each of 40 recordings gets one seeded integer clock error in ±30 s. Reuse the same error across 512 partitions into groups of five, then repeat with no error. The common midpoint gives a random order. The support rule counts admissible offsets. Peak time uses the loudest second. For detector misses use the same random order.
+
+| First-choice rule | ±30 s hits | ±30 s rate | Exact hits | Exact rate |
+| --- | --- | --- | --- | --- |
+| Common midpoint | 4,159 | 20.3% | 4,159 | 20.3% |
+| Track support only | 4,320 | 21.1% | 4,139 | 20.2% |
+| Peak energy time | 4,180 | 20.4% | 3,694 | 18.0% |
+| Detected arrival | 4,344 | 21.2% | 6,690 | 32.7% |
+| Arrival, speed and distance | 6,788 | 33.1% | 7,988 | 39.0% |
+| Spectrogram against track | 12,272 | 59.9% | 15,010 | 73.3% |
+
+Each column has 20,480 rankings from 40 recorded passes. Chance is 20%. The detector found a tone in 25 central clips. On those same detections at ±30 s, timing reached 21.7% and adding speed and distance reached 40.8%.
+
+Profile the emitted tone at 3 Hz steps from 70 through 979 Hz and test every integer shift. Sample the spectrogram every half second. Score the local five-bin maximum minus the nonnegative mean of the two flanks at ±12 Hz. Require both track support and in-band support on 80% of frames. Missing frames contribute zero.
+
+At ±30 s the spectrum corrected 9,857 wrong peak-time rankings and lost 1,765 correct ones. The net change was 39.5 points. It was positive on 6 of six days, ranging from 32.0 to 60.2 points. Repeated candidate sets describe this archive only.
+
+### Allow the system to abstain
+
+| Clock | Answers | Correct | Declined | Omitted | Swaps | Late / supported |
+| --- | --- | --- | --- | --- | --- | --- |
+| ±30 s | 1,024 | 577 | 19,456 | 888 | 947 | 0 / 13,185 |
+| Exact | 1,024 | 733 | 19,456 | 586 | 679 | 0 / 13,185 |
+
+Require a unique winner above every off-pair score from other days. Exclude both signal and candidate on the test signal’s day when fitting that threshold. Omitted and Swaps count false answers over all groups. Late uses only groups with support two hours later. The donor belongs to a disjoint group and retains its clock and day.
+
+Removing one day at a time leaves spectral accuracy between 57.4% and 64.1%. Only Z10 and Z11 from day B4 received answers, both in every grouping. That concentration limits generalization.
+
+Exploratory estimates. Earlier results and the composition of the cohort were visible. Some candidate flights overlap across day splits. No field localization was attempted.
 
 ## Why a single pass can leave two regions
 
@@ -484,7 +550,7 @@ The explorer retains listed airline prefixes, compatible types and unflagged add
 
 ### Verification on real inputs
 
-Two public JFK airport responses contained 38 and 41 records, of which 18 and 19 met the filter. One observation per retained service became 37 records across 21 segments. Sixteen unsupported intervals remained blank. Local acquisition lag on the second response was 1.369 s, with median position age 0.952 s relative to feed time. The first, inspected after 266 s, was stale. These are functional checks.
+Three public JFK responses retained 18 of 38, 19 of 41 and 122 of 152 records. Median position ages were 3.067, 0.952 and 0.340 s relative to the feed. File acquisition lags included operator time and ranged from 1.369 to 266 s. The first was stale. Across all responses we verified 159 reports, 143 segments and 16 breaks.
 
 The partial archive contains 4,407,349 reports for 10,000 segments. SQLite and the browser decoder both passed four regional checks, including the date line. The browser read 419,666 bytes of an 88,462,758-byte archive to open the directory. Twelve identity searches succeeded. A damaged directory was rejected. A complete-day census is pending.
 
@@ -534,7 +600,7 @@ arXiv 2611.08791. The fresh, end-to-end and legacy cohorts use different samplin
 
 Pinned to 9dacbaaa8363. The verification checks the individual published files and all 21 method/condition totals.
 
-[[3] P. Pathak. Aircraft speed and height from Doppler-shifted sound and flight-track data (2026).](https://arxiv.org/abs/2611.12033)
+[[3] P. Pathak, D. Rakestraw and V. Singh. Aircraft speed and height from Doppler-shifted sound and flight-track data (2026).](https://arxiv.org/abs/2611.12033)
 
 arXiv 2611.12033. Methods I and II supply the endpoint and fitted estimates.
 
@@ -555,6 +621,10 @@ DOI 10.5281/zenodo.24075029. CC BY 4.0. Transformed measurement comparisons, no 
 [[9] Flightradar24 API credit overview.](https://fr24api.flightradar24.com/docs/credit-overview)
 
 [[10] FlightAware Firehose product FAQ.](https://support.flightaware.com/hc/en-us/articles/37737289228311-Firehose-Product-FAQ)
+
+[[11] P. Pathak. Aeroplane data full analysis and raw files. Version 1, Zenodo.](https://doi.org/10.5281/zenodo.23424278)
+
+[      Research mirror, archived publisher manifest and checksums](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/waveform-sources.json)
 
 ### Reproduction paths
 
@@ -690,13 +760,13 @@ Z codes identify the same plots in both documents. All curve and flight-profile 
 | Code | Pts | V, % | R, % | Fit | Gap | Rank | Rivals | Hit | Swap | Omit |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Z01 | 184 | 4.5 | 11.6 | 8.70 | 10.87 | 2 | 11 | — | — | yes |
-| Z02 | 358 | 12.3 | 41.2 | 5.78 | 6.27 | 8 | 35 | — | — | yes |
+| Z02 | 358 | 12.3 | 41.2 | 5.78 | 6.27 | 8 | 35 | — | yes | yes |
 | Z03 | 107 | 4.9 | 19.4 | 2.12 | 2.25 | 1 | 28 | yes | yes | yes |
 | Z04 | 123 | 26.5 | 50.9 | 3.49 | 4.91 | 9 | 35 | — | yes | yes |
-| Z05 | 147 | 7.1 | 2.2 | 10.17 | 19.60 | 1 | 0 | yes | yes | — |
-| Z06 | 108 | 0.5 | 2.3 | 0.76 | 0.44 | 1 | 7 | yes | — | yes |
-| Z07 | 170 | 20.0 | 9.1 | 7.36 | 9.83 | 5 | 2 | — | yes | yes |
-| Z08 | 340 | 13.7 | 31.9 | 1.88 | 2.57 | 4 | 33 | — | — | yes |
+| Z05 | 147 | 7.1 | 2.2 | 10.17 | 19.60 | 1 | 0 | yes | — | — |
+| Z06 | 108 | 0.5 | 2.3 | 0.76 | 0.44 | 1 | 7 | yes | yes | yes |
+| Z07 | 170 | 20.0 | 9.1 | 7.36 | 9.83 | 5 | 2 | — | — | yes |
+| Z08 | 340 | 13.7 | 31.9 | 1.88 | 2.57 | 4 | 33 | — | yes | yes |
 | Z09 | 440 | 1.9 | 17.8 | 1.61 | 4.76 | 4 | 37 | — | yes | yes |
 | Z10 | 403 | 0.5 | 1.6 | 2.70 | 0.51 | 1 | 32 | yes | yes | yes |
 | Z11 | 217 | 6.5 | 10.4 | 2.29 | 5.39 | 10 | 36 | — | yes | yes |
@@ -704,9 +774,9 @@ Z codes identify the same plots in both documents. All curve and flight-profile 
 | Z13 | 244 | 2.6 | 10.8 | 2.70 | 3.91 | 1 | 37 | yes | yes | yes |
 | Z14 | 309 | 5.6 | 8.7 | 4.12 | 2.72 | 2 | 37 | — | yes | yes |
 | Z15 | 514 | 29.8 | 94.4 | 2.01 | 1.59 | 1 | 35 | yes | yes | yes |
-| Z16 | 642 | 10.6 | 52.2 | 16.55 | 25.51 | 1 | 3 | yes | yes | yes |
+| Z16 | 642 | 10.6 | 52.2 | 16.55 | 25.51 | 1 | 3 | yes | — | yes |
 | Z17 | 130 | 25.7 | 60.2 | 4.30 | 6.22 | 1 | 0 | yes | — | — |
-| Z18 | 276 | 15.8 | 33.6 | 2.52 | 3.63 | 1 | 36 | yes | — | yes |
+| Z18 | 276 | 15.8 | 33.6 | 2.52 | 3.63 | 1 | 36 | yes | yes | yes |
 | Z19 | 235 | 3.9 | 11.1 | 2.57 | 2.64 | 2 | 29 | — | yes | yes |
 | Z20 | 608 | 2.9 | 4.4 | 1.42 | 1.31 | 1 | 36 | yes | yes | yes |
 
@@ -725,15 +795,15 @@ Z codes identify the same plots in both documents. All curve and flight-profile 
 | Code | Pts | V, % | R, % | Fit | Gap | Rank | Rivals | Hit | Swap | Omit |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Z21 | 381 | 6.3 | 26.4 | 2.62 | 3.05 | 5 | 36 | — | yes | yes |
-| Z22 | 360 | 3.2 | 7.9 | 1.35 | 1.72 | 1 | 30 | yes | yes | yes |
-| Z23 | 476 | 1.4 | 6.3 | 1.69 | 1.50 | 1 | 37 | yes | — | yes |
+| Z22 | 360 | 3.2 | 7.9 | 1.35 | 1.72 | 1 | 30 | yes | — | yes |
+| Z23 | 476 | 1.4 | 6.3 | 1.69 | 1.50 | 1 | 37 | yes | yes | yes |
 | Z24 | 485 | 12.4 | 27.8 | 3.16 | 5.49 | 1 | 37 | yes | yes | yes |
 | Z25 | 553 | 4.4 | 8.1 | 6.55 | 4.70 | 1 | 37 | yes | yes | yes |
 | Z26 | 322 | 24.8 | 61.7 | 2.44 | 2.89 | 9 | 36 | — | yes | yes |
 | Z27 | 582 | 0.8 | 3.1 | 4.97 | 11.91 | 13 | 35 | — | yes | yes |
 | Z28 | 322 | 3.4 | 21.7 | 3.67 | 3.63 | 9 | 36 | — | yes | yes |
-| Z29 | 341 | 1.5 | 1.9 | 2.86 | 3.49 | 3 | 11 | — | yes | yes |
-| Z30 | 295 | 25.8 | 21.4 | 2.34 | 3.16 | 30 | 37 | — | — | yes |
+| Z29 | 341 | 1.5 | 1.9 | 2.86 | 3.49 | 3 | 11 | — | — | yes |
+| Z30 | 295 | 25.8 | 21.4 | 2.34 | 3.16 | 30 | 37 | — | yes | yes |
 | Z31 | 451 | 2.1 | 4.0 | 3.14 | 2.66 | 2 | 37 | — | yes | yes |
 | Z32 | 365 | 34.3 | 81.6 | 4.26 | 2.09 | 4 | 33 | — | yes | yes |
 | Z33 | 346 | 6.5 | 16.6 | 1.98 | 1.62 | 1 | 37 | yes | yes | yes |
@@ -743,7 +813,7 @@ Z codes identify the same plots in both documents. All curve and flight-profile 
 | Z37 | 748 | 3.5 | 14.7 | 3.77 | 4.76 | 8 | 36 | — | yes | yes |
 | Z38 | 531 | 0.1 | 4.5 | 2.10 | 3.05 | 1 | 27 | yes | yes | yes |
 | Z39 | 269 | 14.5 | 29.5 | 3.25 | 3.49 | 3 | 36 | — | yes | yes |
-| Z40 | 429 | 1.5 | 15.8 | 3.23 | 2.41 | 6 | 36 | — | yes | yes |
+| Z40 | 429 | 1.5 | 15.8 | 3.23 | 2.41 | 6 | 36 | — | — | yes |
 
 Pts is the number of recovered frequency samples. V and R are absolute percentage errors against flight measurements. Fit and Gap give RMS in hertz for the propagation-aware model on all points and on the withheld middle fifth, respectively.
 
@@ -751,9 +821,60 @@ Rank and Rivals refer to the central 24-second comparison. Rivals counts additio
 
 | Day group | Curves | Hits | Swap calls | Omit calls | Strict hits | Strict omit |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 | 3 | 1 | 1 | 3 | 0 | 0 |
-| B2 | 2 | 1 | 2 | 1 | 0 | 0 |
-| B3 | 3 | 1 | 1 | 3 | 0 | 0 |
+| B1 | 3 | 1 | 2 | 3 | 0 | 0 |
+| B2 | 2 | 1 | 1 | 1 | 0 | 0 |
+| B3 | 3 | 1 | 2 | 3 | 0 | 0 |
 | B4 | 3 | 1 | 3 | 3 | 1 | 1 |
-| B5 | 11 | 7 | 9 | 10 | 0 | 0 |
+| B5 | 11 | 7 | 8 | 10 | 0 | 0 |
 | B6 | 18 | 6 | 16 | 18 | 0 | 0 |
+
+## Direct waveform ledger
+
+One row per recording. Day codes group passages by the publisher’s UTC day. No waveform, flight identifier or site coordinate appears here.
+
+| Code | Day | All | Cut | Peak | Spec | Calls | Hits | Omit | Mix | Late |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Z01 | B1 | Yes | Yes | 7 | 512 | 0 | 0 | 0 | 0 | 0 |
+| Z02 | B1 | Yes | Yes | 0 | 184 | 0 | 0 | 0 | 0 | 0 |
+| Z03 | B1 | Yes | Yes | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Z04 | B2 | — | Yes | 123 | 215 | 0 | 0 | 0 | 0 | 0 |
+| Z05 | B2 | Yes | — | 26 | 512 | 0 | 0 | 0 | 0 | 0 |
+| Z06 | B3 | Yes | Yes | 126 | 512 | 0 | 0 | 0 | 0 | 0 |
+| Z07 | B3 | — | — | 224 | 421 | 0 | 0 | 0 | 0 | 0 |
+| Z08 | B3 | — | — | 125 | 466 | 0 | 0 | 0 | 0 | 0 |
+| Z09 | B4 | Yes | — | 15 | 319 | 0 | 0 | 0 | 0 | 0 |
+| Z10 | B4 | Yes | Yes | 156 | 512 | 512 | 512 | 389 | 441 | 0 |
+| Z11 | B4 | Yes | Yes | 138 | 65 | 512 | 65 | 499 | 506 | 0 |
+| Z12 | B5 | — | Yes | 153 | 264 | 0 | 0 | 0 | 0 | 0 |
+| Z13 | B5 | Yes | Yes | 158 | 372 | 0 | 0 | 0 | 0 | 0 |
+| Z14 | B5 | Yes | — | 0 | 377 | 0 | 0 | 0 | 0 | 0 |
+| Z15 | B5 | — | — | 216 | 453 | 0 | 0 | 0 | 0 | 0 |
+| Z16 | B5 | — | Yes | 105 | 423 | 0 | 0 | 0 | 0 | 0 |
+| Z17 | B5 | Yes | Yes | 149 | 452 | 0 | 0 | 0 | 0 | 0 |
+| Z18 | B5 | Yes | — | 205 | 346 | 0 | 0 | 0 | 0 | 0 |
+| Z19 | B5 | — | Yes | 1 | 448 | 0 | 0 | 0 | 0 | 0 |
+| Z20 | B5 | — | Yes | 0 | 369 | 0 | 0 | 0 | 0 | 0 |
+| Z21 | B5 | — | Yes | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Z22 | B5 | Yes | Yes | 151 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Z23 | B6 | — | Yes | 167 | 512 | 0 | 0 | 0 | 0 | 0 |
+| Z24 | B6 | — | Yes | 266 | 273 | 0 | 0 | 0 | 0 | 0 |
+| Z25 | B6 | Yes | Yes | 124 | 463 | 0 | 0 | 0 | 0 | 0 |
+| Z26 | B6 | — | Yes | 131 | 146 | 0 | 0 | 0 | 0 | 0 |
+| Z27 | B6 | Yes | — | 328 | 249 | 0 | 0 | 0 | 0 | 0 |
+| Z28 | B6 | — | — | 512 | 109 | 0 | 0 | 0 | 0 | 0 |
+| Z29 | B6 | Yes | Yes | 16 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Z30 | B6 | — | — | 118 | 12 | 0 | 0 | 0 | 0 | 0 |
+| Z31 | B6 | Yes | Yes | 17 | 512 | 0 | 0 | 0 | 0 | 0 |
+| Z32 | B6 | Yes | Yes | 58 | 407 | 0 | 0 | 0 | 0 | 0 |
+| Z33 | B6 | Yes | — | 0 | 512 | 0 | 0 | 0 | 0 | 0 |
+| Z34 | B6 | Yes | Yes | 121 | 94 | 0 | 0 | 0 | 0 | 0 |
+| Z35 | B6 | — | — | 0 | 150 | 0 | 0 | 0 | 0 | 0 |
+| Z36 | B6 | Yes | Yes | 114 | 191 | 0 | 0 | 0 | 0 | 0 |
+| Z37 | B6 | — | — | 0 | 374 | 0 | 0 | 0 | 0 | 0 |
+| Z38 | B6 | Yes | Yes | 2 | 512 | 0 | 0 | 0 | 0 | 0 |
+| Z39 | B6 | — | — | 128 | 329 | 0 | 0 | 0 | 0 | 0 |
+| Z40 | B6 | Yes | — | 0 | 205 | 0 | 0 | 0 | 0 | 0 |
+
+All and Cut indicate detector success on the full recording and its central 24 seconds. Peak and Spec count correct forced rankings at ±30 s. Calls and Hits count spectral acceptances and correct acceptances. Omit, Mix and Late count false answers. Each recording enters 512 rankings per condition.
+
+All denominators, exact-clock controls and per-day totals are in results/waveforms.json. With the time shifted by two hours, unsupported comparisons abstain. A dash denotes a detector miss.

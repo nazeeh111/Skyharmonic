@@ -5,6 +5,7 @@ This installer is separate from the offline scorer and the explorer.
 """
 from pathlib import Path
 from urllib.request import Request,urlopen
+from urllib.parse import quote
 import argparse, os, hashlib, re, json, sys, shutil, io, zipfile, tempfile, subprocess
 
 BASE=Path(__file__).resolve().parents[1]
@@ -142,6 +143,58 @@ def get_day(day):
     print(f"Index with python -m sky.archive --resume .local/sources/{tag}.json .local/sources/{tag}.tar* -o .local/data/{day}.sqlite")
 
 
+def waveforms(directory=None,mirror=False):
+    """Stage the four open version 1 bundles. Download data only, never code."""
+    pins=json.loads((BASE/'docs/waveform-sources.json').read_bytes())['files']
+    if len(pins)!=4:raise ValueError("Expected four archive pins")
+    target=CACHE/'earlier'
+    target.mkdir(mode=0o700,parents=True,exist_ok=True)
+    for name,pin in pins.items():
+        if not re.fullmatch(r'Raw data_V_(constant|varying)_H_(constant|varying)\.zip',name):
+            raise ValueError('Expected a published archive name')
+        output=target/name
+        def validate(path):
+            if path.stat().st_size!=pin['size']:raise ValueError('Truncated research archive')
+            with path.open('rb') as fp:
+                actual=hashlib.file_digest(fp,'sha256').hexdigest()
+            with path.open('rb') as fp:
+                md5=hashlib.file_digest(fp,'md5').hexdigest()
+            if actual!=pin['sha256'] or md5!=pin['md5']:
+                raise ValueError('Research archive checksum mismatch')
+        if not output.exists():
+            part=output.with_suffix('.download')
+            if directory:
+                validate(directory/name)
+                with (directory/name).open('rb') as src,part.open('xb') as dst:
+                    shutil.copyfileobj(src,dst)
+            else:
+                url=("https://raw.githubusercontent.com/Kumaryan12/soundleak/"
+                    "92e0ee250453f28608a0a66b6e1dba2448d6e4eb/data/real/pathak/"+quote(name)
+                    if mirror else "https://zenodo.org/api/records/23424278/files/"+quote(name)+"/content")
+                # Fixed-size requests let a repeat command resume a large
+                # download. Ignore a server ignoring Range only at offset 0.
+                size=pin['size']
+                while (offset:=part.stat().st_size if part.exists() else 0)<size:
+                    last=min(offset+2*1024*1024,size)-1
+                    request=Request(url,headers={"Range":f"bytes={offset}-{last}","User-Agent":"Skyharmonic/1 (research)"})
+                    with urlopen(request,timeout=180) as response:
+                        if response.status==206 and response.headers.get("Content-Range")==f"bytes {offset}-{last}/{size}":
+                            length=last-offset+1
+                        elif response.status==200 and not offset:
+                            length=size
+                        else:raise ValueError("Missing or inconsistent byte range")
+                        block=response.read(length+1)
+                        if len(block)!=length:raise ValueError("Short research archive response")
+                    with part.open('ab') as dst:
+                        if dst.tell()!=offset:raise ValueError("Another download is running")
+                        dst.write(block)
+            validate(part)
+            os.link(part,output)
+            part.unlink()
+        validate(output)
+        print('Verified',name,flush=True)
+
+
 def get_subset():
     url="https://codeload.github.com/Legendile7/aircraft-sound-geolocation/zip/3da2387ca5512dcdf76e8271ba2e145b74c07da9"
     pin="add3685e3f123d1a2fb5772e8d25b92608412f2e65e7816b2f5178bad17e62a8"
@@ -182,11 +235,14 @@ if __name__=="__main__":
     os.umask(0o077)
     Z.mkdir(parents=True,exist_ok=True)
     parser=argparse.ArgumentParser()
-    parser.add_argument("source",choices=("zenodo","figures","aircraftwitness","day","subset","anonymous"))
+    parser.add_argument("source",choices=("zenodo","figures","aircraftwitness","day","subset","anonymous","waveforms"))
     parser.add_argument("--from-dir",type=Path)
     parser.add_argument("--date",default="2026-12-15")
     parser.add_argument("--table-only",action="store_true")
+    parser.add_argument("--mirror",action="store_true",help="For waveforms only, use the pinned GitHub copy of the four published ZIPs.")
     opt=parser.parse_args()
+    if opt.mirror and (opt.from_dir or opt.source!="waveforms"):
+        parser.error("--mirror is a remote source for waveforms only")
     if opt.source=="day":
         get_day(opt.date)
     elif opt.source=="zenodo":
@@ -195,6 +251,8 @@ if __name__=="__main__":
         load_zenodo(opt.from_dir,figures=True)
     elif opt.source=="aircraftwitness":
         get_aw(opt.from_dir)
+    elif opt.source=="waveforms":
+        waveforms(opt.from_dir,opt.mirror)
     elif opt.source=="subset":
         get_subset()
     else:

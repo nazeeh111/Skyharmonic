@@ -135,6 +135,11 @@ const save=(id,suffix="")=>{
   doc.querySelector('[data-view=study]').click()
   if(source.report){
     assert($("research").textContent.includes("AircraftWitness"))
+    assert($("study-jump").textContent.includes("Sessions"))
+    assert($("study-paper").getAttribute("href").endsWith("Skyharmonic.pdf"))
+    $("study-jump").value="case-set";$("study-jump").onchange()
+    assert.equal($("study-jump").value,"")
+    $("study-top").click();assert.equal($("study").scrollTop,0)
     if(source.report.demo){
       save("spectro");save("regions","-1")
       $("combined").click();save("regions","-2");assert($("combined").disabled)
@@ -146,6 +151,16 @@ const save=(id,suffix="")=>{
         assert($("match-caption").textContent.includes("4 of 20"))
         assert($("match-rows").textContent.includes("Geometry"))
         assert($("research").textContent.includes("14,349"))
+        if(source.report.recordings){
+          const wave=source.report.recordings
+          assert.equal($("wave-bars").querySelectorAll("i").length,6)
+          assert.equal($("wave-clock").value,"30")
+          for(const k of ["0","30"]){
+            $("wave-clock").value=k;$("wave-clock").onchange()
+            assert($("wave-bars").textContent.includes((wave.by_clock[k].rates.spectrum*100).toFixed(1)+"%"))
+            assert($("wave-control").textContent.includes("20,480"))
+          }
+        }
         if(source.report.event){
           assert($("event-rows").textContent.includes("77.7%"))
           assert($("event-gain").textContent.includes("51.2 percentage points"))
@@ -158,10 +173,10 @@ const save=(id,suffix="")=>{
         $("case-next").click();$("case-next").click()
         assert($("case-result").textContent.includes("no eligible pass"))
         $("case-prev").click();assert.equal($("case-id").value,"2")
-        for(const [kind,count] of [["D",12],["A",25],["V",20],...(source.report.background?[["G",32]]:[])]){
+        for(const [kind,count] of [["D",12],["A",25],["V",20],...(source.report.background?[["G",32],["L",32]]:[])]){
           $("case-set").value=kind;$("case-set").onchange()
           assert.equal($("case-id").querySelectorAll("option").length,count)
-          assert($("case-result").textContent.includes(kind+"01"))
+          assert($("case-result").textContent.includes((kind==="L"?"G":kind)+"01"))
           assert($("case-prev").disabled)
         }
       }
@@ -188,12 +203,12 @@ const save=(id,suffix="")=>{
   assert($("live-summary").textContent.includes("Saved"))
   assert($("live-summary").textContent.includes("0 eligible of 0"))
   $("archive").click();await wait(100)
-  for(const which of ["hub01","hub02"]){
+  for(const which of ["hub01","hub02","hub03"]){
     const path=".local/sources/"+which+".json"
     if(existsSync(path)){
       const raw=JSON.parse(readFileSync(path))
       const data=s.normalise(raw)
-      assert.equal(data.stats.eligible,which==="hub01"?18:19)
+      assert.equal(data.stats.eligible,({hub01:18,hub02:19,hub03:122})[which])
       $("live").click()
       await importJSON(JSON.stringify(raw))
       assert.equal($("live").getAttribute("aria-pressed"),"true")
@@ -205,6 +220,50 @@ const save=(id,suffix="")=>{
       assert.equal($("archive").getAttribute("aria-pressed"),"true")
     }
   }
+  // Direct multi-JSON import exercises the Pages fallback with no server.
+  const lastArchive=$("day").value
+  const sample={hex:"a12345",type:"adsb_icao",flight:"UAL42",r:"DEMO",t:"B738",
+    lat:40.7,lon:-74,alt_baro:32000,seen_pos:.25,gs:400,track:359}
+  const reply=(now,ac=[sample])=>JSON.stringify({now,ac})
+  const epoch=1750032000
+  async function multiple(values){
+    const field=$("snapshot-file")
+    const files=values.map(v=>({size:v.length,text:async()=>v}))
+    Object.defineProperty(field,"files",{value:files,configurable:true})
+    await field.onchange()
+  }
+  $("live").click()
+  assert($("snapshot-file").multiple)
+  await multiple([reply(epoch),reply(epoch)])
+  assert($("modal").open&&$("feed-error").textContent.includes("different response times"))
+  await multiple([reply(epoch),reply(epoch,[])])
+  assert($("modal").open&&$("feed-error").textContent.includes("disagree"))
+  await multiple([reply(epoch),"invalid json"])
+  assert($("modal").open&&$("day").value===lastArchive)
+  await multiple([reply(epoch+10),reply(epoch+5,[]),reply(epoch-10)])
+  assert(!$("modal").open&&$("day").value.startsWith("saved-"))
+  const picker=$("capture-picker")
+  const choose=async ts=>{picker.value=String(ts);await picker.onchange({target:picker})}
+  assert.equal(s.clock(),epoch+10)
+  assert.equal(s.onscreen().length,1)
+  assert.equal($("support").textContent,"Reported")
+  await choose(epoch+5)
+  assert.equal(s.onscreen().length,0)
+  assert.equal($("support").textContent,"No position")
+  s.seek(epoch)
+  assert.equal($("support").textContent,"Interpolated")
+  await choose(epoch-10)
+  assert.equal(s.onscreen().length,1)
+  if(existsSync(".local/sources/hub02.json")){
+    $("live").click()
+    await multiple(["hub02","hub01"].map(k=>readFileSync(".local/sources/"+k+".json","utf8")))
+    assert.equal(s.onscreen().length,19)
+    await choose(picker.querySelectorAll("option")[1].value)
+    assert.equal(s.onscreen().length,18)
+  }
+  $("day").value=lastArchive
+  await $("day").onchange({target:$("day")})
+  assert($("capture-picker").hidden)
   if(process.env.SKY_SNAPSHOTS){
     const fs=require("node:fs")
     await s.addLocal(await fs.openAsBlob(process.env.SKY_SNAPSHOTS))

@@ -99902,6 +99902,111 @@
       }
     }
   ],
+  "recordings": {
+    "by_clock": {
+      "0": {
+        "answers": 1024,
+        "correct": 733,
+        "detected": 12800,
+        "detector_features": 0.501406,
+        "detector_time": 0.4,
+        "event_hits": 5120,
+        "feature_hits": 6418,
+        "gain_pp": 55.2539,
+        "harmed": 977,
+        "hits": {
+          "clock": 4159,
+          "event": 6690,
+          "features": 7988,
+          "peak": 3694,
+          "spectrum": 15010,
+          "support": 4139
+        },
+        "late": 0,
+        "late_supported": 13185,
+        "n": 40,
+        "omitted": 586,
+        "precision": 0.71582,
+        "queries": 20480,
+        "rates": {
+          "clock": 0.203076,
+          "event": 0.32666,
+          "features": 0.390039,
+          "peak": 0.180371,
+          "spectrum": 0.73291,
+          "support": 0.2021
+        },
+        "rescued": 12293,
+        "swapped": 679
+      },
+      "30": {
+        "answers": 1024,
+        "correct": 577,
+        "detected": 12800,
+        "detector_features": 0.407656,
+        "detector_time": 0.216719,
+        "event_hits": 2774,
+        "feature_hits": 5218,
+        "gain_pp": 39.5117,
+        "harmed": 1765,
+        "hits": {
+          "clock": 4159,
+          "event": 4344,
+          "features": 6788,
+          "peak": 4180,
+          "spectrum": 12272,
+          "support": 4320
+        },
+        "late": 0,
+        "late_supported": 13185,
+        "n": 40,
+        "omitted": 888,
+        "precision": 0.563477,
+        "queries": 20480,
+        "rates": {
+          "clock": 0.203076,
+          "event": 0.212109,
+          "features": 0.331445,
+          "peak": 0.204102,
+          "spectrum": 0.599219,
+          "support": 0.210938
+        },
+        "rescued": 9857,
+        "swapped": 947
+      }
+    },
+    "counts": {
+      "correct": 15,
+      "missing_answer": 38,
+      "wrong_time_answer": 2,
+      "wrong_time_supported": 7
+    },
+    "n": 40,
+    "signals": {
+      "beats_constant": 34,
+      "beats_reversed": 34,
+      "candidate": 23,
+      "constant": 0.2048,
+      "excluded_ratios": 245,
+      "forward": 1.6937,
+      "n": 40,
+      "nominal_pairs": 34,
+      "phase": 0,
+      "range_pct": {
+        "median": 21.2055,
+        "n": 23,
+        "p90": 162.0293
+      },
+      "reverse_path": 0.2447,
+      "reversed": 0,
+      "short_candidate": 25,
+      "speed_pct": {
+        "median": 9.836,
+        "n": 23,
+        "p90": 90.5034
+      }
+    }
+  },
   "replay": [
     {
       "answers": 14,

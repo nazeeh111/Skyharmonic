@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import errno
 from contextlib import closing
 from functools import lru_cache
 import gzip
@@ -232,7 +233,20 @@ def main():
         if not p.exists():
             demo.build(p)
         paths=[p]
-    with serve(paths,args.port) as srv:
+    try:
+        listener=serve(paths,args.port)
+    except OSError as ex:
+        if ex.errno not in (errno.EACCES,errno.EPERM,errno.EADDRINUSE):raise
+        reason="Port already in use. Try --port 0." if ex.errno==errno.EADDRINUSE else "This device blocked the local server."
+        print(reason,flush=True)
+        offline=ROOT/"Skyharmonic.html"
+        if offline.is_file():
+            print("Open Skyharmonic.html for offline playback. Choose a .sky file with the folder button.",flush=True)
+            if args.open:
+                import webbrowser
+                if webbrowser.open(offline.as_uri()):return
+        raise SystemExit(1) from None
+    with listener as srv:
         local_url=f"http://127.0.0.1:{srv.server_port}/"
         print(f"Skyharmonic · {local_url} · local only",flush=True)
         if args.open:

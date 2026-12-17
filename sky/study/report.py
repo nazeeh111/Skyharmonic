@@ -93,12 +93,23 @@ def summarize():
         report['event']={clock:cohort['methods'] for clock,cohort in data['cohorts'].items()}
     if (RESULTS/'anonymous.json').exists():
         report['signals']=read(RESULTS/'anonymous.json')['arms']
+    if (RESULTS/'waveforms.json').exists():
+        direct=read(RESULTS/'waveforms.json')
+        raw=direct['raw']
+        report['recordings']=dict(n=direct['n'],signals=raw['signals'],
+            counts={k:direct['shape'][k] for k in ('correct','missing_answer','wrong_time_answer','wrong_time_supported')},
+            by_clock={k:v['summary'] for k,v in raw['cohorts'].items()})
     bg=RESULTS/'background.json'
     if bg.exists():
         extra=read(bg)
         require(not extra['pilot'],'cannot publish pilot as an independent full day')
         report['background']={k:extra[k] for k in ('n','forecasts','policy')}
         report['sessions'].extend(casebook(read(RESULTS/'background-trials.json')))
+        if (RESULTS/'background-long.json').exists():
+            prolonged=read(RESULTS/'background-long.json')
+            require(not prolonged['pilot'] and prolonged['samples']==extra['samples'],'archive mismatch')
+            report['long_forecast']={k:prolonged[k] for k in ('n','forecasts','policy')}
+            report['long_sessions']=casebook(read(RESULTS/'background-long-trials.json'))
     store(RESULTS/'study.json',report)
 
 

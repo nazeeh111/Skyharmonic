@@ -1,0 +1,32 @@
+{
+  "doi": "10.5281/zenodo.23424278",
+  "files": {
+    "Raw data_V_constant_H_constant.zip": {
+      "git_blob": "479db7116230896c1756cd49666e514f7f8f9439",
+      "md5": "d34b32ae57477074d6e8563300a7fc19",
+      "sha256": "9c4b5500561dc97d69ff06e79d4aea313d663afd2b77f1f0ceeefc8d9a19b4d0",
+      "size": 23096453
+    },
+    "Raw data_V_constant_H_varying.zip": {
+      "git_blob": "537f61dedaafa60658563f9ee34bad2ecad70427",
+      "md5": "7dc6eb7cea1a8ee3a1e47b05e5340eb9",
+      "sha256": "2a1a7e2ca361fbf22c24ecb65cc5f17ee55732580f443d12f6c00a5e854b0dc8",
+      "size": 78526572
+    },
+    "Raw data_V_varying_H_constant.zip": {
+      "git_blob": "78372071ad030c06e0f2fc3b5f54ac3823f403a0",
+      "md5": "1f6c6c3614d87882b1ace28e963fc272",
+      "sha256": "436f70a9a55ba4bf5e4a5d3df2ea19c176e39262f408624f3a3c9a3cabb10c3a",
+      "size": 9914340
+    },
+    "Raw data_V_varying_H_varying.zip": {
+      "git_blob": "c0e2f2aa42de4cfd4fdf7e1d43235f88a39ab92c",
+      "md5": "bf6f2e2f21ca54f3a07d5d72220efcff",
+      "sha256": "99b4296e5770cdefbfb6e5f5f0fd67ab9d25efd97fca7d0c3f8ced72c5fdc5c6",
+      "size": 20903858
+    }
+  },
+  "license": "cc-by-4.0",
+  "manifest": "https://github.com/davidkellis/pinpoint/blob/7818529b3b5a9fb72703f874f542f25eccd6bd59/references/provenance/zenodo-23424278.json",
+  "mirror": "https://github.com/Kumaryan12/soundleak/tree/92e0ee250453f28608a0a66b6e1dba2448d6e4eb/data/real/pathak"
+}

@@ -60,7 +60,8 @@
     }
     if(path==="window"){
       const start=60*Math.floor(params.at/60)
-      const flights=data.flights.filter(f=>f.t0<=start+105&&f.t1>=start-45)
+      const span=data.summary.source.frames?90:45
+      const flights=data.flights.filter(f=>f.t0<=start+105&&f.t1>=start-span)
       return {start,end:start+60,flights,capped:false}
     }
     throw Error("Unsupported library query.")
@@ -415,8 +416,8 @@
   const feedURL=a=>"https://api.adsb.lol/v2/point/"+airportLat(a).toFixed(2)+"/"+airportLon(a).toFixed(2)+"/80"
   function openHub(code="JFK",failure=""){
     const route=
-      '<div class="file-option"><h3>Open a saved snapshot</h3><p>If your browser blocks the feed, <a id="snapshot-link" target="_blank" rel="noreferrer">open the airport feed</a>, save the JSON response, then choose that file here. The file stays on this device.</p>'+
-      '<input type="file" id="snapshot-file" hidden accept=".json,application/json,.txt"><button id="snapshot-open">Choose snapshot file</button></div>'
+      '<div class="file-option"><h3>Open saved traffic</h3><p>If your browser blocks the request, <a id="snapshot-link" target="_blank" rel="noreferrer">open the airport feed</a>, save the JSON, then open it here. Choose several responses for the same airport to replay them in time order. Files stay on this device.</p>'+
+      '<input type="file" id="snapshot-file" hidden multiple accept=".json,application/json,.txt"><button id="snapshot-open">Choose snapshot files</button><small class="muted">Up to 60 files · 12 MiB each · 48 MiB total</small></div>'
     modal("Live traffic by airport",'<p>Request traffic within 80 nautical miles of a public airport from adsb.lol. Your own position is never read. Each refresh uses one provider request.</p><label>Airport code<input id="hub-code" list="airport-list" maxlength="3" autocomplete="off" value="'+esc(code)+'"></label><datalist id="airport-list"></datalist><p id="hub-note" class="muted"></p><button id="connect" class="confirm">Get live traffic</button><p id="feed-error" role="alert" '+(failure?'':'hidden')+'>'+esc(failure)+'</p>'+route)
     const input=$("hub-code")
     const check=()=>{
@@ -438,27 +439,42 @@
     const fileInput=$("snapshot-file")
     $("snapshot-open").onclick=()=>fileInput.click()
     fileInput.onchange=async()=>{
-      const file=fileInput.files?.[0],a=airportByCode.get(input.value.trim().toUpperCase())
-      if(!file||!a)return
+      const files=Array.from(fileInput.files||[]),a=airportByCode.get(input.value.trim().toUpperCase())
+      if(!files.length||!a)return
       const id=++requestID
+      const current=()=>id===requestID&&$("modal").open&&fileInput===$("snapshot-file")&&input.value.trim().toUpperCase()===a[0]
+      const problem=message=>{
+        if(!current())return
+        $("feed-error").textContent=message;$("feed-error").hidden=false
+      }
       try{
-        if(!file.size||file.size>12*1024*1024)throw Error()
+        if(files.length>60||files.some(f=>!f.size||f.size>12*1024*1024)||files.reduce((n,f)=>n+f.size,0)>48*1024*1024){
+          return problem("Choose up to 60 JSON files, each at most 12 MiB, totaling at most 48 MiB.")
+        }
         const allowed=localseed?.eligibility||await get("/api/eligibility")
-        const data=normalise(JSON.parse(await file.text()),allowed)
-        if(id!==requestID||!$("modal").open||fileInput!==$("snapshot-file"))return
-        if(data.flights.length&&!data.flights.some(f=>dist([f.points[0][2],f.points[0][1]],[a[5],a[6]])<=1.7)){
-          $("feed-error").textContent="The saved traffic is outside this airport area. Select the matching airport."
-          $("feed-error").hidden=false
-          return
+        const replies=[]
+        for(const file of files){
+          const data=normalise(JSON.parse(await file.text()),allowed)
+          if(!current())return
+          if(data.flights.length&&!data.flights.some(f=>dist([f.points[0][2],f.points[0][1]],[a[5],a[6]])<=1.7))
+            return problem("Saved traffic is outside this airport area. Select the matching airport.")
+          data.stats.saved=true;data.stats.fresh=false
+          replies.push(data)
         }
-        data.stats.saved=true;data.stats.fresh=false
-        $("modal").close()
-        await loadLive(a,data)
+        if(replies.length===1){
+          $("modal").close()
+          await loadLive(a,replies[0])
+        }else{
+          let data
+          try{data=SkyLibrary.series(replies,"saved-"+catalog.length+"-"+id,a[0],labels)}
+          catch(e){return problem(e.message)}
+          $("modal").close();setView("explore");stop()
+          catalog.push(data.summary);dynamicFiles.set(data.summary.key,data)
+          refreshPicker();await openIndex(data.summary)
+          tip(data.summary.source.responses+" responses · Select a time under the map title")
+        }
       }catch{
-        if($("feed-error")){
-          $("feed-error").textContent="Choose an adsb.lol point response in JSON format, up to 12 MiB."
-          $("feed-error").hidden=false
-        }
+        problem("Choose an adsb.lol point response in JSON format, up to 12 MiB.")
       }finally{fileInput.value=""}
     }
     check();input.select()
@@ -565,7 +581,8 @@
     const counts=index.by_source||{}
     $("inventory").innerHTML='<div class="group"><h2>'+esc(s.provider)+" · "+esc(s.release)+'</h2>'+
       '<div class="study-grid"><section><h3>Local archive</h3>'+
-      line("Window",stamp(index.t0)+" UTC")+line("Civil aircraft",fmt(index.aircraft))+line("Flight segments",fmt(index.flights))+
+      line("Window",stamp(index.t0)+(stamp(index.t0)===stamp(index.t1)?"":" – "+stamp(index.t1))+" UTC")+
+      (s.frames?line("Provider replies",fmt(s.frames.length)):"")+line("Civil aircraft",fmt(index.aircraft))+line("Flight segments",fmt(index.flights))+
       line("Reports",fmt(index.positions))+line("Unsupported intervals",fmt(index.breaks))+'</section><section><h3>Report types</h3>'+
       (s.kind==="demo"?blank("These are simulated traffic reports. Switch to Live for a provider snapshot."):Object.entries(counts).map(([k,v])=>line(k,fmt(v))).join(""))+'</section></div>'+
       '<p>'+(partial?"Partial archive. Results only cover the local extraction. ":s.kind==="archive"?"All archive files were read before filtering to listed civil services. ":"")+
@@ -611,8 +628,8 @@
       '<div class="switcher"><h3>At matched answer rates and coverage</h3><label>Answers <select id="match-rate" aria-label="Matched answer rate">'+(r.rates||[r.comparison]).map((item,i)=>'<option value="'+i+'">'+item.uncertainty.k+' of 20 · '+pct(item.uncertainty.rate)+'</option>').join('')+'</select></label></div>'+
       '<div class="tablebox"><table><caption id="match-caption">Mean area at 90% empirical coverage</caption><thead><tr><th>Policy</th><th>Mean area, km²</th><th>Median wait, min</th><th>Median CPU, ms</th><th>All inspections</th></tr></thead><tbody id="match-rows"></tbody></table></div>'+
       '<p class="meta">This comparison uses the revealed virtual positions to align coverage. It cannot set a threshold for new sites. Wait and CPU are medians for the selected answers. Inspections count every attempt across all 20 sessions.</p></section>'+
-      (focus?'<section class="group"><h2>What changes with independent traffic?</h2><p>The second simulation used a full day of real traffic, frozen before placing virtual listeners. All 32 windows count, even if no pass was eligible. Out of '+fmt(r.background.forecasts)+' forecasts, the uncertainty rule inspected '+focus.inspections+', discarded '+focus.discards+' and answered '+focus.answers+' of 32 windows. The sound was generated for this test.</p></section>':"")+
-      '<section class="group"><div class="switcher"><h2>Inspect a session</h2><label>Set <select id="case-set" aria-label="Session set"><option value="V">Virtual checks</option><option value="D">Development simulation</option><option value="A">Published schedule</option>'+(focus?'<option value="G">Independent traffic</option>':"")+'</select></label><div class="jump"><button id="case-prev" class="plain" aria-label="Previous session">‹</button><select aria-label="Session" id="case-id"></select><button id="case-next" class="plain" aria-label="Next session">›</button></div></div><div id="case-result" aria-live="polite"></div><p class="meta" id="case-note"></p><p><a target="_blank" rel="noreferrer" href="https://github.com/nazeeh111/Skyharmonic/tree/main/results">Read the complete trial ledgers</a></p></section>'
+      (focus?'<section class="group"><h2>What changes with independent traffic?</h2><p>The second simulation used a full day of real traffic, frozen before placing virtual listeners. All 32 windows count, even if no pass was eligible. Out of '+fmt(r.background.forecasts)+' forecasts, the uncertainty rule inspected '+focus.inspections+', discarded '+focus.discards+' and answered '+focus.answers+' of 32 windows. The sound was generated for this test. The longer forecast rule answered '+(r.long_forecast?.policy.uncertainty.answers??"—")+' of the same 32 windows. Compare the two below.</p></section>':"")+
+      '<section class="group"><div class="switcher"><h2>Inspect a session</h2><label>Set <select id="case-set" aria-label="Session set"><option value="V">Virtual checks</option><option value="D">Development simulation</option><option value="A">Published schedule</option>'+(focus?'<option value="G">Traffic · short forecast</option><option value="L">Traffic · long forecast</option>':"")+'</select></label><div class="jump"><button id="case-prev" class="plain" aria-label="Previous session">‹</button><select aria-label="Session" id="case-id"></select><button id="case-next" class="plain" aria-label="Next session">›</button></div></div><div id="case-result" aria-live="polite"></div><p class="meta" id="case-note"></p><p><a target="_blank" rel="noreferrer" href="https://github.com/nazeeh111/Skyharmonic/tree/main/results">Read the complete trial ledgers</a></p></section>'
   }
   function attachSessions(r){
     if(!$("case-set"))return
@@ -647,10 +664,10 @@
       }).join("")
       const n=example.arms.uncertainty.eligible
       $("case-result").innerHTML='<div class="tablebox"><table><caption>'+esc(example.id)+' · '+n+' eligible '+(n===1?"pass":"passes")+' · simulated sound</caption><thead><tr><th>Policy</th><th>Decision</th><th>Inspected</th><th>Discarded</th><th>Error, m</th><th>Wait, min</th><th>CPU, ms</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
-      $("case-note").textContent=({A:"Only windows with published passages are shown. The 263 windows without uploaded clips have unknown sound. Flight geometry and listener positions are constructed.",D:"The 12 development scenarios use two virtual sites.",V:"Twenty scenarios use four virtual sites, including two new sites. They exercise the scoring process. They are not field measurements.",G:"Traffic is from an archived day. Listener positions and sound are simulated."})[category.value]
+      $("case-note").textContent=({A:"Only windows with published passages are shown. The 263 windows without uploaded clips have unknown sound. Flight geometry and listener positions are constructed.",D:"The 12 development scenarios use two virtual sites.",V:"Twenty scenarios use four virtual sites, including two new sites. They exercise the scoring process. They are not field measurements.",G:"Short forecasts on a full day of archived traffic. Sound and listeners are simulated.",L:"Long forecasts for the same 32 windows. Sound and listeners are simulated."})[category.value]
     }
     const refresh=(i=0)=>{
-      series=r.sessions.filter(x=>x.id.startsWith(category.value))
+      series=category.value==="L"?r.long_sessions:r.sessions.filter(x=>x.id.startsWith(category.value))
       number.innerHTML=series.map((x,j)=>'<option value="'+j+'">'+esc(x.id)+'</option>').join("")
       choose(i)
     }
@@ -664,19 +681,19 @@
   function figureResults(f){
     if(!f)return ""
     const c=f.controls
-    return '<section class="group"><h2>When the right track is missing</h2>'+
+    return '<section class="group"><h2 id="missing-evidence">When the right track is missing</h2>'+
       '<p>We compared the middle 24 seconds of each measured frequency curve against all '+f.n+' published flight profiles at the supplied references. A low error let many alternatives through.</p>'+
       '<div class="study-grid"><section><h3>Initial rule · '+f.n+' cases</h3>'+
       line("Correct first choices",c.correct+" / "+f.n)+line("Answers with true profile removed",c.missing_answer+" / "+f.n)+line("Answers on swapped curves",c.swapped_answer+" / "+f.n)+line("Other passing profiles, median",c.median_accepted_alternatives)+
       '<p>Any answer after removing the correct profile is a false match. A stricter exploratory rule kept '+c.strict_hit+' correct choice and still returned '+c.strict_omit+' false match.</p></section>'+
       '<section><h3>Predicting the missing middle</h3>'+line("Constant tone",fixed(f.constant,2)+" Hz")+line("Without travel time",fixed(f.instantaneous,2)+" Hz")+line("With travel time",fixed(f.propagation,2)+" Hz")+
       '<p>Median prediction error for the middle fifth of each curve. Lower is better. Allowing travel time reduced error in '+f.lower+' of '+f.n+' cases.</p></section></div>'+
-      '<p class="meta">We recovered '+fmt(f.points)+' plotted frequency measurements. We checked '+fmt(f.validation.points)+' points against '+f.validation.curves+' original tables and '+f.original.interior_knots+' flight-profile points against original tracks. These are published measurements, separate from waveform detection.</p></section>'
+      '<p class="meta">We recovered '+fmt(f.points)+' plotted frequency measurements. All markers matched the 40 original frequency tables. The initial check also covered '+f.original.interior_knots+' profile points against '+f.validation.curves+' original tracks. These are published measurements, separate from waveform detection.</p></section>'
   }
   function eventPanel(arms){
     if(!arms)return ""
     return '<section class="group"><div class="switcher"><h2>How much does sound add after timing?</h2>'+
-      '<label>Clock uncertainty <select id="event-clock"><option value="30">±30 seconds</option><option value="0">Exact UTC</option></select></label></div>'+
+      '<label>Clock uncertainty <select id="event-clock" aria-label="Fitted arrival clock uncertainty"><option value="30">±30 seconds</option><option value="0">Exact UTC</option></select></label></div>'+
       '<p>Five candidates share a clip midpoint. The timing rule already gets the closest-approach sound arrival from the measured curve. Keep that clue fixed and change which spectral measurements it receives.</p>'+
       '<div id="event-rows"></div><p id="event-gain" aria-live="polite"></p>'+
       '<p>Correct first choices for 40 published passages, regrouped 512 times. Chance is 20%. Each group contains the answer. The missing-track check below shows the risk when that assumption fails.</p></section>'
@@ -701,6 +718,39 @@
     clockInput.value=study.clock||"30"
     clockInput.onchange=refresh;refresh()
   }
+  function recordingsPanel(r){
+    if(!r)return ""
+    const a=r.signals,c=r.counts
+    return '<section class="group"><div class="switcher"><h2>Starting from the recording</h2>'+
+      '<label>Clock uncertainty <select id="wave-clock" aria-label="Recording clock uncertainty"><option value="30">±30 seconds</option><option value="0">Exact UTC</option></select></label></div>'+
+      '<p>A flight can leave a sliding tone in the recording. Can an automatic method pick the right track from five without being told which tone to follow?</p>'+
+      '<div id="wave-bars"></div><p class="meta">First choice in a group of five. The dashed mark is chance (20%). The same 40 recordings appear in 512 groupings. A detector miss receives a random order.</p>'+
+      '<div class="study-grid"><section><h3>Allowing no match</h3><div id="wave-control" aria-live="polite"></div></section>'+
+      '<section><h3>How often did the detector find a tone?</h3>'+line("Full recording",a.candidate+" / "+r.n)+
+      line("Middle 24 seconds",a.short_candidate+" / "+r.n)+line("Reversed recording",a.reversed+" / "+r.n)+
+      line("Random phase",a.phase+" / "+r.n)+'<p>The two timing rules use either peak energy or the tone’s fitted arrival. The spectrum rule checks the middle 24 seconds against each flight directly.</p></section></div>'+
+      '<p class="experiment-note">Using the publisher’s selected tones with the original tracks gave '+c.correct+' correct choices among all 40. The same rule still answered '+c.missing_answer+' times with the true track missing. With a two-hour shift, '+c.wrong_time_supported+' tracks had support and '+c.wrong_time_answer+' pairs passed.</p>'+
+      '<p class="meta">Audio and tracks come from the first research release. Timing and references come from version 2. No recording or real flight path is embedded here. These checks use known references and cannot establish field accuracy.</p></section>'
+  }
+  function attachRecordings(r){
+    if(!r)return
+    const el=$("wave-clock")
+    const refresh=()=>{
+      study.waveClock=el.value
+      const rec=r.by_clock[el.value]
+      const labels={clock:"Shared midpoint",support:"Track support",peak:"Peak energy time",event:"Tone arrival time",features:"Arrival, speed, distance",spectrum:"Direct spectrum"}
+      $("wave-bars").innerHTML=Object.entries(labels).map(([key,label])=>{
+        const rate=pct(rec.rates[key])
+        return '<div class="event-bar '+(key==="spectrum"?"curve":"")+'"><span>'+label+'</span><span class="bar-base"><i style="width:'+rate+'"></i></span><b>'+rate+'</b></div>'
+      }).join("")
+      const count=k=>fmt(rec[k])+" / "+fmt(rec.queries)
+      $("wave-control").innerHTML=line("Answers",count("answers"))+line("Correct among answers",fmt(rec.correct)+" / "+fmt(rec.answers))+
+        line("False · track removed",count("omitted"))+line("False · audio swapped",count("swapped"))+
+        line("False · two hours late",fmt(rec.late)+" / "+fmt(rec.late_supported))+
+        '<p>Only two recordings, both from one day, received answers. A winner must beat mismatched pairs from other days. The late test counts groups with shifted support. All counts include repeat groupings.</p>'
+    }
+    el.value=study.waveClock||"30";el.onchange=refresh;refresh()
+  }
   function studyPage(){
     const r=study.report
     if(!r){$("research").innerHTML=blank("The offline study report is not installed. See the reproduction guide.");return}
@@ -713,19 +763,40 @@
     const gate=align.held_day_gate
     const signals=r.signals
     const manuscript=localseed&&window.location?.protocol==="file:"?"https://nazeeh111.github.io/Skyharmonic/output/pdf/Skyharmonic.pdf":(localseed?"output/pdf/Skyharmonic.pdf":"/output/pdf/Skyharmonic.pdf")
-    $("research").innerHTML='<div class="study-grid"><section><h2>When the clock is enough</h2><p><span class="metric">'+k.traffic_time.recorded_window_hits+' / 40</span> selected windows identified by time alone</p><p>These published clips were selected around separate passes. The timestamp test compares those windows only. It cannot tell us how well the method works in continuous traffic.</p></section>'+
+    $("research").innerHTML=recordingsPanel(r.recordings)+'<div class="study-grid"><section><h2>When the clock is enough</h2><p><span class="metric">'+k.traffic_time.recorded_window_hits+' / 40</span> selected windows identified by time alone</p><p>These published clips were selected around separate passes. The timestamp test compares those windows only. It cannot tell us how well the method works in continuous traffic.</p></section>'+
       '<section><h2>When five passes share a time</h2>'+
       line("Traffic and time",pct(k.traffic_time.tied_five_top1))+line("Endpoint Doppler",pct(k.MI.tied_five_top1))+line("Full-curve Doppler",pct(k.MII.tied_five_top1))+line("Full curve, swapped",pct(k.MII.tied_five_swapped_top1))+
       '<p>Correct pairings across 512 randomized groupings of published measurements. These overlapping times are simulated.</p></section></div>'+
       eventPanel(r.event)+figureResults(r.figures)+
       '<section class="group"><h2>Checks against the original track files</h2><p>'+align.association_hits+' of '+align.n+' measured ridges selected their paired trajectory in a shape-only comparison. Without the paired track, '+align.missing_track_answers+' still returned an answer. A stricter test set aside each day in turn. It answered '+gate.answers+' of '+align.n+' positive cases and still answered '+gate.missing_answers+' with the correct track removed.</p>'+
-      (signals?'<p>The detector found candidate tones in '+signals.original.candidates+' of 12 anonymous waveforms, '+signals.reversed.candidates+' reversed and '+signals.random_phase.candidates+' phase-randomized versions. The trajectory check used '+align.n_waveforms+' paired '+(align.n_waveforms===1?'waveform':'waveforms')+'. A full replication with all 40 raw recordings remains open.</p>':"")+'</section>'+
+      (signals?'<p>The detector found candidate tones in '+signals.original.candidates+' of 12 anonymous waveforms, '+signals.reversed.candidates+' reversed and '+signals.random_phase.candidates+' phase-randomized versions. The preliminary subset used '+align.n_waveforms+' paired '+(align.n_waveforms===1?'waveform':'waveforms')+'. The larger 40-recording check above includes that passage.</p>':"")+'</section>'+
       (curve?'<div class="study-grid"><section><div class="line"><h2>Frequency over time</h2><label class="muted"><input id="overlay" type="checkbox" checked> Doppler curve</label></div><canvas id="spectro" aria-label="Simulated spectrogram with the estimated arrival frequency in hertz"></canvas><p>Simulated sound · Hz by seconds. The line accounts for travel time from the moving source.</p></section><section><h2>Where a pass leaves doubt</h2><canvas id="regions" aria-label="Alternative regions in a simulated 20 by 20 kilometre square"></canvas><p id="region-text"></p><div class="track-actions"><button id="first-pass" class="plain">One pass</button><button id="combined" class="plain">Two passes</button></div></section></div>':"")+
       control+
-      '<section class="group"><h2>AircraftWitness controls</h2><p>Correct within 1 km / answers from 73 selected clips per arm. The original study used a wider clock allowance. We rescored the released rows.</p><div class="tablebox"><table><thead><tr><th>Method</th><th>Recorded</th><th>Wrong time</th><th>Swapped audio</th></tr></thead><tbody>'+["reference","dopplerprint","unheard","consensus"].map(info).join("")+'</tbody></table></div></section>'+
-      '<section class="group"><h2>Field study · awaiting enrollment</h2><p>0 of 12 development sessions and 0 of 20 blind trials completed here. No GPS accuracy claim has been established. The study workflow accepts only enrolled, consenting stationary sites and keeps all identifying material local.</p><p>Sources include <a target="_blank" rel="noreferrer" href="https://zenodo.org/records/24075029">Pathak’s 40 passages</a> and <a target="_blank" rel="noreferrer" href="https://arxiv.org/abs/2611.08791">AircraftWitness</a>.</p>'+
+      '<section class="group"><h2 id="witness-heading">AircraftWitness controls</h2><p>Correct within 1 km / answers from 73 selected clips per arm. The original study used a wider clock allowance. We rescored the released rows.</p><div class="tablebox"><table><thead><tr><th>Method</th><th>Recorded</th><th>Wrong time</th><th>Swapped audio</th></tr></thead><tbody>'+["reference","dopplerprint","unheard","consensus"].map(info).join("")+'</tbody></table></div></section>'+
+      '<section class="group"><h2 id="field-heading">Field study · awaiting enrollment</h2><p>0 of 12 development sessions and 0 of 20 blind trials completed here. No GPS accuracy claim has been established. The study workflow accepts only enrolled, consenting stationary sites and keeps all identifying material local.</p><p>Sources include <a target="_blank" rel="noreferrer" href="https://zenodo.org/records/24075029">Pathak’s 40 passages</a> and <a target="_blank" rel="noreferrer" href="https://arxiv.org/abs/2611.08791">AircraftWitness</a>.</p>'+
       (r.paper?'<a href="'+manuscript+'" target="_blank" rel="noreferrer">Open the manuscript</a>':"")+'</section>'
     attachSessions(r)
+    attachRecordings(r.recordings)
+    const sections=[
+      ["wave-clock","Recordings"],["event-clock","Timing"],["missing-evidence","Missing tracks"],
+      ["spectro","Spectrogram"],["match-rate","Policy comparison"],["case-set","Sessions"],
+      ["witness-heading","AircraftWitness"],["field-heading","Field protocol"]
+    ].filter(([id])=>$(id))
+    const jumps=$("study-jump")
+    jumps.innerHTML='<option disabled value="">Jump to a section</option>'+sections.map(([id,label])=>'<option value="'+id+'">'+label+'</option>').join("")
+    jumps.value=""
+    jumps.onchange=()=>{
+      const el=$(jumps.value)
+      if(!el)return
+      const target=el.closest(".group")||el.closest(".study-grid")||el
+      target.tabIndex=-1
+      target.scrollIntoView({block:"start"})
+      target.focus({preventScroll:true})
+      jumps.value=""
+    }
+    $("study-top").onclick=()=>{$("study").scrollTop=0;jumps.focus({preventScroll:true})}
+    $("study-paper").hidden=!r.paper
+    if(r.paper)$("study-paper").href=manuscript
     attachEvent(r.event)
     for(const el of $("research").querySelectorAll(".tablebox")){
       if(el.scrollWidth>el.clientWidth){el.tabIndex=0;el.setAttribute("role","region");el.setAttribute("aria-label","Scrollable comparison table")}
@@ -756,7 +827,7 @@
     }
   }
   function refreshPicker(){
-    $("day").innerHTML=catalog.map((r,i)=>'<option value="'+esc(r.key)+'">'+esc(r.source.kind==="demo"?"Offline example":(r.source.kind==="snapshot"?"Saved · ":"")+stamp(r.t0)+(r.key.startsWith("disk-")?" · local "+i:""))+'</option>').join("")
+    $("day").innerHTML=catalog.map((r,i)=>'<option value="'+esc(r.key)+'">'+esc(r.source.kind==="demo"?"Offline example":(r.source.kind==="snapshot"?"Saved · ":"")+stamp(r.t0)+(r.key.startsWith("disk-")?" · local "+i:r.key.startsWith("saved-")?" · "+r.source.release.slice(0,3)+" #"+i:""))+'</option>').join("")
     $("day").disabled=catalog.length===1
     if(index)$("day").value=index.key
   }
@@ -802,7 +873,8 @@
       const match=/^([01]?\d|2[0-3]):?([0-5]\d)(?::?([0-5]\d))?$/.exec(e.target.value.trim())
       if(!match){tip("Use 24-hour UTC, such as 16:17:30 or 161730.",true);e.target.value=utc(clock);return}
       const [hh,mm,ss=0]=match.slice(1).map(x=>Number(x||0))
-      const at=86400*Math.floor(index.t0/86400)+3600*hh+60*mm+ss
+      let at=86400*Math.floor(index.t0/86400)+3600*hh+60*mm+ss
+      if(at<index.t0&&at+86400<=index.t1)at+=86400
       if(at<index.t0||at>index.t1)tip("That time falls outside the local window. Showing its nearest edge.")
       seek(at,true)
     }
@@ -864,7 +936,7 @@
     partial=!!info.source.member_limit
     frameTimes=new Map((info.source.frames||[]).map(([ts,pairs])=>[ts,new Map(pairs)]))
     $("capture-picker").innerHTML='<option value="" disabled>Saved responses</option>'+
-      [...frameTimes.keys()].map((ts,i)=>'<option value="'+ts+'">#'+(i+1)+' · '+utc(ts)+' UTC</option>').join("")
+      [...frameTimes.keys()].map((ts,i)=>'<option value="'+ts+'">#'+(i+1)+' · '+(stamp(info.t0)===stamp(info.t1)?'':iso(ts).slice(5,10)+' ')+utc(ts)+' UTC</option>').join("")
     clock=frameTimes.size?[...frameTimes.keys()].at(-1):info.source.kind==="snapshot"?info.t1:info.preferred??info.t0+(info.t1-info.t0)*(info.source.kind==="demo"?.5:.6875)
     if(booting&&!frameTimes.size){
       const start=info.start||[-74.05,40.7,info.source.kind==="demo"?13:partial?30:9,"New York"]

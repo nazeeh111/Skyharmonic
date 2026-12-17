@@ -18,7 +18,7 @@ PAPER='output/pdf/Skyharmonic.pdf'
 REQUIRED={'Skyharmonic.html',PAPER,'manuscript/Skyharmonic.md','manuscript/paper.py',
           'manuscript/layout.py','tools/verify.py','sky/study/field.py','results/trials.json','results/profiles.json'}
 SCORER_FILES={'NOTICE.md','.gitignore','requirements.txt','tools/verify.py','tools/prepare.py',
-              'tests/__init__.py','tests/test_study.py','tests/test_field.py','tests/test_figures.py',
+              'tests/__init__.py','tests/test_study.py','tests/test_field.py','tests/test_figures.py','tests/test_waveforms.py',
               'web/assets/airports.json'}
 SCORER_PREFIXES=('sky/','docs/','results/')
 
@@ -66,7 +66,7 @@ def produce(label,preview=False):
     if set(git('ls-tree','--name-only','-r','HEAD').splitlines())!=names:raise ValueError('Tree disagrees')
     if not REQUIRED<=names:raise ValueError('Missing deliverable')
     if not preview and not {'results/traffic.json','results/refit.json','results/figure-tracks.json',
-                            'results/background.json','results/background-long.json'}<=names:
+                            'results/background.json','results/background-long.json','results/event.json','results/waveforms.json'}<=names:
         raise ValueError('Use --preview for a partial archive report')
     command=[sys.executable,'tools/verify.py']
     if not preview:command.append('--require-day')

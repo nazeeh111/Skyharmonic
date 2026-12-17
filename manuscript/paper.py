@@ -20,6 +20,9 @@ gate=a['held_day_gate']
 w=read('witness.json')
 det=read('anonymous.json')
 fit=read('refit.json')
+wave=read('waveforms.json')
+orig=wave['shape']
+sound=wave['raw']
 event=read('event.json')['cohorts']
 fig=read('figure-tracks.json')
 fort=fig['comparison']
@@ -54,7 +57,7 @@ def refit(d):
         ['KML versus horizontal range',str(knot['interior_knots'])+' knots',fmt(knot['max_horizontal_range_m'],3)+' m'],
         ['KML versus height',str(knot['interior_knots'])+' knots',fmt(knot['max_height_m'],4)+' m']],
         [203,113,198],left=(0,1,2),step=17)
-    d.note('The comparison uses 12 checksum-paired cases. Conversion choices were informed by this overlap. The remaining plots lack a direct original-file check. Error against the original KML concerns range from the supplied reference, never an estimate of the recorder location.')
+    d.note('The comparison uses 12 checksum-paired cases. Conversion choices were informed by this overlap. A later test covered all 40 original curves. Error against the original KML concerns range from the supplied reference, never an estimate of the recorder location.')
     d.sub('Refit and prediction through a missing middle')
     d.para('We fit four free parameters by unweighted least squares on frequency in hertz. These were source tone, speed, closest slant distance and reception time at closest emission. We used two initial distances, selecting the converged solution with lower residual. Neither starting values nor bounds use a reference track or published fit.')
     prop=fit['propagation']
@@ -118,14 +121,14 @@ def title(d):
            'Skyharmonic  ·  Civil flight playback and an offline test of Doppler evidence',cover=True)
     d.sub('Abstract')
     d.para('A passing aircraft can leave both a timed position report and a change in pitch. We asked when that sound distinguishes candidate tracks after accounting for the information in the clock. We rescored two published archives, tested forward predictions at supplied references, and replayed time-limited decisions with virtual listeners. These experiments answer different questions.')
-    m=p['signatures']['methods']
+    v0=sound['cohorts']['30']['summary']
     q=event['30']['methods']
-    d.para(f"Time distinguished all {p['cases']} selected Pathak passages under ±30 s jitter. When five candidates were assigned the same time, published full-curve estimates identified {per(m['MII']['tied_five_top1'])} correctly. In a separate five-way comparison a fitted arrival time gave {per(q['event']['rate'])}. Adding refitted speed and slant gave {per(q['curve']['rate'])}. Swapping those values while keeping arrival fixed reduced that to {per(q['swap']['rate'])}.")
-    d.callout('The missing-track test changes the interpretation',
-        f"We recovered {fmt(fit['points'])} plotted measurements and 40 published flight profiles. Under a common 24-second comparison, {fort['correct']} of 40 first choices were correct. Removing the true candidate still yielded {fort['missing_answer']} answers. A low residual can accompany an incorrect association.",True)
+    d.para(f"With ±30 s of clock error the original clip windows distinguished all 40 passages. After aligning five candidates at their midpoints, a direct spectral comparison of the middle 24 s ranked the correct flight first in {per(v0['rates']['spectrum'])} of assignments. Peak energy timing gave {per(v0['rates']['peak'])} and chance was 20%. A separate fit using the publisher’s selected tones reached {per(q['curve']['rate'])}.")
+    d.callout('Ranking and rejection differ',
+        f"The automatic rule with abstention answered for only two recordings, both from one day. It was correct on {per(v0['precision'])} of its answers. In a separate comparison of measured curves and 40 original tracks, the initial rule gave {orig['correct']} correct first choices and still answered {orig['missing_answer']} times after the correct track was removed.",True)
     d.sub('Three distinct questions')
     d.table(['Question','Evidence','What can be evaluated'],[
-        ['Was sound informative?','40 released measurements','Association under controlled timing'],
+        ['Was sound informative?','40 recorded flyovers','Association under controlled timing'],
         ['Did a method decline?','15,276 released benchmark rows','Answers, misses and corrupted inputs'],
         ['Which pass to inspect?','Virtual listeners and delayed reports','Wait, area, compute and abstention']],
         [145,167,202],left=(0,1,2),step=20)
@@ -147,7 +150,7 @@ def evidence(d):
         ['Pathak table','40','Paired error, signature tests','Reported estimates'],
         ['Published vector panels','40','Refit and 40-way test','Reconstructed profiles'],
         ['Frequency plus KML',str(a['n']),'Clock and propagation fit','Given references'],
-        ['Paired waveform',str(a['n_waveforms']),'Spectrogram alignment','No unknown site'],
+        ['Paired waveforms','40','Direct spectral comparison','Given references'],
         ['Anonymous waveforms','12','Tone detection, null tests','No joining to tracks'],
         ['Selected time bins','25','Playback at published times','Constructed geometry'],
         ['Development + check','12 + 20','Selection and scoring','Virtual listeners'],
@@ -155,8 +158,8 @@ def evidence(d):
         ['Field sessions','0','Future custody protocol','No measurements']],
         [126,54,165,169],left=(0,2,3),step=18)
     d.sub('Acquisition and scope')
-    d.para('We verified the version 2 measurement table by digest and checked its 40 slant distances against the benchmark. A credited version 1 subset [5] supplied the measured curves and one original waveform. All 12 track digests match AircraftWitness records. The separate signal set [6] contains that same waveform.')
-    d.callout('One comparison remains open','The complete version 2 raw ZIP could not be retrieved in this environment. The paired waveform result therefore has a denominator of one. A full 40-waveform replication requires the verified original ZIP. No synthetic signal was substituted for a missing recording.',True)
+    d.para('We verified the version 2 table by digest and checked all 40 slant distances against the benchmark. A credited subset [5] supplied 12 track pairs and one WAV for the first check. The anonymous detector exercise [6] overlaps that set. The full study uses all 40 passages from the original ZIPs [11].')
+    d.callout('Which versions were tested?','The full experiment uses version 1 recordings and tracks with the publisher’s version 2 reference table and first-sample times. We checked every original frequency marker against version 2. The second raw ZIP was unavailable, so exact PCM identity across editions remains open.')
     d.note('All audio calculations took place offline. The release excludes waveforms, recorded spectrograms, aircraft tracks, recorder coordinates, absolute clip times and identifying metadata.')
 
 
@@ -241,12 +244,12 @@ def alignment(d):
     d.note('Figure 2. Synthetic example only. Vertical scale in hertz, horizontal scale in arrival seconds. Gold is the predicted pitch. The input tone is 192 Hz, speed 85 m/s, perpendicular distance 1,350 m and c is 340 m/s. No recorded spectrogram is published.')
     d.sub('Waveform check at a supplied reference')
     wav=a['waveforms'][0]
-    d.para(f"A 4,096 Hz mono signal gives a 0.75 s Hann window, a 0.25 s hop and 1 Hz FFT spacing. We subtract bin and frame medians. In the one paired waveform, a profiled predicted curve scored {fmt(wav['forward']['score'],3)} above adjacent frequency bands, versus {fmt(wav['reversed']['score'],3)} with the curve reversed in time. This is a single descriptive contrast.")
+    d.para(f"A 4,096 Hz mono signal gives a 0.75 s Hann window, a 0.25 s hop and 1 Hz FFT spacing. We subtract bin and frame medians. In the first subset’s paired waveform, a profiled predicted curve scored {fmt(wav['forward']['score'],3)} above adjacent frequency bands, versus {fmt(wav['reversed']['score'],3)} with the curve reversed in time. This is a single descriptive contrast.")
     d.note('The ridge detector traces a path through 55–950 Hz and fits a constant-speed curve with robust loss. It produced candidates on seven of twelve anonymous originals and on zero reversed or phase-randomized versions. These transformations test detector behavior on selected material. They cannot estimate false alarms in ambient field audio.')
 
 
 def associations(d):
-    d.page('05   /   Association tests','A match needs a plausible alternative',
+    d.page('05   /   Association tests','The initial 12-track comparison',
            'To remove absolute time as a clue, we compared every measured curve to every candidate trajectory using elapsed time from each clip start.')
     d.para(f"The initial rule chooses the lowest penalized loss and checks its spectral span. It returned {a['accepted']} answers for {a['n']} curves. The true track had adequate temporal support in {a['supported']} cases. On those tracks, median log RMS × 100 was {fmt(a['median_residual_pct'],2)}. The median width of offsets within 0.005 of the best loss was {fmt(a['median_clock_span_s'],1)} s.")
     yes=lambda x:'yes' if x else '—'
@@ -261,6 +264,65 @@ def associations(d):
     d.para(f"With a uniformly permuted true column, the expected number of top choices was {a['expected_random']}. In 9,999 seeded permutations the plus-one tail fraction for {a['association_hits']} or more correct answers was {a['permutation_p']:.4f}. Shared days, aircraft and selection violate strong exchangeability assumptions. This is a conditional diagnostic.")
     d.callout('Exploratory rejection after inspecting the failure',
        f"Leave one of {gate['days']} dates out. Require a loss smaller than every supported mismatched pair from the other dates and a runner-up loss above 1.5 times the best. The rule retained {gate['correct']} correct answers in {gate['answers']} positive calls. It still made {gate['missing_answers']} false calls when the true track was absent. This revision requires independent evaluation.",True)
+
+
+def recorded(d):
+    d.page('05C   /   Direct measurement','Back to the recordings',
+           'The full audio test follows the published-curve analysis. Both use the same 40 passages at known research references.')
+    x=sound['signals']
+    a0=wave['input_audit']
+    d.para(f"The four version 1 archives [11] passed their size and MD5 checks. The {a0['track_hashes']} original KML files matched the reference hashes in AircraftWitness. All {fmt(a0['points'])} original CSV markers agree with the version 2 frequency plots within {fmt(a0['max_marker_s']*1000,4)} ms and {fmt(a0['max_marker_hz'],6)} Hz. All measured points fall inside the corresponding WAV using the version 2 sample origin.")
+    d.sub('The original tracks change the controls')
+    keys=['supported','paired_match','correct','swapped_answer','missing_answer','wrong_time_supported','wrong_time_answer']
+    labels=['Paired track supported','Paired curve passes','Correct first choice','Swapped curve accepted','Own track removed, any answer','Two hours late, track supported','Two hours late, any answer']
+    d.table(['Central 24 seconds of selected ridge','Plot profiles','Original KML'],[
+        [label,fort[k],orig[k]] for label,k in zip(labels,keys)],[270,115,129],step=17)
+    d.note('All rows have 40 opportunities. These comparisons use published frequency selections, allowing ±30 s and three sound speeds. Swaps are assigned to the source signal day. Restricting the plots to the interval on the page limits both support and false matches.')
+    d.callout('Do not assume that a wrong time makes a match impossible',
+        f"Our first run stopped when we discovered original tracks with observations two hours later. We removed the assumption, retained all later comparisons and found {orig['wrong_time_answer']} false answers among {orig['wrong_time_supported']} supported pairs. The clipped plots could never expose this failure.",True)
+    d.sub('Starting from samples only')
+    d.para(f"On whole recordings, the prespecified ridge detector found a candidate in {x['candidate']} of 40, versus {x['reversed']} reversed and {x['phase']} phase-randomized recordings. Among detections, median absolute errors were {fmt(x['speed_pct']['median'],1)}% in speed and {fmt(x['range_pct']['median'],1)}% in slant. These conditional errors omit every failed detection.")
+    d.para(f"At the supplied clock, {x['nominal_pairs']} whole recordings had adequate temporal support. Forward spectra beat the reversed path in {x['beats_reversed']} and a static tone in {x['beats_constant']}. Median scores in the same order were {fmt(x['forward'],3)}, {fmt(x['reverse_path'],3)} and {fmt(x['constant'],3)}. These are relative contrasts, without physical amplitude calibration.")
+    d.note('We compared the same admissible ratios in each fixed-track control. A frame must have a bracket no longer than 40 s and a predicted frequency multiplier between 0.50 and 1.55. Each score requires at least 80% frame support.')
+
+
+def spectra(d):
+    d.page('05D   /   Direct comparison','Can sound choose among five tracks?',
+           'Use only the central 24 seconds of the waveform. Remove absolute time and compare aligned recording midpoints. Each candidate set contains one correct track.')
+    nominal,exact=[sound['cohorts'][s] for s in ('30','0')]
+    x,y=nominal['summary'],exact['summary']
+    d.para('Each of 40 recordings gets one seeded integer clock error in ±30 s. Reuse the same error across 512 partitions into groups of five, then repeat with no error. The common midpoint gives a random order. The support rule counts admissible offsets. Peak time uses the loudest second. For detector misses use the same random order.')
+    methods={'clock':'Common midpoint','support':'Track support only','peak':'Peak energy time','event':'Detected arrival','features':'Arrival, speed and distance','spectrum':'Spectrogram against track'}
+    d.table(['First-choice rule','±30 s hits','±30 s rate','Exact hits','Exact rate'],[
+        [label,fmt(x['hits'][k]),per(x['rates'][k]),fmt(y['hits'][k]),per(y['rates'][k])] for k,label in methods.items()],
+        [186,85,81,81,81],highlight=(5,),step=17)
+    d.note(f"Each column has {fmt(x['queries'])} rankings from 40 recorded passes. Chance is 20%. The detector found a tone in {sound['signals']['short_candidate']} central clips. On those same detections at ±30 s, timing reached {per(x['detector_time'])} and adding speed and distance reached {per(x['detector_features'])}.")
+    d.para('Profile the emitted tone at 3 Hz steps from 70 through 979 Hz and test every integer shift. Sample the spectrogram every half second. Score the local five-bin maximum minus the nonnegative mean of the two flanks at ±12 Hz. Require both track support and in-band support on 80% of frames. Missing frames contribute zero.')
+    d.para(f"At ±30 s the spectrum corrected {fmt(x['rescued'])} wrong peak-time rankings and lost {fmt(x['harmed'])} correct ones. The net change was {fmt(x['gain_pp'],1)} points. It was positive on {nominal['positive_days']} of six days, ranging from {fmt(nominal['gain_range_pp'][0],1)} to {fmt(nominal['gain_range_pp'][1],1)} points. Repeated candidate sets describe this archive only.")
+    d.sub('Allow the system to abstain')
+    d.table(['Clock','Answers','Correct','Declined','Omitted','Swaps','Late / supported'],[
+        [label,fmt(r['answers']),fmt(r['correct']),fmt(r['queries']-r['answers']),fmt(r['omitted']),fmt(r['swapped']),fmt(r['late'])+' / '+fmt(r['late_supported'])]
+        for label,r in [('±30 s',x),('Exact',y)]],[65,68,67,70,68,60,116],step=17)
+    d.note('Require a unique winner above every off-pair score from other days. Exclude both signal and candidate on the test signal’s day when fitting that threshold. Omitted and Swaps count false answers over all groups. Late uses only groups with support two hours later. The donor belongs to a disjoint group and retains its clock and day.')
+    loo=[(x['hits']['spectrum']-a0['hits']['spectrum'])/(x['queries']-a0['queries']) for a0 in nominal['days'].values()]
+    d.note(f"Removing one day at a time leaves spectral accuracy between {per(min(loo))} and {per(max(loo))}. Only Z10 and Z11 from day B4 received answers, both in every grouping. That concentration limits generalization.")
+    d.note('Exploratory estimates. Earlier results and the composition of the cohort were visible. Some candidate flights overlap across day splits. No field localization was attempted.')
+
+
+def sound_ledger(d):
+    d.page('Appendix   /   H','Direct waveform ledger',
+           'One row per recording. Day codes group passages by the publisher’s UTC day. No waveform, flight identifier or site coordinate appears here.')
+    records=sound['cohorts']['30']['rows']
+    rows=[]
+    for a0,b in zip(sound['rows'],records,strict=True):
+        assert a0['id']==b['id']
+        mark=lambda cond:'Yes' if cond else '—'
+        rows.append([b['id'],b['block'],mark(a0['candidate']),mark(a0['short_candidate']),b['hits']['peak'],
+                    b['hits']['spectrum'],b['answers'],b['correct'],b['omitted'],b['swapped'],b['late']])
+    d.table(['Code','Day','All','Cut','Peak','Spec','Calls','Hits','Omit','Mix','Late'],rows,
+            [44,36,37,37,45,51,49,49,49,51,56],size=8.4,step=11.6)
+    d.note('All and Cut indicate detector success on the full recording and its central 24 seconds. Peak and Spec count correct forced rankings at ±30 s. Calls and Hits count spectral acceptances and correct acceptances. Omit, Mix and Late count false answers. Each recording enters 512 rankings per condition.')
+    d.note('All denominators, exact-clock controls and per-day totals are in results/waveforms.json. With the time shifted by two hours, unsupported comparisons abstain. A dash denotes a detector miss.')
 
 
 def posterior(d):
@@ -427,7 +489,7 @@ def traffic_data(d):
            'The viewer distinguishes an observation, a short supported interpolation and a reporting gap. An empty map cannot establish absence.')
     d.para('The explorer retains listed airline prefixes, compatible types and unflagged addresses. It omits general aviation and can miss civil traffic or misclassify an operator. Pressure and geometric heights are distinct. Supported time sums brackets at most 45 s apart with consistent ground state and plausible displacement. Longitude and track angle follow the shorter arc.')
     d.sub('Verification on real inputs')
-    d.para('Two public JFK airport responses contained 38 and 41 records, of which 18 and 19 met the filter. One observation per retained service became 37 records across 21 segments. Sixteen unsupported intervals remained blank. Local acquisition lag on the second response was 1.369 s, with median position age 0.952 s relative to feed time. The first, inspected after 266 s, was stale. These are functional checks.')
+    d.para('Three public JFK responses retained 18 of 38, 19 of 41 and 122 of 152 records. Median position ages were 3.067, 0.952 and 0.340 s relative to the feed. File acquisition lags included operator time and ranged from 1.369 to 266 s. The first was stale. Across all responses we verified 159 reports, 143 segments and 16 breaks.')
     if full:
         ag=traffic['aggregate']
         ds=traffic['disk']
@@ -466,7 +528,7 @@ def references(d):
            'arXiv 2611.08791. The fresh, end-to-end and legacy cohorts use different sampling rules.')
     d.link('[2] AircraftWitness benchmark and result tables.','https://github.com/nyu-kr/aircraftwitness/tree/9dacbaaa8363a267dd5674429410fb4904f21b1c',
            'Pinned to 9dacbaaa8363. The verification checks the individual published files and all 21 method/condition totals.')
-    d.link('[3] P. Pathak. Aircraft speed and height from Doppler-shifted sound and flight-track data (2026).','https://arxiv.org/abs/2611.12033',
+    d.link('[3] P. Pathak, D. Rakestraw and V. Singh. Aircraft speed and height from Doppler-shifted sound and flight-track data (2026).','https://arxiv.org/abs/2611.12033',
            'arXiv 2611.12033. Methods I and II supply the endpoint and fitted estimates.')
     d.link('[4] P. Pathak. Aeroplane data full analysis and raw files. Version 2, Zenodo.','https://doi.org/10.5281/zenodo.24075029',
            'DOI 10.5281/zenodo.24075029. CC BY 4.0. Transformed measurement comparisons, no redistributed source media.')
@@ -477,6 +539,8 @@ def references(d):
     d.link('[8] OpenSky Network terms of use.','https://opensky-network.org/about/terms-of-use')
     d.link('[9] Flightradar24 API credit overview.','https://fr24api.flightradar24.com/docs/credit-overview')
     d.link('[10] FlightAware Firehose product FAQ.','https://support.flightaware.com/hc/en-us/articles/37737289228311-Firehose-Product-FAQ')
+    d.link('[11] P. Pathak. Aeroplane data full analysis and raw files. Version 1, Zenodo.','https://doi.org/10.5281/zenodo.23424278')
+    d.link('      Research mirror, archived publisher manifest and checksums',URL+'/blob/main/docs/waveform-sources.json')
     d.sub('Reproduction paths')
     d.para('The source package contains the estimator, numerical simulations, score tables, ledgers and this typesetting program. Run the dependency-free aggregate checks before obtaining any licensed inputs. The numerical path uses Python 3.12, NumPy 2.3.5, SciPy 1.17.1 and pypdf 6.21.4. Timing varies by machine. The CLI blocks Python sockets during offline computations.')
     d.link('Reproduction instructions and input digests',URL+'/blob/main/docs/reproduction.md')
@@ -525,12 +589,15 @@ def appendix(d):
             ledger(d,name,lead+' horizon · independent traffic','Each of 32 UTC windows contains archived traffic or an explicitly retained absence of eligible traffic. Sound and listeners are simulated.',rows,13.3)
 
 
+    sound_ledger(d)
+
+
 def build(out,proof=False):
     out=Path(out)
     out.parent.mkdir(exist_ok=True,parents=True)
     source=(out.parent/'Skyharmonic.md') if proof else ROOT/'manuscript/Skyharmonic.md'
     d=Paper(out,'Archive analysis and virtual trials' if full else 'Interim archive report')
-    for section in [title,evidence,benchmark,signatures,timing,alignment,refit,associations,forty,posterior,selection,results,rates,
+    for section in [title,evidence,benchmark,signatures,timing,alignment,refit,associations,forty,recorded,spectra,posterior,selection,results,rates,
                     clusters,background,*([background_results] if full else []),traffic_data,field,references,appendix]:
         section(d)
     d.save(source,not proof)

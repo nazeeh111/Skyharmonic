@@ -165,5 +165,62 @@ const SkyLibrary=(()=>{
     summary.key="disk-"+Array.from(hash.slice(0,12)).join("-")
     return {summary,track,windowAt,find}
   }
-  return {open}
+  // Keep only normalized points and the reports known at each provider time.
+  function series(replies,key,airport,modes){
+    need(replies.length>=2&&replies.length<=60)
+    const batches=[...replies].sort((a,b)=>a.stats.utc-b.stats.utc)
+    const aircraft=new Set(),directory=new Map(),frames=[],by_source={},bins=new Map()
+    let t0=batches[0].stats.utc,t1=batches.at(-1).stats.utc,positions=0,breaks=0
+    need(t1-t0<=86400,"Choose responses from a single 24-hour window.")
+    for(const {stats,flights} of batches){
+      const available=new Map()
+      for(const flight of flights){
+        const k=JSON.stringify([flight.hex,flight.call,flight.model,flight.reg,flight.name])
+        if(!directory.has(k)){
+          directory.set(k,{...flight,id:directory.size+1,observed:new Map()})
+          aircraft.add(flight.hex)
+        }
+        const f=directory.get(k),point=flight.points[0],time=point[0]
+        if(f.observed.has(time)){
+          need(JSON.stringify(f.observed.get(time))===JSON.stringify(point),
+            "Two reports disagree at the same position time. Check the saved responses.")
+        }else{
+          f.observed.set(time,point)
+          const mode=modes[point[6]],bin=300*Math.floor(time/300)
+          by_source[mode]=(by_source[mode]||0)+1
+          if(!bins.has(bin))bins.set(bin,[0,new Set()])
+          const bucket=bins.get(bin)
+          bucket[0]++;bucket[1].add(f.id)
+          t0=Math.min(t0,time);positions++
+        }
+        available.set(f.id,Math.max(time,available.get(f.id)||0))
+      }
+      const pairs=[...available].sort((a,b)=>a[0]-b[0])
+      const prior=frames.at(-1)
+      if(prior&&prior[0]===stats.utc){
+        need(JSON.stringify(prior[1])===JSON.stringify(pairs),"Two provider replies disagree at the same time.")
+      }else frames.push([stats.utc,pairs])
+    }
+    need(frames.length>=2,"Select at least two different response times.")
+    const flights=Array.from(directory.values())
+    need(flights.length>0,"None of these responses have eligible reports. Open one file to inspect it.")
+    for(const f of flights){
+      f.points=[...f.observed.values()].sort((a,b)=>a[0]-b[0])
+      delete f.observed
+      f.t0=f.points[0][0];f.t1=f.points.at(-1)[0];f.n=f.points.length
+      for(let i=1;i<f.points.length;i++){
+        const a=f.points[i-1],b=f.points[i],dt=b[0]-a[0]
+        f.max_gap=Math.max(f.max_gap,dt)
+        if(SkyMap.canJoin(a,b))f.covered+=dt
+        else{f.gaps++;breaks++}
+      }
+    }
+    const histogram=[...bins].sort((a,b)=>a[0]-b[0]).map(([bucket,[n,ids]])=>[bucket,n,ids.size])
+    const source={kind:"snapshot",provider:"adsb.lol",release:airport+" · Saved responses",
+      license:"ODbL 1.0",frames,responses:frames.length}
+    const summary={source,t0,t1,positions,breaks,by_source,histogram,flights:flights.length,
+      aircraft:aircraft.size,key}
+    return {flights,summary}
+  }
+  return {open,series}
 })()

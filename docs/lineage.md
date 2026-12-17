@@ -11,4 +11,6 @@ Skyharmonic combines civil flight playback with a separate instrument for evalua
 | [Second Lab](https://github.com/nazeeh111/Second-Lab) | Reuse canonical JSON, duplicate-key checks and externally pinned locks from evaluator.py. Compare pass selection strategies with the same estimator. |
 | [AircraftWitness](https://github.com/nyu-kr/aircraftwitness) | Run the published scoring checks and use released results for baselines and negative controls. A pass label alone establishes proximity only. |
 
+The [publisher’s research archive](https://doi.org/10.5281/zenodo.24075029) provides the fixed benchmark, with the corresponding [first-edition ZIP manifest](waveform-sources.json). The earlier 12-case validation, 40 plotted comparisons and 40 direct recordings reuse this cohort. Keep all three analyses separate from live field validation.
+
 The license notices for adapted components accompany this file. Only source and redistributable material belong in the release. Raw research data, live snapshots and user files stay on the machine.

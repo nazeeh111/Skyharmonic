@@ -1,5 +1,7 @@
 from __future__ import annotations
 import contextlib
+import errno
+from unittest.mock import patch
 import hashlib
 import io
 import http.client
@@ -64,6 +66,16 @@ def request(lib,url,body=None,host='127.0.0.1:8181',origin=None):
 class Traffic(unittest.TestCase):
     def setUp(self):
         (server.ROOT/'.local').mkdir(mode=0o700,exist_ok=True)
+
+    def test_blocked_local_port_suggests_standalone(self):
+        output=io.StringIO()
+        with (patch('sys.argv',['sky','--open','test.sqlite']),
+              patch.object(server,'serve',side_effect=PermissionError(errno.EPERM,'denied')),
+              patch('webbrowser.open',return_value=True) as open_file,
+              contextlib.redirect_stdout(output)):
+            server.main()
+        self.assertIn("blocked",output.getvalue())
+        open_file.assert_called_once_with((server.ROOT/'Skyharmonic.html').as_uri())
 
     def test_live_filter_clocks_and_units(self):
         row=service();received=EPOCH+1.
