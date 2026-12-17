@@ -222,5 +222,12 @@ const SkyLibrary=(()=>{
       aircraft:aircraft.size,key}
     return {flights,summary}
   }
-  return {open,series}
+  async function unpack(text){
+    if(typeof DecompressionStream==="undefined")throw Error("Use a current browser or the local Python server.")
+    const binary=atob(text)
+    const bytes=new Uint8Array(binary.length)
+    for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i)
+    return JSON.parse(decoder.decode(await inflate(bytes,128*1024*1024)))
+  }
+  return {open,series,unpack}
 })()

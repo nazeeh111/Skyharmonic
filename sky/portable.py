@@ -2,7 +2,7 @@
 import argparse
 from base64 import b64encode
 from contextlib import closing
-import json,os
+import json,os,zlib
 from pathlib import Path
 import secrets
 from collections import Counter
@@ -46,6 +46,9 @@ def preview(index,out,at,*,minutes=45,box=(-180,-90,180,90)):
 
 def payload(index,at=None,box=None):
     info=selected(index)
+    if info['source']['kind']=='demo':
+        info['key']='simulation'
+        info.pop('index_seconds',None)
     if at:info["preferred"]=at
     if box:
         w,s,e,n=box
@@ -76,7 +79,11 @@ def render(file,data,private=False):
         css=css.replace(ref,inline)
         html=html.replace(ref,inline)
     html=html.replace('<link rel="stylesheet" href="/style.css">','<style>'+css+'</style>')
-    seed=json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('<','\\u003c')
+    # A single bounded data stream works on file URLs and static hosts
+    # without adding an external script, worker, network request or service.
+    raw=json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode()
+    if len(raw)>128*1024*1024:raise ValueError("Use a smaller excerpt or open a .sky file")
+    seed=json.dumps(b64encode(zlib.compress(raw,6)).decode('ascii'))
     html=html.replace('<script src="/map.js"></script>','<script>window.SKY_START='+seed+'</script>\n<script>'+(WEB/'map.js').read_text()+'</script>')
     html=html.replace('<script src="/library.js"></script>','<script>'+(WEB/'library.js').read_text()+'</script>')
     html=html.replace('<script src="/app.js"></script>','<script>'+(WEB/'app.js').read_text()+'</script>')

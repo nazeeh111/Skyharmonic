@@ -11,7 +11,7 @@
   const iso=t=>new Date(t*1000).toISOString()
   const utc=t=>iso(t).slice(11,19)
   const stamp=t=>new Date(t*1000).toLocaleDateString("en-GB",{timeZone:"UTC",day:"numeric",month:"short",year:"numeric"})
-  const localseed=window.SKY_START
+  let localseed=window.SKY_START
   const labels=["ADS-B","ADS-B NT","ADS-R","MLAT","TIS-B"]
   const nameMode=code=>labels[code]||"Mixed"
   const dist=(a,b)=>Math.hypot(wrap(a[0]-b[0])*Math.cos(b[1]*Math.PI/180),a[1]-b[1])
@@ -975,6 +975,11 @@
     }
   }
   async function boot(){
+    if(typeof localseed==="string"){
+      $("count").textContent="Opening map and timeline…"
+      localseed=await SkyLibrary.unpack(localseed)
+      delete window.SKY_START
+    }
     if(localseed){
       atlas=localseed.atlas;airports=localseed.airports;catalog=[localseed.data.summary]
       dynamicFiles.set(catalog[0].key,localseed.data);study.report=localseed.report

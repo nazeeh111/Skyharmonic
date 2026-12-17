@@ -1,6 +1,6 @@
 """Fail closed if a private source or a live recording enters a release."""
 from pathlib import Path
-import csv,hashlib,json,subprocess,re
+import csv,hashlib,json,subprocess,re,base64,zlib
 ROOT=Path(__file__).resolve().parents[1]
 FORBIDDEN={'.local','.venv','private','.git','.stackplus-review','.taste-skill','node_modules','tmp','__pycache__'}
 REJECT={'.wav','.flac','.mp3','.aac','.mov','.kml','.geojson','.key','.npy','.npz','.pem','.log','.zip','.sky','.sqlite','.db','.env','.tar','.gz','.pyc','.bin'}
@@ -18,6 +18,15 @@ def check(obj):
         for v in obj.values():check(v)
     if isinstance(obj,list):
         for v in obj:check(v)
+
+
+def viewer_payload(content):
+    encoded=json.loads(content.split('<script>window.SKY_START=',1)[1].split('</script>',1)[0])
+    dec=zlib.decompressobj()
+    data=dec.decompress(base64.b64decode(encoded,validate=True),128*1024*1024+1)
+    if not dec.eof or dec.unused_data or len(data)>128*1024*1024:
+        raise ValueError('Invalid or oversized viewer payload')
+    return json.loads(data)
 
 
 def verify(name,raw):
@@ -50,7 +59,13 @@ def verify(name,raw):
         if any(str(x).startswith(('=','@','+')) for r in rows for x in r.values()):
             raise ValueError('Unexpected spreadsheet formula')
     if name=="Skyharmonic.html":
-        seed=json.loads(content.split('<script>window.SKY_START=',1)[1].split('</script>',1)[0])
+        seed=viewer_payload(content)
+        verify('results/public-viewer.json',json.dumps(seed['report']).encode())
+        for key in ('atlas','airports'):
+            if seed[key]!=json.loads((ROOT/'web/assets'/(key+'.json')).read_bytes()):
+                raise ValueError('Unexpected geography in viewer')
+        if seed['report']!=json.loads((ROOT/'results/study.json').read_bytes()):
+            raise ValueError('Study data mismatch')
         if seed['data']['summary']['source']['kind']!='demo':raise ValueError("Live data in public viewer")
         for row in seed['data']['flights']:
             if not (row['call'].startswith('SIM') and row['reg'].startswith('DEMO-') and row['hex'].startswith('X')):

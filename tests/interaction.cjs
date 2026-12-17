@@ -17,7 +17,8 @@ doc.close()
 const scripts=[...doc.querySelectorAll("script")]
 assert.equal(scripts.length,4)
 assert(!doc.querySelector('script[src]'))
-const source=JSON.parse(scripts[0].textContent.slice('window.SKY_START='.length))
+const packed=JSON.parse(scripts[0].textContent.slice('window.SKY_START='.length))
+const source=JSON.parse(require("node:zlib").inflateSync(Buffer.from(packed,"base64")))
 assert(source.data.flights.length>0)
 assert(source.airports.length>3500)
 assert(source.atlas.cities.length>1000)
@@ -44,14 +45,14 @@ win.HTMLCanvasElement.prototype.getContext=function(){
   }
   return ctx
 }
-win.SKY_START=source
+win.SKY_START=packed
 const errors=[]
 let ready
 const done=new Promise((res,rej)=>{ready=res;win.SKY_TEST_READY=res;setTimeout(()=>rej(Error("boot timeout")),90000).unref()})
 const frameQueue=[]
 function advance(ts){for(const cb of frameQueue.splice(0))cb(ts)}
 const context=vm.createContext({window:win,document:doc,console:{...console,error:e=>{errors.push(e);console.error(e)}},
-  innerWidth:width,URLSearchParams,AbortSignal,TextDecoder,crypto:globalThis.crypto,Blob,DecompressionStream,setTimeout,clearTimeout,queueMicrotask,
+  innerWidth:width,URLSearchParams,AbortSignal,TextDecoder,atob,crypto:globalThis.crypto,Blob,DecompressionStream,setTimeout,clearTimeout,queueMicrotask,
   requestAnimationFrame:f=>frameQueue.push(f),setInterval:()=>{},
   fetch:async()=>{throw Error("Offline check")}})
 for(const script of scripts.slice(1))new vm.Script(script.textContent).runInContext(context)
@@ -64,6 +65,7 @@ const save=(id,suffix="")=>{
 }
 ;(async()=>{
   const s=await done
+  assert.equal(win.SKY_START,undefined)
   const size=s.onscreen().length
   console.log("Collection",source.data.summary.source.kind,"in view",size)
   assert(size>0);assert(s.focus());assert($("profile"))
