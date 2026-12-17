@@ -1,12 +1,22 @@
 # Skyharmonic
 
-**Follow a civil flight, replay its reports and see where the evidence runs out.** Skyharmonic combines a worldwide ADS-B explorer with a separate, offline study of what aircraft sound adds to a known time window.
+**Pick a plane and hear it fly past.** Skyharmonic turns civil flight reports into stereo sound. Explore live traffic, replay an archive or watch a local microphone spectrum alongside the map.
 
 [Open the explorer](https://nazeeh111.github.io/Skyharmonic/) · [Download the standalone HTML](https://github.com/nazeeh111/Skyharmonic/raw/refs/heads/main/Skyharmonic.html) · [Read the manuscript](output/pdf/Skyharmonic.pdf) · [See the study ledger](results/ledger.csv) · [Compare data sources](docs/data.md)
 
 ![Simulated traffic, flight detail and UTC playback in the Skyharmonic viewer](docs/assets/explorer.jpg)
 
 *The initial map is a simulation. No private recordings, receiver positions or actual movement database are bundled.*
+
+## Start listening
+
+1. [Open the viewer](https://nazeeh111.github.io/Skyharmonic/) and press **Hear flight** for a synthesized ten-second pass. Pick another plane to change the speed, pitch and direction.
+2. For real traffic, choose **Live**, enter a city or airport and start updates. **Hear live** follows the selected aircraft’s reports relative to that airport. Updates stop after 15 minutes, when you hide the tab or when a request fails.
+3. **Local mic** shows the ambient spectrum on your device after permission. Nothing is recorded or sent. It cannot identify an aircraft. The synthesized sound and mic display run separately.
+
+## Live on your computer
+
+For automatic traffic on browsers that block the provider, [get Skyharmonic Live](https://github.com/nazeeh111/Skyharmonic/releases/latest) and unzip it. Open **Skyharmonic.command** on Mac or **Skyharmonic.cmd** on Windows. Python 3.12 is enough. From a terminal, use `python3 -m sky --port 0 --open --live`. No API key or account is needed. [Sound, privacy and setup](docs/listen.md)
 
 ## Try a flight
 

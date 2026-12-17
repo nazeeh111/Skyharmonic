@@ -2,6 +2,8 @@
 
 A checkout contains the viewer, its editable browser code, the numerical methods, the redacted outcome tables and the manuscript. The separately downloadable scorer contains the study modules, protocols, aggregate verifier, public results and synthetic tests.
 
+The **Skyharmonic-Live.zip** package contains the local viewer with its launcher, map, aggregate study, paper and airport traffic client. The [listening guide](listen.md) covers microphone consent, sound generation and live refresh behavior. The research scorer remains separate.
+
 ## Use a distribution
 
 Verify `SHA256SUMS` in the download folder with `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux. Unpack either ZIP into a fresh directory. Enter the top-level folder and run `python3 tools/verify.py --require-day` with Python 3.12. The process reads the distributed records offline and checks the actual counts, matched comparisons, code hashes and denominators.

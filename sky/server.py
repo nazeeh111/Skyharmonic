@@ -24,7 +24,7 @@ from .live import ROOT, AIRPORTS, LIMIT, live_url, fetch, snapshot
 
 WEB=ROOT/"web"
 DATA=ROOT/".local/data"
-STATIC={"/":"index.html","/app.js":"app.js","/library.js":"library.js","/map.js":"map.js","/style.css":"style.css",
+STATIC={"/":"index.html","/app.js":"app.js","/sound.js":"sound.js","/library.js":"library.js","/map.js":"map.js","/style.css":"style.css",
         "/assets/atlas.json":"assets/atlas.json","/assets/airports.json":"assets/airports.json",
         "/assets/PublicSans.ttf":"assets/PublicSans.ttf","/assets/mark.svg":"assets/mark.svg"}
 SAFE_REPORTS=("/results/study.json","/results/source-checks.json","/results/trials.json","/output/pdf/Skyharmonic.pdf")
@@ -64,7 +64,7 @@ class Library:
             raise ValueError("No local index")
         self.catalog=[selected(p) for p in self.paths.values()]
         self.captured={i['key'] for i in self.catalog if i['source'].get('frames')}
-        self.latest=0.
+        self.latest=-math.inf
         self.cache={}
         self.clock=time.monotonic
 
@@ -137,7 +137,7 @@ class Handler(BaseHTTPRequestHandler):
                           "Cache-Control":"private, max-age=86400" if static else "no-store",
                           "X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY",
                           "Referrer-Policy":"no-referrer","Cross-Origin-Resource-Policy":"same-origin",
-                          "Permissions-Policy":"microphone=(), camera=(), geolocation=()",
+                          "Permissions-Policy":"microphone=(self), camera=(), geolocation=()",
                           "Content-Security-Policy":"default-src 'self'; connect-src 'self' https://api.adsb.lol; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; style-src 'self' 'unsafe-inline' "}.items():
             self.send_header(key,value)
         if compressed:
@@ -224,6 +224,7 @@ def main():
     parser.add_argument("indexes",type=Path,nargs="*")
     parser.add_argument("--port",type=int,default=8731)
     parser.add_argument("--open",action="store_true",help="Open the loopback viewer in your default browser.")
+    parser.add_argument("--live",action="store_true",help="Open the airport picker without sending a request.")
     args=parser.parse_args()
     os.umask(0o077)
     DATA.mkdir(exist_ok=True,parents=True)
@@ -247,7 +248,7 @@ def main():
                 if webbrowser.open(offline.as_uri()):return
         raise SystemExit(1) from None
     with listener as srv:
-        local_url=f"http://127.0.0.1:{srv.server_port}/"
+        local_url=f"http://127.0.0.1:{srv.server_port}/"+("#live" if args.live else "")
         print(f"Skyharmonic · {local_url} · local only",flush=True)
         if args.open:
             import webbrowser

@@ -15,7 +15,7 @@ const $=id=>doc.getElementById(id)
 doc.write(html)
 doc.close()
 const scripts=[...doc.querySelectorAll("script")]
-assert.equal(scripts.length,4)
+assert.equal(scripts.length,5)
 assert(!doc.querySelector('script[src]'))
 const packed=JSON.parse(scripts[0].textContent.slice('window.SKY_START='.length))
 const source=JSON.parse(require("node:zlib").inflateSync(Buffer.from(packed,"base64")))
@@ -320,6 +320,114 @@ const save=(id,suffix="")=>{
       $("gap").click();assert.equal($("support").textContent,"Observed")
     }
     console.log("Indexed local UI verified",JSON.stringify({size:file.size,visible:s.onscreen().length,points:selected.n,gap:didGap,play:true}))
+  }
+  if(source.data.summary.source.kind==="demo"){
+    // Exercise the real UI and timers with generated PCM and two provider-shaped
+    // replies. This harness never opens a device or makes a network request.
+    const scheduled=new Map(),callbacks=new Map()
+    let counter=1,now=1800000000000,requests=0,opened=0,ended=0,physical=0
+    const cables=[]
+    const realClock=context.Date
+    const clockDate=class extends Date {static now(){return now}}
+    context.Date=clockDate
+    context.setTimeout=(fn,delay)=>{
+      if(delay===20000||delay===900000){
+        const key="test-"+counter++;scheduled.set(key,{fn,delay});return key
+      }
+      return setTimeout(fn,delay)
+    }
+    context.clearTimeout=id=>scheduled.delete(id)||clearTimeout(id)
+    context.requestAnimationFrame=fn=>{callbacks.set(counter,fn);return counter++}
+    context.cancelAnimationFrame=id=>callbacks.delete(id)
+    const runFrame=()=>{const tick=[...callbacks.values()];callbacks.clear();tick.forEach(f=>f(1000))}
+    function fire(delay){
+      const item=[...scheduled].find(([key,t])=>t.delay===delay)
+      assert(item,"Missing timer "+delay)
+      scheduled.delete(item[0]);now+=delay;item[1].fn()
+    }
+    const param=()=>({value:0,setTargetAtTime(v){assert(Number.isFinite(v));this.value=v}})
+    const make=kind=>({kind,connect(n){cables.push([this.kind,n.kind])},disconnect(){},start(){},stop(){},
+       gain:param(),pan:param(),frequency:param()})
+    win.AudioContext=class {
+      constructor(){this.currentTime=0;this.sampleRate=48000;this.destination={kind:"speakers"};opened++}
+      resume(){return Promise.resolve()}
+      close(){ended++;return Promise.resolve()}
+      createGain(){return make("gain")}
+      createMediaStreamSource(){return make("mic")}
+      createOscillator(){return make("oscillator")}
+      createStereoPanner(){return make("pan")}
+      createBuffer(c,n,hz){assert.equal(c,2);assert.equal(n/hz,10);return {getChannelData:()=>new Float32Array(n)}}
+      createBufferSource(){return make("sample")}
+      createAnalyser(){return {...make("analyser"),frequencyBinCount:2048,getByteFrequencyData(buf){buf[32]=180}}}
+    }
+    Object.defineProperty(win,"isSecureContext",{value:true,configurable:true})
+    let getAudio=()=>Promise.reject(Object.assign(new Error("denied"),{name:"NotAllowedError"}))
+    Object.defineProperty(win.navigator,"mediaDevices",{configurable:true,value:{
+      getUserMedia(opts){assert.equal(opts.audio,true);assert.equal(opts.video,false);physical++;return getAudio()}
+    }})
+    const fakeAir={...sample,lat:40.7,lon:-74,track:90,gs:370}
+    const goLive=async()=>{
+      $("live").click()
+      input($("hub-code"),"London")
+      assert($("quick-hubs").querySelectorAll("button").length>0)
+      input($("hub-code"),"JFK")
+      assert($("auto-check").checked)
+      await $("connect").onclick()
+    }
+    context.fetch=async(url,extra)=>{
+      assert(String(url).startsWith("https://api.adsb.lol/v2/point/"))
+      assert.equal(extra.credentials,"omit")
+      requests++
+      return {ok:true,json:async()=>({now:now/1000,ac:[{...fakeAir,lon:requests===1?-74:-73.64}]})}
+    }
+    await goLive()
+    assert.equal(requests,1)
+    assert.equal($("auto").getAttribute("aria-pressed"),"true")
+    assert.equal($("hear-name").textContent,"Hear live")
+    await $("hear").onclick()
+    runFrame();assert($("sound-note").textContent.includes("Approaching"))
+    assert.equal(physical,0);assert(cables.some(x=>x[1]==="speakers"))
+    fire(20000);await wait(90)
+    assert.equal(requests,2);assert.equal(s.focus().points.length,2)
+    assert($("sound-note").textContent.includes("Departing"))
+    $("auto").click()
+    assert.equal($("sound-strip").dataset.mode,"idle")
+    assert.equal(scheduled.size,0)
+    await $("hear").onclick();runFrame();assert($("sound-note").textContent.includes("Hz"))
+    await $("hear").onclick();assert.equal(ended,opened)
+    $("mic").click();assert.equal(physical,0)
+    $("mic-back").click();assert.equal(physical,0)
+    $("mic").click();$("mic-start").click();await wait(10)
+    assert.equal(physical,1);assert.equal(opened,ended)
+    assert($("notice").textContent.includes("denied"))
+    let resolveMic,stops=0
+    const track={stop(){stops++}}
+    const stream={getAudioTracks:()=>[track],getTracks:()=>[track]}
+    getAudio=()=>new Promise(resolve=>{resolveMic=resolve})
+    $("mic").click();$("mic-start").click()
+    assert.equal($("sound-strip").dataset.mode,"request")
+    $("mic").click();resolveMic(stream);await wait(10)
+    assert.equal(stops,1)
+    getAudio=async()=>stream
+    cables.length=0
+    $("mic").click();$("mic-start").click();await wait(10)
+    runFrame();assert.equal($("sound-strip").dataset.mode,"mic")
+    assert($("sound-note").textContent.includes("375 Hz"))
+    assert.deepEqual(cables,[["mic","analyser"]])
+    assert($("hear").disabled)
+    fire(900000);assert.equal(stops,2)
+    $("mic").click();$("mic-start").click();await wait(10)
+    doc.querySelector('[data-view=sources]').click()
+    assert.equal(stops,3);assert.equal(opened,ended)
+    assert.equal(requests,2);assert.equal(callbacks.size,0)
+    doc.querySelector('[data-view=explore]').click()
+    $("auto").click()
+    Object.defineProperty(doc,"hidden",{value:true,configurable:true})
+    doc.dispatchEvent(new win.Event("visibilitychange"))
+    assert.equal(scheduled.size,0)
+    Object.defineProperty(doc,"hidden",{value:false,configurable:true})
+    context.Date=realClock
+    console.log("PASS · audio render, synthetic mic stop/denial/cancel, no feedback, refresh clock, retuning and privacy")
   }
   assert(!errors.length)
   console.log("PASS · search, selector, UTC entry, replay, gaps, map layers, filters, study, live failure, local snapshot and recovery")

@@ -14,6 +14,12 @@ from check_public import ROOT,check_index,verify
 
 SCORER_FOLDER='Skyharmonic-scorer'
 PROJECT_FOLDER='Skyharmonic'
+LIVE_FOLDER='Skyharmonic-Live'
+LIVE_FILES={'Skyharmonic.html','Skyharmonic.command','Skyharmonic.cmd','docs/listen.md',
+            'output/pdf/Skyharmonic.pdf','NOTICE.md','results/study.json',
+            'docs/attribution/PublicSans-OFL.txt'}|{
+                'sky/'+name+'.py' for name in ('__init__','__main__','archive','checkpoint',
+                                              'demo','live','server','traffic')}
 PAPER='output/pdf/Skyharmonic.pdf'
 REQUIRED={'Skyharmonic.html',PAPER,'manuscript/Skyharmonic.md','manuscript/paper.py',
           'manuscript/layout.py','tools/verify.py','sky/study/field.py','results/trials.json','results/profiles.json'}
@@ -40,6 +46,8 @@ def package(target,paths,folder,commit):
     members={name:name for name in paths}
     if folder==SCORER_FOLDER:
         members['README.md']='docs/scorer.md'
+    if folder==LIVE_FOLDER:
+        members['README.md']='docs/listen.md'
     files=sorted(members)
     with zipfile.ZipFile(target,'x',compression=zipfile.ZIP_DEFLATED,compresslevel=7) as out:
         out.comment=('Skyharmonic '+commit).encode()
@@ -49,7 +57,7 @@ def package(target,paths,folder,commit):
             item=zipfile.ZipInfo(folder+'/'+name,(2026,12,16,12,0,0))
             item.compress_type=zipfile.ZIP_DEFLATED
             item.create_system=3
-            item.external_attr=0o100644<<16
+            item.external_attr=(0o100755 if name=="Skyharmonic.command" else 0o100644)<<16
             out.writestr(item,raw)
     with zipfile.ZipFile(target,'r') as check:
         if check.testzip() or check.namelist()!=[folder+'/'+p for p in files]:raise ValueError('Invalid zip')
@@ -78,6 +86,8 @@ def produce(label,preview=False):
         (folder/Path(src).name).write_bytes(document(src))
     package(folder/'Skyharmonic-reproduction.zip',names,PROJECT_FOLDER,commit)
     package(folder/'Skyharmonic-scorer.zip',scorer(names),SCORER_FOLDER,commit)
+    if not LIVE_FILES<=names:raise ValueError('Incomplete live app')
+    package(folder/'Skyharmonic-Live.zip',LIVE_FILES|{n for n in names if n.startswith('web/')},LIVE_FOLDER,commit)
     assets=sorted(folder.iterdir())
     text=''.join(sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in assets)
     (folder/'SHA256SUMS').write_text(text,encoding='utf8')

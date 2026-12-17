@@ -30,6 +30,8 @@
 <symbol id="clock-i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
 <symbol id="pin-i" viewBox="0 0 24 24"><path d="M19 10q0 4-7 12-7-8-7-12a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
 <symbol id="up-i" viewBox="0 0 24 24"><path d="m6 16 6-7 6 7"/></symbol>
+<symbol id="headset-i" viewBox="0 0 24 24"><path d="M3 16v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="12" width="4.8" height="8" rx="2"/><rect x="16.2" y="12" width="4.8" height="8" rx="2"/></symbol>
+<symbol id="mic-i" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 10v1.5a7 7 0 0 0 14 0V10M12 19v3M9 22h6"/></symbol>
 </svg>
 <header class="mast">
  <div class="identity"><img src="/assets/mark.svg" alt="" width="36" height="36"><div>Skyharmonic</div></div>
@@ -72,6 +74,14 @@
      <div id="map-tip" hidden></div>
      <div id="notice" role="status" hidden></div>
     </div>
+    <div id="sound-strip" role="group" aria-label="Flight sound">
+     <button id="hear" disabled aria-pressed="false" title="Play a 10-second synthesized pass using the selected aircraft’s reported motion"><svg class="icon"><use href="#headset-i"/></svg><span id="hear-name">Hear flight</span></button>
+     <div class="sound-caption"><strong id="sound-label">Flight sound</strong><span id="sound-note">Select a flight</span></div>
+     <canvas id="sound-plot" hidden aria-label="Live frequency levels between 45 and 2,200 Hz"></canvas>
+     <input id="sound-volume" type="range" min="0" max="100" value="42" aria-label="Flyby volume" hidden>
+     <button id="other-flight" hidden>Pick flight</button>
+     <button id="mic" disabled aria-pressed="false"><svg class="icon"><use href="#mic-i"/></svg><span id="mic-name">Local mic</span></button>
+    </div>
     <div id="transport">
      <div class="controls">
       <div class="cluster" id="play-controls">
@@ -90,7 +100,7 @@
     </div>
     <div id="live-bar" hidden>
       <span id="live-summary">Select an airport to see local traffic</span>
-      <button id="choose-hub">Change airport</button><button id="refresh"><svg class="icon"><use href="#refresh-i"/></svg>Refresh</button>
+      <button id="choose-hub">Airport</button><button id="auto" aria-pressed="false">Auto off</button><button id="refresh"><svg class="icon"><use href="#refresh-i"/></svg>Refresh</button>
     </div>
    </div>
    <aside id="inspector" aria-label="Aircraft detail">
@@ -122,7 +132,7 @@
     <p>The time strip counts local observations, including reports from outside the viewport. Aircraft positions come from ADS-B, rebroadcast, TIS-B or multilateration as indicated. Pressure altitude and geometric altitude have different reference surfaces.</p>
    </section>
    <section class="group"><h2>Use and licensing</h2><p>Contains information from <a href="https://www.adsb.lol/docs/open-data/api" target="_blank" rel="noreferrer">adsb.lol contributors</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">Open Database License 1.0</a>. Derived traffic databases remain under ODbL. The local map uses Natural Earth and OurAirports. <a href="https://github.com/nazeeh111/Skyharmonic/blob/main/docs/data.md" target="_blank" rel="noreferrer">Compare providers, costs and latency</a>.</p>
-   <p>Live sends only a public airport query to adsb.lol. All track searches stay local. Recordings and site identities have no input path on this page. This is a research viewer. Use certified navigation services for operational decisions.</p></section>
+   <p>Live sends only a public airport query to adsb.lol. All track searches stay local. The optional microphone spectrum stays in this tab. No recording, microphone data or site identity goes to the feed. This is a research viewer. Use certified navigation services for operational decisions.</p></section>
   </section>
  </main>
 </div>
@@ -130,6 +140,7 @@
 <noscript>This local viewer needs JavaScript. The study results and manuscript are also available in the release.</noscript>
 <script src="/map.js"></script>
 <script src="/library.js"></script>
+<script src="/sound.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

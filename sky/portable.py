@@ -86,6 +86,7 @@ def render(file,data,private=False):
     seed=json.dumps(b64encode(zlib.compress(raw,6)).decode('ascii'))
     html=html.replace('<script src="/map.js"></script>','<script>window.SKY_START='+seed+'</script>\n<script>'+(WEB/'map.js').read_text()+'</script>')
     html=html.replace('<script src="/library.js"></script>','<script>'+(WEB/'library.js').read_text()+'</script>')
+    html=html.replace('<script src="/sound.js"></script>','<script>'+(WEB/'sound.js').read_text()+'</script>')
     html=html.replace('<script src="/app.js"></script>','<script>'+(WEB/'app.js').read_text()+'</script>')
     html=html.replace('<meta charset="utf-8">','''<meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.adsb.lol; base-uri 'none'; form-action 'none'">''')

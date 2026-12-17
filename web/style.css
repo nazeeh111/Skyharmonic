@@ -358,3 +358,70 @@ dialog::backdrop{background:#080b0cad}
  .study-nav a{font-size:13px}
  .study-nav button{padding:0;min-width:32px;min-height:44px}
 }
+
+/* Keep the sound controls reachable above the fold, including on a phone. */
+.stage{grid-template-rows:minmax(0,1fr) auto auto}
+#sound-strip{display:flex;align-items:center;gap:14px;padding:10px 24px;border-top:1px solid var(--border);background:#13191d;min-width:0}
+#sound-strip button{min-height:40px;padding:0 12px;font-size:13px;font-weight:550}
+#sound-strip .icon{width:17px;height:17px}
+#hear{background:#75e3ce;color:#0d2824}
+#hear:not(:disabled):hover{background:#9aefde}
+#hear:disabled{background:#243438;color:#acbbbd}
+#mic,#other-flight{border:1px solid var(--control);color:var(--secondary)}
+#mic[aria-pressed="true"]{color:var(--warning);border-color:var(--warning)}
+#mic{margin-left:auto}
+.sound-caption{display:grid;min-width:0;gap:2px}
+.sound-caption>*{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sound-caption strong{font-weight:520;font-size:13px}
+.sound-caption span{font-size:12px;color:var(--muted)}
+#sound-plot{display:block;height:34px;width:1px;min-width:40px;flex:1}
+#sound-volume{width:82px;min-height:34px;accent-color:var(--accent)}
+#sound-strip[data-mode="mic"] #hear,#sound-strip[data-mode="request"] #hear{display:none}
+#sound-strip[data-mode="mic"] strong,#sound-strip[data-mode="request"] strong{color:var(--warning)}
+#live-bar{flex-wrap:wrap}
+#live-summary{min-width:150px}
+#live-bar #auto[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
+#dialog-body #quick-hubs{display:flex;gap:6px;flex-wrap:wrap}
+#dialog-body #quick-hubs button{min-height:36px;padding:0 11px;font-size:13px}
+#dialog-body #quick-hubs [aria-pressed=true]{color:var(--accent);outline:1px solid var(--accent)}
+#dialog-body .auto-check{display:flex;align-items:center;gap:9px}
+#dialog-body .auto-check input{height:19px;width:19px;flex-shrink:0;margin:0;accent-color:var(--accent)}
+#dialog-body small{font-size:12px}
+#dialog-body .local-help{font-size:13px;color:var(--muted)}
+#dialog-body details.file-option{display:block}
+#dialog-body .file-option summary{cursor:pointer;color:var(--secondary);font-size:14px}
+#dialog-body .file-option[open]>*+*{margin-top:10px;display:block}
+@media(max-width:1150px){
+ #sound-strip{padding:9px 12px;gap:10px}
+ #sound-strip button{padding:0 9px}
+ #sound-strip[data-mode="synth"] .sound-caption{max-width:147px}
+ #sound-volume{width:60px}
+}
+@media(max-width:980px){
+ #sound-strip{gap:8px}
+ #sound-strip button{padding:0 8px;font-size:12px}
+ #sound-strip[data-mode="synth"] #mic{display:none}
+ #sound-plot{height:30px}
+ #sound-strip[data-mode="idle"] #other-flight:not([hidden])~#mic{margin-left:0}
+ #sound-strip:has(#other-flight:not([hidden])) #hear{display:none}
+ #sound-strip:has(#other-flight:not([hidden])) .sound-caption{margin-right:auto}
+ #live-bar button{flex:1}
+}
+@media(max-width:740px){
+ .stage{height:clamp(456px,65dvh,700px)}
+ #sound-strip{padding:7px 12px;gap:9px}
+ #sound-strip button{min-height:44px}
+ #sound-strip .icon{width:16px;height:16px}
+ .sound-caption strong{font-size:12px}
+ .sound-caption span{font-size:11px}
+ #sound-strip[data-mode="idle"] .sound-caption strong{white-space:normal;line-height:1.2}
+ #live-bar button{font-size:12px;padding:0 7px}
+}
+@media(max-width:385px){
+ #sound-strip{gap:6px;padding-inline:8px}
+ #sound-strip button{gap:4px;padding-inline:7px}
+ #sound-strip[data-mode="idle"] .sound-caption span{display:none}
+ #sound-volume{width:46px}
+ #sound-strip[data-mode="synth"] #hear .icon{display:none}
+ #live-bar{gap:5px;padding-inline:8px}
+}

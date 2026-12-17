@@ -39,7 +39,7 @@ def temp():
     return tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1]/'.local',ignore_cleanup_errors=True)
 
 
-def request(lib,url,body=None,host='127.0.0.1:8181',origin=None):
+def request(lib,url,body=None,host='127.0.0.1:8181',origin=None,live=False):
     """Exercise the real HTTP handler on a connected local socket pair."""
     srv=SimpleNamespace(library=lib,server_port=8181)
     a,b=socket.socketpair()
@@ -51,6 +51,7 @@ def request(lib,url,body=None,host='127.0.0.1:8181',origin=None):
         with a:
             method='POST' if body is not None else 'GET'
             headers=[method+" "+url+" HTTP/1.0","Host: "+host,"Accept-Encoding: gzip"]
+            if live:headers.append('X-Skyharmonic: live')
             if origin:headers.append("Origin: "+origin)
             if body is not None:
                 headers+=['Content-Type: application/json','X-Skyharmonic: live','Content-Length: '+str(len(body))]
@@ -133,6 +134,38 @@ class Traffic(unittest.TestCase):
             with self.assertRaises(ValueError):
                 write_snapshots([snapshot(raw[1])],root/'empty.sqlite')
             self.assertEqual(list(root.glob("*.build-*")),[])
+
+    def test_live_api_headers_throttle_and_local_sound(self):
+        from sky import demo
+        with temp() as t:
+            p=Path(t)/'test.sqlite'
+            demo.build(p)
+            lib=server.Library([p])
+            clock=[100.]
+            lib.clock=lambda:clock[0]
+            first=json.dumps(dict(now=EPOCH,ac=[service()])).encode()
+            second=json.dumps(dict(now=EPOCH+20,ac=[])).encode()
+            url='/api/live?code=JFK'
+            with patch.object(server,'fetch',side_effect=[first,second]) as fetch:
+                self.assertEqual(request(lib,url)[0],403)
+                self.assertEqual(request(lib,url,origin='https://other.example',live=True)[0],403)
+                self.assertEqual(request(lib,'/api/live?code=missing',live=True)[0],400)
+                fetch.assert_not_called()
+                status,headers,body=request(lib,url,live=True)
+                self.assertEqual(status,200)
+                self.assertEqual(json.loads(body)['stats']['eligible'],1)
+                self.assertEqual(headers['Cache-Control'],'no-store')
+                self.assertEqual(request(lib,url,live=True)[0],400)
+                clock[0]+=20
+                self.assertEqual(json.loads(request(lib,url,live=True)[2])['stats']['eligible'],0)
+                self.assertEqual(fetch.call_count,2)
+                self.assertTrue(all(args.args==('JFK',) for args in fetch.call_args_list))
+            status,headers,script=request(lib,'/sound.js')
+            self.assertEqual(status,200)
+            self.assertIn('microphone=(self)',headers['Permissions-Policy'])
+            self.assertIn('geolocation=()',headers['Permissions-Policy'])
+            self.assertNotIn(b'MediaRecorder',script)
+            self.assertNotIn(b'fetch(',script)
 
     def test_continuity_and_correct_wrapping(self):
         a=ta.Point(0,0,179.999,0,0,359,0,40,False)
