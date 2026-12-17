@@ -790,7 +790,10 @@
       if(!el)return
       const target=el.closest(".group")||el.closest(".study-grid")||el
       target.tabIndex=-1
-      target.scrollIntoView({block:"start"})
+      // Keep the global toolbar and navigation fixed on small screens.
+      const pane=$("study"),bar=pane.querySelector(".study-nav")
+      const dy=target.getBoundingClientRect().top-pane.getBoundingClientRect().top
+      pane.scrollTop+=dy-bar.getBoundingClientRect().height-8
       target.focus({preventScroll:true})
       jumps.value=""
     }
