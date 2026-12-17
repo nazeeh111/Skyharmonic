@@ -435,6 +435,12 @@ dialog::backdrop{background:#080b0cad}
  #sound-strip[data-mode="synth"] #hear .icon{display:none}
  #live-bar{gap:5px;padding-inline:8px}
 }
+
+#dialog-body #snapshot-text{width:100%;height:54px;resize:vertical;background:var(--ground);border:1px solid var(--control);border-radius:6px;font:13px/1.3 monospace;padding:8px;color:var(--text)}
+#dialog-body .file-option .import-actions{display:flex;flex-wrap:wrap;gap:8px}
+#dialog-body .import-actions button{font-size:13px;flex:1;padding-inline:8px}
+#dialog-body .auto-check{cursor:pointer;line-height:1.35}
+@media(max-width:740px){#dialog-body #snapshot-text{font-size:16px}}
 </style>
 </head>
 <body>
@@ -1223,7 +1229,7 @@ const SkyLibrary=(()=>{
   return {open,series,unpack}
 })()
 </script>
-<script>/* Two separate paths. Only generated samples reach the speakers. The mic is
+<script>/* Two separate paths. The microphone is muted unless explicitly monitored. It is
    a transient local analyser with no recording, persistence or callbacks to
    the flight code. No coordinates, aircraft identifiers or clock are needed. */
 const SkySound=(()=>{
@@ -1296,6 +1302,7 @@ const SkySound=(()=>{
   function create({element,consent,notify,redraw}){
     const el=element,preview=el("hear"),mic=el("mic"),canvas=el("sound-plot")
     const title=el("sound-label"),sub=el("sound-note"),volume=el("sound-volume")
+    let monitoring=false
     let mode="idle",epoch=0,ctx=null,stream=null,node=null,gain=null,analyser=null
     let tuning=null,station=null,voices=[]
     let point=null,focus=null,activeID=null,animation=0,limit=0,latest=0,selected=null
@@ -1310,14 +1317,14 @@ const SkySound=(()=>{
       preview.setAttribute("aria-pressed",String(synth))
       el("mic-name").textContent=listening?"Stop mic":"Local mic"
       mic.setAttribute("aria-pressed",String(listening))
-      volume.hidden=!synth
+      volume.hidden=!synth&&!(mode==="mic"&&monitoring)
       canvas.hidden=mode==="idle"||mode==="request"
       el("other-flight").hidden=mode!=="idle"||!!selected
       if(mode==="idle"){
         title.textContent=selected?focus.call+(station?" · Live synth":" · Synthesized flyby"):!point?"No position":"No flyby data"
         sub.textContent=selected?(station?"Relative to "+station.code:"10 seconds · stereo"):"Choose a moving flight"
       }else if(listening){
-        title.textContent=mode==="request"?"Waiting for permission":"Mic on · device only"
+        title.textContent=mode==="request"?"Waiting for permission":monitoring?"Mic · headphones":"Mic on · device only"
         sub.textContent=mode==="request"?"Cancel at any time":"Listening locally"
       }
     }
@@ -1326,6 +1333,12 @@ const SkySound=(()=>{
       if(animation)cancelAnimationFrame(animation)
       clearTimeout(limit)
       animation=0;limit=0
+      window.navigator.mediaDevices?.removeEventListener?.("devicechange",stop)
+      if(monitoring){
+        volume.max="100";volume.value=volume.dataset.before||"42"
+        volume.setAttribute("aria-label","Flyby volume")
+        monitoring=false
+      }
       const old=node,s=stream,context=ctx
       node=stream=ctx=analyser=gain=null
       if(old){
@@ -1361,11 +1374,18 @@ const SkySound=(()=>{
         const a=Math.floor((i/n)**2*(values.length-1)),b=Math.ceil(((i+1)/n)**2*values.length)
         let m=0
         for(let j=a;j<b;j++)m=Math.max(m,values[j]||0)
-        const r=Math.max(2,(height-2)*m/255)
+        // Audio magnitudes are already expressed on a decibel scale.
+        // Keep room above broadband noise so individual harmonics stand out.
+        const r=Math.max(2,(height-2)*(m/255)**1.8)
         c.fillRect(i*width/n,(height-r)/2,Math.max(1,width/n-1.5),r)
       }
     }
     function monitor(id,k=null,start=0){
+      if(k||tuning){
+        analyser.maxDecibels=-12
+        analyser.minDecibels=-68
+        analyser.smoothingTimeConstant=.50
+      }
       const bins=new Uint8Array(analyser.frequencyBinCount)
       const step=ctx.sampleRate/analyser.fftSize
       const maxBin=Math.min(bins.length,Math.ceil(2200/step))
@@ -1441,7 +1461,7 @@ const SkySound=(()=>{
         node.start();monitor(id,k,start)
       }catch{if(id===epoch)warn("Audio unavailable. Check this browser’s sound permissions.")}
     }
-    async function listen(){
+    async function listen(withAudio=false){
       if(mode!=="idle")return
       mode="request";const id=++epoch;control()
       if(!window.isSecureContext||!window.navigator.mediaDevices?.getUserMedia){
@@ -1455,21 +1475,33 @@ const SkySound=(()=>{
         const candidate=await media
         if(id!==epoch||document.hidden){close(candidate);if(id===epoch)stop();return}
         stream=candidate
+        limit=setTimeout(()=>{if(id===epoch){stop();notify("Microphone stopped after 15 minutes.")}},900000)
+        for(const track of stream.getAudioTracks())track.onended=()=>{if(id===epoch)stop()}
         if(!await ready)throw Error("Audio disabled")
         if(id!==epoch)return
         node=ctx.createMediaStreamSource(stream)
         analyser=ctx.createAnalyser();analyser.fftSize=4096
         analyser.smoothingTimeConstant=.65
         node.connect(analyser)
-        for(const track of stream.getAudioTracks())track.onended=()=>{if(id===epoch)stop()}
+        if(withAudio){
+          // Deliberate local monitoring only, with a separate low gain cap.
+          // Some browsers do not report all headphone route changes.
+          monitoring=true
+          volume.dataset.before=volume.value
+          volume.max="18";volume.value="6"
+          volume.setAttribute("aria-label","Local microphone monitor volume")
+          gain=ctx.createGain()
+          gain.gain.value=.06
+          analyser.connect(gain);gain.connect(ctx.destination)
+          window.navigator.mediaDevices.addEventListener?.("devicechange",stop)
+        }
         mode="mic";control();monitor(id)
-        limit=setTimeout(()=>{if(id===epoch){stop();notify("Microphone stopped after 15 minutes.")}},900000)
       }catch(e){
         if(id===epoch)warn(e.name==="NotAllowedError"?"Microphone permission denied. You can still hear a synthesized flyby.":"No working microphone found. Check the input device and try again.")
       }
     }
     preview.onclick=hear
-    volume.oninput=()=>{if(gain)gain.gain.setTargetAtTime(Number(volume.value)/100,ctx.currentTime,.03)}
+    volume.oninput=()=>{if(gain)gain.gain.setTargetAtTime(clamp(Number(volume.value)/100,0,monitoring ? .18 : 1),ctx.currentTime,.03)}
     mic.onclick=()=>{
       if(mode==="mic"||mode==="request"){stop();return}
       if(mode==="synth")stop()
@@ -1938,8 +1970,10 @@ const SkySound=(()=>{
   function openHub(code="JFK",failure=""){
     endWatch();sound?.stop()
     const route='<details class="file-option" '+(failure?'open':'')+'><summary>Open saved traffic</summary>'+
-      '<p><a id="snapshot-link" target="_blank" rel="noreferrer">Open the airport feed</a>, save its JSON, then choose it here. Select several files to replay them in time order.</p>'+
-      '<input type="file" id="snapshot-file" hidden multiple accept=".json,application/json,.txt"><button id="snapshot-open">Choose snapshot files</button><small class="muted">Up to 60 files · 12 MiB each · 48 MiB total</small></details>'
+      '<p><a id="snapshot-link" target="_blank" rel="noreferrer">Open the airport feed</a>, paste its JSON here or open saved files. Select several files to replay them in time order.</p>'+
+      '<textarea id="snapshot-text" autocapitalize="none" spellcheck="false" autocomplete="off" autocorrect="off" maxlength="12582912" aria-label="Paste an airport response" placeholder="Paste airport JSON"></textarea>'+
+      '<div class="import-actions"><button id="use-text" disabled>Open pasted data</button><button id="snapshot-open">Choose snapshot files</button></div>'+
+      '<input type="file" id="snapshot-file" hidden multiple accept=".json,application/json,.txt"><small class="muted">Up to 60 files · 12 MiB each · 48 MiB total</small></details>'
     const localHelp=localseed?'<p class="local-help">Browser blocked the feed? <a href="https://github.com/nazeeh111/Skyharmonic#live-on-your-computer" target="_blank" rel="noreferrer">Run the local app</a> for direct updates.</p>':""
     modal("Live flights",'<label>City, airport or code<input id="hub-code" list="airport-list" maxlength="80" autocomplete="off" value="'+esc(code)+'" placeholder="London or LHR"></label><datalist id="airport-list"></datalist>'+
       '<div id="quick-hubs"></div><p id="hub-note" class="muted"></p>'+
@@ -1957,6 +1991,7 @@ const SkySound=(()=>{
       $("hub-note").textContent=a?a[2]+" · "+a[4]:matches.length?"Choose a code above. "+matches[0][0]+" is "+matches[0][2]+".":"Try a city or a three-letter code."
       $("connect").disabled=!a
       $("snapshot-open").disabled=!a
+      $("use-text").disabled=!a||!$("snapshot-text").value.trim()
       if(a)$("snapshot-link").href=feedURL(a)
       else $("snapshot-link").removeAttribute("href")
     }
@@ -1974,8 +2009,17 @@ const SkySound=(()=>{
     }
     const fileInput=$("snapshot-file")
     $("snapshot-open").onclick=()=>fileInput.click()
-    fileInput.onchange=async()=>{
-      const files=Array.from(fileInput.files||[]),a=airportByCode.get(input.value.trim().toUpperCase())
+    const paste=$("snapshot-text")
+    paste.oninput=()=>$("use-text").disabled=$("connect").disabled||!paste.value.trim()
+    $("modal").addEventListener("close",()=>{paste.value=""},{once:true})
+    $("use-text").onclick=async()=>{
+      const raw=paste.value
+      paste.value="";$("use-text").disabled=true
+      await importSnapshots([{size:new Blob([raw]).size,text:async()=>raw}])
+    }
+    fileInput.onchange=()=>importSnapshots(Array.from(fileInput.files||[]))
+    async function importSnapshots(files){
+      const a=airportByCode.get(input.value.trim().toUpperCase())
       if(!files.length||!a)return
       const id=++requestID
       const current=()=>id===requestID&&$("modal").open&&fileInput===$("snapshot-file")&&input.value.trim().toUpperCase()===a[0]
@@ -2562,9 +2606,11 @@ const SkySound=(()=>{
     },consent:start=>{
       modal("Listen locally",'<p>See the frequencies around you alongside the map. The microphone cannot tell which plane made a sound.</p>'+
         '<p>Use only at your own fixed site with permission from everyone present. Keep conversations out of range.</p>'+
-        '<p>Audio stays in memory in this tab. No saving, upload, speaker monitoring or location lookup. Switching views or leaving the tab stops the mic, as does the 15-minute limit.</p>'+
+        '<p>Sound stays on this device. No recording, upload or location lookup. The mic stops after 15 minutes or when you leave the map.</p>'+
+        '<label class="auto-check"><input id="mic-audio" type="checkbox"> I’m wearing headphones. Play mic audio too.</label>'+
+        '<small class="muted">Off by default. Start with low volume. Stop before unplugging to avoid feedback.</small>'+
         '<button id="mic-start" class="confirm">I have permission · Start mic</button><button id="mic-back">Cancel</button>')
-      $("mic-start").onclick=()=>{$("modal").close();start()}
+      $("mic-start").onclick=()=>{const output=$("mic-audio").checked;$("modal").close();start(output)}
       $("mic-back").onclick=()=>$("modal").close()
     }})
     $("mic").disabled=false

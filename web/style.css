@@ -425,3 +425,9 @@ dialog::backdrop{background:#080b0cad}
  #sound-strip[data-mode="synth"] #hear .icon{display:none}
  #live-bar{gap:5px;padding-inline:8px}
 }
+
+#dialog-body #snapshot-text{width:100%;height:54px;resize:vertical;background:var(--ground);border:1px solid var(--control);border-radius:6px;font:13px/1.3 monospace;padding:8px;color:var(--text)}
+#dialog-body .file-option .import-actions{display:flex;flex-wrap:wrap;gap:8px}
+#dialog-body .import-actions button{font-size:13px;flex:1;padding-inline:8px}
+#dialog-body .auto-check{cursor:pointer;line-height:1.35}
+@media(max-width:740px){#dialog-body #snapshot-text{font-size:16px}}

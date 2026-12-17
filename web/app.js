@@ -443,8 +443,10 @@
   function openHub(code="JFK",failure=""){
     endWatch();sound?.stop()
     const route='<details class="file-option" '+(failure?'open':'')+'><summary>Open saved traffic</summary>'+
-      '<p><a id="snapshot-link" target="_blank" rel="noreferrer">Open the airport feed</a>, save its JSON, then choose it here. Select several files to replay them in time order.</p>'+
-      '<input type="file" id="snapshot-file" hidden multiple accept=".json,application/json,.txt"><button id="snapshot-open">Choose snapshot files</button><small class="muted">Up to 60 files · 12 MiB each · 48 MiB total</small></details>'
+      '<p><a id="snapshot-link" target="_blank" rel="noreferrer">Open the airport feed</a>, paste its JSON here or open saved files. Select several files to replay them in time order.</p>'+
+      '<textarea id="snapshot-text" autocapitalize="none" spellcheck="false" autocomplete="off" autocorrect="off" maxlength="12582912" aria-label="Paste an airport response" placeholder="Paste airport JSON"></textarea>'+
+      '<div class="import-actions"><button id="use-text" disabled>Open pasted data</button><button id="snapshot-open">Choose snapshot files</button></div>'+
+      '<input type="file" id="snapshot-file" hidden multiple accept=".json,application/json,.txt"><small class="muted">Up to 60 files · 12 MiB each · 48 MiB total</small></details>'
     const localHelp=localseed?'<p class="local-help">Browser blocked the feed? <a href="https://github.com/nazeeh111/Skyharmonic#live-on-your-computer" target="_blank" rel="noreferrer">Run the local app</a> for direct updates.</p>':""
     modal("Live flights",'<label>City, airport or code<input id="hub-code" list="airport-list" maxlength="80" autocomplete="off" value="'+esc(code)+'" placeholder="London or LHR"></label><datalist id="airport-list"></datalist>'+
       '<div id="quick-hubs"></div><p id="hub-note" class="muted"></p>'+
@@ -462,6 +464,7 @@
       $("hub-note").textContent=a?a[2]+" · "+a[4]:matches.length?"Choose a code above. "+matches[0][0]+" is "+matches[0][2]+".":"Try a city or a three-letter code."
       $("connect").disabled=!a
       $("snapshot-open").disabled=!a
+      $("use-text").disabled=!a||!$("snapshot-text").value.trim()
       if(a)$("snapshot-link").href=feedURL(a)
       else $("snapshot-link").removeAttribute("href")
     }
@@ -479,8 +482,17 @@
     }
     const fileInput=$("snapshot-file")
     $("snapshot-open").onclick=()=>fileInput.click()
-    fileInput.onchange=async()=>{
-      const files=Array.from(fileInput.files||[]),a=airportByCode.get(input.value.trim().toUpperCase())
+    const paste=$("snapshot-text")
+    paste.oninput=()=>$("use-text").disabled=$("connect").disabled||!paste.value.trim()
+    $("modal").addEventListener("close",()=>{paste.value=""},{once:true})
+    $("use-text").onclick=async()=>{
+      const raw=paste.value
+      paste.value="";$("use-text").disabled=true
+      await importSnapshots([{size:new Blob([raw]).size,text:async()=>raw}])
+    }
+    fileInput.onchange=()=>importSnapshots(Array.from(fileInput.files||[]))
+    async function importSnapshots(files){
+      const a=airportByCode.get(input.value.trim().toUpperCase())
       if(!files.length||!a)return
       const id=++requestID
       const current=()=>id===requestID&&$("modal").open&&fileInput===$("snapshot-file")&&input.value.trim().toUpperCase()===a[0]
@@ -1067,9 +1079,11 @@
     },consent:start=>{
       modal("Listen locally",'<p>See the frequencies around you alongside the map. The microphone cannot tell which plane made a sound.</p>'+
         '<p>Use only at your own fixed site with permission from everyone present. Keep conversations out of range.</p>'+
-        '<p>Audio stays in memory in this tab. No saving, upload, speaker monitoring or location lookup. Switching views or leaving the tab stops the mic, as does the 15-minute limit.</p>'+
+        '<p>Sound stays on this device. No recording, upload or location lookup. The mic stops after 15 minutes or when you leave the map.</p>'+
+        '<label class="auto-check"><input id="mic-audio" type="checkbox"> I’m wearing headphones. Play mic audio too.</label>'+
+        '<small class="muted">Off by default. Start with low volume. Stop before unplugging to avoid feedback.</small>'+
         '<button id="mic-start" class="confirm">I have permission · Start mic</button><button id="mic-back">Cancel</button>')
-      $("mic-start").onclick=()=>{$("modal").close();start()}
+      $("mic-start").onclick=()=>{const output=$("mic-audio").checked;$("modal").close();start(output)}
       $("mic-back").onclick=()=>$("modal").close()
     }})
     $("mic").disabled=false

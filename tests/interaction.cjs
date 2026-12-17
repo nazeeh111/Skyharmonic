@@ -206,6 +206,13 @@ const save=(id,suffix="")=>{
   assert($("live-summary").textContent.includes("Saved"))
   assert($("live-summary").textContent.includes("0 eligible of 0"))
   $("archive").click();await wait(100)
+  $("live").click()
+  input($("snapshot-text"),saved)
+  assert(!$("use-text").disabled)
+  await $("use-text").onclick()
+  assert($("live-summary").textContent.includes("Saved"))
+  assert.equal($("snapshot-text").value,"")
+  $("archive").click();await wait(100)
   for(const which of ["hub01","hub02","hub03"]){
     const path=".local/sources/"+which+".json"
     if(existsSync(path)){
@@ -416,7 +423,11 @@ const save=(id,suffix="")=>{
     assert.deepEqual(cables,[["mic","analyser"]])
     assert($("hear").disabled)
     fire(900000);assert.equal(stops,2)
-    $("mic").click();$("mic-start").click();await wait(10)
+    $("mic").click();assert(!$("mic-audio").checked)
+    $("mic-audio").checked=true
+    $("mic-start").click();await wait(10)
+    assert(cables.some(x=>x[1]==="speakers"))
+    assert.equal($("sound-volume").max,"18")
     doc.querySelector('[data-view=sources]').click()
     assert.equal(stops,3);assert.equal(opened,ended)
     assert.equal(requests,2);assert.equal(callbacks.size,0)

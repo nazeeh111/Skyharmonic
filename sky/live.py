@@ -42,7 +42,7 @@ def snapshot(blob, received=None):
 
 def fetch(code):
     url=live_url(code)
-    req=Request(url,headers={"Accept":"application/json","User-Agent":"Skyharmonic/1.0 (civil traffic research)"})
+    req=Request(url,headers={"Accept":"application/json","User-Agent":"Skyharmonic/1.1 (civil traffic research)"})
     with urlopen(req,timeout=12) as r:
         if r.status!=200:
             raise ValueError("No live response.")

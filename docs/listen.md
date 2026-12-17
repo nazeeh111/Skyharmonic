@@ -12,7 +12,7 @@ The public demo and the standalone file may be unable to read an airport feed di
 
 - On macOS, open **Skyharmonic.command**. On Windows, open **Skyharmonic.cmd**. The launcher starts a local server and opens the airport chooser. No query runs until you choose to start it.
 - On Linux or from a terminal in that folder, run `python3 -m sky --port 0 --open --live`. Leave the terminal open while using the viewer. Control-C stops the server.
-- With only a browser, expand **Open saved traffic**. Use the airport link to save a JSON response. Choose it or a sequence from that same airport in the viewer. Saved responses always show their original timestamp.
+- With only a browser, expand **Open saved traffic**. Use the airport link and paste the JSON into the viewer or open a file. Multiple files from the same airport form a timeline. Saved responses always show their original timestamp.
 
 ## Two ways to listen
 
@@ -24,6 +24,6 @@ The public demo and the standalone file may be unable to read an airport feed di
 
 Press **Local mic** to see live ambient frequency levels on your device. Only start at your own stationary site with permission from everyone present. Use a current browser on HTTPS or localhost. The browser may also ask for microphone permission. The live spectrum shows a peak in the 45–2,200 Hz band. Wind, people and other sounds can dominate it. It cannot identify which plane made a sound.
 
-The microphone is connected only to a local spectrum analyser. There is no speaker monitoring, recording, upload, link to flight identity or GPS request. The spectrum is cleared on stop. **Stop mic**, changing views, leaving the tab and the 15-minute limit each end microphone use. The microphone and synthesized sound cannot run together. Use a separate offline, consented study for any research. This live display does not create a study session.
+By default the microphone is connected only to a local spectrum analyser. To hear the ambient sound through headphones, plug them in, lower the device volume, and check **Play mic audio too** before starting. The app cannot verify your output route. Stop before disconnecting headphones to prevent feedback. The volume slider controls a low-gain monitor. The option resets on each use. A browser-reported device change also stops monitoring. There is no recording, upload, link to flight identity or GPS request. The spectrum is cleared on stop. **Stop mic**, changing views, leaving the tab and the 15-minute limit each end microphone use. The microphone and synthesized sound cannot run together. Use a separate offline, consented study for any research. This live display does not create a study session.
 
 Contains information from [adsb.lol contributors](https://www.adsb.lol/) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Data are incomplete. Unsuitable for navigation.

@@ -12,7 +12,7 @@
 
 1. [Open the viewer](https://nazeeh111.github.io/Skyharmonic/) and press **Hear flight** for a synthesized ten-second pass. Pick another plane to change the speed, pitch and direction.
 2. For real traffic, choose **Live**, enter a city or airport and start updates. **Hear live** follows the selected aircraft’s reports relative to that airport. Updates stop after 15 minutes, when you hide the tab or when a request fails.
-3. **Local mic** shows the ambient spectrum on your device after permission. Nothing is recorded or sent. It cannot identify an aircraft. The synthesized sound and mic display run separately.
+3. **Local mic** shows the ambient spectrum on your device after permission. To hear the mic, put on headphones and opt into local monitoring before starting. Nothing is recorded or sent. It cannot identify an aircraft. The synthesized sound and mic display run separately.
 
 ## Live on your computer
 
@@ -22,7 +22,7 @@ For automatic traffic on browsers that block the provider, [get Skyharmonic Live
 
 1. Open **Skyharmonic.html** in a current browser. Search for **SIM101** and choose the matching row. Select **Isolate track** and play. The time control accepts UTC. Use the bracket keys to move one minute at a time.
 2. Click **Inspect gap** to jump to the missing interval after **16:17 UTC**. Amber marks the break on the timeline. Select **Resume at next report** to return to an observed position. A hollow aircraft normally sits between two reports. Where the interval exceeds 45 seconds, the marker disappears. A dashed path indicates later archived history.
-3. Select **Live** and choose a public airport such as JFK, LHR or SIN. The local server requests a current 80-nautical-mile snapshot from adsb.lol. On GitHub Pages some responses lack cross-origin permission. Use **Open the airport feed**, save its JSON and select **Choose snapshot files**. For instant replay, select two or more responses from the same airport together. Pick a time beneath the map title. A **Reported** position shows exactly what was in that response. The viewer reads all files locally. Direct refresh is on demand and preserves the previous view on error.
+3. Select **Live** and choose a public airport such as JFK, LHR or SIN. The local server requests a current 80-nautical-mile snapshot from adsb.lol. On GitHub Pages some responses lack cross-origin permission. Use **Open the airport feed**, paste the JSON or select **Choose snapshot files**. For instant replay, select two or more responses from the same airport together. Pick a time beneath the map title. A **Reported** position shows exactly what was in that response. The viewer reads all files locally. Direct refresh is on demand and preserves the previous view on error.
 4. To explore an entire day, use the folder control to open a private indexed **.sky** file from disk. Aircraft search accepts callsign, type, registration or ICAO address. City and airport search use a local map.
 
 Civil coverage is deliberately conservative. A missing report does not establish that an aircraft was absent. This is a research tool and is unsuitable for navigation or operational decisions.

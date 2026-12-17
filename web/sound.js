@@ -1,4 +1,4 @@
-/* Two separate paths. Only generated samples reach the speakers. The mic is
+/* Two separate paths. The microphone is muted unless explicitly monitored. It is
    a transient local analyser with no recording, persistence or callbacks to
    the flight code. No coordinates, aircraft identifiers or clock are needed. */
 const SkySound=(()=>{
@@ -71,6 +71,7 @@ const SkySound=(()=>{
   function create({element,consent,notify,redraw}){
     const el=element,preview=el("hear"),mic=el("mic"),canvas=el("sound-plot")
     const title=el("sound-label"),sub=el("sound-note"),volume=el("sound-volume")
+    let monitoring=false
     let mode="idle",epoch=0,ctx=null,stream=null,node=null,gain=null,analyser=null
     let tuning=null,station=null,voices=[]
     let point=null,focus=null,activeID=null,animation=0,limit=0,latest=0,selected=null
@@ -85,14 +86,14 @@ const SkySound=(()=>{
       preview.setAttribute("aria-pressed",String(synth))
       el("mic-name").textContent=listening?"Stop mic":"Local mic"
       mic.setAttribute("aria-pressed",String(listening))
-      volume.hidden=!synth
+      volume.hidden=!synth&&!(mode==="mic"&&monitoring)
       canvas.hidden=mode==="idle"||mode==="request"
       el("other-flight").hidden=mode!=="idle"||!!selected
       if(mode==="idle"){
         title.textContent=selected?focus.call+(station?" · Live synth":" · Synthesized flyby"):!point?"No position":"No flyby data"
         sub.textContent=selected?(station?"Relative to "+station.code:"10 seconds · stereo"):"Choose a moving flight"
       }else if(listening){
-        title.textContent=mode==="request"?"Waiting for permission":"Mic on · device only"
+        title.textContent=mode==="request"?"Waiting for permission":monitoring?"Mic · headphones":"Mic on · device only"
         sub.textContent=mode==="request"?"Cancel at any time":"Listening locally"
       }
     }
@@ -101,6 +102,12 @@ const SkySound=(()=>{
       if(animation)cancelAnimationFrame(animation)
       clearTimeout(limit)
       animation=0;limit=0
+      window.navigator.mediaDevices?.removeEventListener?.("devicechange",stop)
+      if(monitoring){
+        volume.max="100";volume.value=volume.dataset.before||"42"
+        volume.setAttribute("aria-label","Flyby volume")
+        monitoring=false
+      }
       const old=node,s=stream,context=ctx
       node=stream=ctx=analyser=gain=null
       if(old){
@@ -136,11 +143,18 @@ const SkySound=(()=>{
         const a=Math.floor((i/n)**2*(values.length-1)),b=Math.ceil(((i+1)/n)**2*values.length)
         let m=0
         for(let j=a;j<b;j++)m=Math.max(m,values[j]||0)
-        const r=Math.max(2,(height-2)*m/255)
+        // Audio magnitudes are already expressed on a decibel scale.
+        // Keep room above broadband noise so individual harmonics stand out.
+        const r=Math.max(2,(height-2)*(m/255)**1.8)
         c.fillRect(i*width/n,(height-r)/2,Math.max(1,width/n-1.5),r)
       }
     }
     function monitor(id,k=null,start=0){
+      if(k||tuning){
+        analyser.maxDecibels=-12
+        analyser.minDecibels=-68
+        analyser.smoothingTimeConstant=.50
+      }
       const bins=new Uint8Array(analyser.frequencyBinCount)
       const step=ctx.sampleRate/analyser.fftSize
       const maxBin=Math.min(bins.length,Math.ceil(2200/step))
@@ -216,7 +230,7 @@ const SkySound=(()=>{
         node.start();monitor(id,k,start)
       }catch{if(id===epoch)warn("Audio unavailable. Check this browser’s sound permissions.")}
     }
-    async function listen(){
+    async function listen(withAudio=false){
       if(mode!=="idle")return
       mode="request";const id=++epoch;control()
       if(!window.isSecureContext||!window.navigator.mediaDevices?.getUserMedia){
@@ -230,21 +244,33 @@ const SkySound=(()=>{
         const candidate=await media
         if(id!==epoch||document.hidden){close(candidate);if(id===epoch)stop();return}
         stream=candidate
+        limit=setTimeout(()=>{if(id===epoch){stop();notify("Microphone stopped after 15 minutes.")}},900000)
+        for(const track of stream.getAudioTracks())track.onended=()=>{if(id===epoch)stop()}
         if(!await ready)throw Error("Audio disabled")
         if(id!==epoch)return
         node=ctx.createMediaStreamSource(stream)
         analyser=ctx.createAnalyser();analyser.fftSize=4096
         analyser.smoothingTimeConstant=.65
         node.connect(analyser)
-        for(const track of stream.getAudioTracks())track.onended=()=>{if(id===epoch)stop()}
+        if(withAudio){
+          // Deliberate local monitoring only, with a separate low gain cap.
+          // Some browsers do not report all headphone route changes.
+          monitoring=true
+          volume.dataset.before=volume.value
+          volume.max="18";volume.value="6"
+          volume.setAttribute("aria-label","Local microphone monitor volume")
+          gain=ctx.createGain()
+          gain.gain.value=.06
+          analyser.connect(gain);gain.connect(ctx.destination)
+          window.navigator.mediaDevices.addEventListener?.("devicechange",stop)
+        }
         mode="mic";control();monitor(id)
-        limit=setTimeout(()=>{if(id===epoch){stop();notify("Microphone stopped after 15 minutes.")}},900000)
       }catch(e){
         if(id===epoch)warn(e.name==="NotAllowedError"?"Microphone permission denied. You can still hear a synthesized flyby.":"No working microphone found. Check the input device and try again.")
       }
     }
     preview.onclick=hear
-    volume.oninput=()=>{if(gain)gain.gain.setTargetAtTime(Number(volume.value)/100,ctx.currentTime,.03)}
+    volume.oninput=()=>{if(gain)gain.gain.setTargetAtTime(clamp(Number(volume.value)/100,0,monitoring ? .18 : 1),ctx.currentTime,.03)}
     mic.onclick=()=>{
       if(mode==="mic"||mode==="request"){stop();return}
       if(mode==="synth")stop()
