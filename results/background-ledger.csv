@@ -1,0 +1,33 @@
+id,site,day,opportunities,eligible,inspections,discards,used,answer,reason,error_m,area_km2,covered,false_confident,modes,wait_s,cpu_ms
+G01,S1,B1,20,15,3,3,0,False,no usable observation,,,False,False,0,511.003,2.132
+G02,S2,B1,19,16,3,2,1,False,insufficient precision,,23.6875,False,False,1,366.456,20.48
+G03,S3,B1,14,11,3,3,0,False,no usable observation,,,False,False,0,430.095,1.658
+G04,S4,B1,12,10,3,3,0,False,no usable observation,,,False,False,0,723.268,2.361
+G05,S1,B1,18,18,3,3,0,False,no usable observation,,,False,False,0,543.584,1.558
+G06,S2,B1,18,17,3,2,1,False,competing regions,,42.796875,True,False,2,1226.804,18.466
+G07,S3,B1,12,9,3,3,0,False,no usable observation,,,False,False,0,720.067,1.745
+G08,S4,B1,16,12,3,2,1,False,competing regions,,84.75,False,False,2,508.461,25.086
+G09,S1,B1,10,9,3,3,0,False,no usable observation,,,False,False,0,501.764,1.6
+G10,S2,B1,12,12,3,3,0,False,no usable observation,,,False,False,0,603.362,2.741
+G11,S3,B1,11,8,3,3,0,False,no usable observation,,,False,False,0,630.113,2.482
+G12,S4,B1,4,4,3,2,1,False,competing regions,,87.65625,True,False,2,2026.122,23.383
+G13,S1,B1,0,0,0,0,0,False,no eligible pass,,,False,False,0,2700,0.171
+G14,S2,B1,3,3,3,3,0,False,no usable observation,,,False,False,0,2604.089,1.023
+G15,S3,B1,4,4,3,3,0,False,no usable observation,,,False,False,0,851.109,0.979
+G16,S4,B1,1,1,1,1,0,False,no usable observation,,,False,False,0,2700,0.994
+G17,S1,B1,2,1,1,1,0,False,no usable observation,,,False,False,0,2700,0.856
+G18,S2,B1,1,0,0,0,0,False,no eligible pass,,,False,False,0,2700,0.286
+G19,S3,B1,4,3,2,2,0,False,no usable observation,,,False,False,0,2700,1.857
+G20,S4,B1,17,14,3,3,0,False,no usable observation,,,False,False,0,693.236,0.94
+G21,S1,B1,9,7,3,2,1,False,insufficient precision,,50.953125,False,False,1,632.072,20.576
+G22,S2,B1,6,6,3,3,0,False,no usable observation,,,False,False,0,1952.835,1.207
+G23,S3,B1,14,13,3,3,0,False,no usable observation,,,False,False,0,797.298,1.274
+G24,S4,B1,15,12,3,2,1,False,insufficient precision,,43.84375,False,False,1,585.092,17.632
+G25,S1,B1,13,10,3,3,0,False,no usable observation,,,False,False,0,1045.508,1.797
+G26,S2,B1,24,20,3,3,0,False,no usable observation,,,False,False,0,475.289,2.035
+G27,S3,B1,18,16,3,3,0,False,no usable observation,,,False,False,0,719.705,1.351
+G28,S4,B1,19,15,3,2,1,False,competing regions,,113.34375,True,False,2,855.976,22.025
+G29,S1,B1,20,18,3,3,0,False,no usable observation,,,False,False,0,511.168,1.538
+G30,S2,B1,17,15,3,3,0,False,no usable observation,,,False,False,0,760.545,1.964
+G31,S3,B1,21,18,3,3,0,False,no usable observation,,,False,False,0,803.769,1.748
+G32,S4,B1,27,24,3,2,1,False,competing regions,,81.46875,True,False,2,289.974,19.27

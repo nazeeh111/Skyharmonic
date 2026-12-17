@@ -20,7 +20,7 @@ With ±30 s of clock error the original clip windows distinguished all 40 passag
 | Did a method decline? | 15,276 released benchmark rows | Answers, misses and corrupted inputs |
 | Which pass to inspect? | Virtual listeners and delayed reports | Wait, area, compute and abstention |
 
-In the 20 constructed checks the uncertainty rule answered 14 times, with median error 360 m and P90 1,034 m among answers. The outcomes depend on the constructed geometry and event model. The independent full-day traffic check is in progress.
+In the 20 constructed checks the uncertainty rule answered 14 times, with median error 360 m and P90 1,034 m among answers. The outcomes depend on the constructed geometry and event model. On independent traffic with simulated sound it answered 0 of 32 windows.
 
 Field status · Zero enrolled development sessions and zero blind field trials have been scored. There is no claim of field accuracy, external preregistration, or reliability on unknown recordings.
 
@@ -48,7 +48,7 @@ Pathak [3, 4] supplies measurements for 40 selected flyovers in the Livermore re
 | Anonymous waveforms | 12 | Tone detection, null tests | No joining to tracks |
 | Selected time bins | 25 | Playback at published times | Constructed geometry |
 | Development + check | 12 + 20 | Selection and scoring | Virtual listeners |
-| Independent traffic | Pending | Consecutive 45 min windows | Simulated acoustics |
+| Independent traffic | 32 | Consecutive 45 min windows | Simulated acoustics |
 | Field sessions | 0 | Future custody protocol | No measurements |
 
 ### Acquisition and scope
@@ -530,17 +530,102 @@ Use all 32 consecutive 45-minute UTC windows on 15 December 2026 around the publ
 
 The short forecast predicts 60–180 s ahead, committing 60 s before the center. An earlier 210–450 s horizon commits 210 s before the center. Both require an arrival within a centered 120 s capture, under 7 km slant and at least 150 m above the reference. The closest supported chord must be available by completion. Apply paired speed and slant error ratios drawn from the 40 published measurements, clock slack and timing jitter.
 
-> **The exploratory full-day comparison is pending**
+### Six seconds of injected delay
+
+| Lead | Rule | Answers | Empty | Tried | Dropped | Med, m | Out | Wait, min |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Short | Next pass | 0 / 32 | 2 | 86 | 75 | — | 0 | 11.0 |
+| Short | Geometry | 0 / 32 | 2 | 85 | 76 | — | 0 | 13.0 |
+| Short | Uncertainty | 0 / 32 | 2 | 85 | 77 | — | 0 | 12.0 |
+| Short | All usable | 1 / 32 | 2 | 341 | 292 | 8,422 | 1 | 45.0 |
+| Long | Next pass | 0 / 32 | 0 | 89 | 89 | — | 0 | 11.3 |
+| Long | Geometry | 0 / 32 | 0 | 89 | 89 | — | 0 | 14.6 |
+| Long | Uncertainty | 0 / 32 | 0 | 89 | 89 | — | 0 | 14.2 |
+| Long | All usable | 0 / 32 | 0 | 587 | 585 | — | 0 | 45.0 |
+
+Short and long windows use the same 527,688 filtered trajectory points. There were 401 short and 760 long forecasts before the deadline test. Empty refers to no eligible opportunity. Wait is over all 32 sessions. Out counts accepted regions excluding truth.
+
+A pilot on 10,000 flight segments found no usable signal under the long rule. That motivated the added short rule before running the full stream. The pilot is inside the final archive. Both rules are exploratory. In the missing-track test the true association is replaced with an earlier received geometry where available. A substitute is omitted when the stream has none.
+
+> **Traffic was observed. Audio was generated.**
 >
-> The pilot is limited to 10,000 flight segments. It motivated a shorter forecast, and its flights will also be present in the full day. An expanded analysis will remain exploratory.
+> The 7 km gate is a modeling choice. Archive position gaps, long extrapolation, altitude uncertainty and the transfer of selected aircraft errors to scheduled traffic can dominate the result. There is no inference that real microphones would hear the flights or that this day describes any other region.
 
-### What the pilot can establish
+## Timing stress and missing associations
 
-The short rule produced 43 forecasts and the long rule 69. Under six seconds of injected delay, uncertainty selection spent 32 attempts on short forecasts and discarded 28. It spent 48 on the longer forecasts and discarded all 48. Both rules abstained in every window. This small partial index can exercise the timing and rejection logic. It cannot estimate a complete day’s opportunity rate.
+Results for independent archived traffic and simulated observations. All denominators include 32 windows per condition.
 
-Archive traffic is restricted to scheduled services with sufficient geometric position information. The rule also depends on whether a straight-line extrapolation is accurate throughout a turn or descent. The signal gate is hypothetical. Actual audibility varies with source type, propagation path, weather and ambient noise.
+### How much does the feed delay change selection?
 
-The pilot and full stream share source flights. To avoid double counting, only the complete stream will enter the independent-traffic ledger once available.
+| Lead | Delay | Next | Geometry | Uncertainty | All usable |
+| --- | --- | --- | --- | --- | --- |
+| Short | 0 s | 0 / 88 | 1 / 87 | 1 / 87 | 1 / 369 |
+| Short | 6 s | 0 / 86 | 0 / 85 | 0 / 85 | 1 / 341 |
+| Short | 30 s | 0 / 83 | 0 / 82 | 0 / 83 | 6 / 299 |
+| Long | 0 s | 0 / 89 | 0 / 89 | 0 / 89 | 0 / 602 |
+| Long | 6 s | 0 / 89 | 0 / 89 | 0 / 89 | 0 / 587 |
+| Long | 30 s | 0 / 89 | 0 / 89 | 0 / 89 | 0 / 553 |
+
+In this table each pair is answers / paid inspections. The all-pass arm may use more than three attempts per window. Other tables specify their own denominators.
+
+### False matches with the uncertainty rule
+
+| Condition | Short ans. | Drops | Tries | Long ans. | Drops | Tries |
+| --- | --- | --- | --- | --- | --- | --- |
+| Wrong time | 0 | 85 | 85 | 0 | 89 | 89 |
+| Swapped sound | 1 | 76 | 85 | 0 | 88 | 89 |
+| Missing track | 0 | 77 | 83 | 0 | 83 | 83 |
+
+In the short rule, 1 windows lacked a donor for the cyclic sound swap and 31 opportunities lacked an earlier substitute for an omitted track. Wrong times are shifted by two hours. Every answer under an imposed corruption is a false match in this experiment.
+
+### Next pass with different evidence · short rule
+
+| Method | Answers | Median, m | P90, m | Hit, 1 km | Out | CPU, ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| Uniform | 0 / 32 | — | — | 0 | 0 | 1.51 |
+| Traffic only | 0 / 32 | — | — | 0 | 0 | 6.80 |
+| Event time | 0 / 32 | — | — | 0 | 0 | 0.50 |
+| Endpoint | 0 / 32 | — | — | 0 | 0 | 0.38 |
+| Full curve | 0 / 32 | — | — | 0 | 0 | 0.33 |
+
+The common accepted count was at most 0 for all four policies and 0 for all five evidence rules. A ceiling of zero means there is no accepted-only operating point to compare. The JSON contains any feasible matched points and separate forced ranks. Neither can validate a field threshold.
+
+All-pass error and area are conditional on acceptance. Empty windows, source-class exclusions and unusable inspections can each produce an abstention. Reducing time-to-answer by omitting those windows would change the task.
+
+## A confident answer in the wrong place
+
+A retrospective check on G20, the only answer from the all-pass policy under the short forecast with a six-second delay. The listener and recordings are simulated.
+
+Fourteen inspections produced eleven discards and three usable observations. The rule returned a single region with area 2.30 square kilometres. It excluded the virtual listener. The point error was 8.42 km. We kept the original forecast, choice of evidence, clock shift and scoring threshold fixed.
+
+### Where did the predictions disagree?
+
+| Pass | Arrival, s | Range, m | Speed, % | Added timing error, s |
+| --- | --- | --- | --- | --- |
+| 1 | 11.56 | -9,353 | -19.7 | -1.85 |
+| 2 | 19.93 | 344 | -16.6 | 4.25 |
+| 3 | 12.11 | -261 | -9.6 | -3.98 |
+
+The first three differences compare the closest supported part of the archived motion with its earlier straight-line forecast, before adding synthetic measurement errors. Negative range means the aircraft came closer than predicted. Passes follow inspection completion order.
+
+On the first pass the actual track came about 9.35 km closer than forecast. All three arrivals lagged their predictions. A shared clock shift can help explain a common delay. It cannot correct the very different range residuals.
+
+### Change one source of error at a time
+
+| Recalculation | Used | Decision | Area, km² | Covered | Error, m |
+| --- | --- | --- | --- | --- | --- |
+| Original simulation | 3 | Answer | 2.30 | No | 8,422 |
+| No measurement errors | 3 | Answer | 4.64 | No | 8,321 |
+| Motion follows forecast | 3 | Decline | 17.70 | No | — |
+| Both idealized | 3 | Decline | 17.53 | Yes | — |
+
+Coverage for this diagnostic asks whether the nominal region includes truth, even for a declined point estimate. In the motion intervention the simulated measurements use the original prediction at the virtual reference, retaining proportional transfer errors and the same timing noise unless both are removed.
+
+> **The false confidence survives cleaner sound**
+>
+> Removing measurement errors still leaves an 8.32 km miss. When the synthetic motion follows the forecast, the rule declines because the region is too broad. The diagnosis implicates motion mismatch in this one example. It cannot establish how often that mechanism occurs.
+
+This analysis was designed after seeing G20 and does not change any decision. A useful development test would propagate trajectory error through the position likelihood before trusting a narrow region. Such a revision would need a new evaluation.
 
 ## What a reported position means
 
@@ -552,7 +637,16 @@ The explorer retains listed airline prefixes, compatible types and unflagged add
 
 Three public JFK responses retained 18 of 38, 19 of 41 and 122 of 152 records. Median position ages were 3.067, 0.952 and 0.340 s relative to the feed. File acquisition lags included operator time and ranged from 1.369 to 266 s. The first was stale. Across all responses we verified 159 reports, 143 segments and 16 breaks.
 
-The partial archive contains 4,407,349 reports for 10,000 segments. SQLite and the browser decoder both passed four regional checks, including the date line. The browser read 419,666 bytes of an 88,462,758-byte archive to open the directory. Twelve identity searches succeeded. A damaged directory was rejected. A complete-day census is pending.
+After SHA-256 checks, 64,426 input files contained 94,795,882 reports. The index retained 46,716,427 positions from 17,735 addresses, grouped into 105,551 service segments. There were 380,587 unsupported intervals. Duration-weighted support within retained segments was 91.9%.
+
+| Region | Candidates | Seek, ms | Repeat, ms | Disk, ms | Midpoints | Gaps |
+| --- | --- | --- | --- | --- | --- | --- |
+| North Atlantic | 1097 | 5,851.6 | 7,335.4 | 29,268 | 81 | 0 |
+| Western Europe | 379 | 3,123.6 | 2,078.8 | 6,873 | 947 | 1 |
+| Northwest Pacific | 251 | 1,062.3 | 51.1 | 5,568 | 379 | 1 |
+| Date line | 26 | 45.8 | 7.1 | 853 | 616 | 4 |
+
+Seek and repeat use SQLite. The browser decoder in Node opened 4,411,807 bytes of 935,569,270, reconstructed four tracks, checked 12 searches and rejected a damaged directory. Cached file reads took 5–1,322 ms, with no extra file bytes. All timings reflect one heavily loaded host.
 
 ### Feed selection · checked December 2026
 
@@ -827,6 +921,92 @@ Rank and Rivals refer to the central 24-second comparison. Rivals counts additio
 | B4 | 3 | 1 | 3 | 3 | 1 | 1 |
 | B5 | 11 | 7 | 8 | 10 | 0 | 0 |
 | B6 | 18 | 6 | 16 | 18 | 0 | 0 |
+
+## Short horizon · independent traffic
+
+Each of 32 UTC windows contains archived traffic or an explicitly retained absence of eligible traffic. Sound and listeners are simulated.
+
+| Trial | Site / day | Elig. | Try / drop | Outcome | Error | Area | Sets | Wait | CPU |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| G01 | S1 / B1 | 15 | 3 / 3 | No signal | — | — | 0 | 8.5 | 2.1 |
+| G02 | S2 / B1 | 16 | 3 / 2 | Too broad | — | 23.69 | 1 | 6.1 | 20.5 |
+| G03 | S3 / B1 | 11 | 3 / 3 | No signal | — | — | 0 | 7.2 | 1.7 |
+| G04 | S4 / B1 | 10 | 3 / 3 | No signal | — | — | 0 | 12.1 | 2.4 |
+| G05 | S1 / B1 | 18 | 3 / 3 | No signal | — | — | 0 | 9.1 | 1.6 |
+| G06 | S2 / B1 | 17 | 3 / 2 | Alternatives | — | 42.80 | 2 | 20.4 | 18.5 |
+| G07 | S3 / B1 | 9 | 3 / 3 | No signal | — | — | 0 | 12.0 | 1.7 |
+| G08 | S4 / B1 | 12 | 3 / 2 | Alternatives | — | 84.75 | 2 | 8.5 | 25.1 |
+| G09 | S1 / B1 | 9 | 3 / 3 | No signal | — | — | 0 | 8.4 | 1.6 |
+| G10 | S2 / B1 | 12 | 3 / 3 | No signal | — | — | 0 | 10.1 | 2.7 |
+| G11 | S3 / B1 | 8 | 3 / 3 | No signal | — | — | 0 | 10.5 | 2.5 |
+| G12 | S4 / B1 | 4 | 3 / 2 | Alternatives | — | 87.66 | 2 | 33.8 | 23.4 |
+| G13 | S1 / B1 | 0 | 0 / 0 | No pass | — | — | 0 | 45.0 | 0.2 |
+| G14 | S2 / B1 | 3 | 3 / 3 | No signal | — | — | 0 | 43.4 | 1.0 |
+| G15 | S3 / B1 | 4 | 3 / 3 | No signal | — | — | 0 | 14.2 | 1.0 |
+| G16 | S4 / B1 | 1 | 1 / 1 | No signal | — | — | 0 | 45.0 | 1.0 |
+| G17 | S1 / B1 | 1 | 1 / 1 | No signal | — | — | 0 | 45.0 | 0.9 |
+| G18 | S2 / B1 | 0 | 0 / 0 | No pass | — | — | 0 | 45.0 | 0.3 |
+| G19 | S3 / B1 | 3 | 2 / 2 | No signal | — | — | 0 | 45.0 | 1.9 |
+| G20 | S4 / B1 | 14 | 3 / 3 | No signal | — | — | 0 | 11.6 | 0.9 |
+| G21 | S1 / B1 | 7 | 3 / 2 | Too broad | — | 50.95 | 1 | 10.5 | 20.6 |
+| G22 | S2 / B1 | 6 | 3 / 3 | No signal | — | — | 0 | 32.5 | 1.2 |
+| G23 | S3 / B1 | 13 | 3 / 3 | No signal | — | — | 0 | 13.3 | 1.3 |
+| G24 | S4 / B1 | 12 | 3 / 2 | Too broad | — | 43.84 | 1 | 9.8 | 17.6 |
+| G25 | S1 / B1 | 10 | 3 / 3 | No signal | — | — | 0 | 17.4 | 1.8 |
+| G26 | S2 / B1 | 20 | 3 / 3 | No signal | — | — | 0 | 7.9 | 2.0 |
+| G27 | S3 / B1 | 16 | 3 / 3 | No signal | — | — | 0 | 12.0 | 1.4 |
+| G28 | S4 / B1 | 15 | 3 / 2 | Alternatives | — | 113.34 | 2 | 14.3 | 22.0 |
+| G29 | S1 / B1 | 18 | 3 / 3 | No signal | — | — | 0 | 8.5 | 1.5 |
+| G30 | S2 / B1 | 15 | 3 / 3 | No signal | — | — | 0 | 12.7 | 2.0 |
+| G31 | S3 / B1 | 18 | 3 / 3 | No signal | — | — | 0 | 13.4 | 1.7 |
+| G32 | S4 / B1 | 24 | 3 / 2 | Alternatives | — | 81.47 | 2 | 4.8 | 19.3 |
+
+Six-second delay, uncertainty rule and full curve. Error in metres is shown only for an accepted answer. Area is the nominal 90% region in km², including proposals withheld as ambiguous. Sets counts connected regions. Wait is in minutes and CPU in milliseconds. Outside denotes an accepted answer whose region excluded truth.
+
+An attempt consumes one slot even if discarded. No pass means no eligible opportunity. No signal means no usable measurement. Trial codes refer only to simulated sessions. All policies, delays and corrupted variants are retained in the accompanying machine-readable ledgers.
+
+## Long horizon · independent traffic
+
+Each of 32 UTC windows contains archived traffic or an explicitly retained absence of eligible traffic. Sound and listeners are simulated.
+
+| Trial | Site / day | Elig. | Try / drop | Outcome | Error | Area | Sets | Wait | CPU |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| G01 | S1 / B1 | 20 | 3 / 3 | No signal | — | — | 0 | 15.2 | 3.1 |
+| G02 | S2 / B1 | 19 | 3 / 3 | No signal | — | — | 0 | 11.2 | 1.8 |
+| G03 | S3 / B1 | 16 | 3 / 3 | No signal | — | — | 0 | 16.5 | 2.2 |
+| G04 | S4 / B1 | 18 | 3 / 3 | No signal | — | — | 0 | 11.7 | 2.8 |
+| G05 | S1 / B1 | 30 | 3 / 3 | No signal | — | — | 0 | 13.2 | 4.3 |
+| G06 | S2 / B1 | 27 | 3 / 3 | No signal | — | — | 0 | 10.2 | 3.3 |
+| G07 | S3 / B1 | 28 | 3 / 3 | No signal | — | — | 0 | 12.4 | 2.2 |
+| G08 | S4 / B1 | 21 | 3 / 3 | No signal | — | — | 0 | 14.5 | 1.8 |
+| G09 | S1 / B1 | 20 | 3 / 3 | No signal | — | — | 0 | 12.8 | 2.9 |
+| G10 | S2 / B1 | 18 | 3 / 3 | No signal | — | — | 0 | 11.5 | 2.9 |
+| G11 | S3 / B1 | 9 | 3 / 3 | No signal | — | — | 0 | 14.4 | 1.8 |
+| G12 | S4 / B1 | 6 | 3 / 3 | No signal | — | — | 0 | 25.3 | 2.4 |
+| G13 | S1 / B1 | 2 | 2 / 2 | No signal | — | — | 0 | 45.0 | 0.8 |
+| G14 | S2 / B1 | 3 | 3 / 3 | No signal | — | — | 0 | 35.4 | 0.9 |
+| G15 | S3 / B1 | 2 | 2 / 2 | No signal | — | — | 0 | 45.0 | 0.9 |
+| G16 | S4 / B1 | 1 | 1 / 1 | No signal | — | — | 0 | 45.0 | 1.0 |
+| G17 | S1 / B1 | 2 | 2 / 2 | No signal | — | — | 0 | 45.0 | 1.0 |
+| G18 | S2 / B1 | 1 | 1 / 1 | No signal | — | — | 0 | 45.0 | 0.5 |
+| G19 | S3 / B1 | 8 | 3 / 3 | No signal | — | — | 0 | 25.9 | 1.5 |
+| G20 | S4 / B1 | 16 | 3 / 3 | No signal | — | — | 0 | 14.7 | 2.3 |
+| G21 | S1 / B1 | 15 | 3 / 3 | No signal | — | — | 0 | 21.2 | 3.2 |
+| G22 | S2 / B1 | 19 | 3 / 3 | No signal | — | — | 0 | 16.0 | 1.5 |
+| G23 | S3 / B1 | 28 | 3 / 3 | No signal | — | — | 0 | 13.9 | 2.5 |
+| G24 | S4 / B1 | 27 | 3 / 3 | No signal | — | — | 0 | 11.4 | 3.0 |
+| G25 | S1 / B1 | 32 | 3 / 3 | No signal | — | — | 0 | 11.8 | 4.2 |
+| G26 | S2 / B1 | 31 | 3 / 3 | No signal | — | — | 0 | 12.4 | 2.9 |
+| G27 | S3 / B1 | 27 | 3 / 3 | No signal | — | — | 0 | 11.4 | 3.7 |
+| G28 | S4 / B1 | 29 | 3 / 3 | No signal | — | — | 0 | 11.9 | 3.1 |
+| G29 | S1 / B1 | 27 | 3 / 3 | No signal | — | — | 0 | 12.2 | 1.9 |
+| G30 | S2 / B1 | 30 | 3 / 3 | No signal | — | — | 0 | 11.1 | 1.5 |
+| G31 | S3 / B1 | 32 | 3 / 3 | No signal | — | — | 0 | 11.5 | 4.4 |
+| G32 | S4 / B1 | 23 | 3 / 3 | No signal | — | — | 0 | 16.9 | 4.1 |
+
+Six-second delay, uncertainty rule and full curve. Error in metres is shown only for an accepted answer. Area is the nominal 90% region in km², including proposals withheld as ambiguous. Sets counts connected regions. Wait is in minutes and CPU in milliseconds. Outside denotes an accepted answer whose region excluded truth.
+
+An attempt consumes one slot even if discarded. No pass means no eligible opportunity. No signal means no usable measurement. Trial codes refer only to simulated sessions. All policies, delays and corrupted variants are retained in the accompanying machine-readable ledgers.
 
 ## Direct waveform ledger
 

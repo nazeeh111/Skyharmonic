@@ -4,7 +4,7 @@ A checkout contains the viewer, its editable browser code, the numerical methods
 
 ## Use a distribution
 
-Verify `SHA256SUMS` in the download folder with `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux. Unpack either ZIP into a fresh directory. Enter the top-level folder and run `python3 tools/verify.py` with Python 3.12. The process reads the distributed records offline and checks the actual counts, matched comparisons, code hashes and denominators.
+Verify `SHA256SUMS` in the download folder with `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux. Unpack either ZIP into a fresh directory. Enter the top-level folder and run `python3 tools/verify.py --require-day` with Python 3.12. The process reads the distributed records offline and checks the actual counts, matched comparisons, code hashes and denominators.
 
 Use [the field protocol](protocol/field.md) for custody and enrollment. Run the synthetic rehearsal before any field study. The field tool is in `sky/study/field.py`. Never send the study vault or a private analysis package to the public app.
 

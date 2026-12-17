@@ -484,6 +484,28 @@ def background_results(d):
     d.note('All-pass error and area are conditional on acceptance. Empty windows, source-class exclusions and unusable inspections can each produce an abstention. Reducing time-to-answer by omitting those windows would change the task.')
 
 
+def failure(d):
+    data=read('failure.json')
+    d.page('12B   /   Error analysis','A confident answer in the wrong place',
+        'A retrospective check on G20, the only answer from the all-pass policy under the short forecast with a six-second delay. The listener and recordings are simulated.')
+    d.para('Fourteen inspections produced eleven discards and three usable observations. The rule returned a single region with area 2.30 square kilometres. It excluded the virtual listener. The point error was 8.42 km. We kept the original forecast, choice of evidence, clock shift and scoring threshold fixed.')
+    d.sub('Where did the predictions disagree?')
+    d.table(['Pass','Arrival, s','Range, m','Speed, %','Added timing error, s'],[
+        [i,fmt(r['arrival_residual_s'],2),fmt(r['range_residual_m']),fmt(r['speed_residual_pct'],1),fmt(r['measurement_offset_s'],2)]
+        for i,r in enumerate(data['residuals'],1)],[54,88,94,92,186],step=20)
+    d.note('The first three differences compare the closest supported part of the archived motion with its earlier straight-line forecast, before adding synthetic measurement errors. Negative range means the aircraft came closer than predicted. Passes follow inspection completion order.')
+    d.para('On the first pass the actual track came about 9.35 km closer than forecast. All three arrivals lagged their predictions. A shared clock shift can help explain a common delay. It cannot correct the very different range residuals.')
+    d.sub('Change one source of error at a time')
+    rules=['observed','no_transfer_error','ideal_motion','both_ideal']
+    names=['Original simulation','No measurement errors','Motion follows forecast','Both idealized']
+    d.table(['Recalculation','Used','Decision','Area, km²','Covered','Error, m'],[
+        [label,q['used'],'Answer' if q['answer'] else 'Decline',fmt(q['area_km2'],2),'Yes' if q['covered'] else 'No',fmt(q['error_m'])]
+        for label,k in zip(names,rules) for q in [data['arms'][k]]],[153,47,80,82,77,75],left=(0,2),step=20)
+    d.note('Coverage for this diagnostic asks whether the nominal region includes truth, even for a declined point estimate. In the motion intervention the simulated measurements use the original prediction at the virtual reference, retaining proportional transfer errors and the same timing noise unless both are removed.')
+    d.callout('The false confidence survives cleaner sound','Removing measurement errors still leaves an 8.32 km miss. When the synthetic motion follows the forecast, the rule declines because the region is too broad. The diagnosis implicates motion mismatch in this one example. It cannot establish how often that mechanism occurs.',True)
+    d.note('This analysis was designed after seeing G20 and does not change any decision. A useful development test would propagate trajectory error through the position likelihood before trusting a narrow region. Such a revision would need a new evaluation.')
+
+
 def traffic_data(d):
     d.page(('13' if full else '12')+'   /   Explorer','What a reported position means',
            'The viewer distinguishes an observation, a short supported interpolation and a reporting gap. An empty map cannot establish absence.')
@@ -497,7 +519,7 @@ def traffic_data(d):
         d.table(['Region','Candidates','Seek, ms','Repeat, ms','Disk, ms','Midpoints','Gaps'],
             [[r['region'],r['candidates'],fmt(r['first_ms'],1),fmt(r['repeat_ms'],1),fmt(t),r['interpolated_midpoints'],r['rejected_midpoints']]
             for r,t in zip(traffic['regions'],ds['window_ms'])],[124,70,58,73,57,76,56],step=17)
-        d.note(f"First and repeated server queries use SQLite. Disk tests execute the browser decoder in Node. It opened {fmt(ds['opened_bytes'])} bytes of {fmt(ds['archive_bytes'])}, reconstructed four tracks, checked {ds['prefix_hits']} searches and rejected a damaged directory. These are single-host timings, sensitive to caching and background load.")
+        d.note(f"Seek and repeat use SQLite. The browser decoder in Node opened {fmt(ds['opened_bytes'])} bytes of {fmt(ds['archive_bytes'])}, reconstructed four tracks, checked {ds['prefix_hits']} searches and rejected a damaged directory. Cached file reads took 5–1,322 ms, with no extra file bytes. All timings reflect one heavily loaded host.")
     else:
         d.para('The partial archive contains 4,407,349 reports for 10,000 segments. SQLite and the browser decoder both passed four regional checks, including the date line. The browser read 419,666 bytes of an 88,462,758-byte archive to open the directory. Twelve identity searches succeeded. A damaged directory was rejected. A complete-day census is pending.')
     d.sub('Feed selection · checked December 2026')
@@ -598,7 +620,7 @@ def build(out,proof=False):
     source=(out.parent/'Skyharmonic.md') if proof else ROOT/'manuscript/Skyharmonic.md'
     d=Paper(out,'Archive analysis and virtual trials' if full else 'Interim archive report')
     for section in [title,evidence,benchmark,signatures,timing,alignment,refit,associations,forty,recorded,spectra,posterior,selection,results,rates,
-                    clusters,background,*([background_results] if full else []),traffic_data,field,references,appendix]:
+                    clusters,background,*([background_results,failure] if full else []),traffic_data,field,references,appendix]:
         section(d)
     d.save(source,not proof)
 

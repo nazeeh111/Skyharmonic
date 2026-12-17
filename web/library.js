@@ -115,6 +115,29 @@ const SkyLibrary=(()=>{
       trackCache.set(id,record)
       return record
     }
+    // Adjacent minute windows use many of the same five-minute slices.
+    // Bound retained observations and entries even for untrusted indexes.
+    const recentSlices=new Map()
+    let cachedPoints=0
+    async function readSlice(offset,len){
+      const hit=recentSlices.get(offset)
+      if(hit){
+        need(hit.len===len)
+        recentSlices.delete(offset);recentSlices.set(offset,hit)
+        return hit.values
+      }
+      const values=await points(await bytes(file,offset,len,512000))
+      const prior=recentSlices.get(offset)
+      if(prior){need(prior.len===len);return prior.values}
+      while(recentSlices.size>=4096||cachedPoints+values.length>240000){
+        const oldest=recentSlices.keys().next().value
+        cachedPoints-=recentSlices.get(oldest).values.length
+        recentSlices.delete(oldest)
+      }
+      recentSlices.set(offset,{len,values})
+      cachedPoints+=values.length
+      return values
+    }
     async function windowAt(at,box){
       const start=Math.floor(at/60)*60,end=start+60,a=start-(summary.source.frames?90:45),b=end+45
       let [west,south,east,north]=box.split(',').map(Number)
@@ -147,7 +170,7 @@ const SkyLibrary=(()=>{
       async function readOne(id){
         const p=[]
         for(const [offset,len] of ids.get(id)){
-          const values=await points(await bytes(file,offset,len,512000))
+          const values=await readSlice(offset,len)
           p.push(...values.filter(q=>q[0]>=a&&q[0]<=b))
         }
         if(p.length)rows.push({...lookup.get(id),points:p})

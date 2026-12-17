@@ -1,0 +1,63 @@
+{
+  "arms": {
+    "both_ideal": {
+      "answer": false,
+      "area_km2": 17.53125,
+      "covered": true,
+      "error_m": null,
+      "reason": "insufficient precision",
+      "used": 3
+    },
+    "ideal_motion": {
+      "answer": false,
+      "area_km2": 17.703125,
+      "covered": false,
+      "error_m": null,
+      "reason": "insufficient precision",
+      "used": 3
+    },
+    "no_transfer_error": {
+      "answer": true,
+      "area_km2": 4.640625,
+      "covered": false,
+      "error_m": 8321.282,
+      "reason": "accepted",
+      "used": 3
+    },
+    "observed": {
+      "answer": true,
+      "area_km2": 2.296875,
+      "covered": false,
+      "error_m": 8422.26,
+      "reason": "accepted",
+      "used": 3
+    }
+  },
+  "delay_s": 6,
+  "id": "G20",
+  "inspections": 14,
+  "policy": "all",
+  "post_hoc": true,
+  "rejected": 11,
+  "residuals": [
+    {
+      "arrival_residual_s": 11.562,
+      "measurement_offset_s": -1.846,
+      "range_residual_m": -9352.6,
+      "speed_residual_pct": -19.66
+    },
+    {
+      "arrival_residual_s": 19.926,
+      "measurement_offset_s": 4.252,
+      "range_residual_m": 344.0,
+      "speed_residual_pct": -16.58
+    },
+    {
+      "arrival_residual_s": 12.106,
+      "measurement_offset_s": -3.981,
+      "range_residual_m": -260.8,
+      "speed_residual_pct": -9.55
+    }
+  ],
+  "virtual": true
+}

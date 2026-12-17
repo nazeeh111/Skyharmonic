@@ -134,6 +134,7 @@ const save=(id,suffix="")=>{
   input($("filter"),"zz-nothing");assert($("fleet-result").textContent.includes("No aircraft"))
   input($("filter"),"")
   doc.querySelector('[data-view=sources]').click();assert($("inventory").textContent.includes("Reports"))
+  if(source.report?.archive_check)assert($("inventory").textContent.includes("46,716,427"))
   doc.querySelector('[data-view=study]').click()
   if(source.report){
     assert($("research").textContent.includes("AircraftWitness"))

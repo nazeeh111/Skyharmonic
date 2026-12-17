@@ -418,7 +418,14 @@ def verify_traffic():
     check(stats['flights']==disk['flights'] and data['histograms']==288,'indexed time bins')
     check(data['query_indexes']=={'lookup':['by_call','by_hex','by_model','by_reg'],'time':['by_time'],'track':['by_flight']},'index query plan')
     check(disk['regional_tracks_verified']==4==sum(q['validated'] for q in data['regions']),'regional playback checks')
+    check(len(disk['window_ms'])==len(disk['repeat_ms'])==len(disk['repeat_bytes'])==4,'repeated seek record')
+    check(all(0<=b<disk['archive_bytes'] for b in disk['repeat_bytes']),'repeat seek byte count')
     check(disk['corrupt_rejected'] and disk['opened_bytes']<disk['archive_bytes'],'browser range check')
+    live=data.get('capture_check')
+    if live:
+        check(sum(x['eligible'] for x in live['snapshots'])>=live['combined_points'],'normalized snapshot count')
+        check(all(x['fresh']==(-5<=x['age_s']<=60) and 0<=x['eligible']<=x['reported'] for x in live['snapshots']),'snapshot freshness')
+    check(all(q['points']==1+q['interpolated_midpoints']+q['rejected_midpoints'] for q in data['regions']),'continuity tally')
     return dict(archive_files=stats['members'],retained_reports=stats['positions'],verified_regions=4)
 
 
@@ -436,6 +443,13 @@ def verify_background(name):
         for key,value in item.items():
             expected=rec[key] if key!='error_m' or rec['answer'] else None
             check(value==('' if expected is None else str(expected)),'independent ledger field '+key)
+    if name=='background':
+        diagnostic=read('failure.json')
+        original,=[r for r in rows if r['id']==diagnostic['id'] and arm(r)==('all','curve','primary',6)]
+        check(diagnostic['virtual'] and diagnostic['post_hoc'] and original['false_confident'],'post-score example')
+        check(len(diagnostic['residuals'])==original['used'] and diagnostic['rejected']==original['discards']
+              and diagnostic['inspections']==original['inspections'],'post-score inspection set')
+        check(all(original[k]==v for k,v in diagnostic['arms']['observed'].items()),'post-score changes baseline')
     return len(rows),verify_coverage(rows,obj,read(name+'-profiles.json'))
 
 

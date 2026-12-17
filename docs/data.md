@@ -22,6 +22,14 @@ On the deployed GitHub Pages viewer, the JFK and LHR requests failed while a dir
 - The `--resume` importer checks every part on each invocation. It commits the next archive offset and the rows together every 500 input files. Completed index names cannot be overwritten. The SQLite index stores five-minute compressed blocks plus service, callsign, registration, ICAO and model indexes. The .sky edition reorganizes the same observations for browser file seeks. It validates its directory and decompresses only needed observations. Large views can show a marked sample of at most 1,100 candidate segments. Aircraft search spans the full local index. UTC snapshots with no previous observations have no backed history.
 - The source catalog is selected locally. Live requests are user-initiated, rate limited and aimed at a named public airport. A stale or failed request does not manufacture a present position. A continuous recording study requires its own enrolled station, synchronized reports and a saved archive. The explorer does not provide a recorder search service.
 
+## Full-day checks
+
+[The observed release](https://github.com/adsblol/globe_history_2026/releases/tag/v2026.12.15-planes-readsb-prod-0) spans December 15, 2026 UTC. We verified both part sizes and SHA256s and retained 288 five-minute bins. The [redacted check record](../results/traffic.json) includes flight, observation and break counts, query plans, snapshot statistics and measured seek times. ADS-B, rebroadcast, MLAT and TIS-B have separate counts. A listed service is a conservative proxy for civil traffic. Matching listings do not verify the operator.
+
+The local database returned every tested track by both time and identity. In four regional checks, 2,023 adjacent-report midpoints passed the continuity check and six were withheld. Recurring viewport reads reuse up to 4,096 five-minute blocks or 240,000 decoded points per open file, whichever limit comes first. The app still checks the time interval and viewport. In the file-reader harness, repeat reads matched the original windows exactly. A corrupted directory failed its digest check. The directory digest cannot authenticate the source. Verify upstream files independently.
+
+Times are single runs on a heavily loaded machine. For the standalone file the tested windows needed 0.85–29.27 s initially, then 0.005–1.32 s when cached, with zero additional bytes read on repeat. A wide view can be sampled at 1,100 segments. The timeline histogram is global to the collection. A blank interval or geographic patch is ambiguous. No result estimates reception coverage over all flights.
+
 ## Attribution
 
 - Contains information from [adsb.lol contributors](https://www.adsb.lol/) under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Keep publicly used adapted databases available under the same license where required. The project ships no real derived movement database.

@@ -99,6 +99,14 @@ def summarize():
         report['recordings']=dict(n=direct['n'],signals=raw['signals'],
             counts={k:direct['shape'][k] for k in ('correct','missing_answer','wrong_time_answer','wrong_time_supported')},
             by_clock={k:v['summary'] for k,v in raw['cohorts'].items()})
+    if (RESULTS/'traffic.json').exists():
+        data=read(RESULTS/'traffic.json')
+        require(data['source_complete'],'incomplete archive for display')
+        ag=data['aggregate']
+        report['archive_check']=dict(positions=ag['positions'],members=ag['members'],
+                aircraft=ag['aircraft'],support=data['supported_fraction_by_duration'],
+                bytes=data['disk']['archive_bytes'],opened=data['disk']['opened_bytes'],
+                verified=data['disk']['regional_tracks_verified'])
     bg=RESULTS/'background.json'
     if bg.exists():
         extra=read(bg)

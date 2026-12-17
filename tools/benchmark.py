@@ -143,7 +143,7 @@ def main():
     if opts.snapshot:record['capture_check']=check_live(opts.snapshot)
     if opts.disk_json:
         disk=json.loads(opts.disk_json.read_bytes())
-        allowed={'archive_bytes','positions','flights','opened_bytes','opened_ms','window_ms',
+        allowed={'archive_bytes','positions','flights','opened_bytes','opened_ms','window_ms','repeat_ms','repeat_bytes',
                  'regional_tracks_verified','prefix_hits','positions_in_selected_tracks','total_bytes_read','corrupt_rejected'}
         require(set(disk)==allowed,'unrecognized disk test schema')
         require(all(disk[k]==record['aggregate'][k] for k in ('positions','flights')),'file formats disagree')

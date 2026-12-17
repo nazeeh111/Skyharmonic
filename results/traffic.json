@@ -1,0 +1,154 @@
+{
+  "aggregate": {
+    "aircraft": 17735,
+    "breaks": 380587,
+    "by_source": {
+      "ADS-B": 46453140,
+      "ADS-R": 703,
+      "MLAT": 229686,
+      "TIS-B": 32898
+    },
+    "flights": 105551,
+    "members": 64426,
+    "positions": 46716427,
+    "positions_in": 94795882,
+    "slices": 1406668
+  },
+  "archive_release": "v2026.12.15-planes-readsb-prod-0",
+  "bytes": 1290633216,
+  "capture_check": {
+    "age_clock": "File modification time at local capture, including retrieval and operator delay.",
+    "breaks": 16,
+    "combined_points": 159,
+    "combined_segments": 143,
+    "snapshots": [
+      {
+        "age_s": 266.31,
+        "eligible": 18,
+        "fresh": false,
+        "median_position_age_s": 3.067,
+        "reported": 38
+      },
+      {
+        "age_s": 1.369,
+        "eligible": 19,
+        "fresh": true,
+        "median_position_age_s": 0.952,
+        "reported": 41
+      },
+      {
+        "age_s": 45.985,
+        "eligible": 122,
+        "fresh": true,
+        "median_position_age_s": 0.34,
+        "reported": 152
+      }
+    ]
+  },
+  "disk": {
+    "archive_bytes": 935569270,
+    "corrupt_rejected": true,
+    "flights": 105551,
+    "opened_bytes": 4411807,
+    "opened_ms": 15900,
+    "positions": 46716427,
+    "positions_in_selected_tracks": 2033,
+    "prefix_hits": 12,
+    "regional_tracks_verified": 4,
+    "repeat_bytes": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "repeat_ms": [
+      1322,
+      18,
+      10,
+      5
+    ],
+    "total_bytes_read": 12550320,
+    "window_ms": [
+      29268,
+      6873,
+      5568,
+      853
+    ]
+  },
+  "histograms": 288,
+  "parts_sha256": [
+    "ef0434864e6f6311050914145ac755270512b25b20aaca7935751b3c7890081a",
+    "17a75aeb0725006f3aa4a06db0324555c03a5efe2c8e1077840a031138f52d29"
+  ],
+  "query_indexes": {
+    "lookup": [
+      "by_call",
+      "by_hex",
+      "by_model",
+      "by_reg"
+    ],
+    "time": [
+      "by_time"
+    ],
+    "track": [
+      "by_flight"
+    ]
+  },
+  "regions": [
+    {
+      "candidates": 1097,
+      "capped": false,
+      "first_ms": 5851.616,
+      "interpolated_midpoints": 81,
+      "lookups": 3,
+      "points": 82,
+      "region": "North Atlantic",
+      "rejected_midpoints": 0,
+      "repeat_ms": 7335.422,
+      "track_ms": 7.663,
+      "validated": true
+    },
+    {
+      "candidates": 379,
+      "capped": false,
+      "first_ms": 3123.596,
+      "interpolated_midpoints": 947,
+      "lookups": 3,
+      "points": 949,
+      "region": "Western Europe",
+      "rejected_midpoints": 1,
+      "repeat_ms": 2078.836,
+      "track_ms": 9.221,
+      "validated": true
+    },
+    {
+      "candidates": 251,
+      "capped": false,
+      "first_ms": 1062.321,
+      "interpolated_midpoints": 379,
+      "lookups": 3,
+      "points": 381,
+      "region": "Northwest Pacific",
+      "rejected_midpoints": 1,
+      "repeat_ms": 51.104,
+      "track_ms": 5.241,
+      "validated": true
+    },
+    {
+      "candidates": 26,
+      "capped": false,
+      "first_ms": 45.785,
+      "interpolated_midpoints": 616,
+      "lookups": 3,
+      "points": 621,
+      "region": "Date line",
+      "rejected_midpoints": 4,
+      "repeat_ms": 7.125,
+      "track_ms": 3.16,
+      "validated": true
+    }
+  ],
+  "source_complete": true,
+  "supported_fraction_by_duration": 0.918642,
+  "wall_clock": "Elapsed milliseconds on one host. The first query may already benefit from the OS cache."
+}

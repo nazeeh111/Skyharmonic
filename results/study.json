@@ -1,4 +1,138 @@
 {
+  "archive_check": {
+    "aircraft": 17735,
+    "bytes": 935569270,
+    "members": 64426,
+    "opened": 4411807,
+    "positions": 46716427,
+    "support": 0.918642,
+    "verified": 4
+  },
+  "background": {
+    "forecasts": 401,
+    "n": 32,
+    "policy": {
+      "all": {
+        "abstentions": 31,
+        "answer_fraction": 0.03125,
+        "answer_wilson95": [
+          0.00554,
+          0.15744
+        ],
+        "answers": 1,
+        "coverage": 0.0,
+        "coverage_wilson95": [
+          0,
+          0.79345
+        ],
+        "discards": 292,
+        "empty": 2,
+        "false_confident": 1,
+        "hit_wilson95_all": [
+          0,
+          0.10718
+        ],
+        "inspections": 341,
+        "median_area_km2": 2.2969,
+        "median_cpu_ms": 0.857,
+        "median_m": 8422.26,
+        "median_wait_answered_min": 45.0,
+        "median_wait_min": 45.0,
+        "n": 32,
+        "over_1km": 1,
+        "p90_m": 8422.26,
+        "within_1km": 0,
+        "within_250m": 0
+      },
+      "geometry": {
+        "abstentions": 32,
+        "answer_fraction": 0.0,
+        "answer_wilson95": [
+          0,
+          0.10718
+        ],
+        "answers": 0,
+        "coverage": null,
+        "coverage_wilson95": null,
+        "discards": 76,
+        "empty": 2,
+        "false_confident": 0,
+        "hit_wilson95_all": [
+          0,
+          0.10718
+        ],
+        "inspections": 85,
+        "median_area_km2": null,
+        "median_cpu_ms": 0.357,
+        "median_m": null,
+        "median_wait_answered_min": null,
+        "median_wait_min": 12.975,
+        "n": 32,
+        "over_1km": 0,
+        "p90_m": null,
+        "within_1km": 0,
+        "within_250m": 0
+      },
+      "next": {
+        "abstentions": 32,
+        "answer_fraction": 0.0,
+        "answer_wilson95": [
+          0,
+          0.10718
+        ],
+        "answers": 0,
+        "coverage": null,
+        "coverage_wilson95": null,
+        "discards": 75,
+        "empty": 2,
+        "false_confident": 0,
+        "hit_wilson95_all": [
+          0,
+          0.10718
+        ],
+        "inspections": 86,
+        "median_area_km2": null,
+        "median_cpu_ms": 0.3265,
+        "median_m": null,
+        "median_wait_answered_min": null,
+        "median_wait_min": 11.0442,
+        "n": 32,
+        "over_1km": 0,
+        "p90_m": null,
+        "within_1km": 0,
+        "within_250m": 0
+      },
+      "uncertainty": {
+        "abstentions": 32,
+        "answer_fraction": 0.0,
+        "answer_wilson95": [
+          0,
+          0.10718
+        ],
+        "answers": 0,
+        "coverage": null,
+        "coverage_wilson95": null,
+        "discards": 77,
+        "empty": 2,
+        "false_confident": 0,
+        "hit_wilson95_all": [
+          0,
+          0.10718
+        ],
+        "inspections": 85,
+        "median_area_km2": null,
+        "median_cpu_ms": 1.7725,
+        "median_m": null,
+        "median_wait_answered_min": null,
+        "median_wait_min": 12.0278,
+        "n": 32,
+        "over_1km": 0,
+        "p90_m": null,
+        "within_1km": 0,
+        "within_250m": 0
+      }
+    }
+  },
   "comparison": {
     "all": {
       "boundary_fraction": 0.8,
@@ -99464,6 +99598,1954 @@
       "points": 3763
     }
   },
+  "long_forecast": {
+    "forecasts": 760,
+    "n": 32,
+    "policy": {
+      "all": {
+        "abstentions": 32,
+        "answer_fraction": 0.0,
+        "answer_wilson95": [
+          0,
+          0.10718
+        ],
+        "answers": 0,
+        "coverage": null,
+        "coverage_wilson95": null,
+        "discards": 585,
+        "empty": 0,
+        "false_confident": 0,
+        "hit_wilson95_all": [
+          0,
+          0.10718
+        ],
+        "inspections": 587,
+        "median_area_km2": null,
+        "median_cpu_ms": 0.419,
+        "median_m": null,
+        "median_wait_answered_min": null,
+        "median_wait_min": 45.0,
+        "n": 32,
+        "over_1km": 0,
+        "p90_m": null,
+        "within_1km": 0,
+        "within_250m": 0
+      },
+      "geometry": {
+        "abstentions": 32,
+        "answer_fraction": 0.0,
+        "answer_wilson95": [
+          0,
+          0.10718
+        ],
+        "answers": 0,
+        "coverage": null,
+        "coverage_wilson95": null,
+        "discards": 89,
+        "empty": 0,
+        "false_confident": 0,
+        "hit_wilson95_all": [
+          0,
+          0.10718
+        ],
+        "inspections": 89,
+        "median_area_km2": null,
+        "median_cpu_ms": 0.306,
+        "median_m": null,
+        "median_wait_answered_min": null,
+        "median_wait_min": 14.6463,
+        "n": 32,
+        "over_1km": 0,
+        "p90_m": null,
+        "within_1km": 0,
+        "within_250m": 0
+      },
+      "next": {
+        "abstentions": 32,
+        "answer_fraction": 0.0,
+        "answer_wilson95": [
+          0,
+          0.10718
+        ],
+        "answers": 0,
+        "coverage": null,
+        "coverage_wilson95": null,
+        "discards": 89,
+        "empty": 0,
+        "false_confident": 0,
+        "hit_wilson95_all": [
+          0,
+          0.10718
+        ],
+        "inspections": 89,
+        "median_area_km2": null,
+        "median_cpu_ms": 0.2875,
+        "median_m": null,
+        "median_wait_answered_min": null,
+        "median_wait_min": 11.3308,
+        "n": 32,
+        "over_1km": 0,
+        "p90_m": null,
+        "within_1km": 0,
+        "within_250m": 0
+      },
+      "uncertainty": {
+        "abstentions": 32,
+        "answer_fraction": 0.0,
+        "answer_wilson95": [
+          0,
+          0.10718
+        ],
+        "answers": 0,
+        "coverage": null,
+        "coverage_wilson95": null,
+        "discards": 89,
+        "empty": 0,
+        "false_confident": 0,
+        "hit_wilson95_all": [
+          0,
+          0.10718
+        ],
+        "inspections": 89,
+        "median_area_km2": null,
+        "median_cpu_ms": 2.335,
+        "median_m": null,
+        "median_wait_answered_min": null,
+        "median_wait_min": 14.1528,
+        "n": 32,
+        "over_1km": 0,
+        "p90_m": null,
+        "within_1km": 0,
+        "within_250m": 0
+      }
+    }
+  },
+  "long_sessions": [
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.483,
+          "discards": 20,
+          "eligible": 20,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 20,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.685,
+          "discards": 3,
+          "eligible": 20,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 826.433
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 1.442,
+          "discards": 3,
+          "eligible": 20,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 819.921
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 3.135,
+          "discards": 3,
+          "eligible": 20,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 911.042
+        }
+      },
+      "id": "G01"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.268,
+          "discards": 19,
+          "eligible": 19,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 19,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.234,
+          "discards": 3,
+          "eligible": 19,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 968.281
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.361,
+          "discards": 3,
+          "eligible": 19,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 670.836
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 1.811,
+          "discards": 3,
+          "eligible": 19,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 670.836
+        }
+      },
+      "id": "G02"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.268,
+          "discards": 16,
+          "eligible": 16,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 16,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.128,
+          "discards": 3,
+          "eligible": 16,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 987.821
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.132,
+          "discards": 3,
+          "eligible": 16,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 808.433
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 2.187,
+          "discards": 3,
+          "eligible": 16,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 987.821
+        }
+      },
+      "id": "G03"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.241,
+          "discards": 18,
+          "eligible": 18,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 18,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.452,
+          "discards": 3,
+          "eligible": 18,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 770.34
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.286,
+          "discards": 3,
+          "eligible": 18,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 670.632
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 2.828,
+          "discards": 3,
+          "eligible": 18,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 702.919
+        }
+      },
+      "id": "G04"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.56,
+          "discards": 30,
+          "eligible": 30,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 30,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.345,
+          "discards": 3,
+          "eligible": 30,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 789.45
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.201,
+          "discards": 3,
+          "eligible": 30,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 653.736
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 4.329,
+          "discards": 3,
+          "eligible": 30,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 789.45
+        }
+      },
+      "id": "G05"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.429,
+          "discards": 27,
+          "eligible": 27,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 27,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.266,
+          "discards": 3,
+          "eligible": 27,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 734.072
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.289,
+          "discards": 3,
+          "eligible": 27,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 614.88
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 3.307,
+          "discards": 3,
+          "eligible": 27,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 614.88
+        }
+      },
+      "id": "G06"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.465,
+          "discards": 28,
+          "eligible": 28,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 28,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.224,
+          "discards": 3,
+          "eligible": 28,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 1059.015
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.35,
+          "discards": 3,
+          "eligible": 28,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 743.83
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 2.162,
+          "discards": 3,
+          "eligible": 28,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 743.83
+        }
+      },
+      "id": "G07"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.395,
+          "discards": 21,
+          "eligible": 21,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 21,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.283,
+          "discards": 3,
+          "eligible": 21,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 869.757
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.171,
+          "discards": 3,
+          "eligible": 21,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 680.885
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 1.802,
+          "discards": 3,
+          "eligible": 21,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 869.757
+        }
+      },
+      "id": "G08"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.349,
+          "discards": 20,
+          "eligible": 20,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 20,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.459,
+          "discards": 3,
+          "eligible": 20,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 766.615
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.194,
+          "discards": 3,
+          "eligible": 20,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 605.534
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 2.947,
+          "discards": 3,
+          "eligible": 20,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 766.615
+        }
+      },
+      "id": "G09"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.395,
+          "discards": 18,
+          "eligible": 18,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 18,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.577,
+          "discards": 3,
+          "eligible": 18,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 602.385
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.28,
+          "discards": 3,
+          "eligible": 18,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 566.751
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 2.867,
+          "discards": 3,
+          "eligible": 18,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 690.61
+        }
+      },
+      "id": "G10"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.274,
+          "discards": 9,
+          "eligible": 9,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 9,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.385,
+          "discards": 3,
+          "eligible": 9,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 864.728
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.295,
+          "discards": 3,
+          "eligible": 9,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 685.47
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 1.799,
+          "discards": 3,
+          "eligible": 9,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 864.728
+        }
+      },
+      "id": "G11"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.26,
+          "discards": 6,
+          "eligible": 6,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 6,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.254,
+          "discards": 3,
+          "eligible": 6,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 1999.972
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.267,
+          "discards": 3,
+          "eligible": 6,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 1520.168
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 2.357,
+          "discards": 3,
+          "eligible": 6,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 1520.168
+        }
+      },
+      "id": "G12"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.196,
+          "discards": 2,
+          "eligible": 2,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 2,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.307,
+          "discards": 2,
+          "eligible": 2,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 2,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.333,
+          "discards": 2,
+          "eligible": 2,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 2,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.795,
+          "discards": 2,
+          "eligible": 2,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 2,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        }
+      },
+      "id": "G13"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.107,
+          "discards": 3,
+          "eligible": 3,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.109,
+          "discards": 3,
+          "eligible": 3,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2121.354
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.164,
+          "discards": 3,
+          "eligible": 3,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2121.354
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.928,
+          "discards": 3,
+          "eligible": 3,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2121.354
+        }
+      },
+      "id": "G14"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.348,
+          "discards": 2,
+          "eligible": 2,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 2,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.236,
+          "discards": 2,
+          "eligible": 2,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 2,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.122,
+          "discards": 2,
+          "eligible": 2,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 2,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.894,
+          "discards": 2,
+          "eligible": 2,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 2,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        }
+      },
+      "id": "G15"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.142,
+          "discards": 1,
+          "eligible": 1,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 1,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.164,
+          "discards": 1,
+          "eligible": 1,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 1,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.247,
+          "discards": 1,
+          "eligible": 1,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 1,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.995,
+          "discards": 1,
+          "eligible": 1,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 1,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        }
+      },
+      "id": "G16"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.134,
+          "discards": 2,
+          "eligible": 2,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 2,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.25,
+          "discards": 2,
+          "eligible": 2,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 2,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.302,
+          "discards": 2,
+          "eligible": 2,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 2,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 1.033,
+          "discards": 2,
+          "eligible": 2,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 2,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        }
+      },
+      "id": "G17"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.077,
+          "discards": 1,
+          "eligible": 1,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 1,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.078,
+          "discards": 1,
+          "eligible": 1,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 1,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.089,
+          "discards": 1,
+          "eligible": 1,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 1,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.534,
+          "discards": 1,
+          "eligible": 1,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 1,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        }
+      },
+      "id": "G18"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": 49.65625,
+          "cpu_ms": 19.523,
+          "discards": 7,
+          "eligible": 8,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 8,
+          "reason": "insufficient precision",
+          "used": 1,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.186,
+          "discards": 3,
+          "eligible": 8,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 1556.566
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.188,
+          "discards": 3,
+          "eligible": 8,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 1556.566
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 1.476,
+          "discards": 3,
+          "eligible": 8,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 1556.566
+        }
+      },
+      "id": "G19"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.322,
+          "discards": 16,
+          "eligible": 16,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 16,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 3.681,
+          "discards": 3,
+          "eligible": 16,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 684.768
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.363,
+          "discards": 3,
+          "eligible": 16,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 678.815
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 2.313,
+          "discards": 3,
+          "eligible": 16,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 884.259
+        }
+      },
+      "id": "G20"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.467,
+          "discards": 15,
+          "eligible": 15,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 15,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.367,
+          "discards": 3,
+          "eligible": 15,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 1338.767
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.531,
+          "discards": 3,
+          "eligible": 15,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 1224.115
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 3.178,
+          "discards": 3,
+          "eligible": 15,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 1273.567
+        }
+      },
+      "id": "G21"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.577,
+          "discards": 19,
+          "eligible": 19,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 19,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.305,
+          "discards": 3,
+          "eligible": 19,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 958.212
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.295,
+          "discards": 3,
+          "eligible": 19,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 943.911
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 1.467,
+          "discards": 3,
+          "eligible": 19,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 958.212
+        }
+      },
+      "id": "G22"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.422,
+          "discards": 28,
+          "eligible": 28,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 28,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.182,
+          "discards": 3,
+          "eligible": 28,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 887.799
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.268,
+          "discards": 3,
+          "eligible": 28,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 587.67
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 2.458,
+          "discards": 3,
+          "eligible": 28,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 833.607
+        }
+      },
+      "id": "G23"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.432,
+          "discards": 27,
+          "eligible": 27,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 27,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.254,
+          "discards": 3,
+          "eligible": 27,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 790.055
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.396,
+          "discards": 3,
+          "eligible": 27,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 644.633
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 2.973,
+          "discards": 3,
+          "eligible": 27,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 682.073
+        }
+      },
+      "id": "G24"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.416,
+          "discards": 32,
+          "eligible": 32,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 32,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.355,
+          "discards": 3,
+          "eligible": 32,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 608.414
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.405,
+          "discards": 3,
+          "eligible": 32,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 573.997
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 4.193,
+          "discards": 3,
+          "eligible": 32,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 710.749
+        }
+      },
+      "id": "G25"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.428,
+          "discards": 31,
+          "eligible": 31,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 31,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.376,
+          "discards": 3,
+          "eligible": 31,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 913.468
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.233,
+          "discards": 3,
+          "eligible": 31,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 600.91
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 2.895,
+          "discards": 3,
+          "eligible": 31,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 742.934
+        }
+      },
+      "id": "G26"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.508,
+          "discards": 27,
+          "eligible": 27,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 27,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.346,
+          "discards": 3,
+          "eligible": 27,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 833.97
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.349,
+          "discards": 3,
+          "eligible": 27,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 645.439
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 3.741,
+          "discards": 3,
+          "eligible": 27,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 681.119
+        }
+      },
+      "id": "G27"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.662,
+          "discards": 29,
+          "eligible": 29,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 29,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.341,
+          "discards": 3,
+          "eligible": 29,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 713.163
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.334,
+          "discards": 3,
+          "eligible": 29,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 608.862
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 3.107,
+          "discards": 3,
+          "eligible": 29,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 713.163
+        }
+      },
+      "id": "G28"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.478,
+          "discards": 27,
+          "eligible": 27,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 27,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.162,
+          "discards": 3,
+          "eligible": 27,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 798.373
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.207,
+          "discards": 3,
+          "eligible": 27,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 668.249
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 1.945,
+          "discards": 3,
+          "eligible": 27,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 731.914
+        }
+      },
+      "id": "G29"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.591,
+          "discards": 30,
+          "eligible": 30,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 30,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.343,
+          "discards": 3,
+          "eligible": 30,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 668.259
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.449,
+          "discards": 3,
+          "eligible": 30,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 607.786
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 1.504,
+          "discards": 3,
+          "eligible": 30,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 668.259
+        }
+      },
+      "id": "G30"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.463,
+          "discards": 32,
+          "eligible": 32,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 32,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.562,
+          "discards": 3,
+          "eligible": 32,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 667.354
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.419,
+          "discards": 3,
+          "eligible": 32,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 667.354
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 4.417,
+          "discards": 3,
+          "eligible": 32,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 687.537
+        }
+      },
+      "id": "G31"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": 29.515625,
+          "cpu_ms": 17.941,
+          "discards": 22,
+          "eligible": 23,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 23,
+          "reason": "insufficient precision",
+          "used": 1,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.321,
+          "discards": 3,
+          "eligible": 23,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 1016.164
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.163,
+          "discards": 3,
+          "eligible": 23,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 787.014
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 4.081,
+          "discards": 3,
+          "eligible": 23,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 1016.164
+        }
+      },
+      "id": "G32"
+    }
+  ],
   "paper": true,
   "pathak": {
     "alignment": {
@@ -103318,6 +105400,1830 @@
         }
       },
       "id": "V20"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 1.297,
+          "discards": 15,
+          "eligible": 15,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 15,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.364,
+          "discards": 3,
+          "eligible": 15,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 511.003
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.706,
+          "discards": 3,
+          "eligible": 15,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 511.003
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 2.132,
+          "discards": 3,
+          "eligible": 15,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 511.003
+        }
+      },
+      "id": "G01"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": 12.0625,
+          "cpu_ms": 38.39,
+          "discards": 14,
+          "eligible": 16,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 16,
+          "reason": "inconsistent observations",
+          "used": 2,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": 23.6875,
+          "cpu_ms": 18.468,
+          "discards": 2,
+          "eligible": 16,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "insufficient precision",
+          "used": 1,
+          "wait_s": 366.456
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.209,
+          "discards": 3,
+          "eligible": 16,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 332.511
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": 23.6875,
+          "cpu_ms": 20.48,
+          "discards": 2,
+          "eligible": 16,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "insufficient precision",
+          "used": 1,
+          "wait_s": 366.456
+        }
+      },
+      "id": "G02"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.287,
+          "discards": 11,
+          "eligible": 11,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 11,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.166,
+          "discards": 3,
+          "eligible": 11,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 430.095
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.251,
+          "discards": 3,
+          "eligible": 11,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 430.095
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 1.658,
+          "discards": 3,
+          "eligible": 11,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 430.095
+        }
+      },
+      "id": "G03"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": 56.21875,
+          "cpu_ms": 37.022,
+          "discards": 8,
+          "eligible": 10,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 10,
+          "reason": "competing regions",
+          "used": 2,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.304,
+          "discards": 3,
+          "eligible": 10,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 723.268
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.365,
+          "discards": 3,
+          "eligible": 10,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 723.268
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 2.361,
+          "discards": 3,
+          "eligible": 10,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 723.268
+        }
+      },
+      "id": "G04"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": 38.84375,
+          "cpu_ms": 38.89,
+          "discards": 16,
+          "eligible": 18,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 18,
+          "reason": "insufficient precision",
+          "used": 2,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.365,
+          "discards": 3,
+          "eligible": 18,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 586.834
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.257,
+          "discards": 3,
+          "eligible": 18,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 543.584
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 1.558,
+          "discards": 3,
+          "eligible": 18,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 543.584
+        }
+      },
+      "id": "G05"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": 42.796875,
+          "cpu_ms": 16.481,
+          "discards": 16,
+          "eligible": 17,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 17,
+          "reason": "competing regions",
+          "used": 1,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": 42.796875,
+          "cpu_ms": 20.464,
+          "discards": 2,
+          "eligible": 17,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "competing regions",
+          "used": 1,
+          "wait_s": 1226.804
+        },
+        "next": {
+          "answer": false,
+          "area_km2": 42.796875,
+          "cpu_ms": 18.622,
+          "discards": 2,
+          "eligible": 17,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "competing regions",
+          "used": 1,
+          "wait_s": 1226.804
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": 42.796875,
+          "cpu_ms": 18.466,
+          "discards": 2,
+          "eligible": 17,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "competing regions",
+          "used": 1,
+          "wait_s": 1226.804
+        }
+      },
+      "id": "G06"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": 42.203125,
+          "cpu_ms": 17.596,
+          "discards": 8,
+          "eligible": 9,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 9,
+          "reason": "insufficient precision",
+          "used": 1,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.203,
+          "discards": 3,
+          "eligible": 9,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 720.067
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.228,
+          "discards": 3,
+          "eligible": 9,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 720.067
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 1.745,
+          "discards": 3,
+          "eligible": 9,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 720.067
+        }
+      },
+      "id": "G07"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": 1.828125,
+          "cpu_ms": 106.085,
+          "discards": 6,
+          "eligible": 12,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 12,
+          "reason": "inconsistent observations",
+          "used": 6,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": 84.75,
+          "cpu_ms": 19.44,
+          "discards": 2,
+          "eligible": 12,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "competing regions",
+          "used": 1,
+          "wait_s": 508.461
+        },
+        "next": {
+          "answer": false,
+          "area_km2": 6.6875,
+          "cpu_ms": 32.278,
+          "discards": 1,
+          "eligible": 12,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "inconsistent observations",
+          "used": 2,
+          "wait_s": 499.845
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": 84.75,
+          "cpu_ms": 25.086,
+          "discards": 2,
+          "eligible": 12,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "competing regions",
+          "used": 1,
+          "wait_s": 508.461
+        }
+      },
+      "id": "G08"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.405,
+          "discards": 9,
+          "eligible": 9,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 9,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.204,
+          "discards": 3,
+          "eligible": 9,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 501.764
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.222,
+          "discards": 3,
+          "eligible": 9,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 501.764
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 1.6,
+          "discards": 3,
+          "eligible": 9,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 501.764
+        }
+      },
+      "id": "G09"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.404,
+          "discards": 12,
+          "eligible": 12,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 12,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.233,
+          "discards": 3,
+          "eligible": 12,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 715.293
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.22,
+          "discards": 3,
+          "eligible": 12,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 603.362
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 2.741,
+          "discards": 3,
+          "eligible": 12,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 603.362
+        }
+      },
+      "id": "G10"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.394,
+          "discards": 8,
+          "eligible": 8,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 8,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.462,
+          "discards": 3,
+          "eligible": 8,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 630.113
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.272,
+          "discards": 3,
+          "eligible": 8,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 506.025
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 2.482,
+          "discards": 3,
+          "eligible": 8,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 630.113
+        }
+      },
+      "id": "G11"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": 87.65625,
+          "cpu_ms": 20.696,
+          "discards": 3,
+          "eligible": 4,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 4,
+          "reason": "competing regions",
+          "used": 1,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": 87.65625,
+          "cpu_ms": 18.349,
+          "discards": 2,
+          "eligible": 4,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "competing regions",
+          "used": 1,
+          "wait_s": 2026.122
+        },
+        "next": {
+          "answer": false,
+          "area_km2": 87.65625,
+          "cpu_ms": 21.144,
+          "discards": 2,
+          "eligible": 4,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "competing regions",
+          "used": 1,
+          "wait_s": 2026.122
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": 87.65625,
+          "cpu_ms": 23.383,
+          "discards": 2,
+          "eligible": 4,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "competing regions",
+          "used": 1,
+          "wait_s": 2026.122
+        }
+      },
+      "id": "G12"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.091,
+          "discards": 0,
+          "eligible": 0,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 0,
+          "reason": "no eligible pass",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.197,
+          "discards": 0,
+          "eligible": 0,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 0,
+          "reason": "no eligible pass",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.129,
+          "discards": 0,
+          "eligible": 0,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 0,
+          "reason": "no eligible pass",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.171,
+          "discards": 0,
+          "eligible": 0,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 0,
+          "reason": "no eligible pass",
+          "used": 0,
+          "wait_s": 2700
+        }
+      },
+      "id": "G13"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.252,
+          "discards": 3,
+          "eligible": 3,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.274,
+          "discards": 3,
+          "eligible": 3,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2604.089
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.295,
+          "discards": 3,
+          "eligible": 3,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2604.089
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 1.023,
+          "discards": 3,
+          "eligible": 3,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2604.089
+        }
+      },
+      "id": "G14"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.215,
+          "discards": 4,
+          "eligible": 4,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 4,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.205,
+          "discards": 3,
+          "eligible": 4,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 851.109
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.198,
+          "discards": 3,
+          "eligible": 4,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 851.109
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.979,
+          "discards": 3,
+          "eligible": 4,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 851.109
+        }
+      },
+      "id": "G15"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.244,
+          "discards": 1,
+          "eligible": 1,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 1,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.221,
+          "discards": 1,
+          "eligible": 1,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 1,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.442,
+          "discards": 1,
+          "eligible": 1,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 1,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.994,
+          "discards": 1,
+          "eligible": 1,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 1,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        }
+      },
+      "id": "G16"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.26,
+          "discards": 1,
+          "eligible": 1,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 1,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.252,
+          "discards": 1,
+          "eligible": 1,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 1,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.57,
+          "discards": 1,
+          "eligible": 1,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 1,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.856,
+          "discards": 1,
+          "eligible": 1,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 1,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        }
+      },
+      "id": "G17"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.24,
+          "discards": 0,
+          "eligible": 0,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 0,
+          "reason": "no eligible pass",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.174,
+          "discards": 0,
+          "eligible": 0,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 0,
+          "reason": "no eligible pass",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.247,
+          "discards": 0,
+          "eligible": 0,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 0,
+          "reason": "no eligible pass",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.286,
+          "discards": 0,
+          "eligible": 0,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 0,
+          "reason": "no eligible pass",
+          "used": 0,
+          "wait_s": 2700
+        }
+      },
+      "id": "G18"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": 87.171875,
+          "cpu_ms": 19.004,
+          "discards": 2,
+          "eligible": 3,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "insufficient precision",
+          "used": 1,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.397,
+          "discards": 2,
+          "eligible": 3,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 2,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "next": {
+          "answer": false,
+          "area_km2": 87.171875,
+          "cpu_ms": 19.233,
+          "discards": 2,
+          "eligible": 3,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "insufficient precision",
+          "used": 1,
+          "wait_s": 2490.625
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 1.857,
+          "discards": 2,
+          "eligible": 3,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 2,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        }
+      },
+      "id": "G19"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": true,
+          "area_km2": 2.296875,
+          "cpu_ms": 51.199,
+          "discards": 11,
+          "eligible": 14,
+          "error_m": 8422.26,
+          "excluded": true,
+          "inspections": 14,
+          "reason": "accepted",
+          "used": 3,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.169,
+          "discards": 3,
+          "eligible": 14,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 693.236
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.329,
+          "discards": 3,
+          "eligible": 14,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 693.236
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.94,
+          "discards": 3,
+          "eligible": 14,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 693.236
+        }
+      },
+      "id": "G20"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": 50.953125,
+          "cpu_ms": 19.95,
+          "discards": 6,
+          "eligible": 7,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 7,
+          "reason": "insufficient precision",
+          "used": 1,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": 50.953125,
+          "cpu_ms": 20.71,
+          "discards": 2,
+          "eligible": 7,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "insufficient precision",
+          "used": 1,
+          "wait_s": 1816.301
+        },
+        "next": {
+          "answer": false,
+          "area_km2": 50.953125,
+          "cpu_ms": 17.376,
+          "discards": 2,
+          "eligible": 7,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "insufficient precision",
+          "used": 1,
+          "wait_s": 632.072
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": 50.953125,
+          "cpu_ms": 20.576,
+          "discards": 2,
+          "eligible": 7,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "insufficient precision",
+          "used": 1,
+          "wait_s": 632.072
+        }
+      },
+      "id": "G21"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.356,
+          "discards": 6,
+          "eligible": 6,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 6,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.275,
+          "discards": 3,
+          "eligible": 6,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 1952.835
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.377,
+          "discards": 3,
+          "eligible": 6,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 1952.835
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 1.207,
+          "discards": 3,
+          "eligible": 6,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 1952.835
+        }
+      },
+      "id": "G22"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.197,
+          "discards": 13,
+          "eligible": 13,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 13,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.152,
+          "discards": 3,
+          "eligible": 13,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 797.298
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.197,
+          "discards": 3,
+          "eligible": 13,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 797.298
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 1.274,
+          "discards": 3,
+          "eligible": 13,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 797.298
+        }
+      },
+      "id": "G23"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": 7.84375,
+          "cpu_ms": 61.983,
+          "discards": 8,
+          "eligible": 12,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 12,
+          "reason": "inconsistent observations",
+          "used": 4,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": 43.84375,
+          "cpu_ms": 19.671,
+          "discards": 2,
+          "eligible": 12,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "insufficient precision",
+          "used": 1,
+          "wait_s": 585.092
+        },
+        "next": {
+          "answer": false,
+          "area_km2": 43.84375,
+          "cpu_ms": 15.915,
+          "discards": 2,
+          "eligible": 12,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "insufficient precision",
+          "used": 1,
+          "wait_s": 585.092
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": 43.84375,
+          "cpu_ms": 17.632,
+          "discards": 2,
+          "eligible": 12,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "insufficient precision",
+          "used": 1,
+          "wait_s": 585.092
+        }
+      },
+      "id": "G24"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.248,
+          "discards": 10,
+          "eligible": 10,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 10,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.359,
+          "discards": 3,
+          "eligible": 10,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 1124.414
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.324,
+          "discards": 3,
+          "eligible": 10,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 499.819
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 1.797,
+          "discards": 3,
+          "eligible": 10,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 1045.508
+        }
+      },
+      "id": "G25"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": 18.28125,
+          "cpu_ms": 40.644,
+          "discards": 18,
+          "eligible": 20,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 20,
+          "reason": "inconsistent observations",
+          "used": 2,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.561,
+          "discards": 3,
+          "eligible": 20,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 593.613
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.151,
+          "discards": 3,
+          "eligible": 20,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 439.262
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 2.035,
+          "discards": 3,
+          "eligible": 20,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 475.289
+        }
+      },
+      "id": "G26"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.364,
+          "discards": 16,
+          "eligible": 16,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 16,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.355,
+          "discards": 3,
+          "eligible": 16,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 796.461
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.211,
+          "discards": 3,
+          "eligible": 16,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 719.705
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 1.351,
+          "discards": 3,
+          "eligible": 16,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 719.705
+        }
+      },
+      "id": "G27"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": 2.5625,
+          "cpu_ms": 110.088,
+          "discards": 8,
+          "eligible": 15,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 15,
+          "reason": "inconsistent observations",
+          "used": 7,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": 113.34375,
+          "cpu_ms": 22.238,
+          "discards": 2,
+          "eligible": 15,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "competing regions",
+          "used": 1,
+          "wait_s": 855.976
+        },
+        "next": {
+          "answer": false,
+          "area_km2": 54.828125,
+          "cpu_ms": 31.2,
+          "discards": 1,
+          "eligible": 15,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "insufficient precision",
+          "used": 2,
+          "wait_s": 551.856
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": 113.34375,
+          "cpu_ms": 22.025,
+          "discards": 2,
+          "eligible": 15,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "competing regions",
+          "used": 1,
+          "wait_s": 855.976
+        }
+      },
+      "id": "G28"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.245,
+          "discards": 18,
+          "eligible": 18,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 18,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.25,
+          "discards": 3,
+          "eligible": 18,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 632.709
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.257,
+          "discards": 3,
+          "eligible": 18,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 511.168
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 1.538,
+          "discards": 3,
+          "eligible": 18,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 511.168
+        }
+      },
+      "id": "G29"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": 36.140625,
+          "cpu_ms": 52.423,
+          "discards": 12,
+          "eligible": 15,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 15,
+          "reason": "competing regions",
+          "used": 3,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.528,
+          "discards": 3,
+          "eligible": 15,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 760.545
+        },
+        "next": {
+          "answer": false,
+          "area_km2": 72.828125,
+          "cpu_ms": 16.701,
+          "discards": 2,
+          "eligible": 15,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "insufficient precision",
+          "used": 1,
+          "wait_s": 591.871
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 1.964,
+          "discards": 3,
+          "eligible": 15,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 760.545
+        }
+      },
+      "id": "G30"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.417,
+          "discards": 18,
+          "eligible": 18,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 18,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.364,
+          "discards": 3,
+          "eligible": 18,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 803.769
+        },
+        "next": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 0.404,
+          "discards": 3,
+          "eligible": 18,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 756.669
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": null,
+          "cpu_ms": 1.748,
+          "discards": 3,
+          "eligible": 18,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "no usable observation",
+          "used": 0,
+          "wait_s": 803.769
+        }
+      },
+      "id": "G31"
+    },
+    {
+      "arms": {
+        "all": {
+          "answer": false,
+          "area_km2": 0.484375,
+          "cpu_ms": 207.343,
+          "discards": 11,
+          "eligible": 24,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 24,
+          "reason": "inconsistent observations",
+          "used": 13,
+          "wait_s": 2700
+        },
+        "geometry": {
+          "answer": false,
+          "area_km2": 32.09375,
+          "cpu_ms": 31.849,
+          "discards": 1,
+          "eligible": 24,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "insufficient precision",
+          "used": 2,
+          "wait_s": 289.974
+        },
+        "next": {
+          "answer": false,
+          "area_km2": 53.0625,
+          "cpu_ms": 17.554,
+          "discards": 2,
+          "eligible": 24,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "insufficient precision",
+          "used": 1,
+          "wait_s": 282.563
+        },
+        "uncertainty": {
+          "answer": false,
+          "area_km2": 81.46875,
+          "cpu_ms": 19.27,
+          "discards": 2,
+          "eligible": 24,
+          "error_m": null,
+          "excluded": false,
+          "inspections": 3,
+          "reason": "competing regions",
+          "used": 1,
+          "wait_s": 289.974
+        }
+      },
+      "id": "G32"
     }
   ],
   "signals": {

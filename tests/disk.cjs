@@ -23,13 +23,18 @@ const parser=vm.runInContext('SkyLibrary',ctx),geometry=vm.runInContext('SkyMap'
  const meta=store.summary
  assert.equal(meta.histogram.reduce((n,r)=>n+r[1],0),meta.positions)
  const open_ms=performance.now()-start,open_bytes=read
- const timings=[]
+ const timings=[],repeatMs=[],repeatBytes=[]
  let seen=0,points=0,prefix=0
  for(const [hour,region] of [[16.5,[-89,33,-60,49]],[10.5,[-6,48,6,55]],[2,[125,26,147,44]],[5,[157,-40,-158,30]]]){
     const t=86400*Math.floor(meta.t0/86400)+hour*3600
     const t0=performance.now()
     const frame=await store.windowAt(t,region.join(','))
     timings.push(Math.round(performance.now()-t0))
+    const before=read,again=performance.now()
+    const repeat=await store.windowAt(t,region.join(','))
+    repeatMs.push(Math.round(performance.now()-again))
+    repeatBytes.push(read-before)
+    assert.deepEqual(repeat,frame)
     const f=frame.flights.find(f=>geometry.position(f.points,t)&&f.points.length>1)
     if(!f)continue
     seen++
@@ -51,5 +56,5 @@ const parser=vm.runInContext('SkyLibrary',ctx),geometry=vm.runInContext('SkyMap'
  const bad=file.slice
  const corrupt={size:file.size,slice(a,b){const part=bad(a,b);return {arrayBuffer:async()=>{const x=new Uint8Array(await part.arrayBuffer());if(b===file.size)x[0]^=1;return x.buffer}}}}
  await assert.rejects(parser.open(corrupt),/checksum/)
- console.log(JSON.stringify({archive_bytes:file.size,positions:meta.positions,flights:meta.flights,opened_bytes:open_bytes,opened_ms:Math.round(open_ms),window_ms:timings,regional_tracks_verified:seen,prefix_hits:prefix,positions_in_selected_tracks:points,total_bytes_read:read,corrupt_rejected:true}))
+ console.log(JSON.stringify({archive_bytes:file.size,positions:meta.positions,flights:meta.flights,opened_bytes:open_bytes,opened_ms:Math.round(open_ms),window_ms:timings,repeat_ms:repeatMs,repeat_bytes:repeatBytes,regional_tracks_verified:seen,prefix_hits:prefix,positions_in_selected_tracks:points,total_bytes_read:read,corrupt_rejected:true}))
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>fs.closeSync(fd))

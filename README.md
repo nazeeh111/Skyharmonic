@@ -31,6 +31,12 @@ An interrupted index build can be restarted with the same command. Each checkpoi
 
 Open `.local/data/2026-12-15.sky` with the folder button. For a multi-day library, repeat the steps for each day and run `python3 -m sky --open`. If the device blocks local ports, the launcher offers the standalone HTML. The server also discovers indexed [saved snapshots](docs/reproduction.md#inspect-a-live-response). Neither the publisher nor a map tile server receives your pan, search or playback history. [Data formats and limits](docs/data.md)
 
+### What a real day looks like
+
+The [December 15, 2026 playback checks](results/traffic.json) covered all 64,426 source files. The filter kept 46,716,427 of 94,795,882 reports across 17,735 aircraft and 105,551 service segments. Valid interpolation brackets covered 91.86% of elapsed time inside those segments. This says nothing about aircraft that never reported.
+
+The local .sky file is about 936 MB. The viewer read 4.4 MB to open its directory. It reconstructed selected tracks in four regions, including a date-line crossing window, and rejected a corrupted directory. First reads can be slow in dense regions. Repeating the four windows gave identical observations without extra file reads. [Method and timings](docs/data.md#full-day-checks)
+
 ## What can sound add?
 
 Open **Study** to toggle the Doppler overlay, compare one pass with two and inspect each virtual session. Try **V04** for an empty window or **V01** for an example of false confidence. [Manuscript source and text edition](manuscript/) · [Offline scorer](sky/study/field.py) · [How to reproduce the results](docs/reproduction.md)
@@ -57,9 +63,24 @@ The harder question is when to refuse a match. In a separate 40-profile comparis
 
 All 40 first-edition recording and track pairs passed the [archive checks](docs/waveform-design.md). Every track digest matched AircraftWitness and all 14,349 measured markers agreed with the second-edition plots. Version 2 supplied the published clock and reference table. The version 2 raw ZIP remained unavailable for a byte-level audio comparison. These analyses, the initial 12-pair subset and the anonymous diagnostic overlap.
 
-The 12 development and 20 check scenarios use virtual listeners. The separate field study has **zero completed sessions**.
+### What happened with continuous traffic?
 
-Run `python3 tools/verify.py --show virtual` for an offline check of the published comparisons. [Download verification and package contents](docs/release.md)
+The first simulation used constructed flight opportunities. The uncertainty rule answered 14 of 20 times, with median error 360 m and P90 1,034 m among answers. The table compares exactly 12 accepted answers per policy at 90% retrospective coverage. All positions are virtual.
+
+| Policy | Mean area (km²) | Median wait (min) | Median CPU (ms) |
+| --- | ---: | ---: | ---: |
+| Next pass | 0.474 | 23.94 | 53.33 |
+| Geometry | 0.665 | 30.94 | 52.92 |
+| Uncertainty | 0.459 | 27.73 | 53.64 |
+| All passes | 0.126 | 45.00 | 88.48 |
+
+The first three policies can inspect three passes including discards. The all-pass comparator uses the full window without an inspection cap. Each policy selects its own accepted subset. Matching empirical coverage uses the revealed virtual answers and cannot set a future threshold. The development sample was too small for the requested calibration rank.
+
+In the [independent traffic run](results/background.json) we froze a day of real airline reports before assigning virtual listeners and generating sound. Under the short forecast and six-second delay all three budgeted rules abstained in all 32 windows. The all-pass rule answered once and missed by 8.42 km. Removing measurement errors alone left an 8.32 km miss. [See the failure analysis](results/failure.json) and the [longer forecast comparison](results/background-long.json). No positive answer rate was shared by all four policies. With longer forecasts all four abstained in every window. [Short-horizon ledger](results/background-ledger.csv) · [Long-horizon ledger](results/background-long-ledger.csv) · [All inspection decisions](results/)
+
+**Field study remains open.** Zero of 12 development sessions and zero of 20 blind trials have been collected. No external preregistration or field accuracy is claimed.
+
+Run `python3 tools/verify.py --require-day --show virtual` for an offline check of the published comparisons. [Download verification and package contents](docs/release.md)
 
 ## Privacy and rights
 

@@ -579,6 +579,7 @@
   function sources(){
     const s=index.source
     const counts=index.by_source||{}
+    const day=study.report?.archive_check
     $("inventory").innerHTML='<div class="group"><h2>'+esc(s.provider)+" · "+esc(s.release)+'</h2>'+
       '<div class="study-grid"><section><h3>Local archive</h3>'+
       line("Window",stamp(index.t0)+(stamp(index.t0)===stamp(index.t1)?"":" – "+stamp(index.t1))+" UTC")+
@@ -588,7 +589,9 @@
       '<p>'+(partial?"Partial archive. Results only cover the local extraction. ":s.kind==="archive"?"All archive files were read before filtering to listed civil services. ":"")+
       'A report count measures what reached this index. Missing aircraft, receiver outages and provider filtering can all reduce it.</p>'+
       (liveStats?line(liveStats.saved?"Saved snapshot":"Last snapshot",stamp(liveStats.utc)+" · "+utc(liveStats.utc)+" UTC")+line(liveStats.saved?"Age when opened":"Age when received",liveStats.age_s.toFixed(1)+" s")+line("Civil records",liveStats.eligible+" of "+liveStats.reported):"")+
-      '</div>'
+      '</div>'+
+      (day?'<section class="group"><h2>Full-day playback test · 15 Dec 2026 UTC</h2><p>This separate test indexed '+fmt(day.positions)+' positions from '+fmt(day.aircraft)+' civil-service aircraft. Supported intervals covered '+pct(day.support)+' of elapsed time inside retained segments. This excludes aircraft absent from the feed.</p>'+
+      '<p>The reader opened '+fixed(day.opened/1e6)+' MB of a '+fmt(day.bytes/1e6)+' MB file and verified tracks in '+day.verified+' regions. You can <a target="_blank" rel="noreferrer" href="https://github.com/nazeeh111/Skyharmonic#index-a-real-day-locally">build the same day locally</a>. The public demo ships only simulated traffic.</p></section>':"")
   }
   function rhythm(canvas,caseData){
     const setup=SkyMap.fit(canvas)
@@ -628,7 +631,7 @@
       '<div class="switcher"><h3>At matched answer rates and coverage</h3><label>Answers <select id="match-rate" aria-label="Matched answer rate">'+(r.rates||[r.comparison]).map((item,i)=>'<option value="'+i+'">'+item.uncertainty.k+' of 20 · '+pct(item.uncertainty.rate)+'</option>').join('')+'</select></label></div>'+
       '<div class="tablebox"><table><caption id="match-caption">Mean area at 90% empirical coverage</caption><thead><tr><th>Policy</th><th>Mean area, km²</th><th>Median wait, min</th><th>Median CPU, ms</th><th>All inspections</th></tr></thead><tbody id="match-rows"></tbody></table></div>'+
       '<p class="meta">This comparison uses the revealed virtual positions to align coverage. It cannot set a threshold for new sites. Wait and CPU are medians for the selected answers. Inspections count every attempt across all 20 sessions.</p></section>'+
-      (focus?'<section class="group"><h2>What changes with independent traffic?</h2><p>The second simulation used a full day of real traffic, frozen before placing virtual listeners. All 32 windows count, even if no pass was eligible. Out of '+fmt(r.background.forecasts)+' forecasts, the uncertainty rule inspected '+focus.inspections+', discarded '+focus.discards+' and answered '+focus.answers+' of 32 windows. The sound was generated for this test. The longer forecast rule answered '+(r.long_forecast?.policy.uncertainty.answers??"—")+' of the same 32 windows. Compare the two below.</p></section>':"")+
+      (focus?'<section class="group"><h2>What changes with independent traffic?</h2><p>The second simulation used a full day of real traffic, frozen before placing virtual listeners. All 32 windows count, even if no pass was eligible. Out of '+fmt(r.background.forecasts)+' forecasts, the uncertainty rule inspected '+focus.inspections+', discarded '+focus.discards+' and answered '+focus.answers+' of 32 windows. The all-pass rule answered once and missed by 8.42 km. Select G20 below to see the four decisions. No positive answer rate was shared by all four policies. The sound was simulated. The longer forecast rule answered '+(r.long_forecast?.policy.uncertainty.answers??"—")+' of the same 32 windows. Compare the two below.</p></section>':"")+
       '<section class="group"><div class="switcher"><h2>Inspect a session</h2><label>Set <select id="case-set" aria-label="Session set"><option value="V">Virtual checks</option><option value="D">Development simulation</option><option value="A">Published schedule</option>'+(focus?'<option value="G">Traffic · short forecast</option><option value="L">Traffic · long forecast</option>':"")+'</select></label><div class="jump"><button id="case-prev" class="plain" aria-label="Previous session">‹</button><select aria-label="Session" id="case-id"></select><button id="case-next" class="plain" aria-label="Next session">›</button></div></div><div id="case-result" aria-live="polite"></div><p class="meta" id="case-note"></p><p><a target="_blank" rel="noreferrer" href="https://github.com/nazeeh111/Skyharmonic/tree/main/results">Read the complete trial ledgers</a></p></section>'
   }
   function attachSessions(r){
