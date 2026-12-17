@@ -31,9 +31,10 @@ small,.muted{font-size:12px;color:var(--muted)}
 kbd{display:inline-flex;align-items:center;justify-content:center;height:22px;min-width:22px;padding:0 6px;font:inherit;font-size:12px;color:var(--muted);border-radius:4px;border:1px solid var(--control)}
 .mast{position:relative;z-index:8;background:var(--ground);display:flex;align-items:center;gap:36px;justify-content:space-between;padding:0 28px 0 12px;border-bottom:1px solid var(--border)}
 .identity,.mode,.searchbox,.side-head,.controls,.cluster,.clockgroup,.time,.map-key,.filters,.line,.page-head,.subrow,#live-bar{display:flex;align-items:center}
-.identity{gap:8px;font-weight:550;font-size:20px;letter-spacing:-.4px}
+.identity{white-space:nowrap;text-decoration:none;color:var(--text);gap:8px;font-weight:550;font-size:20px;letter-spacing:-.4px}
 .identity img{margin-right:8px}
-.identity span{font-size:11px;font-weight:500;color:var(--muted);border-left:1px solid var(--control);padding-left:12px;margin-left:6px;letter-spacing:.035em}
+@media(max-width:1180px){.identity span{display:none}}
+.identity span{font-size:12px;font-weight:500;color:var(--accent);border-left:1px solid var(--control);padding-left:12px;margin-left:6px;letter-spacing:.035em}
 .finder{position:relative;min-width:0;width:min(46vw,536px)}
 .searchbox{background:var(--surface);padding:0 10px 0 14px;gap:12px;border:1px solid var(--control);border-radius:8px;color:var(--muted);height:38px}
 .searchbox:focus-within{border-color:var(--accent)}

@@ -1,8 +1,18 @@
 # Skyharmonic
 
-**Pick a plane and hear it fly past.** Skyharmonic turns civil flight reports into stereo sound. Explore live traffic, replay an archive or watch a local microphone spectrum alongside the map.
+**Where and when was this flyover recorded?** Skyharmonic compares a sound file with archived civil flight paths. It shows possible recording areas and start times, keeps competing explanations visible and can return no match.
 
-[Open the explorer](https://nazeeh111.github.io/Skyharmonic/) · [Download the standalone HTML](https://github.com/nazeeh111/Skyharmonic/raw/refs/heads/main/Skyharmonic.html) · [Read the manuscript](output/pdf/Skyharmonic.pdf) · [See the study ledger](results/ledger.csv) · [Compare data sources](docs/data.md)
+[Open Sound match](https://nazeeh111.github.io/Skyharmonic/) · [Download the offline matcher](https://github.com/nazeeh111/Skyharmonic/raw/refs/heads/main/Skyharmonic-Match.html) · [Method and setup](docs/match.md)
+
+## Match a recording
+
+1. Try the simulated flyover first. Compare the measured pitch with the predicted Doppler curve. Try **Missing aircraft** and **Steady tone** to see when the tool withholds a result.
+2. For your own enrolled stationary site, open **Skyharmonic-Match.html** offline. Choose one reviewed 12–120 second recording, your local consent receipt and a [local flight archive](#index-a-real-day-locally). Supply the declared 20 km square and approximate start UTC within 30 seconds.
+3. Inspect alternative regions and their time ranges. The weights depend on the model and available tracks. A single pass often leaves a wide time window. There is no verified field accuracy. Keep third-party investigations and blind trial data out of this interface.
+
+## Explore flights
+
+[Open the explorer](https://nazeeh111.github.io/Skyharmonic/explorer.html) · [Download the standalone HTML](https://github.com/nazeeh111/Skyharmonic/raw/refs/heads/main/Skyharmonic.html) · [Read the manuscript](output/pdf/Skyharmonic.pdf) · [See the study ledger](results/ledger.csv) · [Compare data sources](docs/data.md)
 
 ![Simulated traffic, flight detail and UTC playback in the Skyharmonic viewer](docs/assets/explorer.jpg)
 
@@ -10,7 +20,7 @@
 
 ## Start listening
 
-1. [Open the viewer](https://nazeeh111.github.io/Skyharmonic/) and press **Hear flight** for a synthesized ten-second pass. Pick another plane to change the speed, pitch and direction.
+1. [Open the viewer](https://nazeeh111.github.io/Skyharmonic/explorer.html) and press **Hear flight** for a synthesized ten-second pass. Pick another plane to change the speed, pitch and direction.
 2. For real traffic, choose **Live**, enter a city or airport and start updates. **Hear live** follows the selected aircraft’s reports relative to that airport. Updates stop after 15 minutes, when you hide the tab or when a request fails.
 3. **Local mic** shows the ambient spectrum on your device after permission. To hear the mic, put on headphones and opt into local monitoring before starting. Nothing is recorded or sent. It cannot identify an aircraft. The synthesized sound and mic display run separately.
 

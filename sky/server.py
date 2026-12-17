@@ -24,7 +24,7 @@ from .live import ROOT, AIRPORTS, LIMIT, live_url, fetch, snapshot
 
 WEB=ROOT/"web"
 DATA=ROOT/".local/data"
-STATIC={"/":"index.html","/app.js":"app.js","/sound.js":"sound.js","/library.js":"library.js","/map.js":"map.js","/style.css":"style.css",
+STATIC={"/":"index.html","/explorer.html":"index.html","/app.js":"app.js","/sound.js":"sound.js","/library.js":"library.js","/map.js":"map.js","/style.css":"style.css",
         "/assets/atlas.json":"assets/atlas.json","/assets/airports.json":"assets/airports.json",
         "/assets/PublicSans.ttf":"assets/PublicSans.ttf","/assets/mark.svg":"assets/mark.svg"}
 SAFE_REPORTS=("/results/study.json","/results/source-checks.json","/results/trials.json","/output/pdf/Skyharmonic.pdf")
@@ -126,7 +126,7 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self,*_):
         pass  # Never log searches, map centers, identifiers or request bodies.
 
-    def send(self,status,payload,mime="application/json",static=False):
+    def send(self,status,payload,mime="application/json",static=False,matcher=False):
         if not isinstance(payload,bytes):
             payload=json.dumps(payload,separators=(",",":"),allow_nan=False).encode()
         compressed=len(payload)>4096 and "gzip" in self.headers.get("Accept-Encoding","") and mime not in ("font/ttf","application/pdf")
@@ -138,7 +138,7 @@ class Handler(BaseHTTPRequestHandler):
                           "X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY",
                           "Referrer-Policy":"no-referrer","Cross-Origin-Resource-Policy":"same-origin",
                           "Permissions-Policy":"microphone=(self), camera=(), geolocation=()",
-                          "Content-Security-Policy":"default-src 'self'; connect-src 'self' https://api.adsb.lol; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; style-src 'self' 'unsafe-inline' "}.items():
+                          "Content-Security-Policy":"default-src 'none'; img-src data:; font-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'" if matcher else "default-src 'self'; connect-src 'self' https://api.adsb.lol; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; style-src 'self' 'unsafe-inline' "}.items():
             self.send_header(key,value)
         if compressed:
             self.send_header("Content-Encoding","gzip")
@@ -164,6 +164,10 @@ class Handler(BaseHTTPRequestHandler):
             if not self.allowed():
                 return self.send(403,{"error":"Local access only"})
             req=urlsplit(self.path)
+            if req.path=="/Skyharmonic-Match.html":
+                file=ROOT/"Skyharmonic-Match.html"
+                if not file.is_file() or file.is_symlink():return self.send(404,{"error":"Missing matcher."})
+                return self.send(200,file.read_bytes(),"text/html; charset=utf-8",matcher=True)
             if req.path in STATIC or req.path in SAFE_REPORTS:
                 file=(WEB/STATIC[req.path]) if req.path in STATIC else ROOT/req.path[1:]
                 if not file.is_file() or file.is_symlink():

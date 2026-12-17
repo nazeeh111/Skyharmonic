@@ -16,3 +16,7 @@ Skyharmonic pairs a worldwide civil flight explorer with a test of what recorded
 Maintain Skyharmonic as an independent repository, viewer and release. The public viewer must open with simulated traffic. Only deliberate public airport requests may initiate a feed query. Keep all recordings, movement extracts, station coordinates and identifying metadata local. The public study may contain redacted outcomes, probability rank counts and explicitly generated illustrations.
 
 Do not credit archive clips or virtual sessions toward field targets. Field status changes only with reviewed enrollment, actual preregistration, independently retained locks, the scheduled observations and a verified post-lock reveal. A recovered vector profile is evidence from the publisher’s figures. Treat it separately from a directly observed sensor recording.
+
+## Sound file first
+
+The primary interface starts from one reviewed recording. Given a declared 20 km square, approximate start UTC (±30 seconds) and an indexed archive, compare plausible recording places and times with the pitch shift measured from the audio. Explain uncertainty, retain alternatives and withhold a match for unsupported data. A simulated example must work without user files. Keep the live map and stereo illustrations accessible separately. This exploratory interface cannot replace the locked field protocol or accept third-party investigations.

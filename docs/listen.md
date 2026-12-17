@@ -1,5 +1,7 @@
 # Skyharmonic Live
 
+For a recording you already have, open **Skyharmonic-Match.html**. See the [recording workflow](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/match.md).
+
 ## Choose a flight
 
 Open **Skyharmonic.html** to try the demonstration. Tap any plane and press **Hear flight**. If the selected track is grounded or missing a speed or altitude, choose **Pick flight** to move to an airborne example.

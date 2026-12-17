@@ -15,13 +15,13 @@ from check_public import ROOT,check_index,verify
 SCORER_FOLDER='Skyharmonic-scorer'
 PROJECT_FOLDER='Skyharmonic'
 LIVE_FOLDER='Skyharmonic-Live'
-LIVE_FILES={'Skyharmonic.html','Skyharmonic.command','Skyharmonic.cmd','docs/listen.md',
+LIVE_FILES={'Skyharmonic-Match.html','Skyharmonic.html','Skyharmonic.command','Skyharmonic.cmd','docs/listen.md','docs/match.md',
             'output/pdf/Skyharmonic.pdf','NOTICE.md','results/study.json',
             'docs/attribution/PublicSans-OFL.txt'}|{
                 'sky/'+name+'.py' for name in ('__init__','__main__','archive','checkpoint',
                                               'demo','live','server','traffic')}
 PAPER='output/pdf/Skyharmonic.pdf'
-REQUIRED={'Skyharmonic.html',PAPER,'manuscript/Skyharmonic.md','manuscript/paper.py',
+REQUIRED={'Skyharmonic-Match.html','Skyharmonic.html',PAPER,'manuscript/Skyharmonic.md','manuscript/paper.py',
           'manuscript/layout.py','tools/verify.py','sky/study/field.py','results/trials.json','results/profiles.json'}
 SCORER_FILES={'NOTICE.md','.gitignore','requirements.txt','tools/verify.py','tools/prepare.py',
               'tests/__init__.py','tests/test_study.py','tests/test_field.py','tests/test_figures.py','tests/test_waveforms.py',
@@ -82,7 +82,7 @@ def produce(label,preview=False):
     folder=ROOT/'dist'/label
     if not folder.resolve().is_relative_to(ROOT.resolve()):raise ValueError('Invalid distribution path')
     folder.mkdir(parents=True,exist_ok=False)
-    for src in ('Skyharmonic.html',PAPER,'manuscript/Skyharmonic.md'):
+    for src in ('Skyharmonic-Match.html','Skyharmonic.html',PAPER,'manuscript/Skyharmonic.md'):
         (folder/Path(src).name).write_bytes(document(src))
     package(folder/'Skyharmonic-reproduction.zip',names,PROJECT_FOLDER,commit)
     package(folder/'Skyharmonic-scorer.zip',scorer(names),SCORER_FOLDER,commit)

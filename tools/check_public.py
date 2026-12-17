@@ -58,6 +58,11 @@ def verify(name,raw):
             raise ValueError('Only anonymous archive or generated codes in public CSVs')
         if any(str(x).startswith(('=','@','+')) for r in rows for x in r.values()):
             raise ValueError('Unexpected spreadsheet formula')
+    if name=="Skyharmonic-Match.html":
+        import runpy
+        expected=runpy.run_path(str(ROOT/'sky/matcher.py'))['build']()
+        if content!=expected or "connect-src 'none'" not in content or '<script src' in content:
+            raise ValueError("The network-isolated matcher must match its public sources")
     if name=="Skyharmonic.html":
         seed=viewer_payload(content)
         verify('results/public-viewer.json',json.dumps(seed['report']).encode())
