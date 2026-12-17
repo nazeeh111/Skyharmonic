@@ -88,6 +88,9 @@ def summarize():
             constant=fit['constant_median_hz'],lower=fit['lower_rms_propagation'],
             controls={k:figures['comparison'][k] for k in ('correct','missing_answer','swapped_answer',
                 'strict_answer','strict_hit','strict_omit','median_accepted_alternatives','wrong_time_answer')})
+    if (RESULTS/'event.json').exists():
+        data=read(RESULTS/'event.json')
+        report['event']={clock:cohort['methods'] for clock,cohort in data['cohorts'].items()}
     if (RESULTS/'anonymous.json').exists():
         report['signals']=read(RESULTS/'anonymous.json')['arms']
     bg=RESULTS/'background.json'

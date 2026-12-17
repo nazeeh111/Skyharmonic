@@ -67,6 +67,22 @@ const SkyLibrary=(()=>{
     need(Array.isArray(summary.histogram)&&summary.histogram.length<=576&&summary.histogram.every(r=>r.length===3&&r.every(Number.isFinite)))
     const lookup=new Map(flights.map(item=>{const f=flight(item);return [f.id,f]}))
     need(lookup.size===flights.length)
+    if(summary.source.frames!==undefined){
+      const frames=summary.source.frames
+      need(summary.source.kind==="snapshot"&&Array.isArray(frames)&&frames.length>0)
+      for(const [i,frame] of frames.entries()){
+        need(frame&&frame.length===2&&Number.isFinite(frame[0])&&frame[0]>=summary.t0&&frame[0]<=summary.t1&&(!i||frames[i-1][0]<frame[0]))
+        need(Array.isArray(frame[1])&&frame[1].length<=50000)
+        const ids=new Set()
+        for(const item of frame[1]){
+          need(Array.isArray(item)&&item.length===2&&lookup.has(item[0])&&!ids.has(item[0])&&
+            Number.isFinite(item[1])&&item[1]<=frame[0]&&frame[0]-item[1]<=90.001)
+          const f=lookup.get(item[0])
+          need(f.t0<=item[1]&&item[1]<=f.t1)
+          ids.add(item[0])
+        }
+      }
+    }
     const slots=new Map()
     async function block(slot){
       if(slots.has(slot))return slots.get(slot)
@@ -100,7 +116,7 @@ const SkyLibrary=(()=>{
       return record
     }
     async function windowAt(at,box){
-      const start=Math.floor(at/60)*60,end=start+60,a=start-45,b=end+45
+      const start=Math.floor(at/60)*60,end=start+60,a=start-(summary.source.frames?90:45),b=end+45
       let [west,south,east,north]=box.split(',').map(Number)
       const px=.27/Math.max(.01745,Math.cos(Math.max(Math.abs(north),Math.abs(south))*Math.PI/180))
       if((east-west+360)%360+2*px>=360||west===-180&&east===180){west=-180;east=180}

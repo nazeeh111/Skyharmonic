@@ -19,7 +19,7 @@ Use Python 3.12 on macOS or Linux. Optional interaction checks require Node 22+ 
 
 ### Inspect a live response
 
-Run `python3 -m sky.live --airport JFK --output .local/data/check.sqlite` to fetch once and reject a stale reply. The server also fetches on demand when you press **Get live traffic**. On a static site a browser can deny cross-origin access. Choose the airport in **Live**, open the provider link, save the JSON locally and select it through **Choose snapshot file**. To replay multiple saved responses, use `python3 -m sky.live .local/sources/hub01.json .local/sources/hub02.json --output .local/data/captures.sqlite` with your own local file names and run `python3 -m sky`. Reports more than 45 seconds apart cannot create a continuous path. Keep these source files and all indexes out of the release.
+Run `python3 -m sky.live --airport JFK --output .local/data/check.sqlite` to fetch once and reject a stale reply. The server also fetches on demand when you press **Get live traffic**. On a static site a browser can deny cross-origin access. Choose the airport in **Live**, open the provider link, save the JSON locally and select it through **Choose snapshot file**. To replay multiple saved responses, use `python3 -m sky.live .local/sources/hub01.json .local/sources/hub02.json --output .local/data/captures.sqlite` with your own local file names and run `python3 -m sky`. In the saved collection choose an original response from the selector under the map title. The **Reported** badge identifies the last observation actually present in that reply. Its UTC and age come from the provider. Empty responses stay empty. Dragging the timeline between replies uses ordinary track support. Reports more than 45 seconds apart cannot create a continuous path. Use `python3 -m sky --open` to open the local viewer automatically. Keep these source files and all indexes out of the release.
 
 ## Retrieve the public inputs
 
@@ -40,6 +40,8 @@ If the version 2 raw archive is available, `tools/prepare.py zenodo` also retrie
 
 The separate [figure comparison](figure-design.md) uses the publisher’s two vector documents, `frequency_vs_time_40_cases.pdf` and `results_for_all40_flights.pdf`. The Zenodo record has a Preview and Download option for each. For an existing local copy use `python3 tools/prepare.py figures --from-dir PATH`. Both MD5 checks must pass. Local geometric paths and numerical series are processed in memory. The output retains comparison statistics. The 40 plotted curves include the 12 cases with original files.
 
+The [timing comparison](event-design.md) gives every informed rule the same sound arrival estimate, draws disjoint donors for the corrupted features and reruns the five-way ranking under two clock assumptions. Its per-profile and per-day counts are in [event.json](../results/event.json). The 512 partitions reuse 40 passages. They do not create independent trials.
+
 ## Compute offline
 
 Disconnect before processing. The modules block Python socket creation and name resolution as an additional precaution. This is not an operating-system security boundary.
@@ -48,6 +50,7 @@ Disconnect before processing. The modules block Python socket creation and name 
 .venv/bin/python -m sky.study.witness
 .venv/bin/python -m sky.study.pathak
 .venv/bin/python -m sky.study.figure_tracks
+.venv/bin/python -m sky.study.event
 .venv/bin/python -m sky.study.anonymous
 .venv/bin/python -m sky.study.simulate reproduction-1
 .venv/bin/python -m sky.study.profiles reproduction-1 --pin DIGEST

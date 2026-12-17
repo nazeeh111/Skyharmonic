@@ -24,7 +24,7 @@
   let pending=null,cacheNext=null,delayedMove=0,pinnedSpan=false,booting=true,follow=false
   let storedClock=null,storedView=null,latestSeen=null
   const study={},dynamicFiles=new Map()
-  let timer=null,playbackRevision=0
+  let timer=null,playbackRevision=0,frameTimes=new Map()
   const blank=text=>'<p class="blank">'+esc(text)+'</p>'
   function tip(message,error=false,sticky=false){
     clearTimeout(timer)
@@ -197,7 +197,7 @@
   }
   function current(f){
     if(!f)return null
-    return live?{p:f.points.at(-1),exact:true}:position(f.points,clock)
+    return SkyMap.atCursor(f,clock,live,frameTimes.get(clock))
   }
   function center(){
     if(!focus)return
@@ -224,7 +224,8 @@
       if(jump&&!live){
         const points=full.points
         const mid=points[Math.floor(points.length/2)]
-        clock=mid[0]
+        const capture=[...frameTimes].find(([,lookup])=>lookup.has(full.id))
+        clock=capture?capture[0]:mid[0]
         if(!have(block,clock))block=null
       }
       setView("explore")
@@ -292,19 +293,21 @@
     if(!focus||!$("support"))return
     const point=current(focus),p=point?.p
     $("support").className="tag "+(!point?"warn":point.exact?"solid":"")
-    $("support").textContent=!point?"No position":point.exact?"Observed":"Interpolated"
+    $("support").textContent=!point?"No position":point.reportAge!=null?"Reported":point.exact?"Observed":"Interpolated"
     const put=(id,v,units)=>{$(id).innerHTML=v==null?"—":esc(v)+' <small>'+esc(units)+'</small>'}
     put("alt",p?.[8]?"On ground":p?.[3]!=null?fmt(p[3]):null,p?.[8]?"":"ft")
     put("speed",p?.[4]!=null?fmt(p[4]):null,"kt")
     put("bearing",p?.[5]!=null?String(Math.round(p[5])%360).padStart(3,'0'):null,"°")
     $("mode").textContent=!p?"—":index.source.kind==="demo"&&!live?"Simulated":nameMode(p[6])
     if($("profile"))SkyMap.profile($("profile"),focus,clock)
-    const gap=!point?SkyMap.breakAt(focus.points,clock):null
+    const gap=!point&&!frameTimes.has(clock)?SkyMap.breakAt(focus.points,clock):null
     if($("gap"))$("gap").textContent=gap?"Resume at next report":focus.gaps===1?"Inspect gap":"Inspect next gap"
     $("timing").innerHTML=gap?
       line("Last report, UTC",utc(gap.a[0]))+line("Next report, UTC",utc(gap.b[0]))+
       '<p class="gap-note">'+esc(gap.reason)+' · '+fmt(gap.b[0]-gap.a[0])+' s. Position withheld.</p>':
+      !point&&frameTimes.has(clock)?blank("This aircraft has no position in the selected provider response."):
       !point?'<p class="blank">Outside this flight’s reported times. Jump to a report to resume.</p>':
+      point.reportAge!=null?line("Reported UTC",iso(p[0]).slice(11,23))+line("Age in snapshot",fixed(point.reportAge,1)+" s"):
       point.exact?line("Observed UTC",iso(p[0]).slice(11,23)):
         line("Bracketing reports",utc(point.prior[0])+" – "+utc(point.next[0]))
     $("extra").innerHTML=(p?line("Geometric altitude",p[7]==null?"—":fmt(p[7])+" ft"):"")+
@@ -319,7 +322,10 @@
       if(!live)queueMicrotask(()=>loadBlock(false,true))
     }
     const list=activeRows()
-    visible=view.draw(list,clock,focus,live)
+    const frame=live?null:frameTimes.get(clock)
+    $("capture-picker").hidden=live||!frameTimes.size
+    if(frameTimes.size)$("capture-picker").value=frame?String(clock):""
+    visible=view.draw(list,clock,focus,live,frame)
     const caveat=live?(liveStats?.saved?"Saved capture":liveStats?.fresh?"Live snapshot":"Last snapshot"):partial?"Partial archive":index.source.kind==="demo"?"Simulated":index.source.kind==="snapshot"?"Saved capture":"Archive"
     $("count").textContent=caveat+" · "+(pinnedSpan?(pos?"Isolated track":"No position"):block?fmt(visible.length)+" in view":"Loading…")+(!pinnedSpan&&block?.capped?" · sample":"")
     if(!live){
@@ -408,9 +414,9 @@
   }
   const feedURL=a=>"https://api.adsb.lol/v2/point/"+airportLat(a).toFixed(2)+"/"+airportLon(a).toFixed(2)+"/80"
   function openHub(code="JFK",failure=""){
-    const route=localseed?
+    const route=
       '<div class="file-option"><h3>Open a saved snapshot</h3><p>If your browser blocks the feed, <a id="snapshot-link" target="_blank" rel="noreferrer">open the airport feed</a>, save the JSON response, then choose that file here. The file stays on this device.</p>'+
-      '<input type="file" id="snapshot-file" hidden accept=".json,application/json,.txt"><button id="snapshot-open">Choose snapshot file</button></div>':""
+      '<input type="file" id="snapshot-file" hidden accept=".json,application/json,.txt"><button id="snapshot-open">Choose snapshot file</button></div>'
     modal("Live traffic by airport",'<p>Request traffic within 80 nautical miles of a public airport from adsb.lol. Your own position is never read. Each refresh uses one provider request.</p><label>Airport code<input id="hub-code" list="airport-list" maxlength="3" autocomplete="off" value="'+esc(code)+'"></label><datalist id="airport-list"></datalist><p id="hub-note" class="muted"></p><button id="connect" class="confirm">Get live traffic</button><p id="feed-error" role="alert" '+(failure?'':'hidden')+'>'+esc(failure)+'</p>'+route)
     const input=$("hub-code")
     const check=()=>{
@@ -418,11 +424,9 @@
       $("airport-list").innerHTML=airports.filter(r=>r[0].startsWith(q)).slice(0,12).map(r=>'<option value="'+esc(r[0])+'">'+esc(r[2])+'</option>').join("")
       $("hub-note").textContent=a?a[2]+" · "+a[4]:"Enter a three-letter airport code, such as LHR, JFK or SIN."
       $("connect").disabled=!a
-      if(localseed){
-        $("snapshot-open").disabled=!a
-        if(a)$("snapshot-link").href=feedURL(a)
-        else $("snapshot-link").removeAttribute("href")
-      }
+      $("snapshot-open").disabled=!a
+      if(a)$("snapshot-link").href=feedURL(a)
+      else $("snapshot-link").removeAttribute("href")
     }
     input.oninput=check
     input.onkeydown=e=>{if(e.key==="Enter")$("connect").click()}
@@ -431,37 +435,36 @@
       if(!a)return
       $("modal").close();loadLive(a)
     }
-    if(localseed){
-      const fileInput=$("snapshot-file")
-      $("snapshot-open").onclick=()=>fileInput.click()
-      fileInput.onchange=async()=>{
-        const file=fileInput.files?.[0],a=airportByCode.get(input.value.trim().toUpperCase())
-        if(!file||!a)return
-        const id=++requestID
-        try{
-          if(!file.size||file.size>12*1024*1024)throw Error()
-          const data=normalise(JSON.parse(await file.text()))
-          if(id!==requestID||!$("modal").open||fileInput!==$("snapshot-file"))return
-          if(data.flights.length&&!data.flights.some(f=>dist([f.points[0][2],f.points[0][1]],[a[5],a[6]])<=1.7)){
-            $("feed-error").textContent="The saved traffic is outside this airport area. Select the matching airport."
-            $("feed-error").hidden=false
-            return
-          }
-          data.stats.saved=true;data.stats.fresh=false
-          $("modal").close()
-          await loadLive(a,data)
-        }catch{
-          if($("feed-error")){
-            $("feed-error").textContent="Choose an adsb.lol point response in JSON format, up to 12 MiB."
-            $("feed-error").hidden=false
-          }
-        }finally{fileInput.value=""}
-      }
+    const fileInput=$("snapshot-file")
+    $("snapshot-open").onclick=()=>fileInput.click()
+    fileInput.onchange=async()=>{
+      const file=fileInput.files?.[0],a=airportByCode.get(input.value.trim().toUpperCase())
+      if(!file||!a)return
+      const id=++requestID
+      try{
+        if(!file.size||file.size>12*1024*1024)throw Error()
+        const allowed=localseed?.eligibility||await get("/api/eligibility")
+        const data=normalise(JSON.parse(await file.text()),allowed)
+        if(id!==requestID||!$("modal").open||fileInput!==$("snapshot-file"))return
+        if(data.flights.length&&!data.flights.some(f=>dist([f.points[0][2],f.points[0][1]],[a[5],a[6]])<=1.7)){
+          $("feed-error").textContent="The saved traffic is outside this airport area. Select the matching airport."
+          $("feed-error").hidden=false
+          return
+        }
+        data.stats.saved=true;data.stats.fresh=false
+        $("modal").close()
+        await loadLive(a,data)
+      }catch{
+        if($("feed-error")){
+          $("feed-error").textContent="Choose an adsb.lol point response in JSON format, up to 12 MiB."
+          $("feed-error").hidden=false
+        }
+      }finally{fileInput.value=""}
     }
     check();input.select()
   }
-  function normalise(raw){
-    const info=localseed.eligibility,ac=raw?.ac
+  function normalise(raw,info=localseed.eligibility){
+    const ac=raw?.ac
     const now=Number(raw?.now)/(raw?.now>1e12?1000:1)
     if(!Array.isArray(ac)||ac.length>50000||typeof raw.now!=="number"||!Number.isFinite(now)||now<1e9||now>4102444800)throw Error("Unexpected snapshot.")
     const received=Date.now()/1000,age=received-now,flights=[]
@@ -543,7 +546,7 @@
       if(id===requestID){
         const message="Live feed unavailable. "+(live?"Last snapshot retained.":"Archive retained.")
         tip(message,true)
-        if(localseed&&!saved&&active==="explore"&&!$("modal").open){
+        if(!saved&&active==="explore"&&!$("modal").open){
           const reason=e.name==="TimeoutError"?"The request timed out.":e.name==="TypeError"?"The network or browser blocked the request.":e.message
           openHub(a[0],message+" "+reason)
         }else if(!saved)tip(message+" "+e.message,true)
@@ -670,6 +673,34 @@
       '<p>Median prediction error for the middle fifth of each curve. Lower is better. Allowing travel time reduced error in '+f.lower+' of '+f.n+' cases.</p></section></div>'+
       '<p class="meta">We recovered '+fmt(f.points)+' plotted frequency measurements. We checked '+fmt(f.validation.points)+' points against '+f.validation.curves+' original tables and '+f.original.interior_knots+' flight-profile points against original tracks. These are published measurements, separate from waveform detection.</p></section>'
   }
+  function eventPanel(arms){
+    if(!arms)return ""
+    return '<section class="group"><div class="switcher"><h2>How much does sound add after timing?</h2>'+
+      '<label>Clock uncertainty <select id="event-clock"><option value="30">±30 seconds</option><option value="0">Exact UTC</option></select></label></div>'+
+      '<p>Five candidates share a clip midpoint. The timing rule already gets the closest-approach sound arrival from the measured curve. Keep that clue fixed and change which spectral measurements it receives.</p>'+
+      '<div id="event-rows"></div><p id="event-gain" aria-live="polite"></p>'+
+      '<p>Correct first choices for 40 published passages, regrouped 512 times. Chance is 20%. Each group contains the answer. The missing-track check below shows the risk when that assumption fails.</p></section>'
+  }
+  function attachEvent(arms){
+    if(!arms)return
+    const clockInput=$("event-clock")
+    const refresh=()=>{
+      study.clock=clockInput.value
+      const groups=arms[study.clock],curve=groups.curve
+      const labels={clock:"Shared clock alone",event:"Event time",endpoint:"+ Endpoint estimates",speed:"+ Fitted speed",slant:"+ Fitted distance",curve:"+ Both fitted values",swap:"+ Both values swapped"}
+      $("event-rows").innerHTML=Object.entries(labels).map(([key,label])=>{
+        const rate=pct(groups[key].rate)
+        return '<div class="event-bar '+key+'"><span>'+label+'</span><span class="bar-base"><i></i></span><b>'+rate+'</b></div>'
+      }).join("")
+      for(const [k,row] of Object.keys(labels).map(k=>[k,$("event-rows").querySelector("."+k+" i")])){
+        row.style.width=pct(groups[k].rate)
+      }
+      $("event-gain").textContent="Adding speed and distance improved first choices by "+curve.gain_pp.toFixed(1)+
+        " percentage points over event time. The gain was positive on "+curve.positive_days+" of the 6 source days."
+    }
+    clockInput.value=study.clock||"30"
+    clockInput.onchange=refresh;refresh()
+  }
   function studyPage(){
     const r=study.report
     if(!r){$("research").innerHTML=blank("The offline study report is not installed. See the reproduction guide.");return}
@@ -686,7 +717,7 @@
       '<section><h2>When five passes share a time</h2>'+
       line("Traffic and time",pct(k.traffic_time.tied_five_top1))+line("Endpoint Doppler",pct(k.MI.tied_five_top1))+line("Full-curve Doppler",pct(k.MII.tied_five_top1))+line("Full curve, swapped",pct(k.MII.tied_five_swapped_top1))+
       '<p>Correct pairings across 512 randomized groupings of published measurements. These overlapping times are simulated.</p></section></div>'+
-      figureResults(r.figures)+
+      eventPanel(r.event)+figureResults(r.figures)+
       '<section class="group"><h2>Checks against the original track files</h2><p>'+align.association_hits+' of '+align.n+' measured ridges selected their paired trajectory in a shape-only comparison. Without the paired track, '+align.missing_track_answers+' still returned an answer. A stricter test set aside each day in turn. It answered '+gate.answers+' of '+align.n+' positive cases and still answered '+gate.missing_answers+' with the correct track removed.</p>'+
       (signals?'<p>The detector found candidate tones in '+signals.original.candidates+' of 12 anonymous waveforms, '+signals.reversed.candidates+' reversed and '+signals.random_phase.candidates+' phase-randomized versions. The trajectory check used '+align.n_waveforms+' paired '+(align.n_waveforms===1?'waveform':'waveforms')+'. A full replication with all 40 raw recordings remains open.</p>':"")+'</section>'+
       (curve?'<div class="study-grid"><section><div class="line"><h2>Frequency over time</h2><label class="muted"><input id="overlay" type="checkbox" checked> Doppler curve</label></div><canvas id="spectro" aria-label="Simulated spectrogram with the estimated arrival frequency in hertz"></canvas><p>Simulated sound · Hz by seconds. The line accounts for travel time from the moving source.</p></section><section><h2>Where a pass leaves doubt</h2><canvas id="regions" aria-label="Alternative regions in a simulated 20 by 20 kilometre square"></canvas><p id="region-text"></p><div class="track-actions"><button id="first-pass" class="plain">One pass</button><button id="combined" class="plain">Two passes</button></div></section></div>':"")+
@@ -695,6 +726,7 @@
       '<section class="group"><h2>Field study · awaiting enrollment</h2><p>0 of 12 development sessions and 0 of 20 blind trials completed here. No GPS accuracy claim has been established. The study workflow accepts only enrolled, consenting stationary sites and keeps all identifying material local.</p><p>Sources include <a target="_blank" rel="noreferrer" href="https://zenodo.org/records/24075029">Pathak’s 40 passages</a> and <a target="_blank" rel="noreferrer" href="https://arxiv.org/abs/2611.08791">AircraftWitness</a>.</p>'+
       (r.paper?'<a href="'+manuscript+'" target="_blank" rel="noreferrer">Open the manuscript</a>':"")+'</section>'
     attachSessions(r)
+    attachEvent(r.event)
     for(const el of $("research").querySelectorAll(".tablebox")){
       if(el.scrollWidth>el.clientWidth){el.tabIndex=0;el.setAttribute("role","region");el.setAttribute("aria-label","Scrollable comparison table")}
     }
@@ -724,7 +756,7 @@
     }
   }
   function refreshPicker(){
-    $("day").innerHTML=catalog.map((r,i)=>'<option value="'+esc(r.key)+'">'+esc(r.source.kind==="demo"?"Offline example":stamp(r.t0)+(r.key.startsWith("disk-")?" · local "+i:""))+'</option>').join("")
+    $("day").innerHTML=catalog.map((r,i)=>'<option value="'+esc(r.key)+'">'+esc(r.source.kind==="demo"?"Offline example":(r.source.kind==="snapshot"?"Saved · ":"")+stamp(r.t0)+(r.key.startsWith("disk-")?" · local "+i:""))+'</option>').join("")
     $("day").disabled=catalog.length===1
     if(index)$("day").value=index.key
   }
@@ -745,6 +777,12 @@
     $("disk-file").onchange=async e=>{const f=e.target.files[0];if(f)await addLocal(f);e.target.value=""}
     document.querySelectorAll("#rail [data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view))
     document.querySelectorAll(".return").forEach(b=>b.onclick=()=>setView("explore"))
+    $("capture-picker").onchange=async e=>{
+      if(e.target.value==="")return
+      seek(Number(e.target.value),true)
+      clearTimeout(delayedMove)
+      await centerCapture()
+    }
     $("archive").onclick=returnArchive
     $("live").onclick=()=>openHub(hub?.[0])
     $("refresh").onclick=()=>loadLive(hub)
@@ -824,19 +862,42 @@
     stop();requestID++;trackID++;searchID++
     index=info;focus=null;follow=false;pending=null;cacheNext=null;block=null;pinnedSpan=false;live=false
     partial=!!info.source.member_limit
-    clock=info.source.kind==="snapshot"?info.t1:info.preferred??info.t0+(info.t1-info.t0)*(info.source.kind==="demo"?.5:.6875)
-    if(booting){
+    frameTimes=new Map((info.source.frames||[]).map(([ts,pairs])=>[ts,new Map(pairs)]))
+    $("capture-picker").innerHTML='<option value="" disabled>Saved responses</option>'+
+      [...frameTimes.keys()].map((ts,i)=>'<option value="'+ts+'">#'+(i+1)+' · '+utc(ts)+' UTC</option>').join("")
+    clock=frameTimes.size?[...frameTimes.keys()].at(-1):info.source.kind==="snapshot"?info.t1:info.preferred??info.t0+(info.t1-info.t0)*(info.source.kind==="demo"?.5:.6875)
+    if(booting&&!frameTimes.size){
       const start=info.start||[-74.05,40.7,info.source.kind==="demo"?13:partial?30:9,"New York"]
       view.go(...start);$("area").textContent=start[3];booting=false
     }
     $("day").value=info.key
     $("day").disabled=catalog.length===1
     status();detail();setRange();draw()
-    await loadBlock(true,true)
-    if(!visible.length&&!live&&index.source.kind==="snapshot"&&block?.flights.length)centerFirst(block.flights[0])
+    if(frameTimes.size){
+      booting=false
+      await centerCapture()
+    }else await loadBlock(true,true)
   }
-  function centerFirst(f){
-    const p=f.points.at(-1);selectRegion(p[2],p[1],8,"Saved traffic")
+  async function centerCapture(){
+    const frame=frameTimes.get(clock)
+    if(!frame||live||pinnedSpan)return
+    // A saved flight may be on any continent. Start from an eligible report
+    // and retain empty responses even if no nearby aircraft were observed.
+    const id=++requestID
+    try{
+      if(frame.size){
+        const f=await api("track",{id:frame.keys().next().value})
+        if(id!==requestID||frame!==frameTimes.get(clock)||live)return
+        const p=current(f)?.p
+        if(!p)throw Error("Missing saved report")
+        view.go(p[2],p[1],11)
+      }
+      follow=false
+      $("area").textContent=frame.size?"Saved traffic":"Empty response"
+      await loadBlock(true,true)
+    }catch{
+      if(id===requestID)tip("Couldn’t read the saved response.",true)
+    }
   }
   async function boot(){
     if(localseed){

@@ -99197,6 +99197,236 @@
       38
     ]
   },
+  "event": {
+    "0": {
+      "clock": {
+        "correct": 4159,
+        "day_gain_range_pp": [
+          -59.7005,
+          -20.2148
+        ],
+        "gain_pp": -43.5547,
+        "harmed": 10431,
+        "mean_day_gain_pp": -42.8431,
+        "mean_rank": 2.989502,
+        "positive_days": 0,
+        "queries": 20480,
+        "rate": 0.203076,
+        "reciprocal_rank": 0.458834,
+        "rescued": 1511
+      },
+      "curve": {
+        "correct": 17564,
+        "day_gain_range_pp": [
+          16.5128,
+          51.6602
+        ],
+        "gain_pp": 21.8994,
+        "harmed": 217,
+        "mean_day_gain_pp": 27.0161,
+        "mean_rank": 1.177881,
+        "positive_days": 6,
+        "queries": 20480,
+        "rate": 0.857617,
+        "reciprocal_rank": 0.923239,
+        "rescued": 4702
+      },
+      "endpoint": {
+        "correct": 15051,
+        "day_gain_range_pp": [
+          3.6567,
+          46.3867
+        ],
+        "gain_pp": 9.6289,
+        "harmed": 1322,
+        "mean_day_gain_pp": 19.1913,
+        "mean_rank": 1.384229,
+        "positive_days": 6,
+        "queries": 20480,
+        "rate": 0.734912,
+        "reciprocal_rank": 0.850261,
+        "rescued": 3294
+      },
+      "event": {
+        "correct": 13079,
+        "day_gain_range_pp": [
+          0.0,
+          0.0
+        ],
+        "gain_pp": 0.0,
+        "harmed": 0,
+        "mean_day_gain_pp": 0.0,
+        "mean_rank": 1.516309,
+        "positive_days": 0,
+        "queries": 20480,
+        "rate": 0.638623,
+        "reciprocal_rank": 0.796374,
+        "rescued": 0
+      },
+      "slant": {
+        "correct": 16390,
+        "day_gain_range_pp": [
+          9.375,
+          46.3867
+        ],
+        "gain_pp": 16.167,
+        "harmed": 358,
+        "mean_day_gain_pp": 22.1662,
+        "mean_rank": 1.286133,
+        "positive_days": 6,
+        "queries": 20480,
+        "rate": 0.800293,
+        "reciprocal_rank": 0.887515,
+        "rescued": 3669
+      },
+      "speed": {
+        "correct": 16946,
+        "day_gain_range_pp": [
+          12.6302,
+          41.4062
+        ],
+        "gain_pp": 18.8818,
+        "harmed": 70,
+        "mean_day_gain_pp": 22.6562,
+        "mean_rank": 1.2146,
+        "positive_days": 6,
+        "queries": 20480,
+        "rate": 0.827441,
+        "reciprocal_rank": 0.907197,
+        "rescued": 3937
+      },
+      "swap": {
+        "correct": 10289,
+        "day_gain_range_pp": [
+          -57.4219,
+          -4.1016
+        ],
+        "gain_pp": -13.623,
+        "harmed": 4793,
+        "mean_day_gain_pp": -18.6137,
+        "mean_rank": 1.916846,
+        "positive_days": 0,
+        "queries": 20480,
+        "rate": 0.502393,
+        "reciprocal_rank": 0.696425,
+        "rescued": 2003
+      }
+    },
+    "30": {
+      "clock": {
+        "correct": 4159,
+        "day_gain_range_pp": [
+          -9.2152,
+          3.776
+        ],
+        "gain_pp": -6.1914,
+        "harmed": 2717,
+        "mean_day_gain_pp": -3.2756,
+        "mean_rank": 2.989502,
+        "positive_days": 2,
+        "queries": 20480,
+        "rate": 0.203076,
+        "reciprocal_rank": 0.458834,
+        "rescued": 1449
+      },
+      "curve": {
+        "correct": 15908,
+        "day_gain_range_pp": [
+          40.5717,
+          77.6042
+        ],
+        "gain_pp": 51.1768,
+        "harmed": 912,
+        "mean_day_gain_pp": 60.4837,
+        "mean_rank": 1.292432,
+        "positive_days": 6,
+        "queries": 20480,
+        "rate": 0.776758,
+        "reciprocal_rank": 0.877655,
+        "rescued": 11393
+      },
+      "endpoint": {
+        "correct": 11178,
+        "day_gain_range_pp": [
+          15.5924,
+          74.0885
+        ],
+        "gain_pp": 28.0811,
+        "harmed": 2080,
+        "mean_day_gain_pp": 42.7231,
+        "mean_rank": 1.878857,
+        "positive_days": 6,
+        "queries": 20480,
+        "rate": 0.545801,
+        "reciprocal_rank": 0.718834,
+        "rescued": 7831
+      },
+      "event": {
+        "correct": 5427,
+        "day_gain_range_pp": [
+          0.0,
+          0.0
+        ],
+        "gain_pp": 0.0,
+        "harmed": 0,
+        "mean_day_gain_pp": 0.0,
+        "mean_rank": 2.696826,
+        "positive_days": 0,
+        "queries": 20480,
+        "rate": 0.26499,
+        "reciprocal_rank": 0.514229,
+        "rescued": 0
+      },
+      "slant": {
+        "correct": 12412,
+        "day_gain_range_pp": [
+          17.4716,
+          72.168
+        ],
+        "gain_pp": 34.1064,
+        "harmed": 1635,
+        "mean_day_gain_pp": 47.5137,
+        "mean_rank": 1.634766,
+        "positive_days": 6,
+        "queries": 20480,
+        "rate": 0.606055,
+        "reciprocal_rank": 0.769689,
+        "rescued": 8620
+      },
+      "speed": {
+        "correct": 14184,
+        "day_gain_range_pp": [
+          16.0156,
+          76.6276
+        ],
+        "gain_pp": 42.7588,
+        "harmed": 1204,
+        "mean_day_gain_pp": 46.8969,
+        "mean_rank": 1.428125,
+        "positive_days": 6,
+        "queries": 20480,
+        "rate": 0.692578,
+        "reciprocal_rank": 0.828301,
+        "rescued": 9961
+      },
+      "swap": {
+        "correct": 4952,
+        "day_gain_range_pp": [
+          -7.8776,
+          10.026
+        ],
+        "gain_pp": -2.3193,
+        "harmed": 3668,
+        "mean_day_gain_pp": -1.5143,
+        "mean_rank": 2.816553,
+        "positive_days": 2,
+        "queries": 20480,
+        "rate": 0.241797,
+        "reciprocal_rank": 0.493055,
+        "rescued": 3193
+      }
+    }
+  },
   "figures": {
     "constant": 17.9889,
     "controls": {

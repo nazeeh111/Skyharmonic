@@ -1,0 +1,5908 @@
+{
+  "cohorts": {
+    "0": {
+      "days": {
+        "B1": {
+          "clock": {
+            "correct": 288,
+            "harmed": 970,
+            "mean_rank": 3.020833,
+            "queries": 1536,
+            "reciprocal_rank": 0.448958,
+            "rescued": 53
+          },
+          "curve": {
+            "correct": 1479,
+            "harmed": 47,
+            "mean_rank": 1.037109,
+            "queries": 1536,
+            "reciprocal_rank": 0.981445,
+            "rescued": 321
+          },
+          "endpoint": {
+            "correct": 1536,
+            "harmed": 0,
+            "mean_rank": 1.0,
+            "queries": 1536,
+            "reciprocal_rank": 1.0,
+            "rescued": 331
+          },
+          "event": {
+            "correct": 1205,
+            "harmed": 0,
+            "mean_rank": 1.235026,
+            "queries": 1536,
+            "reciprocal_rank": 0.888997,
+            "rescued": 0
+          },
+          "slant": {
+            "correct": 1479,
+            "harmed": 47,
+            "mean_rank": 1.037109,
+            "queries": 1536,
+            "reciprocal_rank": 0.981445,
+            "rescued": 321
+          },
+          "speed": {
+            "correct": 1470,
+            "harmed": 0,
+            "mean_rank": 1.042969,
+            "queries": 1536,
+            "reciprocal_rank": 0.978516,
+            "rescued": 265
+          },
+          "swap": {
+            "correct": 323,
+            "harmed": 942,
+            "mean_rank": 3.170573,
+            "queries": 1536,
+            "reciprocal_rank": 0.444878,
+            "rescued": 60
+          }
+        },
+        "B2": {
+          "clock": {
+            "correct": 204,
+            "harmed": 340,
+            "mean_rank": 2.959961,
+            "queries": 1024,
+            "reciprocal_rank": 0.459635,
+            "rescued": 133
+          },
+          "curve": {
+            "correct": 940,
+            "harmed": 0,
+            "mean_rank": 1.083984,
+            "queries": 1024,
+            "reciprocal_rank": 0.958659,
+            "rescued": 529
+          },
+          "endpoint": {
+            "correct": 886,
+            "harmed": 0,
+            "mean_rank": 1.136719,
+            "queries": 1024,
+            "reciprocal_rank": 0.932292,
+            "rescued": 475
+          },
+          "event": {
+            "correct": 411,
+            "harmed": 0,
+            "mean_rank": 1.818359,
+            "queries": 1024,
+            "reciprocal_rank": 0.665885,
+            "rescued": 0
+          },
+          "slant": {
+            "correct": 886,
+            "harmed": 0,
+            "mean_rank": 1.136719,
+            "queries": 1024,
+            "reciprocal_rank": 0.932292,
+            "rescued": 475
+          },
+          "speed": {
+            "correct": 835,
+            "harmed": 0,
+            "mean_rank": 1.192383,
+            "queries": 1024,
+            "reciprocal_rank": 0.906413,
+            "rescued": 424
+          },
+          "swap": {
+            "correct": 369,
+            "harmed": 196,
+            "mean_rank": 2.330078,
+            "queries": 1024,
+            "reciprocal_rank": 0.591455,
+            "rescued": 154
+          }
+        },
+        "B3": {
+          "clock": {
+            "correct": 296,
+            "harmed": 731,
+            "mean_rank": 3.042318,
+            "queries": 1536,
+            "reciprocal_rank": 0.449533,
+            "rescued": 119
+          },
+          "curve": {
+            "correct": 1308,
+            "harmed": 0,
+            "mean_rank": 1.17513,
+            "queries": 1536,
+            "reciprocal_rank": 0.921441,
+            "rescued": 400
+          },
+          "endpoint": {
+            "correct": 1128,
+            "harmed": 0,
+            "mean_rank": 1.352865,
+            "queries": 1536,
+            "reciprocal_rank": 0.853624,
+            "rescued": 220
+          },
+          "event": {
+            "correct": 908,
+            "harmed": 0,
+            "mean_rank": 1.691406,
+            "queries": 1536,
+            "reciprocal_rank": 0.755816,
+            "rescued": 0
+          },
+          "slant": {
+            "correct": 1191,
+            "harmed": 0,
+            "mean_rank": 1.311849,
+            "queries": 1536,
+            "reciprocal_rank": 0.874262,
+            "rescued": 283
+          },
+          "speed": {
+            "correct": 1102,
+            "harmed": 0,
+            "mean_rank": 1.369792,
+            "queries": 1536,
+            "reciprocal_rank": 0.845399,
+            "rescued": 194
+          },
+          "swap": {
+            "correct": 765,
+            "harmed": 362,
+            "mean_rank": 1.705078,
+            "queries": 1536,
+            "reciprocal_rank": 0.718023,
+            "rescued": 219
+          }
+        },
+        "B4": {
+          "clock": {
+            "correct": 321,
+            "harmed": 849,
+            "mean_rank": 2.955078,
+            "queries": 1536,
+            "reciprocal_rank": 0.464497,
+            "rescued": 86
+          },
+          "curve": {
+            "correct": 1536,
+            "harmed": 0,
+            "mean_rank": 1.0,
+            "queries": 1536,
+            "reciprocal_rank": 1.0,
+            "rescued": 452
+          },
+          "endpoint": {
+            "correct": 1473,
+            "harmed": 53,
+            "mean_rank": 1.041016,
+            "queries": 1536,
+            "reciprocal_rank": 0.979492,
+            "rescued": 442
+          },
+          "event": {
+            "correct": 1084,
+            "harmed": 0,
+            "mean_rank": 1.328125,
+            "queries": 1536,
+            "reciprocal_rank": 0.847276,
+            "rescued": 0
+          },
+          "slant": {
+            "correct": 1489,
+            "harmed": 0,
+            "mean_rank": 1.030599,
+            "queries": 1536,
+            "reciprocal_rank": 0.984701,
+            "rescued": 405
+          },
+          "speed": {
+            "correct": 1536,
+            "harmed": 0,
+            "mean_rank": 1.0,
+            "queries": 1536,
+            "reciprocal_rank": 1.0,
+            "rescued": 452
+          },
+          "swap": {
+            "correct": 764,
+            "harmed": 501,
+            "mean_rank": 1.870443,
+            "queries": 1536,
+            "reciprocal_rank": 0.698079,
+            "rescued": 181
+          }
+        },
+        "B5": {
+          "clock": {
+            "correct": 1193,
+            "harmed": 2994,
+            "mean_rank": 2.97532,
+            "queries": 5632,
+            "reciprocal_rank": 0.463672,
+            "rescued": 394
+          },
+          "curve": {
+            "correct": 4723,
+            "harmed": 69,
+            "mean_rank": 1.212713,
+            "queries": 5632,
+            "reciprocal_rank": 0.911222,
+            "rescued": 999
+          },
+          "endpoint": {
+            "correct": 4013,
+            "harmed": 442,
+            "mean_rank": 1.422763,
+            "queries": 5632,
+            "reciprocal_rank": 0.836858,
+            "rescued": 662
+          },
+          "event": {
+            "correct": 3793,
+            "harmed": 0,
+            "mean_rank": 1.502308,
+            "queries": 5632,
+            "reciprocal_rank": 0.811373,
+            "rescued": 0
+          },
+          "slant": {
+            "correct": 4321,
+            "harmed": 146,
+            "mean_rank": 1.400746,
+            "queries": 5632,
+            "reciprocal_rank": 0.860278,
+            "rescued": 674
+          },
+          "speed": {
+            "correct": 4915,
+            "harmed": 31,
+            "mean_rank": 1.151101,
+            "queries": 5632,
+            "reciprocal_rank": 0.932644,
+            "rescued": 1153
+          },
+          "swap": {
+            "correct": 3099,
+            "harmed": 1134,
+            "mean_rank": 1.840909,
+            "queries": 5632,
+            "reciprocal_rank": 0.724719,
+            "rescued": 440
+          }
+        },
+        "B6": {
+          "clock": {
+            "correct": 1857,
+            "harmed": 4547,
+            "mean_rank": 2.993164,
+            "queries": 9216,
+            "reciprocal_rank": 0.45804,
+            "rescued": 726
+          },
+          "curve": {
+            "correct": 7578,
+            "harmed": 101,
+            "mean_rank": 1.220595,
+            "queries": 9216,
+            "reciprocal_rank": 0.904452,
+            "rescued": 2001
+          },
+          "endpoint": {
+            "correct": 6015,
+            "harmed": 827,
+            "mean_rank": 1.514648,
+            "queries": 9216,
+            "reciprocal_rank": 0.802282,
+            "rescued": 1164
+          },
+          "event": {
+            "correct": 5678,
+            "harmed": 0,
+            "mean_rank": 1.540365,
+            "queries": 9216,
+            "reciprocal_rank": 0.784545,
+            "rescued": 0
+          },
+          "slant": {
+            "correct": 7024,
+            "harmed": 165,
+            "mean_rank": 1.3125,
+            "queries": 9216,
+            "reciprocal_rank": 0.869542,
+            "rescued": 1511
+          },
+          "speed": {
+            "correct": 7088,
+            "harmed": 39,
+            "mean_rank": 1.294379,
+            "queries": 9216,
+            "reciprocal_rank": 0.87468,
+            "rescued": 1449
+          },
+          "swap": {
+            "correct": 4969,
+            "harmed": 1658,
+            "mean_rank": 1.751411,
+            "queries": 9216,
+            "reciprocal_rank": 0.728847,
+            "rescued": 949
+          }
+        }
+      },
+      "methods": {
+        "clock": {
+          "correct": 4159,
+          "day_gain_range_pp": [
+            -59.7005,
+            -20.2148
+          ],
+          "gain_pp": -43.5547,
+          "harmed": 10431,
+          "mean_day_gain_pp": -42.8431,
+          "mean_rank": 2.989502,
+          "positive_days": 0,
+          "queries": 20480,
+          "rate": 0.203076,
+          "reciprocal_rank": 0.458834,
+          "rescued": 1511
+        },
+        "curve": {
+          "correct": 17564,
+          "day_gain_range_pp": [
+            16.5128,
+            51.6602
+          ],
+          "gain_pp": 21.8994,
+          "harmed": 217,
+          "mean_day_gain_pp": 27.0161,
+          "mean_rank": 1.177881,
+          "positive_days": 6,
+          "queries": 20480,
+          "rate": 0.857617,
+          "reciprocal_rank": 0.923239,
+          "rescued": 4702
+        },
+        "endpoint": {
+          "correct": 15051,
+          "day_gain_range_pp": [
+            3.6567,
+            46.3867
+          ],
+          "gain_pp": 9.6289,
+          "harmed": 1322,
+          "mean_day_gain_pp": 19.1913,
+          "mean_rank": 1.384229,
+          "positive_days": 6,
+          "queries": 20480,
+          "rate": 0.734912,
+          "reciprocal_rank": 0.850261,
+          "rescued": 3294
+        },
+        "event": {
+          "correct": 13079,
+          "day_gain_range_pp": [
+            0.0,
+            0.0
+          ],
+          "gain_pp": 0.0,
+          "harmed": 0,
+          "mean_day_gain_pp": 0.0,
+          "mean_rank": 1.516309,
+          "positive_days": 0,
+          "queries": 20480,
+          "rate": 0.638623,
+          "reciprocal_rank": 0.796374,
+          "rescued": 0
+        },
+        "slant": {
+          "correct": 16390,
+          "day_gain_range_pp": [
+            9.375,
+            46.3867
+          ],
+          "gain_pp": 16.167,
+          "harmed": 358,
+          "mean_day_gain_pp": 22.1662,
+          "mean_rank": 1.286133,
+          "positive_days": 6,
+          "queries": 20480,
+          "rate": 0.800293,
+          "reciprocal_rank": 0.887515,
+          "rescued": 3669
+        },
+        "speed": {
+          "correct": 16946,
+          "day_gain_range_pp": [
+            12.6302,
+            41.4062
+          ],
+          "gain_pp": 18.8818,
+          "harmed": 70,
+          "mean_day_gain_pp": 22.6562,
+          "mean_rank": 1.2146,
+          "positive_days": 6,
+          "queries": 20480,
+          "rate": 0.827441,
+          "reciprocal_rank": 0.907197,
+          "rescued": 3937
+        },
+        "swap": {
+          "correct": 10289,
+          "day_gain_range_pp": [
+            -57.4219,
+            -4.1016
+          ],
+          "gain_pp": -13.623,
+          "harmed": 4793,
+          "mean_day_gain_pp": -18.6137,
+          "mean_rank": 1.916846,
+          "positive_days": 0,
+          "queries": 20480,
+          "rate": 0.502393,
+          "reciprocal_rank": 0.696425,
+          "rescued": 2003
+        }
+      },
+      "rows": [
+        {
+          "block": "B1",
+          "id": "Z01",
+          "methods": {
+            "clock": {
+              "correct": 89,
+              "harmed": 267,
+              "mean_rank": 3.011719,
+              "queries": 512,
+              "reciprocal_rank": 0.44502,
+              "rescued": 28
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 184
+            },
+            "endpoint": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 184
+            },
+            "event": {
+              "correct": 328,
+              "harmed": 0,
+              "mean_rank": 1.412109,
+              "queries": 512,
+              "reciprocal_rank": 0.811523,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 184
+            },
+            "speed": {
+              "correct": 446,
+              "harmed": 0,
+              "mean_rank": 1.128906,
+              "queries": 512,
+              "reciprocal_rank": 0.935547,
+              "rescued": 118
+            },
+            "swap": {
+              "correct": 211,
+              "harmed": 157,
+              "mean_rank": 2.035156,
+              "queries": 512,
+              "reciprocal_rank": 0.644173,
+              "rescued": 40
+            }
+          }
+        },
+        {
+          "block": "B1",
+          "id": "Z02",
+          "methods": {
+            "clock": {
+              "correct": 104,
+              "harmed": 328,
+              "mean_rank": 3.041016,
+              "queries": 512,
+              "reciprocal_rank": 0.453092,
+              "rescued": 17
+            },
+            "curve": {
+              "correct": 455,
+              "harmed": 47,
+              "mean_rank": 1.111328,
+              "queries": 512,
+              "reciprocal_rank": 0.944336,
+              "rescued": 87
+            },
+            "endpoint": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 97
+            },
+            "event": {
+              "correct": 415,
+              "harmed": 0,
+              "mean_rank": 1.195312,
+              "queries": 512,
+              "reciprocal_rank": 0.904297,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 455,
+              "harmed": 47,
+              "mean_rank": 1.111328,
+              "queries": 512,
+              "reciprocal_rank": 0.944336,
+              "rescued": 87
+            },
+            "speed": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 97
+            },
+            "swap": {
+              "correct": 67,
+              "harmed": 366,
+              "mean_rank": 3.574219,
+              "queries": 512,
+              "reciprocal_rank": 0.368034,
+              "rescued": 18
+            }
+          }
+        },
+        {
+          "block": "B1",
+          "id": "Z03",
+          "methods": {
+            "clock": {
+              "correct": 95,
+              "harmed": 375,
+              "mean_rank": 3.009766,
+              "queries": 512,
+              "reciprocal_rank": 0.448763,
+              "rescued": 8
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 50
+            },
+            "endpoint": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 50
+            },
+            "event": {
+              "correct": 462,
+              "harmed": 0,
+              "mean_rank": 1.097656,
+              "queries": 512,
+              "reciprocal_rank": 0.951172,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 50
+            },
+            "speed": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 50
+            },
+            "swap": {
+              "correct": 45,
+              "harmed": 419,
+              "mean_rank": 3.902344,
+              "queries": 512,
+              "reciprocal_rank": 0.322428,
+              "rescued": 2
+            }
+          }
+        },
+        {
+          "block": "B2",
+          "id": "Z04",
+          "methods": {
+            "clock": {
+              "correct": 106,
+              "harmed": 129,
+              "mean_rank": 2.886719,
+              "queries": 512,
+              "reciprocal_rank": 0.469889,
+              "rescued": 82
+            },
+            "curve": {
+              "correct": 428,
+              "harmed": 0,
+              "mean_rank": 1.167969,
+              "queries": 512,
+              "reciprocal_rank": 0.917318,
+              "rescued": 275
+            },
+            "endpoint": {
+              "correct": 428,
+              "harmed": 0,
+              "mean_rank": 1.167969,
+              "queries": 512,
+              "reciprocal_rank": 0.917318,
+              "rescued": 275
+            },
+            "event": {
+              "correct": 153,
+              "harmed": 0,
+              "mean_rank": 2.005859,
+              "queries": 512,
+              "reciprocal_rank": 0.600586,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 428,
+              "harmed": 0,
+              "mean_rank": 1.167969,
+              "queries": 512,
+              "reciprocal_rank": 0.917318,
+              "rescued": 275
+            },
+            "speed": {
+              "correct": 381,
+              "harmed": 0,
+              "mean_rank": 1.271484,
+              "queries": 512,
+              "reciprocal_rank": 0.869466,
+              "rescued": 228
+            },
+            "swap": {
+              "correct": 122,
+              "harmed": 109,
+              "mean_rank": 2.892578,
+              "queries": 512,
+              "reciprocal_rank": 0.479232,
+              "rescued": 78
+            }
+          }
+        },
+        {
+          "block": "B2",
+          "id": "Z05",
+          "methods": {
+            "clock": {
+              "correct": 98,
+              "harmed": 211,
+              "mean_rank": 3.033203,
+              "queries": 512,
+              "reciprocal_rank": 0.449382,
+              "rescued": 51
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 254
+            },
+            "endpoint": {
+              "correct": 458,
+              "harmed": 0,
+              "mean_rank": 1.105469,
+              "queries": 512,
+              "reciprocal_rank": 0.947266,
+              "rescued": 200
+            },
+            "event": {
+              "correct": 258,
+              "harmed": 0,
+              "mean_rank": 1.630859,
+              "queries": 512,
+              "reciprocal_rank": 0.731185,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 458,
+              "harmed": 0,
+              "mean_rank": 1.105469,
+              "queries": 512,
+              "reciprocal_rank": 0.947266,
+              "rescued": 200
+            },
+            "speed": {
+              "correct": 454,
+              "harmed": 0,
+              "mean_rank": 1.113281,
+              "queries": 512,
+              "reciprocal_rank": 0.943359,
+              "rescued": 196
+            },
+            "swap": {
+              "correct": 247,
+              "harmed": 87,
+              "mean_rank": 1.767578,
+              "queries": 512,
+              "reciprocal_rank": 0.703678,
+              "rescued": 76
+            }
+          }
+        },
+        {
+          "block": "B3",
+          "id": "Z06",
+          "methods": {
+            "clock": {
+              "correct": 99,
+              "harmed": 368,
+              "mean_rank": 2.953125,
+              "queries": 512,
+              "reciprocal_rank": 0.459896,
+              "rescued": 9
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 54
+            },
+            "endpoint": {
+              "correct": 458,
+              "harmed": 0,
+              "mean_rank": 1.105469,
+              "queries": 512,
+              "reciprocal_rank": 0.947266,
+              "rescued": 0
+            },
+            "event": {
+              "correct": 458,
+              "harmed": 0,
+              "mean_rank": 1.105469,
+              "queries": 512,
+              "reciprocal_rank": 0.947266,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 54
+            },
+            "speed": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 54
+            },
+            "swap": {
+              "correct": 293,
+              "harmed": 189,
+              "mean_rank": 1.546875,
+              "queries": 512,
+              "reciprocal_rank": 0.76748,
+              "rescued": 24
+            }
+          }
+        },
+        {
+          "block": "B3",
+          "id": "Z07",
+          "methods": {
+            "clock": {
+              "correct": 101,
+              "harmed": 331,
+              "mean_rank": 3.042969,
+              "queries": 512,
+              "reciprocal_rank": 0.451367,
+              "rescued": 21
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 101
+            },
+            "endpoint": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 101
+            },
+            "event": {
+              "correct": 411,
+              "harmed": 0,
+              "mean_rank": 1.201172,
+              "queries": 512,
+              "reciprocal_rank": 0.900716,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 101
+            },
+            "speed": {
+              "correct": 411,
+              "harmed": 0,
+              "mean_rank": 1.201172,
+              "queries": 512,
+              "reciprocal_rank": 0.900716,
+              "rescued": 0
+            },
+            "swap": {
+              "correct": 259,
+              "harmed": 166,
+              "mean_rank": 1.703125,
+              "queries": 512,
+              "reciprocal_rank": 0.720768,
+              "rescued": 14
+            }
+          }
+        },
+        {
+          "block": "B3",
+          "id": "Z08",
+          "methods": {
+            "clock": {
+              "correct": 96,
+              "harmed": 32,
+              "mean_rank": 3.130859,
+              "queries": 512,
+              "reciprocal_rank": 0.437337,
+              "rescued": 89
+            },
+            "curve": {
+              "correct": 284,
+              "harmed": 0,
+              "mean_rank": 1.525391,
+              "queries": 512,
+              "reciprocal_rank": 0.764323,
+              "rescued": 245
+            },
+            "endpoint": {
+              "correct": 158,
+              "harmed": 0,
+              "mean_rank": 1.953125,
+              "queries": 512,
+              "reciprocal_rank": 0.613607,
+              "rescued": 119
+            },
+            "event": {
+              "correct": 39,
+              "harmed": 0,
+              "mean_rank": 2.767578,
+              "queries": 512,
+              "reciprocal_rank": 0.419466,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 167,
+              "harmed": 0,
+              "mean_rank": 1.935547,
+              "queries": 512,
+              "reciprocal_rank": 0.622786,
+              "rescued": 128
+            },
+            "speed": {
+              "correct": 179,
+              "harmed": 0,
+              "mean_rank": 1.908203,
+              "queries": 512,
+              "reciprocal_rank": 0.635482,
+              "rescued": 140
+            },
+            "swap": {
+              "correct": 213,
+              "harmed": 7,
+              "mean_rank": 1.865234,
+              "queries": 512,
+              "reciprocal_rank": 0.66582,
+              "rescued": 181
+            }
+          }
+        },
+        {
+          "block": "B4",
+          "id": "Z09",
+          "methods": {
+            "clock": {
+              "correct": 108,
+              "harmed": 295,
+              "mean_rank": 2.943359,
+              "queries": 512,
+              "reciprocal_rank": 0.465983,
+              "rescued": 29
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 138
+            },
+            "endpoint": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 138
+            },
+            "event": {
+              "correct": 374,
+              "harmed": 0,
+              "mean_rank": 1.298828,
+              "queries": 512,
+              "reciprocal_rank": 0.860352,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 465,
+              "harmed": 0,
+              "mean_rank": 1.091797,
+              "queries": 512,
+              "reciprocal_rank": 0.954102,
+              "rescued": 91
+            },
+            "speed": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 138
+            },
+            "swap": {
+              "correct": 288,
+              "harmed": 141,
+              "mean_rank": 1.675781,
+              "queries": 512,
+              "reciprocal_rank": 0.747786,
+              "rescued": 55
+            }
+          }
+        },
+        {
+          "block": "B4",
+          "id": "Z10",
+          "methods": {
+            "clock": {
+              "correct": 114,
+              "harmed": 317,
+              "mean_rank": 2.939453,
+              "queries": 512,
+              "reciprocal_rank": 0.472624,
+              "rescued": 18
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 99
+            },
+            "endpoint": {
+              "correct": 449,
+              "harmed": 53,
+              "mean_rank": 1.123047,
+              "queries": 512,
+              "reciprocal_rank": 0.938477,
+              "rescued": 89
+            },
+            "event": {
+              "correct": 413,
+              "harmed": 0,
+              "mean_rank": 1.199219,
+              "queries": 512,
+              "reciprocal_rank": 0.902344,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 99
+            },
+            "speed": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 99
+            },
+            "swap": {
+              "correct": 311,
+              "harmed": 163,
+              "mean_rank": 1.568359,
+              "queries": 512,
+              "reciprocal_rank": 0.777799,
+              "rescued": 61
+            }
+          }
+        },
+        {
+          "block": "B4",
+          "id": "Z11",
+          "methods": {
+            "clock": {
+              "correct": 99,
+              "harmed": 237,
+              "mean_rank": 2.982422,
+              "queries": 512,
+              "reciprocal_rank": 0.454883,
+              "rescued": 39
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 215
+            },
+            "endpoint": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 215
+            },
+            "event": {
+              "correct": 297,
+              "harmed": 0,
+              "mean_rank": 1.486328,
+              "queries": 512,
+              "reciprocal_rank": 0.779134,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 215
+            },
+            "speed": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 215
+            },
+            "swap": {
+              "correct": 165,
+              "harmed": 197,
+              "mean_rank": 2.367188,
+              "queries": 512,
+              "reciprocal_rank": 0.568652,
+              "rescued": 65
+            }
+          }
+        },
+        {
+          "block": "B5",
+          "id": "Z12",
+          "methods": {
+            "clock": {
+              "correct": 103,
+              "harmed": 61,
+              "mean_rank": 2.990234,
+              "queries": 512,
+              "reciprocal_rank": 0.457747,
+              "rescued": 82
+            },
+            "curve": {
+              "correct": 198,
+              "harmed": 38,
+              "mean_rank": 1.804688,
+              "queries": 512,
+              "reciprocal_rank": 0.663249,
+              "rescued": 154
+            },
+            "endpoint": {
+              "correct": 131,
+              "harmed": 50,
+              "mean_rank": 2.074219,
+              "queries": 512,
+              "reciprocal_rank": 0.577311,
+              "rescued": 99
+            },
+            "event": {
+              "correct": 82,
+              "harmed": 0,
+              "mean_rank": 2.429688,
+              "queries": 512,
+              "reciprocal_rank": 0.492676,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 82,
+              "harmed": 55,
+              "mean_rank": 2.433594,
+              "queries": 512,
+              "reciprocal_rank": 0.49222,
+              "rescued": 55
+            },
+            "speed": {
+              "correct": 369,
+              "harmed": 0,
+              "mean_rank": 1.292969,
+              "queries": 512,
+              "reciprocal_rank": 0.858073,
+              "rescued": 287
+            },
+            "swap": {
+              "correct": 187,
+              "harmed": 23,
+              "mean_rank": 1.974609,
+              "queries": 512,
+              "reciprocal_rank": 0.63278,
+              "rescued": 128
+            }
+          }
+        },
+        {
+          "block": "B5",
+          "id": "Z13",
+          "methods": {
+            "clock": {
+              "correct": 121,
+              "harmed": 287,
+              "mean_rank": 2.896484,
+              "queries": 512,
+              "reciprocal_rank": 0.482161,
+              "rescued": 38
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 142
+            },
+            "endpoint": {
+              "correct": 366,
+              "harmed": 37,
+              "mean_rank": 1.302734,
+              "queries": 512,
+              "reciprocal_rank": 0.854492,
+              "rescued": 33
+            },
+            "event": {
+              "correct": 370,
+              "harmed": 0,
+              "mean_rank": 1.298828,
+              "queries": 512,
+              "reciprocal_rank": 0.85791,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 142
+            },
+            "speed": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 142
+            },
+            "swap": {
+              "correct": 327,
+              "harmed": 125,
+              "mean_rank": 1.507812,
+              "queries": 512,
+              "reciprocal_rank": 0.796777,
+              "rescued": 82
+            }
+          }
+        },
+        {
+          "block": "B5",
+          "id": "Z14",
+          "methods": {
+            "clock": {
+              "correct": 110,
+              "harmed": 214,
+              "mean_rank": 3.001953,
+              "queries": 512,
+              "reciprocal_rank": 0.465365,
+              "rescued": 58
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 246
+            },
+            "endpoint": {
+              "correct": 466,
+              "harmed": 0,
+              "mean_rank": 1.089844,
+              "queries": 512,
+              "reciprocal_rank": 0.955078,
+              "rescued": 200
+            },
+            "event": {
+              "correct": 266,
+              "harmed": 0,
+              "mean_rank": 1.585938,
+              "queries": 512,
+              "reciprocal_rank": 0.74235,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 471,
+              "harmed": 0,
+              "mean_rank": 1.080078,
+              "queries": 512,
+              "reciprocal_rank": 0.959961,
+              "rescued": 205
+            },
+            "speed": {
+              "correct": 466,
+              "harmed": 0,
+              "mean_rank": 1.089844,
+              "queries": 512,
+              "reciprocal_rank": 0.955078,
+              "rescued": 200
+            },
+            "swap": {
+              "correct": 141,
+              "harmed": 170,
+              "mean_rank": 2.460938,
+              "queries": 512,
+              "reciprocal_rank": 0.538346,
+              "rescued": 45
+            }
+          }
+        },
+        {
+          "block": "B5",
+          "id": "Z15",
+          "methods": {
+            "clock": {
+              "correct": 118,
+              "harmed": 166,
+              "mean_rank": 2.955078,
+              "queries": 512,
+              "reciprocal_rank": 0.472135,
+              "rescued": 77
+            },
+            "curve": {
+              "correct": 250,
+              "harmed": 31,
+              "mean_rank": 1.615234,
+              "queries": 512,
+              "reciprocal_rank": 0.727214,
+              "rescued": 74
+            },
+            "endpoint": {
+              "correct": 341,
+              "harmed": 0,
+              "mean_rank": 1.361328,
+              "queries": 512,
+              "reciprocal_rank": 0.828451,
+              "rescued": 134
+            },
+            "event": {
+              "correct": 207,
+              "harmed": 0,
+              "mean_rank": 1.771484,
+              "queries": 512,
+              "reciprocal_rank": 0.675098,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 289,
+              "harmed": 29,
+              "mean_rank": 1.5,
+              "queries": 512,
+              "reciprocal_rank": 0.771973,
+              "rescued": 111
+            },
+            "speed": {
+              "correct": 176,
+              "harmed": 31,
+              "mean_rank": 1.890625,
+              "queries": 512,
+              "reciprocal_rank": 0.63571,
+              "rescued": 0
+            },
+            "swap": {
+              "correct": 225,
+              "harmed": 44,
+              "mean_rank": 1.742188,
+              "queries": 512,
+              "reciprocal_rank": 0.691862,
+              "rescued": 62
+            }
+          }
+        },
+        {
+          "block": "B5",
+          "id": "Z16",
+          "methods": {
+            "clock": {
+              "correct": 90,
+              "harmed": 347,
+              "mean_rank": 3.056641,
+              "queries": 512,
+              "reciprocal_rank": 0.440462,
+              "rescued": 10
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 85
+            },
+            "endpoint": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 85
+            },
+            "event": {
+              "correct": 427,
+              "harmed": 0,
+              "mean_rank": 1.173828,
+              "queries": 512,
+              "reciprocal_rank": 0.91569,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 388,
+              "harmed": 39,
+              "mean_rank": 1.259766,
+              "queries": 512,
+              "reciprocal_rank": 0.875977,
+              "rescued": 0
+            },
+            "speed": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 85
+            },
+            "swap": {
+              "correct": 168,
+              "harmed": 285,
+              "mean_rank": 2.365234,
+              "queries": 512,
+              "reciprocal_rank": 0.572428,
+              "rescued": 26
+            }
+          }
+        },
+        {
+          "block": "B5",
+          "id": "Z17",
+          "methods": {
+            "clock": {
+              "correct": 113,
+              "harmed": 23,
+              "mean_rank": 2.990234,
+              "queries": 512,
+              "reciprocal_rank": 0.466309,
+              "rescued": 104
+            },
+            "curve": {
+              "correct": 179,
+              "harmed": 0,
+              "mean_rank": 1.919922,
+              "queries": 512,
+              "reciprocal_rank": 0.632975,
+              "rescued": 147
+            },
+            "endpoint": {
+              "correct": 27,
+              "harmed": 29,
+              "mean_rank": 2.917969,
+              "queries": 512,
+              "reciprocal_rank": 0.393587,
+              "rescued": 24
+            },
+            "event": {
+              "correct": 32,
+              "harmed": 0,
+              "mean_rank": 2.958984,
+              "queries": 512,
+              "reciprocal_rank": 0.390788,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 19,
+              "harmed": 23,
+              "mean_rank": 3.134766,
+              "queries": 512,
+              "reciprocal_rank": 0.362923,
+              "rescued": 10
+            },
+            "speed": {
+              "correct": 375,
+              "harmed": 0,
+              "mean_rank": 1.28125,
+              "queries": 512,
+              "reciprocal_rank": 0.863932,
+              "rescued": 343
+            },
+            "swap": {
+              "correct": 28,
+              "harmed": 27,
+              "mean_rank": 3.839844,
+              "queries": 512,
+              "reciprocal_rank": 0.310645,
+              "rescued": 23
+            }
+          }
+        },
+        {
+          "block": "B5",
+          "id": "Z18",
+          "methods": {
+            "clock": {
+              "correct": 113,
+              "harmed": 321,
+              "mean_rank": 2.876953,
+              "queries": 512,
+              "reciprocal_rank": 0.475391,
+              "rescued": 18
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 96
+            },
+            "endpoint": {
+              "correct": 463,
+              "harmed": 40,
+              "mean_rank": 1.095703,
+              "queries": 512,
+              "reciprocal_rank": 0.952148,
+              "rescued": 87
+            },
+            "event": {
+              "correct": 416,
+              "harmed": 0,
+              "mean_rank": 1.199219,
+              "queries": 512,
+              "reciprocal_rank": 0.904297,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 96
+            },
+            "speed": {
+              "correct": 457,
+              "harmed": 0,
+              "mean_rank": 1.107422,
+              "queries": 512,
+              "reciprocal_rank": 0.946289,
+              "rescued": 41
+            },
+            "swap": {
+              "correct": 384,
+              "harmed": 90,
+              "mean_rank": 1.316406,
+              "queries": 512,
+              "reciprocal_rank": 0.864421,
+              "rescued": 58
+            }
+          }
+        },
+        {
+          "block": "B5",
+          "id": "Z19",
+          "methods": {
+            "clock": {
+              "correct": 107,
+              "harmed": 405,
+              "mean_rank": 3.050781,
+              "queries": 512,
+              "reciprocal_rank": 0.455046,
+              "rescued": 0
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 0
+            },
+            "endpoint": {
+              "correct": 450,
+              "harmed": 62,
+              "mean_rank": 1.121094,
+              "queries": 512,
+              "reciprocal_rank": 0.939453,
+              "rescued": 0
+            },
+            "event": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 0
+            },
+            "speed": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 0
+            },
+            "swap": {
+              "correct": 403,
+              "harmed": 109,
+              "mean_rank": 1.240234,
+              "queries": 512,
+              "reciprocal_rank": 0.889323,
+              "rescued": 0
+            }
+          }
+        },
+        {
+          "block": "B5",
+          "id": "Z20",
+          "methods": {
+            "clock": {
+              "correct": 104,
+              "harmed": 408,
+              "mean_rank": 2.951172,
+              "queries": 512,
+              "reciprocal_rank": 0.463639,
+              "rescued": 0
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 0
+            },
+            "endpoint": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 0
+            },
+            "event": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 0
+            },
+            "speed": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 0
+            },
+            "swap": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 0
+            }
+          }
+        },
+        {
+          "block": "B5",
+          "id": "Z21",
+          "methods": {
+            "clock": {
+              "correct": 94,
+              "harmed": 370,
+              "mean_rank": 3.074219,
+              "queries": 512,
+              "reciprocal_rank": 0.440202,
+              "rescued": 7
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 55
+            },
+            "endpoint": {
+              "correct": 233,
+              "harmed": 224,
+              "mean_rank": 1.6875,
+              "queries": 512,
+              "reciprocal_rank": 0.704915,
+              "rescued": 0
+            },
+            "event": {
+              "correct": 457,
+              "harmed": 0,
+              "mean_rank": 1.107422,
+              "queries": 512,
+              "reciprocal_rank": 0.946289,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 55
+            },
+            "speed": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 55
+            },
+            "swap": {
+              "correct": 297,
+              "harmed": 176,
+              "mean_rank": 1.607422,
+              "queries": 512,
+              "reciprocal_rank": 0.7625,
+              "rescued": 16
+            }
+          }
+        },
+        {
+          "block": "B5",
+          "id": "Z22",
+          "methods": {
+            "clock": {
+              "correct": 120,
+              "harmed": 392,
+              "mean_rank": 2.884766,
+              "queries": 512,
+              "reciprocal_rank": 0.481934,
+              "rescued": 0
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 0
+            },
+            "endpoint": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 0
+            },
+            "event": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 0
+            },
+            "speed": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 0
+            },
+            "swap": {
+              "correct": 427,
+              "harmed": 85,
+              "mean_rank": 1.195312,
+              "queries": 512,
+              "reciprocal_rank": 0.912826,
+              "rescued": 0
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z23",
+          "methods": {
+            "clock": {
+              "correct": 110,
+              "harmed": 51,
+              "mean_rank": 2.982422,
+              "queries": 512,
+              "reciprocal_rank": 0.465951,
+              "rescued": 94
+            },
+            "curve": {
+              "correct": 319,
+              "harmed": 0,
+              "mean_rank": 1.431641,
+              "queries": 512,
+              "reciprocal_rank": 0.802409,
+              "rescued": 252
+            },
+            "endpoint": {
+              "correct": 219,
+              "harmed": 0,
+              "mean_rank": 1.744141,
+              "queries": 512,
+              "reciprocal_rank": 0.686849,
+              "rescued": 152
+            },
+            "event": {
+              "correct": 67,
+              "harmed": 0,
+              "mean_rank": 2.5625,
+              "queries": 512,
+              "reciprocal_rank": 0.46556,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 183,
+              "harmed": 0,
+              "mean_rank": 1.859375,
+              "queries": 512,
+              "reciprocal_rank": 0.644596,
+              "rescued": 116
+            },
+            "speed": {
+              "correct": 184,
+              "harmed": 0,
+              "mean_rank": 1.867188,
+              "queries": 512,
+              "reciprocal_rank": 0.644824,
+              "rescued": 117
+            },
+            "swap": {
+              "correct": 129,
+              "harmed": 22,
+              "mean_rank": 2.275391,
+              "queries": 512,
+              "reciprocal_rank": 0.552376,
+              "rescued": 84
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z24",
+          "methods": {
+            "clock": {
+              "correct": 121,
+              "harmed": 70,
+              "mean_rank": 2.912109,
+              "queries": 512,
+              "reciprocal_rank": 0.480632,
+              "rescued": 94
+            },
+            "curve": {
+              "correct": 234,
+              "harmed": 18,
+              "mean_rank": 1.648438,
+              "queries": 512,
+              "reciprocal_rank": 0.711426,
+              "rescued": 155
+            },
+            "endpoint": {
+              "correct": 172,
+              "harmed": 39,
+              "mean_rank": 1.945312,
+              "queries": 512,
+              "reciprocal_rank": 0.624089,
+              "rescued": 114
+            },
+            "event": {
+              "correct": 97,
+              "harmed": 0,
+              "mean_rank": 2.261719,
+              "queries": 512,
+              "reciprocal_rank": 0.527181,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 180,
+              "harmed": 27,
+              "mean_rank": 1.841797,
+              "queries": 512,
+              "reciprocal_rank": 0.645736,
+              "rescued": 110
+            },
+            "speed": {
+              "correct": 201,
+              "harmed": 0,
+              "mean_rank": 1.769531,
+              "queries": 512,
+              "reciprocal_rank": 0.670898,
+              "rescued": 104
+            },
+            "swap": {
+              "correct": 138,
+              "harmed": 51,
+              "mean_rank": 2.509766,
+              "queries": 512,
+              "reciprocal_rank": 0.532813,
+              "rescued": 92
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z25",
+          "methods": {
+            "clock": {
+              "correct": 98,
+              "harmed": 361,
+              "mean_rank": 2.947266,
+              "queries": 512,
+              "reciprocal_rank": 0.458561,
+              "rescued": 4
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 57
+            },
+            "endpoint": {
+              "correct": 262,
+              "harmed": 193,
+              "mean_rank": 1.580078,
+              "queries": 512,
+              "reciprocal_rank": 0.741374,
+              "rescued": 0
+            },
+            "event": {
+              "correct": 455,
+              "harmed": 0,
+              "mean_rank": 1.111328,
+              "queries": 512,
+              "reciprocal_rank": 0.944336,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 57
+            },
+            "speed": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 57
+            },
+            "swap": {
+              "correct": 161,
+              "harmed": 303,
+              "mean_rank": 2.462891,
+              "queries": 512,
+              "reciprocal_rank": 0.555632,
+              "rescued": 9
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z26",
+          "methods": {
+            "clock": {
+              "correct": 108,
+              "harmed": 258,
+              "mean_rank": 3.048828,
+              "queries": 512,
+              "reciprocal_rank": 0.45498,
+              "rescued": 45
+            },
+            "curve": {
+              "correct": 329,
+              "harmed": 66,
+              "mean_rank": 1.408203,
+              "queries": 512,
+              "reciprocal_rank": 0.812988,
+              "rescued": 74
+            },
+            "endpoint": {
+              "correct": 265,
+              "harmed": 119,
+              "mean_rank": 1.59375,
+              "queries": 512,
+              "reciprocal_rank": 0.741048,
+              "rescued": 63
+            },
+            "event": {
+              "correct": 321,
+              "harmed": 0,
+              "mean_rank": 1.408203,
+              "queries": 512,
+              "reciprocal_rank": 0.80778,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 200,
+              "harmed": 121,
+              "mean_rank": 1.808594,
+              "queries": 512,
+              "reciprocal_rank": 0.664128,
+              "rescued": 0
+            },
+            "speed": {
+              "correct": 408,
+              "harmed": 39,
+              "mean_rank": 1.208984,
+              "queries": 512,
+              "reciprocal_rank": 0.897461,
+              "rescued": 126
+            },
+            "swap": {
+              "correct": 184,
+              "harmed": 170,
+              "mean_rank": 2.041016,
+              "queries": 512,
+              "reciprocal_rank": 0.621973,
+              "rescued": 33
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z27",
+          "methods": {
+            "clock": {
+              "correct": 101,
+              "harmed": 381,
+              "mean_rank": 2.990234,
+              "queries": 512,
+              "reciprocal_rank": 0.457943,
+              "rescued": 15
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 45
+            },
+            "endpoint": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 45
+            },
+            "event": {
+              "correct": 467,
+              "harmed": 0,
+              "mean_rank": 1.087891,
+              "queries": 512,
+              "reciprocal_rank": 0.956055,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 45
+            },
+            "speed": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 45
+            },
+            "swap": {
+              "correct": 424,
+              "harmed": 68,
+              "mean_rank": 1.208984,
+              "queries": 512,
+              "reciprocal_rank": 0.90804,
+              "rescued": 25
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z28",
+          "methods": {
+            "clock": {
+              "correct": 108,
+              "harmed": 404,
+              "mean_rank": 2.865234,
+              "queries": 512,
+              "reciprocal_rank": 0.475521,
+              "rescued": 0
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 0
+            },
+            "endpoint": {
+              "correct": 455,
+              "harmed": 57,
+              "mean_rank": 1.111328,
+              "queries": 512,
+              "reciprocal_rank": 0.944336,
+              "rescued": 0
+            },
+            "event": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 0
+            },
+            "speed": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 0
+            },
+            "swap": {
+              "correct": 452,
+              "harmed": 60,
+              "mean_rank": 1.126953,
+              "queries": 512,
+              "reciprocal_rank": 0.939779,
+              "rescued": 0
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z29",
+          "methods": {
+            "clock": {
+              "correct": 101,
+              "harmed": 267,
+              "mean_rank": 3.078125,
+              "queries": 512,
+              "reciprocal_rank": 0.446322,
+              "rescued": 32
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 176
+            },
+            "endpoint": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 176
+            },
+            "event": {
+              "correct": 336,
+              "harmed": 0,
+              "mean_rank": 1.382812,
+              "queries": 512,
+              "reciprocal_rank": 0.821615,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 176
+            },
+            "speed": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 176
+            },
+            "swap": {
+              "correct": 301,
+              "harmed": 112,
+              "mean_rank": 1.59375,
+              "queries": 512,
+              "reciprocal_rank": 0.766667,
+              "rescued": 77
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z30",
+          "methods": {
+            "clock": {
+              "correct": 108,
+              "harmed": 290,
+              "mean_rank": 2.960938,
+              "queries": 512,
+              "reciprocal_rank": 0.46709,
+              "rescued": 27
+            },
+            "curve": {
+              "correct": 460,
+              "harmed": 0,
+              "mean_rank": 1.101562,
+              "queries": 512,
+              "reciprocal_rank": 0.949219,
+              "rescued": 89
+            },
+            "endpoint": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 141
+            },
+            "event": {
+              "correct": 371,
+              "harmed": 0,
+              "mean_rank": 1.298828,
+              "queries": 512,
+              "reciprocal_rank": 0.858398,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 462,
+              "harmed": 0,
+              "mean_rank": 1.097656,
+              "queries": 512,
+              "reciprocal_rank": 0.951172,
+              "rescued": 91
+            },
+            "speed": {
+              "correct": 414,
+              "harmed": 0,
+              "mean_rank": 1.201172,
+              "queries": 512,
+              "reciprocal_rank": 0.902669,
+              "rescued": 43
+            },
+            "swap": {
+              "correct": 259,
+              "harmed": 162,
+              "mean_rank": 1.810547,
+              "queries": 512,
+              "reciprocal_rank": 0.707031,
+              "rescued": 50
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z31",
+          "methods": {
+            "clock": {
+              "correct": 102,
+              "harmed": 247,
+              "mean_rank": 3.005859,
+              "queries": 512,
+              "reciprocal_rank": 0.455111,
+              "rescued": 38
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 201
+            },
+            "endpoint": {
+              "correct": 274,
+              "harmed": 76,
+              "mean_rank": 1.529297,
+              "queries": 512,
+              "reciprocal_rank": 0.757161,
+              "rescued": 39
+            },
+            "event": {
+              "correct": 311,
+              "harmed": 0,
+              "mean_rank": 1.445312,
+              "queries": 512,
+              "reciprocal_rank": 0.795085,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 201
+            },
+            "speed": {
+              "correct": 464,
+              "harmed": 0,
+              "mean_rank": 1.09375,
+              "queries": 512,
+              "reciprocal_rank": 0.953125,
+              "rescued": 153
+            },
+            "swap": {
+              "correct": 295,
+              "harmed": 105,
+              "mean_rank": 1.603516,
+              "queries": 512,
+              "reciprocal_rank": 0.760905,
+              "rescued": 89
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z32",
+          "methods": {
+            "clock": {
+              "correct": 102,
+              "harmed": 120,
+              "mean_rank": 3.023438,
+              "queries": 512,
+              "reciprocal_rank": 0.452409,
+              "rescued": 77
+            },
+            "curve": {
+              "correct": 460,
+              "harmed": 0,
+              "mean_rank": 1.101562,
+              "queries": 512,
+              "reciprocal_rank": 0.949219,
+              "rescued": 315
+            },
+            "endpoint": {
+              "correct": 253,
+              "harmed": 23,
+              "mean_rank": 1.623047,
+              "queries": 512,
+              "reciprocal_rank": 0.72819,
+              "rescued": 131
+            },
+            "event": {
+              "correct": 145,
+              "harmed": 0,
+              "mean_rank": 2.066406,
+              "queries": 512,
+              "reciprocal_rank": 0.586751,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 367,
+              "harmed": 0,
+              "mean_rank": 1.298828,
+              "queries": 512,
+              "reciprocal_rank": 0.855794,
+              "rescued": 222
+            },
+            "speed": {
+              "correct": 277,
+              "harmed": 0,
+              "mean_rank": 1.546875,
+              "queries": 512,
+              "reciprocal_rank": 0.756022,
+              "rescued": 132
+            },
+            "swap": {
+              "correct": 202,
+              "harmed": 42,
+              "mean_rank": 1.972656,
+              "queries": 512,
+              "reciprocal_rank": 0.644727,
+              "rescued": 99
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z33",
+          "methods": {
+            "clock": {
+              "correct": 104,
+              "harmed": 281,
+              "mean_rank": 2.990234,
+              "queries": 512,
+              "reciprocal_rank": 0.456803,
+              "rescued": 35
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 162
+            },
+            "endpoint": {
+              "correct": 235,
+              "harmed": 115,
+              "mean_rank": 1.664062,
+              "queries": 512,
+              "reciprocal_rank": 0.710286,
+              "rescued": 0
+            },
+            "event": {
+              "correct": 350,
+              "harmed": 0,
+              "mean_rank": 1.339844,
+              "queries": 512,
+              "reciprocal_rank": 0.838053,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 462,
+              "harmed": 0,
+              "mean_rank": 1.097656,
+              "queries": 512,
+              "reciprocal_rank": 0.951172,
+              "rescued": 112
+            },
+            "speed": {
+              "correct": 439,
+              "harmed": 0,
+              "mean_rank": 1.142578,
+              "queries": 512,
+              "reciprocal_rank": 0.928711,
+              "rescued": 89
+            },
+            "swap": {
+              "correct": 249,
+              "harmed": 130,
+              "mean_rank": 1.800781,
+              "queries": 512,
+              "reciprocal_rank": 0.70293,
+              "rescued": 29
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z34",
+          "methods": {
+            "clock": {
+              "correct": 93,
+              "harmed": 191,
+              "mean_rank": 3.023438,
+              "queries": 512,
+              "reciprocal_rank": 0.447135,
+              "rescued": 61
+            },
+            "curve": {
+              "correct": 375,
+              "harmed": 0,
+              "mean_rank": 1.289062,
+              "queries": 512,
+              "reciprocal_rank": 0.862793,
+              "rescued": 152
+            },
+            "endpoint": {
+              "correct": 81,
+              "harmed": 142,
+              "mean_rank": 2.421875,
+              "queries": 512,
+              "reciprocal_rank": 0.495443,
+              "rescued": 0
+            },
+            "event": {
+              "correct": 223,
+              "harmed": 0,
+              "mean_rank": 1.724609,
+              "queries": 512,
+              "reciprocal_rank": 0.692708,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 335,
+              "harmed": 0,
+              "mean_rank": 1.400391,
+              "queries": 512,
+              "reciprocal_rank": 0.818359,
+              "rescued": 112
+            },
+            "speed": {
+              "correct": 309,
+              "harmed": 0,
+              "mean_rank": 1.474609,
+              "queries": 512,
+              "reciprocal_rank": 0.789388,
+              "rescued": 86
+            },
+            "swap": {
+              "correct": 162,
+              "harmed": 81,
+              "mean_rank": 2.119141,
+              "queries": 512,
+              "reciprocal_rank": 0.59668,
+              "rescued": 20
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z35",
+          "methods": {
+            "clock": {
+              "correct": 104,
+              "harmed": 325,
+              "mean_rank": 2.953125,
+              "queries": 512,
+              "reciprocal_rank": 0.464258,
+              "rescued": 25
+            },
+            "curve": {
+              "correct": 450,
+              "harmed": 0,
+              "mean_rank": 1.121094,
+              "queries": 512,
+              "reciprocal_rank": 0.939453,
+              "rescued": 46
+            },
+            "endpoint": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 108
+            },
+            "event": {
+              "correct": 404,
+              "harmed": 0,
+              "mean_rank": 1.214844,
+              "queries": 512,
+              "reciprocal_rank": 0.89388,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 450,
+              "harmed": 0,
+              "mean_rank": 1.121094,
+              "queries": 512,
+              "reciprocal_rank": 0.939453,
+              "rescued": 46
+            },
+            "speed": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 108
+            },
+            "swap": {
+              "correct": 467,
+              "harmed": 16,
+              "mean_rank": 1.099609,
+              "queries": 512,
+              "reciprocal_rank": 0.954264,
+              "rescued": 79
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z36",
+          "methods": {
+            "clock": {
+              "correct": 90,
+              "harmed": 117,
+              "mean_rank": 3.058594,
+              "queries": 512,
+              "reciprocal_rank": 0.440723,
+              "rescued": 68
+            },
+            "curve": {
+              "correct": 139,
+              "harmed": 0,
+              "mean_rank": 2.113281,
+              "queries": 512,
+              "reciprocal_rank": 0.577767,
+              "rescued": 0
+            },
+            "endpoint": {
+              "correct": 256,
+              "harmed": 0,
+              "mean_rank": 1.636719,
+              "queries": 512,
+              "reciprocal_rank": 0.728678,
+              "rescued": 117
+            },
+            "event": {
+              "correct": 139,
+              "harmed": 0,
+              "mean_rank": 2.113281,
+              "queries": 512,
+              "reciprocal_rank": 0.577767,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 139,
+              "harmed": 0,
+              "mean_rank": 2.113281,
+              "queries": 512,
+              "reciprocal_rank": 0.577767,
+              "rescued": 0
+            },
+            "speed": {
+              "correct": 139,
+              "harmed": 0,
+              "mean_rank": 2.113281,
+              "queries": 512,
+              "reciprocal_rank": 0.577767,
+              "rescued": 0
+            },
+            "swap": {
+              "correct": 183,
+              "harmed": 12,
+              "mean_rank": 1.931641,
+              "queries": 512,
+              "reciprocal_rank": 0.634733,
+              "rescued": 56
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z37",
+          "methods": {
+            "clock": {
+              "correct": 102,
+              "harmed": 365,
+              "mean_rank": 3.080078,
+              "queries": 512,
+              "reciprocal_rank": 0.448861,
+              "rescued": 12
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 57
+            },
+            "endpoint": {
+              "correct": 455,
+              "harmed": 0,
+              "mean_rank": 1.111328,
+              "queries": 512,
+              "reciprocal_rank": 0.944336,
+              "rescued": 0
+            },
+            "event": {
+              "correct": 455,
+              "harmed": 0,
+              "mean_rank": 1.111328,
+              "queries": 512,
+              "reciprocal_rank": 0.944336,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 57
+            },
+            "speed": {
+              "correct": 455,
+              "harmed": 0,
+              "mean_rank": 1.111328,
+              "queries": 512,
+              "reciprocal_rank": 0.944336,
+              "rescued": 0
+            },
+            "swap": {
+              "correct": 414,
+              "harmed": 53,
+              "mean_rank": 1.208984,
+              "queries": 512,
+              "reciprocal_rank": 0.901367,
+              "rescued": 12
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z38",
+          "methods": {
+            "clock": {
+              "correct": 106,
+              "harmed": 351,
+              "mean_rank": 2.916016,
+              "queries": 512,
+              "reciprocal_rank": 0.468197,
+              "rescued": 16
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 71
+            },
+            "endpoint": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 71
+            },
+            "event": {
+              "correct": 441,
+              "harmed": 0,
+              "mean_rank": 1.142578,
+              "queries": 512,
+              "reciprocal_rank": 0.930013,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 71
+            },
+            "speed": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 71
+            },
+            "swap": {
+              "correct": 379,
+              "harmed": 104,
+              "mean_rank": 1.314453,
+              "queries": 512,
+              "reciprocal_rank": 0.861556,
+              "rescued": 42
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z39",
+          "methods": {
+            "clock": {
+              "correct": 95,
+              "harmed": 60,
+              "mean_rank": 3.066406,
+              "queries": 512,
+              "reciprocal_rank": 0.443978,
+              "rescued": 83
+            },
+            "curve": {
+              "correct": 204,
+              "harmed": 17,
+              "mean_rank": 1.755859,
+              "queries": 512,
+              "reciprocal_rank": 0.67487,
+              "rescued": 149
+            },
+            "endpoint": {
+              "correct": 16,
+              "harmed": 63,
+              "mean_rank": 3.302734,
+              "queries": 512,
+              "reciprocal_rank": 0.33929,
+              "rescued": 7
+            },
+            "event": {
+              "correct": 72,
+              "harmed": 0,
+              "mean_rank": 2.455078,
+              "queries": 512,
+              "reciprocal_rank": 0.482292,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 150,
+              "harmed": 17,
+              "mean_rank": 1.986328,
+              "queries": 512,
+              "reciprocal_rank": 0.603581,
+              "rescued": 95
+            },
+            "speed": {
+              "correct": 214,
+              "harmed": 0,
+              "mean_rank": 1.769531,
+              "queries": 512,
+              "reciprocal_rank": 0.679036,
+              "rescued": 142
+            },
+            "swap": {
+              "correct": 194,
+              "harmed": 31,
+              "mean_rank": 2.083984,
+              "queries": 512,
+              "reciprocal_rank": 0.625326,
+              "rescued": 153
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z40",
+          "methods": {
+            "clock": {
+              "correct": 104,
+              "harmed": 408,
+              "mean_rank": 2.974609,
+              "queries": 512,
+              "reciprocal_rank": 0.460254,
+              "rescued": 0
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 0
+            },
+            "endpoint": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 0
+            },
+            "event": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 0
+            },
+            "speed": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 0
+            },
+            "swap": {
+              "correct": 376,
+              "harmed": 136,
+              "mean_rank": 1.361328,
+              "queries": 512,
+              "reciprocal_rank": 0.852441,
+              "rescued": 0
+            }
+          }
+        }
+      ]
+    },
+    "30": {
+      "days": {
+        "B1": {
+          "clock": {
+            "correct": 288,
+            "harmed": 124,
+            "mean_rank": 3.020833,
+            "queries": 1536,
+            "reciprocal_rank": 0.448958,
+            "rescued": 123
+          },
+          "curve": {
+            "correct": 1481,
+            "harmed": 8,
+            "mean_rank": 1.035807,
+            "queries": 1536,
+            "reciprocal_rank": 0.982096,
+            "rescued": 1200
+          },
+          "endpoint": {
+            "correct": 1427,
+            "harmed": 14,
+            "mean_rank": 1.076823,
+            "queries": 1536,
+            "reciprocal_rank": 0.963542,
+            "rescued": 1152
+          },
+          "event": {
+            "correct": 289,
+            "harmed": 0,
+            "mean_rank": 2.823568,
+            "queries": 1536,
+            "reciprocal_rank": 0.466493,
+            "rescued": 0
+          },
+          "slant": {
+            "correct": 1374,
+            "harmed": 20,
+            "mean_rank": 1.110026,
+            "queries": 1536,
+            "reciprocal_rank": 0.946506,
+            "rescued": 1105
+          },
+          "speed": {
+            "correct": 1466,
+            "harmed": 4,
+            "mean_rank": 1.055339,
+            "queries": 1536,
+            "reciprocal_rank": 0.975749,
+            "rescued": 1181
+          },
+          "swap": {
+            "correct": 168,
+            "harmed": 252,
+            "mean_rank": 3.919271,
+            "queries": 1536,
+            "reciprocal_rank": 0.335297,
+            "rescued": 131
+          }
+        },
+        "B2": {
+          "clock": {
+            "correct": 204,
+            "harmed": 56,
+            "mean_rank": 2.959961,
+            "queries": 1024,
+            "reciprocal_rank": 0.459635,
+            "rescued": 80
+          },
+          "curve": {
+            "correct": 935,
+            "harmed": 16,
+            "mean_rank": 1.088867,
+            "queries": 1024,
+            "reciprocal_rank": 0.956217,
+            "rescued": 771
+          },
+          "endpoint": {
+            "correct": 859,
+            "harmed": 32,
+            "mean_rank": 1.166992,
+            "queries": 1024,
+            "reciprocal_rank": 0.918457,
+            "rescued": 711
+          },
+          "event": {
+            "correct": 180,
+            "harmed": 0,
+            "mean_rank": 2.794922,
+            "queries": 1024,
+            "reciprocal_rank": 0.460173,
+            "rescued": 0
+          },
+          "slant": {
+            "correct": 919,
+            "harmed": 16,
+            "mean_rank": 1.108398,
+            "queries": 1024,
+            "reciprocal_rank": 0.947754,
+            "rescued": 755
+          },
+          "speed": {
+            "correct": 634,
+            "harmed": 63,
+            "mean_rank": 1.441406,
+            "queries": 1024,
+            "reciprocal_rank": 0.799805,
+            "rescued": 517
+          },
+          "swap": {
+            "correct": 190,
+            "harmed": 151,
+            "mean_rank": 3.129883,
+            "queries": 1024,
+            "reciprocal_rank": 0.43833,
+            "rescued": 161
+          }
+        },
+        "B3": {
+          "clock": {
+            "correct": 296,
+            "harmed": 224,
+            "mean_rank": 3.042318,
+            "queries": 1536,
+            "reciprocal_rank": 0.449533,
+            "rescued": 86
+          },
+          "curve": {
+            "correct": 1147,
+            "harmed": 72,
+            "mean_rank": 1.380208,
+            "queries": 1536,
+            "reciprocal_rank": 0.853939,
+            "rescued": 785
+          },
+          "endpoint": {
+            "correct": 970,
+            "harmed": 129,
+            "mean_rank": 1.695964,
+            "queries": 1536,
+            "reciprocal_rank": 0.770757,
+            "rescued": 665
+          },
+          "event": {
+            "correct": 434,
+            "harmed": 0,
+            "mean_rank": 2.788411,
+            "queries": 1536,
+            "reciprocal_rank": 0.515126,
+            "rescued": 0
+          },
+          "slant": {
+            "correct": 1012,
+            "harmed": 113,
+            "mean_rank": 1.570964,
+            "queries": 1536,
+            "reciprocal_rank": 0.796376,
+            "rescued": 691
+          },
+          "speed": {
+            "correct": 680,
+            "harmed": 182,
+            "mean_rank": 1.848958,
+            "queries": 1536,
+            "reciprocal_rank": 0.676812,
+            "rescued": 428
+          },
+          "swap": {
+            "correct": 346,
+            "harmed": 336,
+            "mean_rank": 2.654297,
+            "queries": 1536,
+            "reciprocal_rank": 0.497776,
+            "rescued": 248
+          }
+        },
+        "B4": {
+          "clock": {
+            "correct": 321,
+            "harmed": 70,
+            "mean_rank": 2.955078,
+            "queries": 1536,
+            "reciprocal_rank": 0.464497,
+            "rescued": 128
+          },
+          "curve": {
+            "correct": 1452,
+            "harmed": 9,
+            "mean_rank": 1.05599,
+            "queries": 1536,
+            "reciprocal_rank": 0.972439,
+            "rescued": 1198
+          },
+          "endpoint": {
+            "correct": 910,
+            "harmed": 102,
+            "mean_rank": 1.561198,
+            "queries": 1536,
+            "reciprocal_rank": 0.773199,
+            "rescued": 749
+          },
+          "event": {
+            "correct": 263,
+            "harmed": 0,
+            "mean_rank": 2.805339,
+            "queries": 1536,
+            "reciprocal_rank": 0.459321,
+            "rescued": 0
+          },
+          "slant": {
+            "correct": 1150,
+            "harmed": 49,
+            "mean_rank": 1.304688,
+            "queries": 1536,
+            "reciprocal_rank": 0.865831,
+            "rescued": 936
+          },
+          "speed": {
+            "correct": 1248,
+            "harmed": 34,
+            "mean_rank": 1.207682,
+            "queries": 1536,
+            "reciprocal_rank": 0.902886,
+            "rescued": 1019
+          },
+          "swap": {
+            "correct": 417,
+            "harmed": 179,
+            "mean_rank": 2.630859,
+            "queries": 1536,
+            "reciprocal_rank": 0.52449,
+            "rescued": 333
+          }
+        },
+        "B5": {
+          "clock": {
+            "correct": 1193,
+            "harmed": 909,
+            "mean_rank": 2.97532,
+            "queries": 5632,
+            "reciprocal_rank": 0.463672,
+            "rescued": 390
+          },
+          "curve": {
+            "correct": 3997,
+            "harmed": 355,
+            "mean_rank": 1.40554,
+            "queries": 5632,
+            "reciprocal_rank": 0.837195,
+            "rescued": 2640
+          },
+          "endpoint": {
+            "correct": 3026,
+            "harmed": 619,
+            "mean_rank": 1.893466,
+            "queries": 5632,
+            "reciprocal_rank": 0.712994,
+            "rescued": 1933
+          },
+          "event": {
+            "correct": 1712,
+            "harmed": 0,
+            "mean_rank": 2.637251,
+            "queries": 5632,
+            "reciprocal_rank": 0.537438,
+            "rescued": 0
+          },
+          "slant": {
+            "correct": 2696,
+            "harmed": 624,
+            "mean_rank": 1.941939,
+            "queries": 5632,
+            "reciprocal_rank": 0.683845,
+            "rescued": 1608
+          },
+          "speed": {
+            "correct": 4074,
+            "harmed": 334,
+            "mean_rank": 1.430043,
+            "queries": 5632,
+            "reciprocal_rank": 0.839859,
+            "rescued": 2696
+          },
+          "swap": {
+            "correct": 1449,
+            "harmed": 1071,
+            "mean_rank": 2.745206,
+            "queries": 5632,
+            "reciprocal_rank": 0.506771,
+            "rescued": 808
+          }
+        },
+        "B6": {
+          "clock": {
+            "correct": 1857,
+            "harmed": 1334,
+            "mean_rank": 2.993164,
+            "queries": 9216,
+            "reciprocal_rank": 0.45804,
+            "rescued": 642
+          },
+          "curve": {
+            "correct": 6896,
+            "harmed": 452,
+            "mean_rank": 1.313477,
+            "queries": 9216,
+            "reciprocal_rank": 0.864399,
+            "rescued": 4799
+          },
+          "endpoint": {
+            "correct": 3986,
+            "harmed": 1184,
+            "mean_rank": 2.166124,
+            "queries": 9216,
+            "reciprocal_rank": 0.641723,
+            "rescued": 2621
+          },
+          "event": {
+            "correct": 2549,
+            "harmed": 0,
+            "mean_rank": 2.66786,
+            "queries": 9216,
+            "reciprocal_rank": 0.523011,
+            "rescued": 0
+          },
+          "slant": {
+            "correct": 5261,
+            "harmed": 813,
+            "mean_rank": 1.658637,
+            "queries": 9216,
+            "reciprocal_rank": 0.752423,
+            "rescued": 3525
+          },
+          "speed": {
+            "correct": 6082,
+            "harmed": 587,
+            "mean_rank": 1.45421,
+            "queries": 9216,
+            "reciprocal_rank": 0.812646,
+            "rescued": 4120
+          },
+          "swap": {
+            "correct": 2382,
+            "harmed": 1679,
+            "mean_rank": 2.699544,
+            "queries": 9216,
+            "reciprocal_rank": 0.511021,
+            "rescued": 1512
+          }
+        }
+      },
+      "methods": {
+        "clock": {
+          "correct": 4159,
+          "day_gain_range_pp": [
+            -9.2152,
+            3.776
+          ],
+          "gain_pp": -6.1914,
+          "harmed": 2717,
+          "mean_day_gain_pp": -3.2756,
+          "mean_rank": 2.989502,
+          "positive_days": 2,
+          "queries": 20480,
+          "rate": 0.203076,
+          "reciprocal_rank": 0.458834,
+          "rescued": 1449
+        },
+        "curve": {
+          "correct": 15908,
+          "day_gain_range_pp": [
+            40.5717,
+            77.6042
+          ],
+          "gain_pp": 51.1768,
+          "harmed": 912,
+          "mean_day_gain_pp": 60.4837,
+          "mean_rank": 1.292432,
+          "positive_days": 6,
+          "queries": 20480,
+          "rate": 0.776758,
+          "reciprocal_rank": 0.877655,
+          "rescued": 11393
+        },
+        "endpoint": {
+          "correct": 11178,
+          "day_gain_range_pp": [
+            15.5924,
+            74.0885
+          ],
+          "gain_pp": 28.0811,
+          "harmed": 2080,
+          "mean_day_gain_pp": 42.7231,
+          "mean_rank": 1.878857,
+          "positive_days": 6,
+          "queries": 20480,
+          "rate": 0.545801,
+          "reciprocal_rank": 0.718834,
+          "rescued": 7831
+        },
+        "event": {
+          "correct": 5427,
+          "day_gain_range_pp": [
+            0.0,
+            0.0
+          ],
+          "gain_pp": 0.0,
+          "harmed": 0,
+          "mean_day_gain_pp": 0.0,
+          "mean_rank": 2.696826,
+          "positive_days": 0,
+          "queries": 20480,
+          "rate": 0.26499,
+          "reciprocal_rank": 0.514229,
+          "rescued": 0
+        },
+        "slant": {
+          "correct": 12412,
+          "day_gain_range_pp": [
+            17.4716,
+            72.168
+          ],
+          "gain_pp": 34.1064,
+          "harmed": 1635,
+          "mean_day_gain_pp": 47.5137,
+          "mean_rank": 1.634766,
+          "positive_days": 6,
+          "queries": 20480,
+          "rate": 0.606055,
+          "reciprocal_rank": 0.769689,
+          "rescued": 8620
+        },
+        "speed": {
+          "correct": 14184,
+          "day_gain_range_pp": [
+            16.0156,
+            76.6276
+          ],
+          "gain_pp": 42.7588,
+          "harmed": 1204,
+          "mean_day_gain_pp": 46.8969,
+          "mean_rank": 1.428125,
+          "positive_days": 6,
+          "queries": 20480,
+          "rate": 0.692578,
+          "reciprocal_rank": 0.828301,
+          "rescued": 9961
+        },
+        "swap": {
+          "correct": 4952,
+          "day_gain_range_pp": [
+            -7.8776,
+            10.026
+          ],
+          "gain_pp": -2.3193,
+          "harmed": 3668,
+          "mean_day_gain_pp": -1.5143,
+          "mean_rank": 2.816553,
+          "positive_days": 2,
+          "queries": 20480,
+          "rate": 0.241797,
+          "reciprocal_rank": 0.493055,
+          "rescued": 3193
+        }
+      },
+      "rows": [
+        {
+          "block": "B1",
+          "id": "Z01",
+          "methods": {
+            "clock": {
+              "correct": 89,
+              "harmed": 60,
+              "mean_rank": 3.011719,
+              "queries": 512,
+              "reciprocal_rank": 0.44502,
+              "rescued": 44
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 407
+            },
+            "endpoint": {
+              "correct": 408,
+              "harmed": 14,
+              "mean_rank": 1.220703,
+              "queries": 512,
+              "reciprocal_rank": 0.895508,
+              "rescued": 317
+            },
+            "event": {
+              "correct": 105,
+              "harmed": 0,
+              "mean_rank": 2.867188,
+              "queries": 512,
+              "reciprocal_rank": 0.472005,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 407,
+              "harmed": 11,
+              "mean_rank": 1.21875,
+              "queries": 512,
+              "reciprocal_rank": 0.895182,
+              "rescued": 313
+            },
+            "speed": {
+              "correct": 447,
+              "harmed": 4,
+              "mean_rank": 1.15625,
+              "queries": 512,
+              "reciprocal_rank": 0.932129,
+              "rescued": 346
+            },
+            "swap": {
+              "correct": 93,
+              "harmed": 82,
+              "mean_rank": 3.130859,
+              "queries": 512,
+              "reciprocal_rank": 0.433366,
+              "rescued": 70
+            }
+          }
+        },
+        {
+          "block": "B1",
+          "id": "Z02",
+          "methods": {
+            "clock": {
+              "correct": 104,
+              "harmed": 31,
+              "mean_rank": 3.041016,
+              "queries": 512,
+              "reciprocal_rank": 0.453092,
+              "rescued": 42
+            },
+            "curve": {
+              "correct": 457,
+              "harmed": 8,
+              "mean_rank": 1.107422,
+              "queries": 512,
+              "reciprocal_rank": 0.946289,
+              "rescued": 372
+            },
+            "endpoint": {
+              "correct": 507,
+              "harmed": 0,
+              "mean_rank": 1.009766,
+              "queries": 512,
+              "reciprocal_rank": 0.995117,
+              "rescued": 414
+            },
+            "event": {
+              "correct": 93,
+              "harmed": 0,
+              "mean_rank": 2.855469,
+              "queries": 512,
+              "reciprocal_rank": 0.460286,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 455,
+              "harmed": 9,
+              "mean_rank": 1.111328,
+              "queries": 512,
+              "reciprocal_rank": 0.944336,
+              "rescued": 371
+            },
+            "speed": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 419
+            },
+            "swap": {
+              "correct": 45,
+              "harmed": 84,
+              "mean_rank": 4.166016,
+              "queries": 512,
+              "reciprocal_rank": 0.303971,
+              "rescued": 36
+            }
+          }
+        },
+        {
+          "block": "B1",
+          "id": "Z03",
+          "methods": {
+            "clock": {
+              "correct": 95,
+              "harmed": 33,
+              "mean_rank": 3.009766,
+              "queries": 512,
+              "reciprocal_rank": 0.448763,
+              "rescued": 37
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 421
+            },
+            "endpoint": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 421
+            },
+            "event": {
+              "correct": 91,
+              "harmed": 0,
+              "mean_rank": 2.748047,
+              "queries": 512,
+              "reciprocal_rank": 0.467187,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 421
+            },
+            "speed": {
+              "correct": 507,
+              "harmed": 0,
+              "mean_rank": 1.009766,
+              "queries": 512,
+              "reciprocal_rank": 0.995117,
+              "rescued": 416
+            },
+            "swap": {
+              "correct": 30,
+              "harmed": 86,
+              "mean_rank": 4.460938,
+              "queries": 512,
+              "reciprocal_rank": 0.268555,
+              "rescued": 25
+            }
+          }
+        },
+        {
+          "block": "B2",
+          "id": "Z04",
+          "methods": {
+            "clock": {
+              "correct": 106,
+              "harmed": 26,
+              "mean_rank": 2.886719,
+              "queries": 512,
+              "reciprocal_rank": 0.469889,
+              "rescued": 39
+            },
+            "curve": {
+              "correct": 428,
+              "harmed": 16,
+              "mean_rank": 1.167969,
+              "queries": 512,
+              "reciprocal_rank": 0.917318,
+              "rescued": 351
+            },
+            "endpoint": {
+              "correct": 428,
+              "harmed": 16,
+              "mean_rank": 1.167969,
+              "queries": 512,
+              "reciprocal_rank": 0.917318,
+              "rescued": 351
+            },
+            "event": {
+              "correct": 93,
+              "harmed": 0,
+              "mean_rank": 2.753906,
+              "queries": 512,
+              "reciprocal_rank": 0.468327,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 425,
+              "harmed": 16,
+              "mean_rank": 1.173828,
+              "queries": 512,
+              "reciprocal_rank": 0.914388,
+              "rescued": 348
+            },
+            "speed": {
+              "correct": 334,
+              "harmed": 29,
+              "mean_rank": 1.419922,
+              "queries": 512,
+              "reciprocal_rank": 0.814616,
+              "rescued": 270
+            },
+            "swap": {
+              "correct": 84,
+              "harmed": 78,
+              "mean_rank": 3.703125,
+              "queries": 512,
+              "reciprocal_rank": 0.376855,
+              "rescued": 69
+            }
+          }
+        },
+        {
+          "block": "B2",
+          "id": "Z05",
+          "methods": {
+            "clock": {
+              "correct": 98,
+              "harmed": 30,
+              "mean_rank": 3.033203,
+              "queries": 512,
+              "reciprocal_rank": 0.449382,
+              "rescued": 41
+            },
+            "curve": {
+              "correct": 507,
+              "harmed": 0,
+              "mean_rank": 1.009766,
+              "queries": 512,
+              "reciprocal_rank": 0.995117,
+              "rescued": 420
+            },
+            "endpoint": {
+              "correct": 431,
+              "harmed": 16,
+              "mean_rank": 1.166016,
+              "queries": 512,
+              "reciprocal_rank": 0.919596,
+              "rescued": 360
+            },
+            "event": {
+              "correct": 87,
+              "harmed": 0,
+              "mean_rank": 2.835938,
+              "queries": 512,
+              "reciprocal_rank": 0.452018,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 494,
+              "harmed": 0,
+              "mean_rank": 1.042969,
+              "queries": 512,
+              "reciprocal_rank": 0.98112,
+              "rescued": 407
+            },
+            "speed": {
+              "correct": 300,
+              "harmed": 34,
+              "mean_rank": 1.462891,
+              "queries": 512,
+              "reciprocal_rank": 0.784993,
+              "rescued": 247
+            },
+            "swap": {
+              "correct": 106,
+              "harmed": 73,
+              "mean_rank": 2.556641,
+              "queries": 512,
+              "reciprocal_rank": 0.499805,
+              "rescued": 92
+            }
+          }
+        },
+        {
+          "block": "B3",
+          "id": "Z06",
+          "methods": {
+            "clock": {
+              "correct": 99,
+              "harmed": 85,
+              "mean_rank": 2.953125,
+              "queries": 512,
+              "reciprocal_rank": 0.459896,
+              "rescued": 22
+            },
+            "curve": {
+              "correct": 507,
+              "harmed": 0,
+              "mean_rank": 1.009766,
+              "queries": 512,
+              "reciprocal_rank": 0.995117,
+              "rescued": 345
+            },
+            "endpoint": {
+              "correct": 418,
+              "harmed": 32,
+              "mean_rank": 1.197266,
+              "queries": 512,
+              "reciprocal_rank": 0.905924,
+              "rescued": 288
+            },
+            "event": {
+              "correct": 162,
+              "harmed": 0,
+              "mean_rank": 2.669922,
+              "queries": 512,
+              "reciprocal_rank": 0.543197,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 498,
+              "harmed": 0,
+              "mean_rank": 1.029297,
+              "queries": 512,
+              "reciprocal_rank": 0.986003,
+              "rescued": 336
+            },
+            "speed": {
+              "correct": 411,
+              "harmed": 17,
+              "mean_rank": 1.224609,
+              "queries": 512,
+              "reciprocal_rank": 0.897201,
+              "rescued": 266
+            },
+            "swap": {
+              "correct": 94,
+              "harmed": 122,
+              "mean_rank": 2.736328,
+              "queries": 512,
+              "reciprocal_rank": 0.471029,
+              "rescued": 54
+            }
+          }
+        },
+        {
+          "block": "B3",
+          "id": "Z07",
+          "methods": {
+            "clock": {
+              "correct": 101,
+              "harmed": 86,
+              "mean_rank": 3.042969,
+              "queries": 512,
+              "reciprocal_rank": 0.451367,
+              "rescued": 30
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 355
+            },
+            "endpoint": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 355
+            },
+            "event": {
+              "correct": 157,
+              "harmed": 0,
+              "mean_rank": 2.701172,
+              "queries": 512,
+              "reciprocal_rank": 0.533561,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 433,
+              "harmed": 26,
+              "mean_rank": 1.169922,
+              "queries": 512,
+              "reciprocal_rank": 0.920247,
+              "rescued": 302
+            },
+            "speed": {
+              "correct": 163,
+              "harmed": 85,
+              "mean_rank": 2.023438,
+              "queries": 512,
+              "reciprocal_rank": 0.605632,
+              "rescued": 91
+            },
+            "swap": {
+              "correct": 94,
+              "harmed": 130,
+              "mean_rank": 2.912109,
+              "queries": 512,
+              "reciprocal_rank": 0.454395,
+              "rescued": 67
+            }
+          }
+        },
+        {
+          "block": "B3",
+          "id": "Z08",
+          "methods": {
+            "clock": {
+              "correct": 96,
+              "harmed": 53,
+              "mean_rank": 3.130859,
+              "queries": 512,
+              "reciprocal_rank": 0.437337,
+              "rescued": 34
+            },
+            "curve": {
+              "correct": 128,
+              "harmed": 72,
+              "mean_rank": 2.130859,
+              "queries": 512,
+              "reciprocal_rank": 0.566699,
+              "rescued": 85
+            },
+            "endpoint": {
+              "correct": 40,
+              "harmed": 97,
+              "mean_rank": 2.890625,
+              "queries": 512,
+              "reciprocal_rank": 0.406348,
+              "rescued": 22
+            },
+            "event": {
+              "correct": 115,
+              "harmed": 0,
+              "mean_rank": 2.994141,
+              "queries": 512,
+              "reciprocal_rank": 0.46862,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 81,
+              "harmed": 87,
+              "mean_rank": 2.513672,
+              "queries": 512,
+              "reciprocal_rank": 0.482878,
+              "rescued": 53
+            },
+            "speed": {
+              "correct": 106,
+              "harmed": 80,
+              "mean_rank": 2.298828,
+              "queries": 512,
+              "reciprocal_rank": 0.527604,
+              "rescued": 71
+            },
+            "swap": {
+              "correct": 158,
+              "harmed": 84,
+              "mean_rank": 2.314453,
+              "queries": 512,
+              "reciprocal_rank": 0.567904,
+              "rescued": 127
+            }
+          }
+        },
+        {
+          "block": "B4",
+          "id": "Z09",
+          "methods": {
+            "clock": {
+              "correct": 108,
+              "harmed": 26,
+              "mean_rank": 2.943359,
+              "queries": 512,
+              "reciprocal_rank": 0.465983,
+              "rescued": 40
+            },
+            "curve": {
+              "correct": 437,
+              "harmed": 9,
+              "mean_rank": 1.150391,
+              "queries": 512,
+              "reciprocal_rank": 0.926107,
+              "rescued": 352
+            },
+            "endpoint": {
+              "correct": 330,
+              "harmed": 29,
+              "mean_rank": 1.396484,
+              "queries": 512,
+              "reciprocal_rank": 0.81543,
+              "rescued": 265
+            },
+            "event": {
+              "correct": 94,
+              "harmed": 0,
+              "mean_rank": 2.832031,
+              "queries": 512,
+              "reciprocal_rank": 0.461328,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 239,
+              "harmed": 39,
+              "mean_rank": 1.671875,
+              "queries": 512,
+              "reciprocal_rank": 0.711263,
+              "rescued": 184
+            },
+            "speed": {
+              "correct": 447,
+              "harmed": 7,
+              "mean_rank": 1.132812,
+              "queries": 512,
+              "reciprocal_rank": 0.935547,
+              "rescued": 360
+            },
+            "swap": {
+              "correct": 153,
+              "harmed": 56,
+              "mean_rank": 2.373047,
+              "queries": 512,
+              "reciprocal_rank": 0.559473,
+              "rescued": 115
+            }
+          }
+        },
+        {
+          "block": "B4",
+          "id": "Z10",
+          "methods": {
+            "clock": {
+              "correct": 114,
+              "harmed": 18,
+              "mean_rank": 2.939453,
+              "queries": 512,
+              "reciprocal_rank": 0.472624,
+              "rescued": 47
+            },
+            "curve": {
+              "correct": 506,
+              "harmed": 0,
+              "mean_rank": 1.011719,
+              "queries": 512,
+              "reciprocal_rank": 0.994141,
+              "rescued": 421
+            },
+            "endpoint": {
+              "correct": 117,
+              "harmed": 68,
+              "mean_rank": 2.191406,
+              "queries": 512,
+              "reciprocal_rank": 0.552018,
+              "rescued": 100
+            },
+            "event": {
+              "correct": 85,
+              "harmed": 0,
+              "mean_rank": 2.765625,
+              "queries": 512,
+              "reciprocal_rank": 0.461751,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 493,
+              "harmed": 0,
+              "mean_rank": 1.044922,
+              "queries": 512,
+              "reciprocal_rank": 0.980306,
+              "rescued": 408
+            },
+            "speed": {
+              "correct": 455,
+              "harmed": 5,
+              "mean_rank": 1.128906,
+              "queries": 512,
+              "reciprocal_rank": 0.941406,
+              "rescued": 375
+            },
+            "swap": {
+              "correct": 159,
+              "harmed": 63,
+              "mean_rank": 2.265625,
+              "queries": 512,
+              "reciprocal_rank": 0.577604,
+              "rescued": 137
+            }
+          }
+        },
+        {
+          "block": "B4",
+          "id": "Z11",
+          "methods": {
+            "clock": {
+              "correct": 99,
+              "harmed": 26,
+              "mean_rank": 2.982422,
+              "queries": 512,
+              "reciprocal_rank": 0.454883,
+              "rescued": 41
+            },
+            "curve": {
+              "correct": 509,
+              "harmed": 0,
+              "mean_rank": 1.005859,
+              "queries": 512,
+              "reciprocal_rank": 0.99707,
+              "rescued": 425
+            },
+            "endpoint": {
+              "correct": 463,
+              "harmed": 5,
+              "mean_rank": 1.095703,
+              "queries": 512,
+              "reciprocal_rank": 0.952148,
+              "rescued": 384
+            },
+            "event": {
+              "correct": 84,
+              "harmed": 0,
+              "mean_rank": 2.818359,
+              "queries": 512,
+              "reciprocal_rank": 0.454883,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 418,
+              "harmed": 10,
+              "mean_rank": 1.197266,
+              "queries": 512,
+              "reciprocal_rank": 0.905924,
+              "rescued": 344
+            },
+            "speed": {
+              "correct": 346,
+              "harmed": 22,
+              "mean_rank": 1.361328,
+              "queries": 512,
+              "reciprocal_rank": 0.831706,
+              "rescued": 284
+            },
+            "swap": {
+              "correct": 105,
+              "harmed": 60,
+              "mean_rank": 3.253906,
+              "queries": 512,
+              "reciprocal_rank": 0.436393,
+              "rescued": 81
+            }
+          }
+        },
+        {
+          "block": "B5",
+          "id": "Z12",
+          "methods": {
+            "clock": {
+              "correct": 103,
+              "harmed": 51,
+              "mean_rank": 2.990234,
+              "queries": 512,
+              "reciprocal_rank": 0.457747,
+              "rescued": 43
+            },
+            "curve": {
+              "correct": 104,
+              "harmed": 81,
+              "mean_rank": 2.316406,
+              "queries": 512,
+              "reciprocal_rank": 0.524935,
+              "rescued": 74
+            },
+            "endpoint": {
+              "correct": 68,
+              "harmed": 92,
+              "mean_rank": 2.554688,
+              "queries": 512,
+              "reciprocal_rank": 0.466602,
+              "rescued": 49
+            },
+            "event": {
+              "correct": 111,
+              "harmed": 0,
+              "mean_rank": 2.902344,
+              "queries": 512,
+              "reciprocal_rank": 0.472656,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 35,
+              "harmed": 92,
+              "mean_rank": 2.957031,
+              "queries": 512,
+              "reciprocal_rank": 0.394336,
+              "rescued": 16
+            },
+            "speed": {
+              "correct": 476,
+              "harmed": 0,
+              "mean_rank": 1.097656,
+              "queries": 512,
+              "reciprocal_rank": 0.960612,
+              "rescued": 365
+            },
+            "swap": {
+              "correct": 104,
+              "harmed": 83,
+              "mean_rank": 2.542969,
+              "queries": 512,
+              "reciprocal_rank": 0.499382,
+              "rescued": 76
+            }
+          }
+        },
+        {
+          "block": "B5",
+          "id": "Z13",
+          "methods": {
+            "clock": {
+              "correct": 121,
+              "harmed": 25,
+              "mean_rank": 2.896484,
+              "queries": 512,
+              "reciprocal_rank": 0.482161,
+              "rescued": 43
+            },
+            "curve": {
+              "correct": 504,
+              "harmed": 0,
+              "mean_rank": 1.015625,
+              "queries": 512,
+              "reciprocal_rank": 0.992188,
+              "rescued": 401
+            },
+            "endpoint": {
+              "correct": 175,
+              "harmed": 60,
+              "mean_rank": 1.900391,
+              "queries": 512,
+              "reciprocal_rank": 0.63304,
+              "rescued": 132
+            },
+            "event": {
+              "correct": 103,
+              "harmed": 0,
+              "mean_rank": 2.769531,
+              "queries": 512,
+              "reciprocal_rank": 0.476335,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 424,
+              "harmed": 13,
+              "mean_rank": 1.1875,
+              "queries": 512,
+              "reciprocal_rank": 0.911458,
+              "rescued": 334
+            },
+            "speed": {
+              "correct": 484,
+              "harmed": 0,
+              "mean_rank": 1.072266,
+              "queries": 512,
+              "reciprocal_rank": 0.969889,
+              "rescued": 381
+            },
+            "swap": {
+              "correct": 179,
+              "harmed": 62,
+              "mean_rank": 2.171875,
+              "queries": 512,
+              "reciprocal_rank": 0.602214,
+              "rescued": 138
+            }
+          }
+        },
+        {
+          "block": "B5",
+          "id": "Z14",
+          "methods": {
+            "clock": {
+              "correct": 110,
+              "harmed": 40,
+              "mean_rank": 3.001953,
+              "queries": 512,
+              "reciprocal_rank": 0.465365,
+              "rescued": 44
+            },
+            "curve": {
+              "correct": 498,
+              "harmed": 0,
+              "mean_rank": 1.027344,
+              "queries": 512,
+              "reciprocal_rank": 0.986328,
+              "rescued": 392
+            },
+            "endpoint": {
+              "correct": 465,
+              "harmed": 5,
+              "mean_rank": 1.091797,
+              "queries": 512,
+              "reciprocal_rank": 0.954102,
+              "rescued": 364
+            },
+            "event": {
+              "correct": 106,
+              "harmed": 0,
+              "mean_rank": 2.839844,
+              "queries": 512,
+              "reciprocal_rank": 0.472331,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 430,
+              "harmed": 10,
+              "mean_rank": 1.185547,
+              "queries": 512,
+              "reciprocal_rank": 0.916016,
+              "rescued": 334
+            },
+            "speed": {
+              "correct": 392,
+              "harmed": 25,
+              "mean_rank": 1.259766,
+              "queries": 512,
+              "reciprocal_rank": 0.878581,
+              "rescued": 311
+            },
+            "swap": {
+              "correct": 74,
+              "harmed": 91,
+              "mean_rank": 3.400391,
+              "queries": 512,
+              "reciprocal_rank": 0.392806,
+              "rescued": 59
+            }
+          }
+        },
+        {
+          "block": "B5",
+          "id": "Z15",
+          "methods": {
+            "clock": {
+              "correct": 118,
+              "harmed": 62,
+              "mean_rank": 2.955078,
+              "queries": 512,
+              "reciprocal_rank": 0.472135,
+              "rescued": 46
+            },
+            "curve": {
+              "correct": 202,
+              "harmed": 62,
+              "mean_rank": 1.857422,
+              "queries": 512,
+              "reciprocal_rank": 0.657715,
+              "rescued": 130
+            },
+            "endpoint": {
+              "correct": 231,
+              "harmed": 62,
+              "mean_rank": 1.664062,
+              "queries": 512,
+              "reciprocal_rank": 0.706706,
+              "rescued": 159
+            },
+            "event": {
+              "correct": 134,
+              "harmed": 0,
+              "mean_rank": 2.625,
+              "queries": 512,
+              "reciprocal_rank": 0.521191,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 251,
+              "harmed": 52,
+              "mean_rank": 1.65625,
+              "queries": 512,
+              "reciprocal_rank": 0.72168,
+              "rescued": 169
+            },
+            "speed": {
+              "correct": 57,
+              "harmed": 98,
+              "mean_rank": 2.869141,
+              "queries": 512,
+              "reciprocal_rank": 0.423112,
+              "rescued": 21
+            },
+            "swap": {
+              "correct": 102,
+              "harmed": 93,
+              "mean_rank": 2.636719,
+              "queries": 512,
+              "reciprocal_rank": 0.488477,
+              "rescued": 61
+            }
+          }
+        },
+        {
+          "block": "B5",
+          "id": "Z16",
+          "methods": {
+            "clock": {
+              "correct": 90,
+              "harmed": 21,
+              "mean_rank": 3.056641,
+              "queries": 512,
+              "reciprocal_rank": 0.440462,
+              "rescued": 32
+            },
+            "curve": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 433
+            },
+            "endpoint": {
+              "correct": 512,
+              "harmed": 0,
+              "mean_rank": 1.0,
+              "queries": 512,
+              "reciprocal_rank": 1.0,
+              "rescued": 433
+            },
+            "event": {
+              "correct": 79,
+              "harmed": 0,
+              "mean_rank": 2.783203,
+              "queries": 512,
+              "reciprocal_rank": 0.452051,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 93,
+              "harmed": 60,
+              "mean_rank": 2.359375,
+              "queries": 512,
+              "reciprocal_rank": 0.51123,
+              "rescued": 74
+            },
+            "speed": {
+              "correct": 510,
+              "harmed": 0,
+              "mean_rank": 1.003906,
+              "queries": 512,
+              "reciprocal_rank": 0.998047,
+              "rescued": 431
+            },
+            "swap": {
+              "correct": 85,
+              "harmed": 65,
+              "mean_rank": 3.212891,
+              "queries": 512,
+              "reciprocal_rank": 0.41748,
+              "rescued": 71
+            }
+          }
+        },
+        {
+          "block": "B5",
+          "id": "Z17",
+          "methods": {
+            "clock": {
+              "correct": 113,
+              "harmed": 47,
+              "mean_rank": 2.990234,
+              "queries": 512,
+              "reciprocal_rank": 0.466309,
+              "rescued": 39
+            },
+            "curve": {
+              "correct": 206,
+              "harmed": 70,
+              "mean_rank": 1.767578,
+              "queries": 512,
+              "reciprocal_rank": 0.674316,
+              "rescued": 155
+            },
+            "endpoint": {
+              "correct": 1,
+              "harmed": 120,
+              "mean_rank": 3.962891,
+              "queries": 512,
+              "reciprocal_rank": 0.268392,
+              "rescued": 0
+            },
+            "event": {
+              "correct": 121,
+              "harmed": 0,
+              "mean_rank": 2.804688,
+              "queries": 512,
+              "reciprocal_rank": 0.489876,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 3,
+              "harmed": 118,
+              "mean_rank": 4.113281,
+              "queries": 512,
+              "reciprocal_rank": 0.258626,
+              "rescued": 0
+            },
+            "speed": {
+              "correct": 388,
+              "harmed": 29,
+              "mean_rank": 1.269531,
+              "queries": 512,
+              "reciprocal_rank": 0.874349,
+              "rescued": 296
+            },
+            "swap": {
+              "correct": 24,
+              "harmed": 116,
+              "mean_rank": 4.353516,
+              "queries": 512,
+              "reciprocal_rank": 0.270117,
+              "rescued": 19
+            }
+          }
+        },
+        {
+          "block": "B5",
+          "id": "Z18",
+          "methods": {
+            "clock": {
+              "correct": 113,
+              "harmed": 88,
+              "mean_rank": 2.876953,
+              "queries": 512,
+              "reciprocal_rank": 0.475391,
+              "rescued": 34
+            },
+            "curve": {
+              "correct": 232,
+              "harmed": 55,
+              "mean_rank": 1.757812,
+              "queries": 512,
+              "reciprocal_rank": 0.694303,
+              "rescued": 120
+            },
+            "endpoint": {
+              "correct": 294,
+              "harmed": 53,
+              "mean_rank": 1.515625,
+              "queries": 512,
+              "reciprocal_rank": 0.772786,
+              "rescued": 180
+            },
+            "event": {
+              "correct": 167,
+              "harmed": 0,
+              "mean_rank": 2.533203,
+              "queries": 512,
+              "reciprocal_rank": 0.558854,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 182,
+              "harmed": 78,
+              "mean_rank": 1.966797,
+              "queries": 512,
+              "reciprocal_rank": 0.628646,
+              "rescued": 93
+            },
+            "speed": {
+              "correct": 133,
+              "harmed": 94,
+              "mean_rank": 2.212891,
+              "queries": 512,
+              "reciprocal_rank": 0.55931,
+              "rescued": 60
+            },
+            "swap": {
+              "correct": 199,
+              "harmed": 84,
+              "mean_rank": 2.142578,
+              "queries": 512,
+              "reciprocal_rank": 0.622135,
+              "rescued": 116
+            }
+          }
+        },
+        {
+          "block": "B5",
+          "id": "Z19",
+          "methods": {
+            "clock": {
+              "correct": 107,
+              "harmed": 155,
+              "mean_rank": 3.050781,
+              "queries": 512,
+              "reciprocal_rank": 0.455046,
+              "rescued": 24
+            },
+            "curve": {
+              "correct": 511,
+              "harmed": 0,
+              "mean_rank": 1.001953,
+              "queries": 512,
+              "reciprocal_rank": 0.999023,
+              "rescued": 273
+            },
+            "endpoint": {
+              "correct": 301,
+              "harmed": 65,
+              "mean_rank": 1.521484,
+              "queries": 512,
+              "reciprocal_rank": 0.776693,
+              "rescued": 128
+            },
+            "event": {
+              "correct": 238,
+              "harmed": 0,
+              "mean_rank": 2.414062,
+              "queries": 512,
+              "reciprocal_rank": 0.633398,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 324,
+              "harmed": 44,
+              "mean_rank": 1.460938,
+              "queries": 512,
+              "reciprocal_rank": 0.801823,
+              "rescued": 130
+            },
+            "speed": {
+              "correct": 484,
+              "harmed": 3,
+              "mean_rank": 1.056641,
+              "queries": 512,
+              "reciprocal_rank": 0.972331,
+              "rescued": 249
+            },
+            "swap": {
+              "correct": 123,
+              "harmed": 146,
+              "mean_rank": 2.816406,
+              "queries": 512,
+              "reciprocal_rank": 0.491602,
+              "rescued": 31
+            }
+          }
+        },
+        {
+          "block": "B5",
+          "id": "Z20",
+          "methods": {
+            "clock": {
+              "correct": 104,
+              "harmed": 236,
+              "mean_rank": 2.951172,
+              "queries": 512,
+              "reciprocal_rank": 0.463639,
+              "rescued": 20
+            },
+            "curve": {
+              "correct": 505,
+              "harmed": 0,
+              "mean_rank": 1.015625,
+              "queries": 512,
+              "reciprocal_rank": 0.992839,
+              "rescued": 185
+            },
+            "endpoint": {
+              "correct": 497,
+              "harmed": 2,
+              "mean_rank": 1.029297,
+              "queries": 512,
+              "reciprocal_rank": 0.985352,
+              "rescued": 179
+            },
+            "event": {
+              "correct": 320,
+              "harmed": 0,
+              "mean_rank": 2.0625,
+              "queries": 512,
+              "reciprocal_rank": 0.738737,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 425,
+              "harmed": 27,
+              "mean_rank": 1.177734,
+              "queries": 512,
+              "reciprocal_rank": 0.913737,
+              "rescued": 132
+            },
+            "speed": {
+              "correct": 467,
+              "harmed": 4,
+              "mean_rank": 1.09375,
+              "queries": 512,
+              "reciprocal_rank": 0.955078,
+              "rescued": 151
+            },
+            "swap": {
+              "correct": 275,
+              "harmed": 110,
+              "mean_rank": 1.912109,
+              "queries": 512,
+              "reciprocal_rank": 0.710905,
+              "rescued": 65
+            }
+          }
+        },
+        {
+          "block": "B5",
+          "id": "Z21",
+          "methods": {
+            "clock": {
+              "correct": 94,
+              "harmed": 101,
+              "mean_rank": 3.074219,
+              "queries": 512,
+              "reciprocal_rank": 0.440202,
+              "rescued": 28
+            },
+            "curve": {
+              "correct": 260,
+              "harmed": 75,
+              "mean_rank": 1.605469,
+              "queries": 512,
+              "reciprocal_rank": 0.735352,
+              "rescued": 168
+            },
+            "endpoint": {
+              "correct": 23,
+              "harmed": 146,
+              "mean_rank": 3.480469,
+              "queries": 512,
+              "reciprocal_rank": 0.331673,
+              "rescued": 2
+            },
+            "event": {
+              "correct": 167,
+              "harmed": 0,
+              "mean_rank": 2.693359,
+              "queries": 512,
+              "reciprocal_rank": 0.54349,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 172,
+              "harmed": 97,
+              "mean_rank": 1.960938,
+              "queries": 512,
+              "reciprocal_rank": 0.621647,
+              "rescued": 102
+            },
+            "speed": {
+              "correct": 341,
+              "harmed": 43,
+              "mean_rank": 1.396484,
+              "queries": 512,
+              "reciprocal_rank": 0.823568,
+              "rescued": 217
+            },
+            "swap": {
+              "correct": 110,
+              "harmed": 127,
+              "mean_rank": 2.919922,
+              "queries": 512,
+              "reciprocal_rank": 0.468392,
+              "rescued": 70
+            }
+          }
+        },
+        {
+          "block": "B5",
+          "id": "Z22",
+          "methods": {
+            "clock": {
+              "correct": 120,
+              "harmed": 83,
+              "mean_rank": 2.884766,
+              "queries": 512,
+              "reciprocal_rank": 0.481934,
+              "rescued": 37
+            },
+            "curve": {
+              "correct": 463,
+              "harmed": 12,
+              "mean_rank": 1.095703,
+              "queries": 512,
+              "reciprocal_rank": 0.952148,
+              "rescued": 309
+            },
+            "endpoint": {
+              "correct": 459,
+              "harmed": 14,
+              "mean_rank": 1.107422,
+              "queries": 512,
+              "reciprocal_rank": 0.947591,
+              "rescued": 307
+            },
+            "event": {
+              "correct": 166,
+              "harmed": 0,
+              "mean_rank": 2.582031,
+              "queries": 512,
+              "reciprocal_rank": 0.552897,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 357,
+              "harmed": 33,
+              "mean_rank": 1.335938,
+              "queries": 512,
+              "reciprocal_rank": 0.843099,
+              "rescued": 224
+            },
+            "speed": {
+              "correct": 342,
+              "harmed": 38,
+              "mean_rank": 1.398438,
+              "queries": 512,
+              "reciprocal_rank": 0.823568,
+              "rescued": 214
+            },
+            "swap": {
+              "correct": 174,
+              "harmed": 94,
+              "mean_rank": 2.087891,
+              "queries": 512,
+              "reciprocal_rank": 0.61097,
+              "rescued": 102
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z23",
+          "methods": {
+            "clock": {
+              "correct": 110,
+              "harmed": 25,
+              "mean_rank": 2.982422,
+              "queries": 512,
+              "reciprocal_rank": 0.465951,
+              "rescued": 39
+            },
+            "curve": {
+              "correct": 454,
+              "harmed": 5,
+              "mean_rank": 1.125,
+              "queries": 512,
+              "reciprocal_rank": 0.941406,
+              "rescued": 363
+            },
+            "endpoint": {
+              "correct": 191,
+              "harmed": 65,
+              "mean_rank": 1.84375,
+              "queries": 512,
+              "reciprocal_rank": 0.653223,
+              "rescued": 160
+            },
+            "event": {
+              "correct": 96,
+              "harmed": 0,
+              "mean_rank": 2.763672,
+              "queries": 512,
+              "reciprocal_rank": 0.470703,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 387,
+              "harmed": 17,
+              "mean_rank": 1.287109,
+              "queries": 512,
+              "reciprocal_rank": 0.870931,
+              "rescued": 308
+            },
+            "speed": {
+              "correct": 403,
+              "harmed": 9,
+              "mean_rank": 1.261719,
+              "queries": 512,
+              "reciprocal_rank": 0.88623,
+              "rescued": 316
+            },
+            "swap": {
+              "correct": 87,
+              "harmed": 74,
+              "mean_rank": 2.964844,
+              "queries": 512,
+              "reciprocal_rank": 0.442546,
+              "rescued": 65
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z24",
+          "methods": {
+            "clock": {
+              "correct": 121,
+              "harmed": 13,
+              "mean_rank": 2.912109,
+              "queries": 512,
+              "reciprocal_rank": 0.480632,
+              "rescued": 56
+            },
+            "curve": {
+              "correct": 196,
+              "harmed": 51,
+              "mean_rank": 1.826172,
+              "queries": 512,
+              "reciprocal_rank": 0.658691,
+              "rescued": 169
+            },
+            "endpoint": {
+              "correct": 30,
+              "harmed": 75,
+              "mean_rank": 3.109375,
+              "queries": 512,
+              "reciprocal_rank": 0.3736,
+              "rescued": 27
+            },
+            "event": {
+              "correct": 78,
+              "harmed": 0,
+              "mean_rank": 2.832031,
+              "queries": 512,
+              "reciprocal_rank": 0.447493,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 119,
+              "harmed": 64,
+              "mean_rank": 2.21875,
+              "queries": 512,
+              "reciprocal_rank": 0.550326,
+              "rescued": 105
+            },
+            "speed": {
+              "correct": 120,
+              "harmed": 67,
+              "mean_rank": 2.126953,
+              "queries": 512,
+              "reciprocal_rank": 0.561491,
+              "rescued": 109
+            },
+            "swap": {
+              "correct": 102,
+              "harmed": 69,
+              "mean_rank": 3.208984,
+              "queries": 512,
+              "reciprocal_rank": 0.435352,
+              "rescued": 93
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z25",
+          "methods": {
+            "clock": {
+              "correct": 98,
+              "harmed": 43,
+              "mean_rank": 2.947266,
+              "queries": 512,
+              "reciprocal_rank": 0.458561,
+              "rescued": 43
+            },
+            "curve": {
+              "correct": 469,
+              "harmed": 9,
+              "mean_rank": 1.087891,
+              "queries": 512,
+              "reciprocal_rank": 0.957357,
+              "rescued": 380
+            },
+            "endpoint": {
+              "correct": 49,
+              "harmed": 84,
+              "mean_rank": 2.732422,
+              "queries": 512,
+              "reciprocal_rank": 0.430404,
+              "rescued": 35
+            },
+            "event": {
+              "correct": 98,
+              "harmed": 0,
+              "mean_rank": 2.767578,
+              "queries": 512,
+              "reciprocal_rank": 0.47334,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 423,
+              "harmed": 18,
+              "mean_rank": 1.185547,
+              "queries": 512,
+              "reciprocal_rank": 0.911133,
+              "rescued": 343
+            },
+            "speed": {
+              "correct": 465,
+              "harmed": 9,
+              "mean_rank": 1.097656,
+              "queries": 512,
+              "reciprocal_rank": 0.953125,
+              "rescued": 376
+            },
+            "swap": {
+              "correct": 73,
+              "harmed": 81,
+              "mean_rank": 3.505859,
+              "queries": 512,
+              "reciprocal_rank": 0.383366,
+              "rescued": 56
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z26",
+          "methods": {
+            "clock": {
+              "correct": 108,
+              "harmed": 35,
+              "mean_rank": 3.048828,
+              "queries": 512,
+              "reciprocal_rank": 0.45498,
+              "rescued": 46
+            },
+            "curve": {
+              "correct": 149,
+              "harmed": 70,
+              "mean_rank": 2.021484,
+              "queries": 512,
+              "reciprocal_rank": 0.597428,
+              "rescued": 122
+            },
+            "endpoint": {
+              "correct": 131,
+              "harmed": 73,
+              "mean_rank": 2.119141,
+              "queries": 512,
+              "reciprocal_rank": 0.570736,
+              "rescued": 107
+            },
+            "event": {
+              "correct": 97,
+              "harmed": 0,
+              "mean_rank": 2.849609,
+              "queries": 512,
+              "reciprocal_rank": 0.464453,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 16,
+              "harmed": 93,
+              "mean_rank": 3.291016,
+              "queries": 512,
+              "reciprocal_rank": 0.342611,
+              "rescued": 12
+            },
+            "speed": {
+              "correct": 270,
+              "harmed": 45,
+              "mean_rank": 1.554688,
+              "queries": 512,
+              "reciprocal_rank": 0.750163,
+              "rescued": 218
+            },
+            "swap": {
+              "correct": 51,
+              "harmed": 85,
+              "mean_rank": 3.107422,
+              "queries": 512,
+              "reciprocal_rank": 0.39707,
+              "rescued": 39
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z27",
+          "methods": {
+            "clock": {
+              "correct": 101,
+              "harmed": 129,
+              "mean_rank": 2.990234,
+              "queries": 512,
+              "reciprocal_rank": 0.457943,
+              "rescued": 23
+            },
+            "curve": {
+              "correct": 494,
+              "harmed": 2,
+              "mean_rank": 1.035156,
+              "queries": 512,
+              "reciprocal_rank": 0.982422,
+              "rescued": 289
+            },
+            "endpoint": {
+              "correct": 497,
+              "harmed": 2,
+              "mean_rank": 1.029297,
+              "queries": 512,
+              "reciprocal_rank": 0.985352,
+              "rescued": 292
+            },
+            "event": {
+              "correct": 207,
+              "harmed": 0,
+              "mean_rank": 2.558594,
+              "queries": 512,
+              "reciprocal_rank": 0.593132,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 461,
+              "harmed": 6,
+              "mean_rank": 1.119141,
+              "queries": 512,
+              "reciprocal_rank": 0.947103,
+              "rescued": 260
+            },
+            "speed": {
+              "correct": 442,
+              "harmed": 15,
+              "mean_rank": 1.150391,
+              "queries": 512,
+              "reciprocal_rank": 0.929525,
+              "rescued": 250
+            },
+            "swap": {
+              "correct": 188,
+              "harmed": 104,
+              "mean_rank": 2.265625,
+              "queries": 512,
+              "reciprocal_rank": 0.602409,
+              "rescued": 85
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z28",
+          "methods": {
+            "clock": {
+              "correct": 108,
+              "harmed": 158,
+              "mean_rank": 2.865234,
+              "queries": 512,
+              "reciprocal_rank": 0.475521,
+              "rescued": 32
+            },
+            "curve": {
+              "correct": 425,
+              "harmed": 27,
+              "mean_rank": 1.189453,
+              "queries": 512,
+              "reciprocal_rank": 0.911784,
+              "rescued": 218
+            },
+            "endpoint": {
+              "correct": 169,
+              "harmed": 105,
+              "mean_rank": 2.091797,
+              "queries": 512,
+              "reciprocal_rank": 0.603841,
+              "rescued": 40
+            },
+            "event": {
+              "correct": 234,
+              "harmed": 0,
+              "mean_rank": 2.503906,
+              "queries": 512,
+              "reciprocal_rank": 0.624967,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 290,
+              "harmed": 58,
+              "mean_rank": 1.552734,
+              "queries": 512,
+              "reciprocal_rank": 0.764323,
+              "rescued": 114
+            },
+            "speed": {
+              "correct": 385,
+              "harmed": 26,
+              "mean_rank": 1.304688,
+              "queries": 512,
+              "reciprocal_rank": 0.867676,
+              "rescued": 177
+            },
+            "swap": {
+              "correct": 231,
+              "harmed": 96,
+              "mean_rank": 1.914062,
+              "queries": 512,
+              "reciprocal_rank": 0.674577,
+              "rescued": 93
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z29",
+          "methods": {
+            "clock": {
+              "correct": 101,
+              "harmed": 30,
+              "mean_rank": 3.078125,
+              "queries": 512,
+              "reciprocal_rank": 0.446322,
+              "rescued": 37
+            },
+            "curve": {
+              "correct": 508,
+              "harmed": 0,
+              "mean_rank": 1.007812,
+              "queries": 512,
+              "reciprocal_rank": 0.996094,
+              "rescued": 414
+            },
+            "endpoint": {
+              "correct": 403,
+              "harmed": 16,
+              "mean_rank": 1.232422,
+              "queries": 512,
+              "reciprocal_rank": 0.890299,
+              "rescued": 325
+            },
+            "event": {
+              "correct": 94,
+              "harmed": 0,
+              "mean_rank": 2.791016,
+              "queries": 512,
+              "reciprocal_rank": 0.465918,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 493,
+              "harmed": 0,
+              "mean_rank": 1.041016,
+              "queries": 512,
+              "reciprocal_rank": 0.980794,
+              "rescued": 399
+            },
+            "speed": {
+              "correct": 375,
+              "harmed": 23,
+              "mean_rank": 1.296875,
+              "queries": 512,
+              "reciprocal_rank": 0.861491,
+              "rescued": 304
+            },
+            "swap": {
+              "correct": 162,
+              "harmed": 58,
+              "mean_rank": 2.267578,
+              "queries": 512,
+              "reciprocal_rank": 0.57806,
+              "rescued": 126
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z30",
+          "methods": {
+            "clock": {
+              "correct": 108,
+              "harmed": 41,
+              "mean_rank": 2.960938,
+              "queries": 512,
+              "reciprocal_rank": 0.46709,
+              "rescued": 30
+            },
+            "curve": {
+              "correct": 305,
+              "harmed": 45,
+              "mean_rank": 1.470703,
+              "queries": 512,
+              "reciprocal_rank": 0.786784,
+              "rescued": 231
+            },
+            "endpoint": {
+              "correct": 358,
+              "harmed": 33,
+              "mean_rank": 1.332031,
+              "queries": 512,
+              "reciprocal_rank": 0.844401,
+              "rescued": 272
+            },
+            "event": {
+              "correct": 119,
+              "harmed": 0,
+              "mean_rank": 2.738281,
+              "queries": 512,
+              "reciprocal_rank": 0.497233,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 207,
+              "harmed": 64,
+              "mean_rank": 1.732422,
+              "queries": 512,
+              "reciprocal_rank": 0.680827,
+              "rescued": 152
+            },
+            "speed": {
+              "correct": 132,
+              "harmed": 78,
+              "mean_rank": 2.126953,
+              "queries": 512,
+              "reciprocal_rank": 0.571094,
+              "rescued": 91
+            },
+            "swap": {
+              "correct": 109,
+              "harmed": 89,
+              "mean_rank": 2.908203,
+              "queries": 512,
+              "reciprocal_rank": 0.467936,
+              "rescued": 79
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z31",
+          "methods": {
+            "clock": {
+              "correct": 102,
+              "harmed": 26,
+              "mean_rank": 3.005859,
+              "queries": 512,
+              "reciprocal_rank": 0.455111,
+              "rescued": 47
+            },
+            "curve": {
+              "correct": 467,
+              "harmed": 6,
+              "mean_rank": 1.09375,
+              "queries": 512,
+              "reciprocal_rank": 0.955078,
+              "rescued": 392
+            },
+            "endpoint": {
+              "correct": 60,
+              "harmed": 66,
+              "mean_rank": 2.597656,
+              "queries": 512,
+              "reciprocal_rank": 0.455501,
+              "rescued": 45
+            },
+            "event": {
+              "correct": 81,
+              "harmed": 0,
+              "mean_rank": 2.806641,
+              "queries": 512,
+              "reciprocal_rank": 0.45472,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 406,
+              "harmed": 11,
+              "mean_rank": 1.214844,
+              "queries": 512,
+              "reciprocal_rank": 0.895182,
+              "rescued": 336
+            },
+            "speed": {
+              "correct": 395,
+              "harmed": 19,
+              "mean_rank": 1.257812,
+              "queries": 512,
+              "reciprocal_rank": 0.88125,
+              "rescued": 333
+            },
+            "swap": {
+              "correct": 128,
+              "harmed": 67,
+              "mean_rank": 2.445312,
+              "queries": 512,
+              "reciprocal_rank": 0.529655,
+              "rescued": 114
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z32",
+          "methods": {
+            "clock": {
+              "correct": 102,
+              "harmed": 28,
+              "mean_rank": 3.023438,
+              "queries": 512,
+              "reciprocal_rank": 0.452409,
+              "rescued": 40
+            },
+            "curve": {
+              "correct": 318,
+              "harmed": 30,
+              "mean_rank": 1.439453,
+              "queries": 512,
+              "reciprocal_rank": 0.800456,
+              "rescued": 258
+            },
+            "endpoint": {
+              "correct": 272,
+              "harmed": 39,
+              "mean_rank": 1.574219,
+              "queries": 512,
+              "reciprocal_rank": 0.748535,
+              "rescued": 221
+            },
+            "event": {
+              "correct": 90,
+              "harmed": 0,
+              "mean_rank": 2.808594,
+              "queries": 512,
+              "reciprocal_rank": 0.460807,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 169,
+              "harmed": 59,
+              "mean_rank": 1.958984,
+              "queries": 512,
+              "reciprocal_rank": 0.619857,
+              "rescued": 138
+            },
+            "speed": {
+              "correct": 281,
+              "harmed": 39,
+              "mean_rank": 1.527344,
+              "queries": 512,
+              "reciprocal_rank": 0.76237,
+              "rescued": 230
+            },
+            "swap": {
+              "correct": 139,
+              "harmed": 64,
+              "mean_rank": 2.689453,
+              "queries": 512,
+              "reciprocal_rank": 0.51543,
+              "rescued": 113
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z33",
+          "methods": {
+            "clock": {
+              "correct": 104,
+              "harmed": 112,
+              "mean_rank": 2.990234,
+              "queries": 512,
+              "reciprocal_rank": 0.456803,
+              "rescued": 33
+            },
+            "curve": {
+              "correct": 441,
+              "harmed": 19,
+              "mean_rank": 1.146484,
+              "queries": 512,
+              "reciprocal_rank": 0.929362,
+              "rescued": 277
+            },
+            "endpoint": {
+              "correct": 17,
+              "harmed": 166,
+              "mean_rank": 4.181641,
+              "queries": 512,
+              "reciprocal_rank": 0.27487,
+              "rescued": 0
+            },
+            "event": {
+              "correct": 183,
+              "harmed": 0,
+              "mean_rank": 2.470703,
+              "queries": 512,
+              "reciprocal_rank": 0.57998,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 397,
+              "harmed": 30,
+              "mean_rank": 1.246094,
+              "queries": 512,
+              "reciprocal_rank": 0.884115,
+              "rescued": 244
+            },
+            "speed": {
+              "correct": 462,
+              "harmed": 12,
+              "mean_rank": 1.097656,
+              "queries": 512,
+              "reciprocal_rank": 0.951172,
+              "rescued": 291
+            },
+            "swap": {
+              "correct": 85,
+              "harmed": 139,
+              "mean_rank": 3.576172,
+              "queries": 512,
+              "reciprocal_rank": 0.391667,
+              "rescued": 41
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z34",
+          "methods": {
+            "clock": {
+              "correct": 93,
+              "harmed": 85,
+              "mean_rank": 3.023438,
+              "queries": 512,
+              "reciprocal_rank": 0.447135,
+              "rescued": 30
+            },
+            "curve": {
+              "correct": 451,
+              "harmed": 9,
+              "mean_rank": 1.121094,
+              "queries": 512,
+              "reciprocal_rank": 0.940104,
+              "rescued": 312
+            },
+            "endpoint": {
+              "correct": 6,
+              "harmed": 143,
+              "mean_rank": 4.320312,
+              "queries": 512,
+              "reciprocal_rank": 0.252572,
+              "rescued": 1
+            },
+            "event": {
+              "correct": 148,
+              "harmed": 0,
+              "mean_rank": 2.423828,
+              "queries": 512,
+              "reciprocal_rank": 0.555404,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 406,
+              "harmed": 18,
+              "mean_rank": 1.222656,
+              "queries": 512,
+              "reciprocal_rank": 0.89388,
+              "rescued": 276
+            },
+            "speed": {
+              "correct": 379,
+              "harmed": 27,
+              "mean_rank": 1.287109,
+              "queries": 512,
+              "reciprocal_rank": 0.86556,
+              "rescued": 258
+            },
+            "swap": {
+              "correct": 87,
+              "harmed": 121,
+              "mean_rank": 3.392578,
+              "queries": 512,
+              "reciprocal_rank": 0.406413,
+              "rescued": 60
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z35",
+          "methods": {
+            "clock": {
+              "correct": 104,
+              "harmed": 145,
+              "mean_rank": 2.953125,
+              "queries": 512,
+              "reciprocal_rank": 0.464258,
+              "rescued": 25
+            },
+            "curve": {
+              "correct": 368,
+              "harmed": 36,
+              "mean_rank": 1.34375,
+              "queries": 512,
+              "reciprocal_rank": 0.849935,
+              "rescued": 180
+            },
+            "endpoint": {
+              "correct": 305,
+              "harmed": 65,
+              "mean_rank": 1.498047,
+              "queries": 512,
+              "reciprocal_rank": 0.782878,
+              "rescued": 146
+            },
+            "event": {
+              "correct": 224,
+              "harmed": 0,
+              "mean_rank": 2.601562,
+              "queries": 512,
+              "reciprocal_rank": 0.605469,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 208,
+              "harmed": 96,
+              "mean_rank": 1.927734,
+              "queries": 512,
+              "reciprocal_rank": 0.65485,
+              "rescued": 80
+            },
+            "speed": {
+              "correct": 285,
+              "harmed": 62,
+              "mean_rank": 1.59375,
+              "queries": 512,
+              "reciprocal_rank": 0.756087,
+              "rescued": 123
+            },
+            "swap": {
+              "correct": 198,
+              "harmed": 108,
+              "mean_rank": 2.058594,
+              "queries": 512,
+              "reciprocal_rank": 0.630078,
+              "rescued": 82
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z36",
+          "methods": {
+            "clock": {
+              "correct": 90,
+              "harmed": 57,
+              "mean_rank": 3.058594,
+              "queries": 512,
+              "reciprocal_rank": 0.440723,
+              "rescued": 29
+            },
+            "curve": {
+              "correct": 274,
+              "harmed": 41,
+              "mean_rank": 1.546875,
+              "queries": 512,
+              "reciprocal_rank": 0.75472,
+              "rescued": 197
+            },
+            "endpoint": {
+              "correct": 365,
+              "harmed": 25,
+              "mean_rank": 1.328125,
+              "queries": 512,
+              "reciprocal_rank": 0.849772,
+              "rescued": 272
+            },
+            "event": {
+              "correct": 118,
+              "harmed": 0,
+              "mean_rank": 2.578125,
+              "queries": 512,
+              "reciprocal_rank": 0.510091,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 95,
+              "harmed": 75,
+              "mean_rank": 2.425781,
+              "queries": 512,
+              "reciprocal_rank": 0.503255,
+              "rescued": 52
+            },
+            "speed": {
+              "correct": 331,
+              "harmed": 25,
+              "mean_rank": 1.419922,
+              "queries": 512,
+              "reciprocal_rank": 0.812663,
+              "rescued": 238
+            },
+            "swap": {
+              "correct": 157,
+              "harmed": 76,
+              "mean_rank": 2.226562,
+              "queries": 512,
+              "reciprocal_rank": 0.57806,
+              "rescued": 115
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z37",
+          "methods": {
+            "clock": {
+              "correct": 102,
+              "harmed": 150,
+              "mean_rank": 3.080078,
+              "queries": 512,
+              "reciprocal_rank": 0.448861,
+              "rescued": 26
+            },
+            "curve": {
+              "correct": 425,
+              "harmed": 29,
+              "mean_rank": 1.175781,
+              "queries": 512,
+              "reciprocal_rank": 0.914062,
+              "rescued": 228
+            },
+            "endpoint": {
+              "correct": 191,
+              "harmed": 102,
+              "mean_rank": 1.890625,
+              "queries": 512,
+              "reciprocal_rank": 0.646224,
+              "rescued": 67
+            },
+            "event": {
+              "correct": 226,
+              "harmed": 0,
+              "mean_rank": 2.535156,
+              "queries": 512,
+              "reciprocal_rank": 0.611849,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 332,
+              "harmed": 59,
+              "mean_rank": 1.40625,
+              "queries": 512,
+              "reciprocal_rank": 0.81543,
+              "rescued": 165
+            },
+            "speed": {
+              "correct": 325,
+              "harmed": 37,
+              "mean_rank": 1.445312,
+              "queries": 512,
+              "reciprocal_rank": 0.804362,
+              "rescued": 136
+            },
+            "swap": {
+              "correct": 144,
+              "harmed": 148,
+              "mean_rank": 2.40625,
+              "queries": 512,
+              "reciprocal_rank": 0.549219,
+              "rescued": 66
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z38",
+          "methods": {
+            "clock": {
+              "correct": 106,
+              "harmed": 80,
+              "mean_rank": 2.916016,
+              "queries": 512,
+              "reciprocal_rank": 0.468197,
+              "rescued": 39
+            },
+            "curve": {
+              "correct": 504,
+              "harmed": 0,
+              "mean_rank": 1.015625,
+              "queries": 512,
+              "reciprocal_rank": 0.992188,
+              "rescued": 357
+            },
+            "endpoint": {
+              "correct": 456,
+              "harmed": 11,
+              "mean_rank": 1.109375,
+              "queries": 512,
+              "reciprocal_rank": 0.945312,
+              "rescued": 320
+            },
+            "event": {
+              "correct": 147,
+              "harmed": 0,
+              "mean_rank": 2.578125,
+              "queries": 512,
+              "reciprocal_rank": 0.535059,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 420,
+              "harmed": 15,
+              "mean_rank": 1.197266,
+              "queries": 512,
+              "reciprocal_rank": 0.907227,
+              "rescued": 288
+            },
+            "speed": {
+              "correct": 471,
+              "harmed": 0,
+              "mean_rank": 1.089844,
+              "queries": 512,
+              "reciprocal_rank": 0.958333,
+              "rescued": 324
+            },
+            "swap": {
+              "correct": 176,
+              "harmed": 85,
+              "mean_rank": 2.027344,
+              "queries": 512,
+              "reciprocal_rank": 0.617806,
+              "rescued": 114
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z39",
+          "methods": {
+            "clock": {
+              "correct": 95,
+              "harmed": 46,
+              "mean_rank": 3.066406,
+              "queries": 512,
+              "reciprocal_rank": 0.443978,
+              "rescued": 32
+            },
+            "curve": {
+              "correct": 169,
+              "harmed": 64,
+              "mean_rank": 1.931641,
+              "queries": 512,
+              "reciprocal_rank": 0.623535,
+              "rescued": 124
+            },
+            "endpoint": {
+              "correct": 7,
+              "harmed": 105,
+              "mean_rank": 3.935547,
+              "queries": 512,
+              "reciprocal_rank": 0.275716,
+              "rescued": 3
+            },
+            "event": {
+              "correct": 109,
+              "harmed": 0,
+              "mean_rank": 2.861328,
+              "queries": 512,
+              "reciprocal_rank": 0.476042,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 97,
+              "harmed": 84,
+              "mean_rank": 2.416016,
+              "queries": 512,
+              "reciprocal_rank": 0.505534,
+              "rescued": 72
+            },
+            "speed": {
+              "correct": 84,
+              "harmed": 85,
+              "mean_rank": 2.466797,
+              "queries": 512,
+              "reciprocal_rank": 0.489551,
+              "rescued": 60
+            },
+            "swap": {
+              "correct": 151,
+              "harmed": 75,
+              "mean_rank": 2.509766,
+              "queries": 512,
+              "reciprocal_rank": 0.544368,
+              "rescued": 117
+            }
+          }
+        },
+        {
+          "block": "B6",
+          "id": "Z40",
+          "methods": {
+            "clock": {
+              "correct": 104,
+              "harmed": 131,
+              "mean_rank": 2.974609,
+              "queries": 512,
+              "reciprocal_rank": 0.460254,
+              "rescued": 35
+            },
+            "curve": {
+              "correct": 479,
+              "harmed": 9,
+              "mean_rank": 1.064453,
+              "queries": 512,
+              "reciprocal_rank": 0.967773,
+              "rescued": 288
+            },
+            "endpoint": {
+              "correct": 479,
+              "harmed": 9,
+              "mean_rank": 1.064453,
+              "queries": 512,
+              "reciprocal_rank": 0.967773,
+              "rescued": 288
+            },
+            "event": {
+              "correct": 200,
+              "harmed": 0,
+              "mean_rank": 2.552734,
+              "queries": 512,
+              "reciprocal_rank": 0.587533,
+              "rescued": 0
+            },
+            "slant": {
+              "correct": 335,
+              "harmed": 46,
+              "mean_rank": 1.412109,
+              "queries": 512,
+              "reciprocal_rank": 0.816243,
+              "rescued": 181
+            },
+            "speed": {
+              "correct": 477,
+              "harmed": 9,
+              "mean_rank": 1.070312,
+              "queries": 512,
+              "reciprocal_rank": 0.965495,
+              "rescued": 286
+            },
+            "swap": {
+              "correct": 114,
+              "harmed": 140,
+              "mean_rank": 3.117188,
+              "queries": 512,
+              "reciprocal_rank": 0.454362,
+              "rescued": 54
+            }
+          }
+        }
+      ]
+    }
+  },
+  "design": "b189855d62f922d0d87e54b40f0e0f16b051dedb82b6cf4a916ef79f33c7c9b7",
+  "draws": 512,
+  "group_size": 5,
+  "n": 40,
+  "ranking": "Forced choice with true candidate present. Identical event cue in all informed arms.",
+  "seed": 387126,
+  "sigma_time": 1.95,
+  "source": "Zenodo 24075029 figures and published table"
+}

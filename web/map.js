@@ -42,6 +42,13 @@ const SkyMap = (() => {
     return {p:[t,blend(1),wrap(a[2]+w*wrap(b[2]-a[2])),blend(3),blend(4),blend(5,true),
         a[6]===b[6]?a[6]:-1,blend(7),a[8]],prior:a,next:b,exact:false}
   }
+  function atCursor(f,t,live,frame=null){
+    if(live)return {p:f.points.at(-1),exact:true}
+    if(!frame)return position(f.points,t)
+    if(!frame.has(f.id))return null
+    const reported=frame.get(f.id),p=f.points[lower(f.points,reported)]
+    return p&&p[0]===reported?{p,exact:true,reportAge:t-reported}:null
+  }
   function fit(el){
     const d=clamp(window.devicePixelRatio||1,1,2)
     const {width,height}=el.getBoundingClientRect()
@@ -237,7 +244,7 @@ const SkyMap = (() => {
       const km=[.01,.02,.05,.1,.2,.5,1,2,5,10,20,50,100,200,500,1000,2000,5000].filter(x=>x<kmPerPx*85).pop()||.01
       this.handlers.scale(km,Math.round(km/kmPerPx))
     }
-    draw(flights,t,focus,live=false){
+    draw(flights,t,focus,live=false,frame=null){
       const setup=fit(this.el)
       if(!setup)return []
       const [c,w,h,d]=setup
@@ -247,7 +254,7 @@ const SkyMap = (() => {
       c.drawImage(this.layers,0,0,w,h)
       const arr=[]
       for(const f of flights){
-        const match=live?{p:f.points.at(-1),exact:true}:position(f.points,t)
+        const match=atCursor(f,t,live,frame)
         if(!match)continue
         const [x,y]=this.project(match.p[2],match.p[1])
         if(!this.visible([x,y]))continue
@@ -387,5 +394,5 @@ const SkyMap = (() => {
       }
     }
   }
-  return {MapView,wrap,clamp,position,canJoin,breakAt,nextBreak,fit,profile,density,trackIntervals,minute,label,stroke}
+  return {MapView,wrap,clamp,atCursor,position,canJoin,breakAt,nextBreak,fit,profile,density,trackIntervals,minute,label,stroke}
 })()

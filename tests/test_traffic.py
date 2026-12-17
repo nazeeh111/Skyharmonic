@@ -16,7 +16,7 @@ from sky import traffic as ta
 from sky import archive as db
 from sky import server
 from sky import bundle
-from sky.live import snapshot,live_url
+from sky.live import snapshot,live_url,write_snapshots,import_snapshots
 from sky.demo import EPOCH
 
 
@@ -80,6 +80,47 @@ class Traffic(unittest.TestCase):
         with self.assertRaises(ValueError):ta.parse_live({"now":0,"ac":[]})
         self.assertTrue(live_url("JFK").startswith("https://api.adsb.lol/v2/point/"))
         with self.assertRaises(ValueError):live_url("../../anything")
+
+    def test_saved_frames_distinguish_report_clock_and_missing_flights(self):
+        def feed(t,rows):
+            return json.dumps(dict(now=t,ac=rows)).encode()
+        with temp() as t:
+            root=Path(t)
+            # The last report precedes the provider clock by more than the
+            # interpolation limit. An empty response must remain empty.
+            a=service()
+            b=dict(a,flight="DAL43",hex="a12346",seen_pos=87)
+            base=EPOCH//60*60
+            raw=[feed(base-100,[a]),feed(base-50,[]),feed(base,[b])]
+            files=[]
+            for i,v in enumerate(raw):
+                f=root/(str(i)+".json");f.write_bytes(v);files.append(f)
+            path=root/"example.sqlite"
+            import_snapshots([files[2],files[1],files[0],files[2]],path)
+            (root/"unrelated.sqlite").write_bytes(b"no index")
+            self.assertEqual(server.discover(root),[path])
+            lib=server.Library([path])
+            item=lib.catalog[0]
+            self.assertEqual(item['t1'],base)
+            frames=item['source']['frames']
+            self.assertEqual(len(frames),3)
+            self.assertEqual(frames[1],[base-50,[]])
+            self.assertEqual(frames[2],[base,[[2,base-87]]])
+            resp=lib.api('/api/window',dict(index='example',at=str(base),box='179,19,-179,21'))
+            self.assertEqual([p['id'] for p in resp['flights']],[2])
+            self.assertEqual(resp['flights'][0]['points'][0].t,base-87)
+            status,_,data=request(lib,"/api/eligibility")
+            self.assertEqual(status,200)
+            self.assertIn("UAL",json.loads(data)["operators"])
+            self.assertEqual(request(lib,"/api/eligibility",origin="https://example.org")[0],403)
+            with self.assertRaises(ValueError):server.Library([path,path])
+            with self.assertRaises(ValueError):
+                write_snapshots([snapshot(raw[2]),snapshot(feed(base,[a]))],root/'repeat.sqlite')
+            with self.assertRaises(ValueError):
+                write_snapshots([snapshot(raw[2]),snapshot(feed(base,[dict(b,lat=22)]))],root/'conflict.sqlite')
+            with self.assertRaises(ValueError):
+                write_snapshots([snapshot(raw[1])],root/'empty.sqlite')
+            self.assertEqual(list(root.glob("*.build-*")),[])
 
     def test_continuity_and_correct_wrapping(self):
         a=ta.Point(0,0,179.999,0,0,359,0,40,False)

@@ -29,7 +29,7 @@ python3 -m sky.bundle .local/data/2026-12-15.sqlite
 
 An interrupted index build can be restarted with the same command. Each checkpoint commits 500 input files. The importer verifies the source digests before resuming and preserves existing completed files.
 
-Open `.local/data/2026-12-15.sky` with the folder button. For a multi-day library, repeat the steps for each day and run `python3 -m sky`. Visit the printed loopback address. Neither the publisher nor a map tile server receives your pan, search or playback history. [Data formats and limits](docs/data.md)
+Open `.local/data/2026-12-15.sky` with the folder button. For a multi-day library, repeat the steps for each day and run `python3 -m sky --open`. The server also discovers indexed [saved snapshots](docs/reproduction.md#inspect-a-live-response). Neither the publisher nor a map tile server receives your pan, search or playback history. [Data formats and limits](docs/data.md)
 
 ## What can sound add?
 
@@ -37,6 +37,8 @@ Open **Study** to toggle the Doppler overlay, compare one pass with two and insp
 
 
 We recovered **14,349 frequency measurements across 40 flyovers** from [Pathak’s published plots](https://zenodo.org/records/24075029). The full-curve fit distinguished 75.0% of deliberately simultaneous five-way choices. Time alone got 19.2%, close to the 20% chance level. With the original separated clip windows, timing alone picked all 40. This comparison only asks which supplied track best matches the signal.
+
+Does the fitted curve help once the arrival time is known? In a [second five-way test](docs/event-design.md) with ±30 s clock uncertainty, event timing alone identified 26.5%. Adding fitted speed and distance raised that to **77.7%**. Swapping these values between groups while keeping event timing fixed brought it down to 24.2%. In **Study**, change **Clock uncertainty** to compare this with exact UTC. These are forced choices with the correct track present.
 
 The harder question is when to refuse a match. In a separate 40-profile comparison over a common 24-second interval, the initial rule made **17 correct first choices** and still answered **38 times when the true track was removed**. The stricter exploratory rule kept one correct answer and one false match. This failure prevents a reliability claim.
 

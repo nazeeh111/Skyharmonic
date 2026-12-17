@@ -270,6 +270,58 @@ def verify_figures():
                 answers_without_profile=test['missing_answer'])
 
 
+def verify_event():
+    data=read('event.json')
+    expected=hashlib.sha256((ROOT/'docs/event-design.md').read_bytes()).hexdigest()
+    check(data['design']==expected,'event design changed')
+    check((data['n'],data['draws'],data['seed'],data['group_size'],data['sigma_time'])==
+          (40,512,387126,5,1.95),'unexpected event design')
+    methods={'clock','event','endpoint','speed','slant','curve','swap'}
+    blocks={f'B{i+1}' for i in range(6)}
+    check(set(data['cohorts'])=={'0','30'},'missing clock comparison')
+    for cohort in data['cohorts'].values():
+        rows=cohort['rows']
+        check([r['id'] for r in rows]==[f'Z{i+1:02d}' for i in range(40)],'missing event profiles')
+        check({r['block'] for r in rows}==set(cohort['days'])==blocks,'event day inventory')
+        for row in rows:
+            entries=row['methods']
+            check(set(entries)==methods,'method inventory')
+            baseline=entries['event']['correct']
+            for name,item in entries.items():
+                n=item['queries']
+                hit=item['correct']
+                check(n==512 and 0<=hit<=n and 1<=item['mean_rank']<=5 and
+                      .2<=item['reciprocal_rank']<=1,'invalid event outcome')
+                check(0<=item['rescued']<=min(hit,n-baseline) and
+                      0<=item['harmed']<=min(baseline,n-hit) and
+                      hit-baseline==item['rescued']-item['harmed'],'event disagreement count')
+                if name=='event':check(item['rescued']==item['harmed']==0,'event comparator')
+        def reconcile(items,record):
+            check(set(record)==methods,'aggregate method inventory')
+            for key,reported in record.items():
+                values=[r['methods'][key] for r in items]
+                for k in ('correct','queries','rescued','harmed'):
+                    check(sum(r[k] for r in values)==reported[k],'event count mismatch '+k)
+                for k in ('mean_rank','reciprocal_rank'):
+                    check(abs(sum(r[k] for r in values)/len(values)-reported[k])<=1.01e-6,'average rank')
+        reconcile(rows,cohort['methods'])
+        for block,by_day in cohort['days'].items():
+            reconcile([r for r in rows if r['block']==block],by_day)
+        for name,total in cohort['methods'].items():
+            def gain(g):return 100*(g['rescued']-g['harmed'])/g['queries']
+            effects=[gain(block[name]) for block in cohort['days'].values()]
+            check(total['rate']==round(total['correct']/total['queries'],6) and
+                  total['gain_pp']==round(gain(total),4),'event rate or gain')
+            check(total['day_gain_range_pp']==[round(min(effects),4),round(max(effects),4)]
+                  and total['positive_days']==sum(e>0 for e in effects)
+                  and total['mean_day_gain_pp']==round(sum(effects)/len(effects),4),'event day effects')
+    precise,uncertain=(data['cohorts'][k] for k in ['0','30'])
+    for x,y in zip(precise['rows'],uncertain['rows'],strict=True):
+        check(x['block']==y['block'] and x['methods']['clock']['correct']==y['methods']['clock']['correct'],
+              'inconsistent pairing across clock conditions')
+    return dict(event_profiles=data['n'],partitions=data['draws'],day_blocks=len(blocks))
+
+
 def verify_traffic():
     data=read('traffic.json')
     stats=data['aggregate']
@@ -308,6 +360,7 @@ def main():
     args=cli.parse_args()
     facts=verify_inputs()
     facts.update(verify_figures())
+    facts.update(verify_event())
     if args.require_day or (RESULTS/'traffic.json').exists():facts.update(verify_traffic())
     facts['constructed_variants'],facts['matched_cells']=verify_replay()
     for name in ('background','background-long'):

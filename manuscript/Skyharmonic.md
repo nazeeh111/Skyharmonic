@@ -6,7 +6,7 @@ Skyharmonic  ·  Civil flight playback and an offline test of Doppler evidence
 
 A passing aircraft can leave both a timed position report and a change in pitch. We asked when that sound distinguishes candidate tracks after accounting for the information in the clock. We rescored two published archives, tested forward predictions at supplied references, and replayed time-limited decisions with virtual listeners. These experiments answer different questions.
 
-Time distinguished all 40 selected Pathak passages under ±30 s jitter. When five candidates were assigned the same time, the published full-curve estimates identified the correct candidate in 75.0% of assignments. The endpoint estimates achieved 51.0%. Swapping the full-curve measurements reduced performance to 24.6%.
+Time distinguished all 40 selected Pathak passages under ±30 s jitter. When five candidates were assigned the same time, published full-curve estimates identified 75.0% correctly. In a separate five-way comparison a fitted arrival time gave 26.5%. Adding refitted speed and slant gave 77.7%. Swapping those values while keeping arrival fixed reduced that to 24.2%.
 
 > **The missing-track test changes the interpretation**
 >
@@ -133,6 +133,36 @@ With the original clip starts, one seeded uniform shift in ±30 s per clip left 
 Across partitions, the central 90% of full-curve hit fractions ranged from 67.5% to 82.5%. Without time, among all 40 choices, the full curve picked 14 correctly, the endpoint signature four and the random order one. The time-only result on the separated windows says little about a complete local traffic stream.
 
 All-pairs scores and simulation seed are in results/pathak.json. The partition ranges describe sensitivity to grouping, not uncertainty over future recordings.
+
+## How much is left after event timing?
+
+In a second comparison every informed rule knows the same sound arrival time. Only the spectral features vary.
+
+We realigned all 40 clips at their midpoints. For each of 512 new partitions into sets of five we jittered the observed arrival uniformly within ±30 s, then repeated with an exact clock. The true profile was included in every contest. Repeated rankings of the same passages measure sensitivity to the comparison set.
+
+### Which track came first?
+
+| Information | ±30 s | Exact UTC | Rescues | Harms | Mean rank |
+| --- | --- | --- | --- | --- | --- |
+| Common midpoint | 20.3% | 20.3% | 1,449 | 2,717 | 2.99 |
+| Fitted arrival alone | 26.5% | 63.9% | 0 | 0 | 2.70 |
+| + Published endpoints | 54.6% | 73.5% | 7,831 | 2,080 | 1.88 |
+| + Fitted speed | 69.3% | 82.7% | 9,961 | 1,204 | 1.43 |
+| + Fitted distance | 60.6% | 80.0% | 8,620 | 1,635 | 1.63 |
+| + Both fitted values | 77.7% | 85.8% | 11,393 | 912 | 1.29 |
+| + Both from another pass | 24.2% | 50.2% | 3,193 | 3,668 | 2.82 |
+
+Rows beginning with + each start from fitted arrival alone. Rescues count wrong first choices that became correct and harms count the reverse, over 20,480 rankings at ±30 s. Rank 1 is best. The swapped pair comes from a disjoint set of five. It preserves the original arrival cue.
+
+A nonlinear acoustic fit gives the time of arrival of the sound emitted at closest approach. Compare this with the arrival expected for each candidate at the publisher’s reference. On chords of up to 40 s, find the nearest supported point in three dimensions and add its slant distance divided by 340 m/s to its emission time.
+
+For each candidate, integrate a Gaussian timing error of width 1.95 s over the clock distribution. Add the negative log likelihood to the squared log-ratio score from the previous page, scaled by one half. A shared random ordering breaks ties. Without an event time the common midpoint cannot distinguish the five profiles.
+
+> **Timing and spectral information are complementary**
+>
+> Adding refitted speed and slant distance improved first choices by 51.2 percentage points under clock uncertainty and 21.9 points with exact UTC. All six source days improved. At ±30 s the range was 40.6 to 77.6 points.
+
+Exploratory comparison. The event time itself uses sound. The original windows were already selected and the parameters were already visible. These 40 known passages cannot measure open-world rejection, independent recorder accuracy or population-level uncertainty. See docs/event-design.md and results/event.json.
 
 ## From an emitted tone to an arrival
 

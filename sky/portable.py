@@ -38,6 +38,9 @@ def preview(index,out,at,*,minutes=45,box=(-180,-90,180,90)):
                 if pts:
                     yield Airframe(f['hex'],f['reg'],f['model'],f['name']),f['call'],pts
         src={**info['source'],"member_limit":info["source"].get("member_limit") or True}
+        # Excerpts renumber segments. A partial cut must not point at a
+        # provider frame from the uncut source after that renumbering.
+        src.pop('frames',None)
         write_index(out,rows(),src)
 
 

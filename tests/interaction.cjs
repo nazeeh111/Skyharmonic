@@ -80,6 +80,13 @@ const save=(id,suffix="")=>{
   assert(!mid.exact);assert(Math.abs(Math.abs(mid.p[2])-180)<1e-4);assert.equal(mid.p[5],0)
   assert.equal(map.position([p,[85,...b.slice(1)]],4),null)
   assert.equal(map.position([p,b],-1),null)
+  const record={id:4,points:[p,b]}
+  assert.equal(map.atCursor(record,2.5,false,new Map()),null)
+  assert.equal(map.atCursor(record,2.5,false,new Map([[4,5.1]])),null)
+  assert.equal(map.atCursor(record,82,false,new Map([[4,5]])).reportAge,77)
+  assert.equal(map.atCursor(record,82,false),null)
+  assert.equal(map.atCursor(record,2.5,false).exact,false)
+  assert($("capture-picker").hidden)
   const chosen=s.focus().call
   input($('query'),chosen)
   await wait(25)
@@ -139,6 +146,14 @@ const save=(id,suffix="")=>{
         assert($("match-caption").textContent.includes("4 of 20"))
         assert($("match-rows").textContent.includes("Geometry"))
         assert($("research").textContent.includes("14,349"))
+        if(source.report.event){
+          assert($("event-rows").textContent.includes("77.7%"))
+          assert($("event-gain").textContent.includes("51.2 percentage points"))
+          $("event-clock").value="0";$("event-clock").onchange()
+          assert($("event-rows").textContent.includes("85.8%"))
+          assert($("event-gain").textContent.includes("21.9 percentage points"))
+          assert.equal($("event-rows").querySelectorAll("i").length,7)
+        }
         $("case-next").click();assert($("case-result").textContent.includes("V02"))
         $("case-next").click();$("case-next").click()
         assert($("case-result").textContent.includes("no eligible pass"))
@@ -189,6 +204,33 @@ const save=(id,suffix="")=>{
       $("archive").click();await wait(100)
       assert.equal($("archive").getAttribute("aria-pressed"),"true")
     }
+  }
+  if(process.env.SKY_SNAPSHOTS){
+    const fs=require("node:fs")
+    await s.addLocal(await fs.openAsBlob(process.env.SKY_SNAPSHOTS))
+    const picker=$("capture-picker")
+    assert(!picker.hidden)
+    const choices=[...picker.querySelectorAll("option")].slice(1)
+    assert.equal(choices.length,2)
+    assert.equal(Number(choices[1].value),s.clock())
+    for(const i of [1,0,1]){
+      picker.value=choices[i].value
+      await picker.onchange({target:picker})
+      const raw=JSON.parse(readFileSync(".local/sources/hub0"+(i+1)+".json"))
+      const expected=s.normalise(raw)
+      assert.equal(s.clock(),expected.stats.utc)
+      assert.equal(s.onscreen().length,expected.stats.eligible)
+      for(const {f,match} of s.onscreen()){
+        const original=expected.flights.find(v=>v.hex===f.hex&&v.call===f.call)
+        assert(original&&match.exact&&match.reportAge>=0&&match.reportAge<=90)
+        assert.equal(original.points[0][0],match.p[0])
+        assert(Math.abs(original.points[0][1]-match.p[1])<1e-6)
+        assert(Math.abs(original.points[0][2]-match.p[2])<1e-6)
+      }
+      assert.equal($("support").textContent,"Reported")
+      assert($("timing").textContent.includes("Age in snapshot"))
+    }
+    console.log("Both real provider frames matched in both directions")
   }
   if(process.env.SKY_DISK){
     const fs=require("node:fs")

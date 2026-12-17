@@ -18,6 +18,7 @@ from urllib.error import HTTPError,URLError
 import time
 
 from . import archive as db, demo
+from .traffic import AIRLINERS,AIRLINES,MODES
 from .live import ROOT, AIRPORTS, LIMIT, live_url, fetch, snapshot
 
 WEB=ROOT/"web"
@@ -46,6 +47,10 @@ def val(x):
 def selected(path):
     with closing(db.connect(path)) as con:
         info=db.summary(con)
+        frames=info['source'].get('frames')
+        if frames:
+            info['t0']=min(info['t0'],frames[0][0])
+            info['t1']=max(info['t1'],frames[-1][0])
         counts=[list(r) for r in con.execute("SELECT slot*300,n,flights FROM counts ORDER BY slot")]
         return {"key":path.stem,**info,"histogram":counts}
 
@@ -53,9 +58,11 @@ def selected(path):
 class Library:
     def __init__(self,paths):
         self.paths={p.stem:p for p in paths}
+        if len(self.paths)!=len(paths):raise ValueError("Local archive names must be unique")
         if not self.paths:
             raise ValueError("No local index")
         self.catalog=[selected(p) for p in self.paths.values()]
+        self.captured={i['key'] for i in self.catalog if i['source'].get('frames')}
         self.latest=0.
         self.cache={}
         self.clock=time.monotonic
@@ -63,6 +70,8 @@ class Library:
     def api(self,path,params):
         if path=="/api/index":
             return self.catalog
+        if path=="/api/eligibility":
+            return dict(pattern=AIRLINERS.pattern,operators=sorted(AIRLINES),modes=MODES)
         if path=="/api/hub":
             return {"url":live_url(params["code"])}
         if path=="/api/live":
@@ -93,7 +102,10 @@ class Library:
                 else:
                     w,e=(w-pad+180)%360-180,(e+pad+180)%360-180
                 t0=t//60*60
-                blocks,cut=db.candidates(con,t0-db.MAX_GAP,t0+60+db.MAX_GAP,
+                # Last reported positions in a saved reply can predate its
+                # feed time by up to 90 s. This does not relax interpolation.
+                before=90 if key in self.captured else db.MAX_GAP
+                blocks,cut=db.candidates(con,t0-before,t0+60+db.MAX_GAP,
                                           (w,max(-90,s-.27),e,min(90,n+.27)),1100)
                 return dict(start=t0,end=t0+60,capped=cut,
                             flights=[dict(f,points=blocks[f["id"]]) for f in db.aircraft(con,blocks.keys())])
@@ -192,21 +204,40 @@ def serve(paths,port=8731):
     return srv
 
 
+def discover(directory):
+    days=sorted(directory.glob("????-??-??.sqlite"),reverse=True)
+    snapshots=[]
+    for p in sorted(directory.glob("*.sqlite")):
+        if p in days or p.is_symlink():continue
+        try:
+            with closing(db.connect(p)) as con:
+                info=db.summary(con)
+                if info['source']['kind']=="snapshot":snapshots.append((info['t1'],p))
+        except (sqlite3.Error,ValueError,KeyError,TypeError,OSError):
+            continue
+    return [p for p in days if not p.is_symlink()]+[p for _,p in sorted(snapshots,reverse=True)]
+
+
 def main():
     parser=argparse.ArgumentParser(description="Open the Skyharmonic civil traffic explorer locally.")
     parser.add_argument("indexes",type=Path,nargs="*")
     parser.add_argument("--port",type=int,default=8731)
+    parser.add_argument("--open",action="store_true",help="Open the loopback viewer in your default browser.")
     args=parser.parse_args()
     os.umask(0o077)
     DATA.mkdir(exist_ok=True,parents=True)
-    paths=args.indexes or sorted(DATA.glob("????-??-??.sqlite"),reverse=True)
+    paths=args.indexes or discover(DATA)
     if not paths:
         p=DATA/"lesson.sqlite"
         if not p.exists():
             demo.build(p)
         paths=[p]
     with serve(paths,args.port) as srv:
-        print(f"Skyharmonic · http://127.0.0.1:{srv.server_port} · local only",flush=True)
+        local_url=f"http://127.0.0.1:{srv.server_port}/"
+        print(f"Skyharmonic · {local_url} · local only",flush=True)
+        if args.open:
+            import webbrowser
+            webbrowser.open(local_url)
         try:
             srv.serve_forever()
         except KeyboardInterrupt:

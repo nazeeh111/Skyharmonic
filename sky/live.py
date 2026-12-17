@@ -53,20 +53,49 @@ def combine(snapshots):
     by_air=defaultdict(dict)
     for _, rows in snapshots:
         for air,call,p in rows:
-            by_air[air,call][p.t]=p
+            seen=by_air[air,call]
+            if p.t in seen and seen[p.t]!=p:
+                raise ValueError("Conflicting reports for one service and position time")
+            seen[p.t]=p
     return [(air,call,sorted(points.values())) for (air,call),points in by_air.items()]
+
+
+def write_snapshots(feeds,out,release='Saved live capture'):
+    """Remember which report actually appeared in each original reply.
+
+    The UTC cursor alone is ambiguous because the report times differ from
+    the feed clock, and because a subset can disappear between responses.
+    Store only local numeric segment references and the original report times.
+    """
+    feeds=list(feeds)
+    if not any(records for _,records in feeds):
+        raise ValueError("No eligible aircraft.")
+    ordered=sorted(feeds,key=lambda item:item[0]['utc'])
+    segments=combine(ordered)
+    lookup={(air,call):i+1 for i,(air,call,_) in enumerate(segments)}
+    frames=[]
+    for stats,rows in ordered:
+        available={}
+        for air,call,point in rows:
+            k=lookup[air,call]
+            available[k]=max(available.get(k,0.),point.t)
+        frame=[stats['utc'],sorted(available.items())]
+        if frames and frame[0]==frames[-1][0]:
+            if frame!=frames[-1]:raise ValueError("Different captures share the same provider time")
+            continue
+        frames.append(frame)
+    source={"kind":"snapshot","provider":"adsb.lol","release":release,
+            "license":"ODbL 1.0","responses":len(frames),"frames":frames}
+    return write_index(out,segments,source)
 
 
 def import_snapshots(inputs,out):
     feeds=[]
     for path in inputs:
-        blob=Path(path).read_bytes()
-        feeds.append(snapshot(blob,Path(path).stat().st_mtime))
-    if not any(records for _,records in feeds):
-        raise ValueError("No eligible aircraft.")
-    source={"kind":"snapshot","provider":"adsb.lol","release":"Saved live capture",
-            "license":"ODbL 1.0","responses":len(feeds)}
-    return write_index(out,combine(feeds),source)
+        file=Path(path)
+        if file.stat().st_size>LIMIT:raise ValueError("Oversized provider snapshot")
+        feeds.append(snapshot(file.read_bytes(),file.stat().st_mtime))
+    return write_snapshots(feeds,out)
 
 
 if __name__=="__main__":
@@ -75,6 +104,8 @@ if __name__=="__main__":
     cli.add_argument("--airport",help="Public airport IATA code. Sends one request.")
     cli.add_argument("--output",type=Path,required=True)
     opt=cli.parse_args()
+    import os
+    os.umask(0o077)
     if opt.airport:
         if opt.inputs:
             cli.error("Use --airport or saved files.")
@@ -83,7 +114,8 @@ if __name__=="__main__":
         print(json.dumps(stats))
         if not stats["fresh"]:
             raise SystemExit("Stale feed. Refusing to report live traffic.")
-        summary=write_index(opt.output,combine([(stats,rows)]),{"kind":"snapshot","provider":"adsb.lol","release":"Captured live","license":"ODbL 1.0"})
+        summary=write_snapshots([(stats,rows)],opt.output,"Captured live")
     else:
         summary=import_snapshots(opt.inputs,opt.output)
+    summary["source"].pop("frames",None)
     print(json.dumps(summary,indent=2))

@@ -4,6 +4,7 @@ import numpy as np
 from sky.study.figures import calibration,frequency_plot,reconstruct
 from sky.study.refit import predict,refit
 from sky.study.figure_tracks import gate
+from sky.study.event import closest,contests,time_loss,experiment
 
 
 class PublishedFigures(unittest.TestCase):
@@ -40,6 +41,37 @@ class PublishedFigures(unittest.TestCase):
         self.assertTrue(np.allclose([row[0] for row in path],[-10,-8,-4,0,4,8,10]))
         with self.assertRaises(ValueError):reconstruct(dict(panel,v=np.full(len(q),35.)))
         with self.assertRaises(ValueError):reconstruct(dict(panel,xy=[]))
+
+    def test_arrival_time_and_clock_uncertainty(self):
+        track=np.array([[0.,-1000.,0.,680.],[10.,1000.,0.,680.],[200.,0.,0.,340.]])
+        self.assertAlmostEqual(closest(track),7.)
+        with self.assertRaises(ValueError):closest(track[1:])
+        delta=np.array([-35.,-8.,0.,8.,35.])
+        for slack in (0,30):
+            loss=time_loss(delta,slack)
+            self.assertTrue(np.allclose(loss,loss[::-1]))
+            self.assertLess(loss[2],loss[0])
+        self.assertLess(time_loss(np.array(20.),30),.001)
+        self.assertGreater(time_loss(np.array(20.),0),40)
+
+    def test_disjoint_donors_and_shared_event(self):
+        group,donor,offset,ties=contests(40,9,417)
+        self.assertTrue((group.sum(axis=-1)==5).all())
+        self.assertTrue(np.array_equal(np.sort(donor,axis=-1),np.tile(np.arange(40),(9,1))))
+        self.assertFalse(group[np.arange(9)[:,None],np.arange(40),donor].any())
+        self.assertTrue(np.all(np.abs(offset)<=1))
+        self.assertEqual(ties.shape,group.shape)
+        # Every synthetic arrival is identical. Only the speed can resolve it.
+        t=np.zeros(40)
+        ref=np.column_stack((np.linspace(80,280,40),np.full(40,1200.)))
+        story=experiment(t,t,ref,ref,ref,[str(i%6) for i in range(40)])
+        for cohort in story.values():
+            methods=cohort['methods']
+            self.assertEqual(methods['curve']['rate'],1.)
+            self.assertEqual(methods['curve'],methods['speed'])
+            self.assertEqual(methods['event'],methods['slant'])
+            self.assertEqual(methods['event']['rate'],methods['clock']['rate'])
+            self.assertLess(methods['swap']['rate'],.25)
 
     def test_hold_date_excludes_entire_day(self):
         days=['D1','D1','D2','D2']

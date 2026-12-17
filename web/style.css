@@ -324,3 +324,19 @@ dialog::backdrop{background:#080b0cad}
 #detail .gap-control{display:block;font-size:13px;font-weight:500;color:var(--warning);padding:0 6px;margin:0 0 4px -6px;text-decoration:underline;text-underline-offset:3px}
 #detail .gap-note{color:var(--warning);font-size:12px;line-height:1.5}
 @media(max-width:740px){#detail .gap-control{min-height:44px}}
+#capture-picker{display:block;pointer-events:auto;font-size:12px;max-width:min(100%,200px);min-height:38px;margin-top:6px;background:var(--raised);color:var(--text)}
+#event-rows{max-width:790px;margin:18px 0;display:grid;gap:10px}
+.event-bar{display:grid;align-items:center;grid-template-columns:minmax(180px,1fr) 3fr 56px;gap:14px;font-size:14px}
+.event-bar b{text-align:right;font-weight:550}
+.bar-base{height:8px;background:#2a3035;position:relative}
+.bar-base:after{content:"";position:absolute;left:20%;top:-3px;height:14px;border-left:1px dashed var(--muted)}
+.bar-base i{display:block;background:var(--secondary);height:100%}
+.event-bar.curve{color:var(--accent)}
+.event-bar.curve i{background:var(--accent)}
+.event-bar.swap i{background:var(--warning)}
+@media(max-width:560px){
+  .event-bar{font-size:13px;grid-template-columns:1fr 48px;gap:4px 8px}
+  .event-bar b{grid-row:1;grid-column:2}
+  .bar-base{grid-column:1/-1;height:5px}
+  .bar-base:after{height:11px}
+}

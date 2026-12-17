@@ -20,6 +20,7 @@ gate=a['held_day_gate']
 w=read('witness.json')
 det=read('anonymous.json')
 fit=read('refit.json')
+event=read('event.json')['cohorts']
 fig=read('figure-tracks.json')
 fort=fig['comparison']
 study=read('study.json')
@@ -118,7 +119,8 @@ def title(d):
     d.sub('Abstract')
     d.para('A passing aircraft can leave both a timed position report and a change in pitch. We asked when that sound distinguishes candidate tracks after accounting for the information in the clock. We rescored two published archives, tested forward predictions at supplied references, and replayed time-limited decisions with virtual listeners. These experiments answer different questions.')
     m=p['signatures']['methods']
-    d.para(f"Time distinguished all {p['cases']} selected Pathak passages under ±30 s jitter. When five candidates were assigned the same time, the published full-curve estimates identified the correct candidate in {per(m['MII']['tied_five_top1'])} of assignments. The endpoint estimates achieved {per(m['MI']['tied_five_top1'])}. Swapping the full-curve measurements reduced performance to {per(m['MII']['tied_five_swapped_top1'])}.")
+    q=event['30']['methods']
+    d.para(f"Time distinguished all {p['cases']} selected Pathak passages under ±30 s jitter. When five candidates were assigned the same time, published full-curve estimates identified {per(m['MII']['tied_five_top1'])} correctly. In a separate five-way comparison a fitted arrival time gave {per(q['event']['rate'])}. Adding refitted speed and slant gave {per(q['curve']['rate'])}. Swapping those values while keeping arrival fixed reduced that to {per(q['swap']['rate'])}.")
     d.callout('The missing-track test changes the interpretation',
         f"We recovered {fmt(fit['points'])} plotted measurements and 40 published flight profiles. Under a common 24-second comparison, {fort['correct']} of 40 first choices were correct. Removing the true candidate still yielded {fort['missing_answer']} answers. A low residual can accompany an incorrect association.",True)
     d.sub('Three distinct questions')
@@ -205,6 +207,26 @@ def signatures(d):
     d.para('With the original clip starts, one seeded uniform shift in ±30 s per clip left no competing windows. All 40 time-only choices were correct. For the stress test we drew 512 partitions of the 40 records into groups of five, assigning one time to each group. These assignments reuse the same records and are statistically dependent.')
     d.para('Across partitions, the central 90% of full-curve hit fractions ranged from 67.5% to 82.5%. Without time, among all 40 choices, the full curve picked 14 correctly, the endpoint signature four and the random order one. The time-only result on the separated windows says little about a complete local traffic stream.')
     d.note('All-pairs scores and simulation seed are in results/pathak.json. The partition ranges describe sensitivity to grouping, not uncertainty over future recordings.')
+
+
+def timing(d):
+    d.page('03B   /   Timing sensitivity','How much is left after event timing?',
+           'In a second comparison every informed rule knows the same sound arrival time. Only the spectral features vary.')
+    d.para('We realigned all 40 clips at their midpoints. For each of 512 new partitions into sets of five we jittered the observed arrival uniformly within ±30 s, then repeated with an exact clock. The true profile was included in every contest. Repeated rankings of the same passages measure sensitivity to the comparison set.')
+    d.sub('Which track came first?')
+    u=event['30']['methods']
+    z=event['0']['methods']
+    labels={'clock':'Common midpoint','event':'Fitted arrival alone','endpoint':'+ Published endpoints','speed':'+ Fitted speed','slant':'+ Fitted distance','curve':'+ Both fitted values','swap':'+ Both from another pass'}
+    d.table(['Information','±30 s','Exact UTC','Rescues','Harms','Mean rank'],[
+        [label,per(u[key]['rate']),per(z[key]['rate']),fmt(u[key]['rescued']),fmt(u[key]['harmed']),
+         fmt(u[key]['mean_rank'],2)] for key,label in labels.items()],[161,61,74,70,65,83],highlight=(5,))
+    d.note('Rows beginning with + each start from fitted arrival alone. Rescues count wrong first choices that became correct and harms count the reverse, over 20,480 rankings at ±30 s. Rank 1 is best. The swapped pair comes from a disjoint set of five. It preserves the original arrival cue.')
+    d.para('A nonlinear acoustic fit gives the time of arrival of the sound emitted at closest approach. Compare this with the arrival expected for each candidate at the publisher’s reference. On chords of up to 40 s, find the nearest supported point in three dimensions and add its slant distance divided by 340 m/s to its emission time.')
+    d.para('For each candidate, integrate a Gaussian timing error of width 1.95 s over the clock distribution. Add the negative log likelihood to the squared log-ratio score from the previous page, scaled by one half. A shared random ordering breaks ties. Without an event time the common midpoint cannot distinguish the five profiles.')
+    gain=u['curve']
+    d.callout('Timing and spectral information are complementary',
+        f"Adding refitted speed and slant distance improved first choices by {fmt(gain['gain_pp'],1)} percentage points under clock uncertainty and {fmt(z['curve']['gain_pp'],1)} points with exact UTC. All six source days improved. At ±30 s the range was {fmt(gain['day_gain_range_pp'][0],1)} to {fmt(gain['day_gain_range_pp'][1],1)} points.")
+    d.note('Exploratory comparison. The event time itself uses sound. The original windows were already selected and the parameters were already visible. These 40 known passages cannot measure open-world rejection, independent recorder accuracy or population-level uncertainty. See docs/event-design.md and results/event.json.')
 
 
 def alignment(d):
@@ -508,7 +530,7 @@ def build(out,proof=False):
     out.parent.mkdir(exist_ok=True,parents=True)
     source=(out.parent/'Skyharmonic.md') if proof else ROOT/'manuscript/Skyharmonic.md'
     d=Paper(out,'Archive analysis and virtual trials' if full else 'Interim archive report')
-    for section in [title,evidence,benchmark,signatures,alignment,refit,associations,forty,posterior,selection,results,rates,
+    for section in [title,evidence,benchmark,signatures,timing,alignment,refit,associations,forty,posterior,selection,results,rates,
                     clusters,background,*([background_results] if full else []),traffic_data,field,references,appendix]:
         section(d)
     d.save(source,not proof)
