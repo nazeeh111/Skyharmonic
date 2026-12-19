@@ -34,6 +34,60 @@ const run=async()=>{
  assert(r.all.lo<=7&&r.all.hi>=7&&r.all.parts.length>=2)
  assert(Math.abs(r.matches.reduce((a,b)=>a+b.weight,0)-1)<1e-6)
  console.log("PASS · PCM to pitch to joint region, both mirrors, source and time",r.all.area,r.all.lo,r.all.hi)
+ // Compare the closed-form, within-segment travel time to a separate
+ // bisection solver on approaching, receding and climbing trajectories.
+ for(const c of [333,340,347])for(const v of [-290,-90,75,258]){
+   const line=t=>[t,550+t*v,-234-23*t,624+5*t]
+   const raw=[-20,20].map(line)
+   M.prediction(M.prepare(raw),100,-80,c,curve)
+   for(let t=5;t<=13;t+=.5){
+     let l=-20,h=20
+     const range=t=>Math.hypot(line(t)[1]-100,line(t)[2]+80,line(t)[3])
+     for(let j=0;j<60;j++){
+       const middle=(l+h)*.5
+       if(middle+range(middle)/c<t)l=middle;else h=middle
+     }
+     const radial=(range(l+.0001)-range(l-.0001))/.0002
+     assert(Math.abs(Math.exp(curve[(t+30)*2])-c/(c+radial))<1e-6)
+   }
+ }
+ const accelerating=[[-20,1000,0,680],[0,3000,0,680],[20,5800,0,680]]
+ M.prediction(M.prepare(accelerating),0,0,340,curve)
+ let lower=-20,upper=0
+ for(let i=0;i<60;i++){
+   const t=(lower+upper)/2
+   if(t+Math.hypot(3000+100*t,680)/340<8.5)lower=t;else upper=t
+ }
+ const x0=3000+100*lower
+ assert(Math.abs(Math.exp(curve[77])-340/(340+100*x0/Math.hypot(x0,680)))<1e-7)
+ const cases=[ex,M.examplePass(1),M.examplePass(2)]
+ M.validateSession(cases)
+ assert.throws(()=>M.validateSession([ex,{...ex,y:ex.y.slice(1),utc:ex.utc+480}]),/same audio/)
+ assert.throws(()=>M.validateSession([ex,{...ex,utc:ex.utc+600}]),/same audio/)
+ assert.throws(()=>M.validateSession([ex,{...cases[1],utc:ex.utc+30}]),/overlap/)
+ assert.throws(()=>M.validateSession([ex,{...cases[1],utc:ex.utc+2700}]),/45 minutes/)
+ const results=[r]
+ const trueCell=Math.floor((1240+10000)/M.step)+M.G*Math.floor((1550+10000)/M.step)
+ for(const clip of cases.slice(1)){
+   results.push(await M.rank(read(clip.y),clip.tracks))
+   const joint=M.combine(results)
+   assert(!joint.reason,joint.reason)
+   assert(joint.all.lo<=7&&joint.all.hi>=7)
+   assert(joint.all.region[trueCell])
+   assert(joint.all.area<r.all.area)
+   assert(M.atOffset(joint,7).region[trueCell])
+   assert(!M.atOffset(joint,-30))
+   console.log("PASS · shared site and clock",results.length,joint.all.area,joint.all.lo,joint.all.hi)
+ }
+ // Identical spatial and time marginals with disjoint joint support.
+ const x=new Float64Array(64*64*61),q=new Float64Array(x.length)
+ x[0]=x[62]=q[1]=q[61]=1
+ assert(M.combine([{joint:x},{joint:q}]).reason)
+ assert(M.combine([r,{reason:"absent"}]).reason)
+ assert.throws(()=>M.atOffset(r,31))
+ const early=M.atOffset(r,-20),late=M.atOffset(r,20)
+ assert(early.parts[0].x<late.parts[0].x)
+ console.log("PASS · contradictory joint states, failed pass, duplicate and timing guards")
  for(const mode of ["missing","steady"]){
    const {y,tracks}=M.example(mode)
    const verdict=await M.rank(read(y),tracks)

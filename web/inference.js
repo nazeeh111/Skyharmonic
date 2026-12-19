@@ -178,10 +178,7 @@ const SkyMatch=(()=>{
     return tracks
   }
   function prepare(track){
-    return track.map(([t,x,y,z],i)=>{
-      const a=track[Math.max(0,i-1)],b=track[Math.min(track.length-1,i+1)],dt=b[0]-a[0]
-      return {t,x,y,z,u:(b[1]-a[1])/dt,v:(b[2]-a[2])/dt,w:(b[3]-a[3])/dt}
-    })
+    return track.map(([t,x,y,z])=>({t,x,y,z}))
   }
   // Precompute the predicted log-frequency ratio on a half-second arrival
   // grid. Solve for emission inside each supported segment, never extrapolate.
@@ -194,21 +191,18 @@ const SkyMatch=(()=>{
       const X=a.x-x,Y=a.y-y,U=b.x-a.x,V=b.y-a.y,W=b.z-a.z
       const first=a.t+Math.sqrt(X*X+Y*Y+a.z*a.z)/c
       const last=b.t+Math.sqrt(sq(b.x-x)+sq(b.y-y)+b.z*b.z)/c
+      // For this straight segment solve c²d²=|R(t)−v d|² for the
+      // positive delay d at arrival t. Bound the solve by the two arrivals.
+      const ux=U/dt,uy=V/dt,uz=W/dt,den=c*c-ux*ux-uy*uy-uz*uz
+      if(den<=0)continue
       for(let j=Math.max(0,Math.ceil((first+30)*2));j<curve.length&&j<=(last+30)*2;j++){
-        const t=j*.5-30
-        let f=(t-first)/(last-first)
-        let low=0,high=1
-        for(let l=0;l<16;l++){
-          const p=X+f*U,q=Y+f*V,h=a.z+f*W,r=Math.sqrt(p*p+q*q+h*h)
-          const residual=a.t+dt*f+r/c-t
-          if(Math.abs(residual)<1e-7)break
-          if(residual>0)high=f
-          else low=f
-          const next=f-residual/(dt+(p*U+q*V+h*W)/(c*r))
-          f=next>=low&&next<=high?next:(low+high)/2
-        }
+        const t=j*.5-30-a.t,rx=X+t*ux,ry=Y+t*uy,rz=a.z+t*uz
+        const dot=rx*ux+ry*uy+rz*uz
+        const delay=(Math.sqrt(dot*dot+den*(rx*rx+ry*ry+rz*rz))-dot)/den
+        const f=(t-delay)/dt
+        if(f< -1e-7||f>1.0000001)continue
         const p=X+f*U,q=Y+f*V,h=a.z+f*W
-        const radial=(p*(a.u+f*(b.u-a.u))+q*(a.v+f*(b.v-a.v))+h*(a.w+f*(b.w-a.w)))/Math.sqrt(p*p+q*q+h*h)
+        const radial=(p*ux+q*uy+h*uz)/Math.sqrt(p*p+q*q+h*h)
         if(Math.abs(radial)<.93*c){curve[j]=-Math.log(1+radial/c);n++}
       }
     }
@@ -328,7 +322,88 @@ const SkyMatch=(()=>{
     if(!lead)return {reason:lostToDrift?driftMessage:"No track follows the measured pitch closely enough. The flight may be absent, outside the time window or changing engine speed."}
     const all=summarize(space,time,joint)
     for(const a of matches)a.weight=a.total/all.total
-    return {matches,all,simple,flat:Math.sqrt(variance)}
+    return {matches,all,joint,simple,flat:Math.sqrt(variance)}
+  }
+  function project(joint){
+    const space=new Float64Array(G*G),time=new Float64Array(H)
+    for(let k=0;k<space.length;k++)for(let b=0;b<H;b++){
+      const w=joint[k*H+b]
+      space[k]+=w;time[b]+=w
+    }
+    return summarize(space,time,joint)
+  }
+  // Condition on the same receiver cell AND the same recorder offset.
+  // Each pass already marginalized its own path, tone and propagation
+  // alternatives. Multiplying separate spatial marginals loses the clock.
+  function combine(passes){
+    guard(passes.length>=2&&passes.length<=3,"Choose two or three different passes.")
+    const missing=passes.findIndex(p=>!p?.joint)
+    if(missing!==-1)return {reason:"Pass "+(missing+1)+" did not qualify. Inspect individual passes below."}
+    const joint=new Float64Array(G*G*H).fill(1)
+    for(const pass of passes){
+      const m=max(pass.joint)
+      guard(m>0&&Number.isFinite(m)&&pass.joint.length===joint.length,"No usable comparison grid.")
+      for(let i=0;i<joint.length;i++)joint[i]*=pass.joint[i]/m
+    }
+    // Reject conflicting peaks before normalization. Otherwise even tiny
+    // tails could appear to agree with near certainty.
+    if(max(joint)<.05)return {reason:"The passes disagree on position or clock. Check their order, time gaps and archive coverage. You can inspect each pass separately."}
+    return {all:project(joint),joint}
+  }
+  function atOffset(result,offset){
+    guard(Number.isInteger(offset)&&Math.abs(offset)<=30,"Choose an offset within 30 seconds.")
+    const joint=new Float64Array(G*G*H)
+    const b=offset+30
+    if(result.all.time[b]<.001*max(result.all.time))return null
+    for(let k=b;k<joint.length;k+=H)joint[k]=result.joint[k]
+    return project(joint)
+  }
+  function repeated(a,b){
+    // Look for the same PCM up to a short trim, gain or polarity change.
+    // This is a guard against mistakes, not authentication of a recording.
+    for(let lag=-256;lag<=256;lag++){
+      const start=Math.max(0,-lag),end=Math.min(a.length,b.length-lag)
+      let aa=0,bb=0,ab=0
+      for(let k=start;k<end;k+=41){aa+=a[k]*a[k];bb+=b[k+lag]*b[k+lag];ab+=a[k]*b[k+lag]}
+      if(aa&&bb&&ab*ab>=.998*aa*bb)return true
+    }
+    return false
+  }
+  function validateSession(clips){
+    guard(clips.length>=1&&clips.length<=3,"Choose up to three clips.")
+    for(const [i,c] of clips.entries()){
+      duration(c.y.length/rate)
+      const dt=c.utc-clips[0].utc
+      guard(Number.isFinite(c.utc)&&Number.isInteger(dt)&&dt+c.y.length/rate<=2700&&
+        (!i||c.utc>=clips[i-1].utc+clips[i-1].y.length/rate),
+        "Keep clips in time order, without overlap, within 45 minutes of the first start.")
+      for(let j=0;j<i;j++){
+        guard(!repeated(clips[j].y,c.y),"The same audio appears twice. Use different passes from one stationary recorder.")
+      }
+    }
+  }
+  function examplePass(index){
+    if(index===0)return example()
+    guard(index===1||index===2,"Unknown example pass.")
+    const [angle,offset,v,h,tc,tone]=index===1?[Math.PI/2,500,142,1320,11,184]:[-.85,150,112,1580,19,228]
+    const ux=Math.cos(angle),uy=Math.sin(angle)
+    const along=1240*ux+1550*uy,across=-1240*uy+1550*ux-offset
+    const distance=Math.hypot(across,h)
+    const track=Array.from({length:48},(_,i)=>{
+      const t=i*4-76,d=v*(t-tc)
+      return [t,d*ux-offset*uy,d*uy+offset*ux,h]
+    })
+    const y=new Float32Array(rate*42)
+    let phase=0,state=51932+index
+    for(let i=0;i<y.length;i++){
+      const t=i/rate+7-tc-along/v,c=340,b=v/c
+      const u=(t-Math.hypot(t*b,distance*Math.sqrt(1-b*b)/c))/(1-b*b)
+      const r=Math.hypot(u*v,distance)
+      phase+=2*Math.PI*tone/(1+v*v*u/(r*c))/rate
+      state=(Math.imul(state,1664525)+1013904223)>>>0
+      y[i]=.19*distance/r*(Math.sin(phase)+.19*Math.sin(phase*2))+.064*(state/4294967296-.5)
+    }
+    return {y,tracks:[track],utc:Date.UTC(2026,0,1,16,15)/1000+index*480}
   }
   // Simulated audio is independently synthesized at the sample rate, before
   // any spectral analysis. No emitter identity, event time or location is
@@ -353,5 +428,5 @@ const SkyMatch=(()=>{
     if(mode==="missing")tracks.shift()
     return {y,tracks,utc:Date.UTC(2026,0,1,16,15)/1000}
   }
-  return {pcm,resample,spectrum,trace,nearby,coordinates,rank,example,prepare,prediction,G,step,rate}
+  return {pcm,resample,spectrum,trace,nearby,coordinates,rank,combine,atOffset,validateSession,example,examplePass,prepare,prediction,G,step,rate}
 })()

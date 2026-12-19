@@ -6,9 +6,9 @@
 
 ## Match a recording
 
-1. Try the simulated flyover first. Compare the measured pitch with the predicted Doppler curve. Try **Missing aircraft** and **Steady tone** to see when the tool withholds a result.
+1. Start with the simulated flyover. Move **Explore a start time** to see the two possible regions shift. Choose **All times**, then **Add a crossing flight**. Switch between **Pass 1**, **Pass 2** and **Combined** to see what the second recording adds. The third example narrows the clock range while the area stays the same.
 2. For your own enrolled stationary site, open **Skyharmonic-Match.html** offline. Choose one reviewed 12–120 second recording, your local consent receipt and a [local flight archive](#index-a-real-day-locally). Supply the declared 20 km square and approximate start UTC within 30 seconds.
-3. Inspect alternative regions and their time ranges. The weights depend on the model and available tracks. A single pass often leaves a wide time window. There is no verified field accuracy. Keep third-party investigations and blind trial data out of this interface.
+3. Optionally add two more distinct passes from the same recorder within 45 minutes. Enter the seconds between the first clip’s start and each new start. Inspect alternative regions and their time ranges. The weights depend on the model and available tracks. A single pass often leaves a wide time window. There is no verified field accuracy. Keep third-party investigations and blind trial data out of this interface.
 
 ## Explore flights
 

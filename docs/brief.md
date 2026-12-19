@@ -20,3 +20,7 @@ Do not credit archive clips or virtual sessions toward field targets. Field stat
 ## Sound file first
 
 The primary interface starts from one reviewed recording. Given a declared 20 km square, approximate start UTC (±30 seconds) and an indexed archive, compare plausible recording places and times with the pitch shift measured from the audio. Explain uncertainty, retain alternatives and withhold a match for unsupported data. A simulated example must work without user files. Keep the live map and stereo illustrations accessible separately. This exploratory interface cannot replace the locked field protocol or accept third-party investigations.
+
+## Comparing passes
+
+Keep one recording sufficient for a comparison. Let the operator optionally compare two or three distinct flyovers from the same enrolled stationary recorder within 45 minutes, using a shared start clock and known relative clip times. Show how one pass and the combined evidence differ. A combined answer requires compatible support at the same position and clock offset. Withhold it when a pass fails or the observations conflict. Preserve individual evidence, label clock-conditioned views as hypothetical and keep the blind procedure separate.

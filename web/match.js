@@ -44,6 +44,15 @@
       " Pitch detected in "+Math.round(trace.path.length/frames.length*100)+"% of frames."
     $("forecast").textContent=match?"Path "+(match.id+1)+" prediction":""
   }
+  function colour(r){
+    const b=Math.max(0,r-.68)/.32
+    return "rgb("+[15+61*r+171*b,28+205*r+14*b,35+185*r-67*b].map(Math.round).join(",")+")"
+  }
+  const [key,keyWidth,keyHeight]=pen("scale")
+  for(let j=0;j<12;j++){
+    key.fillStyle=colour(Math.sqrt(j/11))
+    key.fillRect(j*keyWidth/12,0,keyWidth/12-1,keyHeight)
+  }
   function plotMap(stat,selected,data){
     const [c,w,h]=pen("surface"),s=w/M.G,scale=peak(stat.mass)
     const px=x=>w*(x/20000+.5)
@@ -52,15 +61,19 @@
       const x=k%M.G,y=Math.floor(k/M.G)
       const r=Math.sqrt(stat.mass[k]/scale)
       if(r<.007)continue
-      const b=Math.max(0,r-.68)/.32
-      c.fillStyle="rgb("+[15+61*r+171*b,28+205*r+14*b,35+185*r-67*b].map(Math.round).join(",")+")"
+      c.fillStyle=colour(r)
       c.fillRect(Math.round(x*s),Math.round(h-(y+1)*s),Math.ceil(s),Math.ceil(s))
     }
     for(let k=1;k<10;k++){
       const p=w*k/10
       drawLine(c,[[p,0],[p,h]],"#ccdfea22",1);drawLine(c,[[0,p],[w,p]],"#ccdfea22",1)
     }
-    for(const [id,track] of data.tracks.entries()){
+    if(isJoint()){
+      for(const [j,item] of clips.entries()){
+        const track=item.tracks[item.result.matches[0].id]
+        drawLine(c,track.map(p=>[px(p[1]),px(-p[2])]),["#ffc97d","#98b5ff","#f4a2ce"][j],3,[12,9])
+      }
+    }else for(const [id,track] of data.tracks.entries()){
       const focus=id===selected.id
       drawLine(c,track.map(p=>[px(p[1]),px(-p[2])]),focus?"#ffc97d":"#bed0da40",focus?3:1.5,focus?[13,8]:[])
     }
@@ -73,7 +86,7 @@
       c.beginPath();c.arc(x,y,18,0,Math.PI*2);c.fill();c.stroke()
       c.fillStyle="#ddfaf6";c.textAlign="center";c.fillText(String(i+1),x,y+7);c.textAlign="left"
     }
-    $("area").textContent=stat.area.toFixed(1)+" km² across "+stat.parts.length+" region"+(stat.parts.length===1?"":"s")
+    $("area").textContent=areaText(stat.area)+(stat.parts.length===1?" in 1 region":" across "+stat.parts.length+" regions")
     $("regions").replaceChildren()
     for(const [i,p] of stat.parts.entries()){
       const km=t=>(Math.abs(t)/1000).toFixed(1)+" km "
@@ -84,12 +97,13 @@
       }
       const div=document.createElement("div"),b=document.createElement("b")
       b.textContent=pc(p.weight);const label=document.createElement("span"),clock=document.createElement("small")
-      const stamp=offset=>fmt(data.utc+offset)
+      const stamp=offset=>fmt(nowUTC()+offset)
       const a=stamp(p.lo),z=stamp(p.hi)
-      clock.textContent=a.slice(11)+" – "+(a.slice(0,10)===z.slice(0,10)?z.slice(11):z)+" UTC"
+      clock.textContent=(a.slice(0,10)===fmt(nowUTC()).slice(0,10)?a.slice(11):a)+(a===z?"":" – "+(a.slice(0,10)===z.slice(0,10)?z.slice(11):z))+" UTC"
       label.textContent=(i+1)+".  "+point;label.append(clock);div.append(label,b);$("regions").append(div)
     }
-    $("hint").textContent="Bright cells carry more weight. Numbers mark peak cells. Each time range is conditional on its region. Dashes show path "+(selected.id+1)+"."
+    $("hint").textContent=(pinned!==null?"Hypothetical area at the chosen second. The full time estimate is unchanged. ":"Numbers mark peak cells. Times depend on the region. ")+
+      (isJoint()?"Dashes show the strongest path per pass.":"Dashes show path "+(selected.id+1)+".")
   }
   function timing(stat,t0){
     const [c,w,h]=pen("histogram"),length=w/stat.time.length
@@ -106,23 +120,117 @@
     $("timing").textContent="Start date "+lo.slice(0,10)+". "+(stat.hi-stat.lo>=48?
       "Most of the clock window remains plausible.":"The highlighted interval holds the central 90% of the time weight.")
   }
+  let clips=[],combined=null,focus=0,pinned=null,extra=0
+  const isJoint=()=>focus===-1
+  const evidence=()=>isJoint()?combined:active.result
+  const nowUTC=()=>isJoint()?clips[0].utc:active.utc
+  const areaText=a=>a.toFixed(a<1?2:1)+" km²"
+  function drawEstimate(){
+    const result=evidence(),i=Number($("candidate").value)
+    const selected=active.result.matches[i>=0?i:0]
+    const singlePath=!isJoint()&&i>=0
+    const stat=singlePath?selected:result.all
+    const base=nowUTC()
+    timing(stat,base)
+    $("whatif").hidden=singlePath
+    $("restore").disabled=pinned===null
+    $("time-heading").textContent=isJoint()?"First clip start":"Possible start time"
+    $("place-heading").className=$("conditional").className=pinned===null?"":"pinned"
+    $("place-heading").textContent=pinned===null?"Possible recording area":"If this time is correct"
+    $("conditional").textContent="Move the slider to see which locations fit a particular second."
+    $("offset").setAttribute("aria-valuetext","Showing all times")
+    let shown=stat
+    if(pinned!==null){
+      shown=M.atOffset(result,pinned)
+      const t=fmt(base+pinned)+" UTC"
+      $("conditional").textContent="Assuming "+t+" · "+(pinned>0?"+":"")+pinned+" s"
+      $("offset").setAttribute("aria-valuetext",t)
+      const [c,w,h]=pen("histogram"),x=(pinned+30.5)*w/61
+      drawLine(c,[[x,0],[x,h]],"#ffcb83",5)
+    }
+    if(shown)plotMap(shown,selected,active)
+    else{
+      const [c,w,h]=pen("surface")
+      c.clearRect(0,0,w,h)
+      c.fillStyle="#ffd58f";c.font="25px sans-serif";c.textAlign="center"
+      c.fillText("Very little support at this time",w/2,h/2);c.textAlign="left"
+      $("area").textContent="No area shown";$("regions").replaceChildren()
+      $("hint").textContent="Choose a time near a taller bar or return to All times."
+    }
+  }
   function paint(){
     if(!active)return
-    const data=active,{result}=data
-    const no=!!result.reason
+    const data=active,result=evidence(),no=!!result.reason
     $("results").hidden=false;$("results").className=no?"empty":""
     $("no").hidden=!no;$("reason").textContent=result.reason||""
     const i=Number($("candidate").value)
-    const selected=no?null:result.matches[i>=0?i:0]
+    const selected=data.result.matches?.[i>=0?i:0]||null
     spectrum(data,selected)
-    if(no)return
-    const stat=i>=0?selected:result.all
-    plotMap(stat,selected,data);timing(stat,data.utc)
+    status(no?"No match":result.all.parts.length>1?"Multiple possible regions":"Candidate region",no)
+    if(no){
+      $("regions").replaceChildren()
+      for(const id of ["area","range","anchor","timing","detail","hint","conditional"])$(id).textContent=""
+      for(const id of ["histogram","surface"]){const [c,w,h]=pen(id);c.clearRect(0,0,w,h)}
+      return
+    }
+    drawEstimate()
+    if(isJoint()){
+      $("detail").textContent="The graph shows the individual fit for the pass you’re hearing. The map combines all qualifying paths at a shared location and clock offset. A smaller area can still be wrong."
+      return
+    }
     const name="Path "+(selected.id+1)
     const weight=result.matches.length===1?name+" was the only path to pass the fit check out of "+data.tracks.length+". ":
       name+" accounts for "+pc(selected.weight)+" of the weight among qualifying paths. "+result.matches.length+" of "+data.tracks.length+" passed the fit check. "
     $("detail").textContent=weight+(i<0?"The area and time combine all candidates.":"The area and time now use only this path.")+
       " The source tone is estimated at "+Math.round(selected.best.hz)+" Hz. A straight flight can fit either side of its path."
+  }
+  function show(index){
+    stop();focus=index;pinned=null;$("offset").value="0"
+    active=clips[index<0?Number($("listen").value):index]
+    $("listen").hidden=!isJoint()
+    $("candidate").hidden=isJoint()
+    $("compare").querySelector("h2").textContent=isJoint()?"How the passes agree":"Compare flight paths"
+    $("candidate").replaceChildren()
+    if(!active.result.reason){
+      $("candidate").add(new Option("All paths","-1"))
+      for(const [i,m] of active.result.matches.entries())$("candidate").add(new Option("Path "+(m.id+1)+(active.result.matches.length>1?" · "+pc(m.weight):""),i))
+      $("candidate").value="-1"
+    }
+    for(const b of $("views").children)b.setAttribute("aria-pressed",String(Number(b.value)===index))
+    $("seek").disabled=false;$("seek").max=String(active.y.length/M.rate)
+    seek(0);paint()
+  }
+  function display(items){
+    clips=items
+    combined=clips.length>1?M.combine(clips.map(c=>c.result)):null
+    $("setup").hidden=true;$("edit").hidden=!clip
+    $("extend").hidden=!!clip||clips.length>=3||$("mode").value!=="crossing"
+    $("extend").textContent=clips.length===1?"+ Add a crossing flight":"+ Add third flight"
+    $("play").disabled=false
+    $("session").hidden=clips.length<2
+    $("listen").replaceChildren();$("views").replaceChildren()
+    function tab(i,name){
+      const b=document.createElement("button")
+      b.textContent=name;b.value=String(i);b.onclick=()=>show(i)
+      $("views").append(b)
+    }
+    if(combined){
+      tab(-1,"Combined")
+      clips.forEach((c,i)=>{
+        tab(i,"Pass "+(i+1));$("listen").add(new Option("Pass "+(i+1),i))
+      })
+      $("listen").value="0"
+      $("gain").textContent=combined.reason?"Check individual passes":
+        "First pass "+areaText(clips[0].result.all.area)+"  ·  Combined "+areaText(combined.all.area)
+    }
+    show(combined?-1:0)
+  }
+  function seek(t){
+    const duration=active.y.length/M.rate
+    $("seek").value=String(t)
+    $("elapsed").textContent=t.toFixed(1)+" s"
+    $("cursor").hidden=t<=0
+    $("cursor").style.left=Math.min(100,t/duration*100)+"%"
   }
   function stop(){
     if(ctx)ctx.close().catch(()=>{})
@@ -130,14 +238,20 @@
     $("play").setAttribute("aria-label","Play recording")
   }
   function wipe(){
-    epoch++;stop();active=null
-    $("results").hidden=true;$("cancel").hidden=true;$("candidate").replaceChildren()
+    epoch++;stop();active=null;clips=[];combined=null;pinned=null
+    $("edit").hidden=true;$("extend").hidden=true;$("session").hidden=true
+    $("listen").replaceChildren();$("views").replaceChildren()
+    $("offset").removeAttribute("aria-valuetext")
+    $("whatif").hidden=true
+    $("offset").value="0";$("seek").value="0";$("seek").max="0"
+    for(const id of ["gain","elapsed","conditional"])$(id).textContent=""
+    $("listen").hidden=true;$("results").hidden=true;$("cancel").hidden=true;$("candidate").replaceChildren()
     for(const id of ["histogram","spectrum","surface"]){const [c,w,h]=pen(id);c.clearRect(0,0,w,h)}
     for(const id of ["anchor","timing","regions","area","quality","range","reason","hint","detail","forecast","middle","end"])$(id).textContent=""
-    $("analyze").disabled=false
+    $("analyze").disabled=false;$("add").disabled=false;$("remove").disabled=false
   }
   function reset(){
-    wipe();clip=null;$("setup").reset();$("audio").value="";$("setup").hidden=true
+    wipe();clip=null;extras(0);$("setup").reset();$("audio").value="";$("setup").hidden=true
     $("source").textContent="";$("source").hidden=true;$("reset").hidden=true;$("examples").hidden=false
     $("choose").lastChild.textContent=" Open recording"
     status("")
@@ -154,13 +268,16 @@
       const p=b.getChannelData(0)
       for(let i=0;i<y.length;i++){p[2*i]=y[i]*.55;p[2*i+1]=(y[i]+(y[i+1]||0))*.275}
       const node=audio.createBufferSource()
-      node.buffer=b;node.connect(audio.destination);node.onended=()=>{if(ctx===audio)stop()}
+      node.buffer=b;node.connect(audio.destination);node.onended=()=>{if(ctx===audio){stop();seek(0)}}
       const t=audio.currentTime
-      node.start();$("play").textContent="■  Stop";$("play").setAttribute("aria-label","Stop recording")
+      const duration=active.y.length/M.rate
+      const position=Number($("seek").value)
+      const from=position>=duration-.05?0:position
+      node.start(0,from);$("play").textContent="■  Stop";$("play").setAttribute("aria-label","Stop recording")
       $("cursor").hidden=false
       function move(){
         if(ctx!==audio)return
-        $("cursor").style.left=Math.min(100,(audio.currentTime-t)*M.rate*100/y.length)+"%"
+        seek(Math.min(duration,from+audio.currentTime-t))
         raf=requestAnimationFrame(move)
       }
       move()
@@ -184,6 +301,18 @@
       return M.resample(mono,buffer.sampleRate)
     }catch{throw Error("Couldn’t decode this clip. Try 12–120 seconds of PCM WAV.")}
   }
+  function extras(n){
+    extra=n
+    for(const k of [2,3]){
+      const used=k<=n+1
+      $("row"+k).hidden=!used
+      for(const field of [$("gap"+k),$("clip"+k)]){
+        field.required=used;field.disabled=!used
+        if(!used)field.value=""
+      }
+    }
+    $("add").hidden=n===2;$("remove").hidden=!n
+  }
   function choose(file){
     if(!file)return
     reset();clip=file;$("setup").hidden=false;$("examples").hidden=true
@@ -191,15 +320,18 @@
     $("source").hidden=false;$("source").textContent="Local recording";$("reset").hidden=false
     status("Enter the archive window and region.")
   }
-  async function compare(local){
+  async function compare(local,more=false){
+    const prior=more?clips.slice():[]
     wipe()
     status(local?"Checking files…":"Preparing the example…")
     const id=epoch,alive=()=>{if(id!==epoch)throw Error("Cancelled")}
-    $("cancel").hidden=false;$("analyze").disabled=true
+    $("cancel").hidden=false;$("analyze").disabled=true;$("add").disabled=true;$("remove").disabled=true
     try{
-      let data
+      const items=[]
+      let db,indexFile
       if(local){
-        const file=clip,receipt=$("receipt").files[0],indexFile=$("archive").files[0]
+        const file=clip,receipt=$("receipt").files[0]
+        indexFile=$("archive").files[0]
         need(file&&$("permit").checked&&receipt&&receipt.size>0&&receipt.size<=1048576&&indexFile,
           "Provide the enrolled site receipt, archive and your authorization.")
         const area={lat:$("latitude").valueAsNumber,lon:$("longitude").valueAsNumber,
@@ -207,54 +339,67 @@
         need(Object.values(area).every(Number.isFinite),"Complete the region and UTC fields.")
         const text=new TextDecoder("utf-8",{fatal:true}).decode(await receipt.arrayBuffer())
         need(text.trim()&&!text.includes("\0"),"Choose the original non-empty text receipt.")
-        alive();status("Reading audio locally…")
-        const y=await decode(file)
         alive()
-        data={y,utc:area.utc,area,indexFile}
+        for(let k=1;k<=extra+1;k++){
+          status("Reading pass "+k+" locally…")
+          const offset=k===1?0:$("gap"+k).valueAsNumber
+          const y=await decode(k===1?file:$("clip"+k).files[0]);alive()
+          const utc=area.utc+offset
+          items.push({y,utc,area:{...area,utc}})
+        }
       }else{
-        data=M.example($("mode").value)
-        $("examples").lastElementChild.textContent="42 s · "+data.tracks.length+" paths"
+        const data=more?M.examplePass(prior.length):M.example($("mode").value)
+        items.push(data)
+        $("examples").lastElementChild.textContent=more?(prior.length+1)+" passes · 8 min apart":"42 s · "+data.tracks.length+" paths"
       }
-      status("Tracing the pitch…");await pause();alive()
-      data.frames=M.spectrum(data.y);data.trace=M.trace(data.frames)
-      if(!data.trace.reason){
-        // Show what we actually heard while the grid search is running.
-        $("results").className="empty";$("results").hidden=false;$("no").hidden=true
-        $("play").disabled=true;spectrum(data,null)
+      M.validateSession([...prior,...items])
+      for(const [j,data] of items.entries()){
+        const label=items.length+prior.length>1?"Pass "+(j+1+prior.length)+" · ":""
+        status(label+"Tracing the pitch…");await pause();alive()
+        data.frames=M.spectrum(data.y);data.trace=M.trace(data.frames)
+        if(!data.trace.reason){
+          $("results").className="empty";$("results").hidden=false;$("no").hidden=true
+          $("play").disabled=true;$("seek").disabled=true;spectrum(data,null)
+          if(local){
+            if(!db){
+              status("Opening your local index…");await pause();alive()
+              db=await SkyLibrary.open(indexFile);alive()
+            }
+            data.tracks=await M.nearby(db,data.area,data.y.length/M.rate,s=>{alive();status(label+s)})
+          }
+        }
+        alive()
+        data.result=await M.rank(data.trace,data.tracks,async(i,total,f)=>{
+          alive();status(label+"Comparing "+(i+1)+" of "+total+" paths · "+Math.floor((i+f)*100/total)+"%")
+          await pause();alive()
+        })
+        alive()
       }
-      if(local&&!data.trace.reason){
-        status("Opening your local index…");await pause();alive()
-        const db=await SkyLibrary.open(data.indexFile);alive()
-        data.tracks=await M.nearby(db,data.area,data.y.length/M.rate,s=>{alive();status(s)})
-      }
-      delete data.indexFile
-      alive()
-      data.result=await M.rank(data.trace,data.tracks,async(i,total,f)=>{
-        alive();status("Comparing "+(i+1)+" of "+total+" paths · "+Math.floor((i+f)*100/total)+"%")
-        await pause();alive()
-      })
-      alive();active=data;$("play").disabled=false
-      const no=data.result.reason
-      if(!no){
-        $("candidate").add(new Option("All paths","-1"))
-        for(const [i,m] of data.result.matches.entries())$("candidate").add(new Option("Path "+(m.id+1)+(data.result.matches.length>1?" · "+pc(m.weight):""),i))
-        $("candidate").value="-1"
-      }
-      $("setup").hidden=true
-      status(no?"No match":data.result.all.parts.length>1?"Multiple possible regions":"Candidate region",!!no)
-      paint()
+      display([...prior,...items])
     }catch(e){
       if(id!==epoch)return
       wipe()
       status(e instanceof TypeError?"Check the file format. Use PCM WAV, a text receipt and a .sky archive.":e.message,true)
-    }finally{if(id===epoch){$("cancel").hidden=true;$("analyze").disabled=false}}
+    }finally{if(id===epoch){$("cancel").hidden=true;$("analyze").disabled=false;$("add").disabled=false;$("remove").disabled=false}}
   }
   function demo(){reset();return compare(false)}
   $("choose").onclick=()=>$("audio").click()
   $("audio").onchange=()=>choose($("audio").files[0])
   $("setup").oninput=()=>{if($("analyze").disabled){wipe();status("Settings changed. Run the comparison again.")}}
   $("setup").onsubmit=e=>{e.preventDefault();compare(true)}
-  $("candidate").onchange=paint
+  $("candidate").onchange=()=>{pinned=null;$("offset").value="0";paint()}
+  $("offset").oninput=()=>{
+    if(!active||evidence().reason)return
+    pinned=Number($("offset").value);drawEstimate()
+  }
+  $("restore").onclick=()=>{pinned=null;$("offset").value="0";drawEstimate()}
+  $("seek").oninput=()=>{if(active){stop();seek(Number($("seek").value))}}
+  $("listen").onchange=()=>show(-1)
+  $("extend").onclick=()=>compare(false,true)
+  $("add").onclick=()=>extras(Math.min(extra+1,2))
+  $("remove").onclick=()=>extras(Math.max(0,extra-1))
+  $("edit").onclick=()=>{wipe();$("setup").hidden=false;status("Edit the inputs or add another pass.")}
+
   $("mode").onchange=demo
   $("reset").onclick=$("clear").onclick=()=>{$("mode").value="crossing";demo()}
   $("cancel").onclick=()=>{wipe();status("Comparison stopped.");$("reset").hidden=false}

@@ -18,7 +18,7 @@
 <main class="wrap">
 <section class="lead">
  <div><h1>Where and when was this recorded?</h1>
- <p>Compare a flyover’s pitch shift with archived flight paths. Files stay on this device.</p></div>
+ <p>Match the Doppler shift of a flyover to archived flight paths. Your files stay here.</p></div>
  <div><button id="choose" class="primary"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 14V2M5 7l5-5 5 5M3 13v4h14v-4"/></svg> Open recording</button>
  <input hidden type="file" id="audio" accept=".wav,audio/wav,.mp3,.m4a,.flac,.ogg">
  <small id="drop-note">or drop a 12–120 s clip here</small></div>
@@ -26,7 +26,7 @@
 <div id="drop" hidden>Drop your own enrolled recording</div>
 <form id="setup" autocomplete="off" hidden>
  <div class="line"><h2>Match your recording</h2><button type="button" class="plain" id="clear">Clear files</button></div>
- <p>Use one pass from your own enrolled, fixed site. Keep third-party recordings and blind trials out of this tool.</p>
+ <p>Use only reviewed clips from your own enrolled, stationary site. Keep third-party recordings and blind trials out of this tool.</p>
  <div class="fields">
   <label>Approximate start in UTC<input type="datetime-local" id="utc" step="1" required><small>First sample, within 30 seconds</small></label>
   <label>Local flight archive<input id="archive" type="file" accept=".sky" required><small>Indexed .sky file covering the clip</small></label>
@@ -36,38 +36,56 @@
   <label>Approximate ground elevation (m)<input id="height" type="number" min="-500" max="5000" step="any" required placeholder="Above sea level"></label>
  </div>
  <p>Use the centre of your declared 20 × 20 km square. Leave the exact recording position out.</p>
- <label class="check"><input id="permit" type="checkbox" required>I own this clip, verified the receipt and clock, and have everyone’s consent for this session.</label>
+ <fieldset id="extra">
+  <legend>Additional flyovers <span>Optional</span></legend>
+  <p>Use distinct passes from the same fixed recorder within 45 minutes. Enter each clip’s start in seconds from the first clip’s start, including any gaps.</p>
+  <div class="extra-row" id="row2" hidden><label>Pass 2<input id="clip2" type="file" accept=".wav,.flac,.ogg,.mp3,.m4a"></label><label>Seconds after first start<input id="gap2" type="number" step="1" min="12" max="2688" placeholder="480"></label></div>
+  <div class="extra-row" id="row3" hidden><label>Pass 3<input id="clip3" type="file" accept=".wav,.flac,.ogg,.mp3,.m4a"></label><label>Seconds after first start<input id="gap3" type="number" step="1" min="24" max="2688" placeholder="960"></label></div>
+  <div class="actions"><button type="button" id="add">+ Add another pass</button><button type="button" id="remove" hidden>Remove last pass</button></div>
+ </fieldset>
+ <label class="check"><input id="permit" type="checkbox" required>I own the audio, verified the receipt and clock, and have everyone’s consent for this session.</label>
  <button id="analyze" type="submit" class="primary">Compare flights</button>
 </form>
 <div class="line toolbar">
  <div id="examples"><select id="mode" aria-label="Simulated example"><option value="crossing">Simulated flyover</option><option value="missing">Missing aircraft</option><option value="steady">Steady tone</option></select><span>42 s · 3 paths</span></div>
  <span id="source" hidden></span>
+ <button id="edit" hidden>Edit inputs</button>
  <button id="reset" class="plain" hidden>Reset to example</button>
+ <button id="extend" hidden>+ Add a crossing flight</button>
  <span id="state" role="status" aria-live="polite"></span>
  <button id="cancel" hidden>Cancel</button>
+</div>
+<div id="session" hidden>
+ <div class="line"><div id="views" role="group" aria-label="Evidence to display"></div><span id="gain"></span></div>
 </div>
 <div id="results" hidden>
 <div class="grid">
  <section class="panel signal">
- <div class="line"><h2>Pitch over time</h2><button id="play" aria-label="Play recording">▶ &nbsp; Play</button></div>
+ <div class="line"><h2>Pitch over time</h2><div class="actions"><select id="listen" aria-label="Pass to hear" hidden></select><button id="play" aria-label="Play recording">▶ &nbsp; Play</button></div></div>
  <div class="chart"><canvas id="spectrum" width="920" height="326" aria-label="Measured spectrum from low to high frequencies"></canvas><div id="cursor" hidden></div></div>
- <div class="axis"><span>0 s</span><span id="middle"></span><span id="end"></span></div>
+ <input type="range" id="seek" min="0" value="0" step="0.1" aria-label="Recording position in seconds">
+ <div class="axis"><span id="elapsed">0 s</span><span id="middle"></span><span id="end"></span></div>
  <div class="key"><span class="measured">Measured pitch</span><span class="predicted" id="forecast">Predicted Doppler</span></div>
  <p id="quality"></p>
  </section>
  <section class="panel place">
- <div class="line"><h2>Possible recording area</h2><span>20 × 20 km</span></div>
+ <div class="line"><h2 id="place-heading">Possible recording area</h2><span>20 × 20 km</span></div>
  <canvas id="surface" width="660" height="660" aria-label="North-up likelihood grid with flight paths"></canvas>
- <div class="line legend"><span>Less likely</span><i></i><span>More likely</span></div>
+ <div class="line legend"><span>Less likely</span><canvas id="scale" width="180" height="8" aria-hidden="true"></canvas><span>More likely</span></div>
  <h3 id="area"></h3><div id="regions"></div>
  <p id="hint"></p>
  </section>
  <section class="panel time">
- <div class="line"><h2>Possible start time</h2><span>UTC · ±30 s</span></div>
+ <div class="line"><h2 id="time-heading">Possible start time</h2><span>UTC · ±30 s</span></div>
  <strong id="range"></strong>
  <canvas id="histogram" width="910" height="103" aria-label="Clock offset weights in one-second intervals"></canvas>
  <div class="axis"><span>−30 s</span><span id="anchor"></span><span>+30 s</span></div>
  <p id="timing"></p>
+ <div id="whatif">
+  <div class="line"><label for="offset">Explore a start time</label><button id="restore" type="button" disabled>All times</button></div>
+  <input type="range" id="offset" aria-label="Hypothetical clock offset in seconds" min="-30" max="30" value="0" step="1">
+  <output id="conditional" for="offset">Move the slider to see which locations fit a particular second.</output>
+ </div>
  </section>
 </div>
 <section class="compare" id="compare">
@@ -75,13 +93,14 @@
  <p id="detail"></p>
 </section>
 <section id="no" hidden><h2>No match</h2><p id="reason"></p></section>
-<p class="foot" id="limits">The shaded areas and times each contain 90% of the model weight across the compared possibilities. These are exploratory estimates. The model has no verified field accuracy.</p>
+<p class="foot" id="limits">Area and time summarize 90% of the model weight separately. Region percentages describe the included cells. Each cell is 312.5 m wide. These weights have no verified field calibration.</p>
 </div>
 </main>
 <dialog id="guide"><div class="line"><h2>Matching a recording</h2><button id="close">Close</button></div>
 <p>Choose a 12–120 second clip with a clear approach and departure. PCM WAV works best. The browser may also decode MP3, M4A, FLAC or Ogg. No filenames, GPS tags or file timestamps are used as evidence.</p>
 <p>Use the reviewed consent receipt for your own enrolled stationary site and an indexed Skyharmonic flight archive. Include at least 110 seconds before and 30 seconds after the clip. Enter the UTC start estimate, ground elevation and centre of your region. You can disconnect after opening this page.</p>
 <p>The program finds a falling pitch in the recording, then predicts how motion and travel time change that pitch at each possible listener position and second. It averages over three sound speeds. The graph compares the strongest path’s fitted curve with the sound you supplied.</p>
+<p>Add up to two more passes to compare the same position and recorder offset across flights. Choose a pass to inspect it alone. The combined result is withheld if a clip fails or the passes disagree. Moving the time slider tests a hypothetical start time and leaves the original time estimate intact.</p>
 <p>A straight flight can sound identical on either side of its path. Moving along the path can also mimic changing the start time. The plots keep these alternatives. Relative weights assume a matching flight is present. Even the strongest match can be wrong.</p>
 <p>Missing coverage, engine changes and overlapping sounds can defeat the model. A weak pitch or a poor fit returns no match. The simulated examples demonstrate these limits. They do not establish real-world accuracy.</p>
 <p>All processing runs in memory. This page cannot request network data. Reset clears the session. Use the separate locked procedure for research trials.</p>
