@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+title: "Skyharmonic"
+type: software
+authors:
+  - family-names: "Abdul-Hadi"
+    given-names: "Nazeeh"
+    orcid: "https://orcid.org/0009-0002-8713-2577"
+repository-code: "https://github.com/nazeeh111/Skyharmonic"
+version: "1.3.0"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25342355"
+    description: "Zenodo version DOI: What does an aircraft sound add to a traffic record?"
+  - type: doi
+    value: "10.5281/zenodo.25342354"
+    description: "Zenodo concept DOI: What does an aircraft sound add to a traffic record?"
