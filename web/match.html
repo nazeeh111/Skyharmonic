@@ -41,7 +41,7 @@
 <div id="drop" hidden>Drop a recording from your enrolled site</div>
 <div class="line toolbar" id="workspace" tabindex="-1">
  <div id="examples">
-  <select id="mode" aria-label="Simulated example"><option value="crossing">Simulated flyover</option><option value="recording">Full recording · 4:24</option><option value="scene">New simulation</option><option value="missing">Missing aircraft</option><option value="steady">Steady tone</option></select>
+  <select id="mode" aria-label="Simulated example"><option value="crossing">Simulated flyover</option><option value="recording">Full recording · 4:24</option><option value="scene">New simulation</option><option value="mirror">Mirrored flights</option><option value="missing">Missing aircraft</option><option value="steady">Steady tone</option></select>
   <button id="continuous"><svg aria-hidden="true" class="icon"><use href="#wave-i"/></svg>Scan full example</button>
   <button id="rerun" class="plain" hidden>Recalculate</button>
  </div>
@@ -59,10 +59,11 @@
  <div class="actions">
   <label>Case number<input type="number" min="1" max="999999" step="1" id="scene-id" required value="101"></label>
   <button type="button" id="scene-random">Randomize</button>
-  <label>Condition<select id="scene-kind"><option value="normal">Two paths per pass</option><option value="drift">Engine pitch varies</option><option value="absent">Second source missing</option></select></label>
+  <label>Condition<select id="scene-kind"><option value="normal">Two paths per pass</option><option value="drift">Engine pitch varies</option><option value="absent">Second source missing</option><option value="swapped">Swap the second sound</option></select></label>
   <button class="primary" id="scene-go">Run simulation</button>
  </div>
- <p class="muted">The same number recreates the same case. Synthetic sound only. No site data or microphone.</p>
+ <div class="line"><p class="muted">Each number recreates a pair. Synthetic sound only. No site data or microphone.</p>
+ <button class="plain" type="button" id="scene-false">Replay a false match</button></div>
 </form>
 <form id="setup" autocomplete="off" hidden>
  <div class="line"><h2 id="setup-title" tabindex="-1">Match your recording</h2><button type="button" class="plain" id="clear">Clear files</button></div>
@@ -178,6 +179,7 @@
   <div class="mapbox">
    <canvas role="img" id="surface" width="820" height="820" aria-label="North-up likelihood grid with flight paths"></canvas>
    <canvas id="marker" width="820" height="820" aria-hidden="true"></canvas>
+   <div id="pair-mark" hidden aria-hidden="true"></div>
   </div>
   <div id="delay-legend">
    <label><input type="checkbox" id="delay" checked> Show sound delay</label>
@@ -188,6 +190,32 @@
   <h3 id="area"></h3><div id="regions"></div>
   <button id="more-regions" type="button" class="plain" aria-controls="regions" hidden></button>
   <p id="hint"></p>
+  <details id="pair-check" hidden>
+   <summary>Check a place and time together</summary>
+   <p id="pair-overview"></p>
+   <div class="pair-fields">
+    <label>Shaded cell<select id="pair-location"></select></label>
+    <label>Start in UTC<select id="pair-second"></select></label>
+   </div>
+   <div class="pair-plot">
+    <div><span>All cells</span><span>This cell</span></div>
+    <canvas id="pair-chart" width="976" height="168" role="img" aria-label="Time weights across the map and in one cell"></canvas>
+   </div>
+   <div class="axis"><span>−30 s</span><span>Recorder offset</span><span>+30 s</span></div>
+   <div class="pair-answer" role="status" aria-atomic="true">
+    <strong id="pair-title"></strong><p id="pair-reading"></p>
+    <dl class="pair-values" aria-label="Shares of all model weight">
+     <div><dt>Cell alone</dt><dd id="pair-place-weight"></dd></div>
+     <div><dt>Time alone</dt><dd id="pair-time-weight"></dd></div>
+     <div><dt>Together</dt><dd id="pair-weight"></dd></div>
+    </dl>
+   </div>
+   <div class="actions">
+    <button id="pair-best" type="button">Best time here</button>
+    <button id="pair-miss" type="button">Try a mismatch</button>
+   </div>
+   <p>Tap a shaded cell or use the list. The outline marks your choice. Each row scales to its own peak. Checking a pair leaves the original estimate and flight unchanged.</p>
+  </details>
   <button class="plain" type="button" id="reveal" aria-pressed="false" hidden>Check example</button>
   <p id="answer" role="status" hidden></p>
  </section>
@@ -256,7 +284,9 @@
  <div class="line"><h2 id="help-heading">Matching a recording</h2><button id="close">Close</button></div>
  <p>Try <b>Scan full example</b> for a simulated four-minute recording. Listen to the individual passes, compare them with <b>Combined</b> and inspect the timing. Try the missing-aircraft and steady-tone controls to see why the app can decline a match.</p>
  <p><a id="guide-study" href="Skyharmonic.html#prediction" target="_blank" rel="noreferrer">Explore the 40-recording results and failed controls</a></p>
- <p>Choose <b>New simulation</b> to generate a new pair of crossing flights. Run it with a steady source pitch, drifting pitch or a missing trajectory. Use <b>Check example</b> after the fit. Each case is reproducible, including the mistakes.</p>
+ <p>Open <b>Check a place and time together</b> below the map. Try a mismatch, then select <b>Best time here</b>. The original estimate stays fixed.</p>
+ <p>Choose <b>Mirrored flights</b> to compare two places with identical Doppler shifts. Select <b>Remove true flight</b> to drop the second pass’s source from the traffic. Check the example again with the same audio.</p>
+ <p>In <b>New simulation</b>, change the engine pitch, remove a flight or <b>Replay a false match</b>. The replay pairs two unrelated clips. Even a strong pitch prediction can come from the wrong flight.</p>
  <p id="explain-cache">The three short simulated passes open with precomputed results. <b>Recalculate</b> fits them again. All other recordings are computed locally.</p>
  <p>Use <b>Test prediction</b> to hide the centre of a pass, fit its outer sections and compare the unseen sound with flight and smooth-curve predictions. A smooth curve can do just as well. Try reversing the hidden sound.</p>
  <p>On the playback slider, Space plays or pauses. Arrows step 0.1 seconds, Shift with an arrow moves 5 seconds. The clock slider changes the map. Open <b>Read the charts as text</b> for numerical data.</p>

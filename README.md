@@ -1,19 +1,20 @@
 # Skyharmonic
 
-**Where and when did this flyover reach the recorder?** Compare the changing pitch in a recording with archived civil flight paths. Explore possible regions and UTC start times, listen with and without Doppler correction, and see why a plausible result can still be wrong.
+**Where and when did this flyover reach the recorder?** Skyharmonic compares the pitch in a sound file with archived civil flight paths. It tests which places and start times fit together, keeps competing explanations and can return no match.
 
-[Open Sound match](https://nazeeh111.github.io/Skyharmonic/) · [Download the apps](https://github.com/nazeeh111/Skyharmonic/releases/latest) · [Explore the results](https://nazeeh111.github.io/Skyharmonic/explorer.html#prediction) · [Developer guide](docs/development.md)
+[Open Sound match](https://nazeeh111.github.io/Skyharmonic/) · [Download the apps](https://github.com/nazeeh111/Skyharmonic/releases/latest) · [Flight map](https://nazeeh111.github.io/Skyharmonic/explorer.html) · [Study](https://nazeeh111.github.io/Skyharmonic/explorer.html#pairs) · [Developer guide](docs/development.md)
 
 ## Try it without a recording
 
-1. Open the simulated flyover. Select **Closest approach** and watch how far the aircraft moves before its sound arrives. Press **Play**, then **Undo Doppler**.
-2. Select **Test prediction**. The solver hides the middle of the pass and fits the two ends. Reveal the sound, compare with a smooth curve, then reverse the hidden section. On the first pass the two predictions tie.
-3. Choose **Add a crossing flight**. Switch between **Pass 1** and **Combined**, then **Check example**. Explore the time slider or use **How time moves the search area**.
-4. Select **New simulation** for another pair. Try the same number with a changing engine pitch or a missing flight. **Scan full example** demonstrates finding three flyovers in a continuous 4:24 recording.
+1. [Check a place and time](https://nazeeh111.github.io/Skyharmonic/#pair-check). In the opening simulation, only 238 of the 4,902 combinations of shaded cell and start second have weight. Choose **Best time here** to see a pair that fits.
+2. Choose **Add a crossing flight**. The displayed area falls from 8.40 to 0.39 km². Select **Closest approach** and **Zoom to fit** to see how far the plane moves while its sound travels. Press **Play**, then **Undo Doppler**.
+3. Select **Test prediction**, then **Reveal the sound**. Two methods can fit the same hidden audio. Try **Reverse section** to test their predictions again.
+4. [Replay a false match](https://nazeeh111.github.io/Skyharmonic/#swap). Two sounds from different simulated recorders still yield a small area and a one-second interval. [Inspect the failures](docs/pair-check.md).
+5. [Try equal-height flights](https://nazeeh111.github.io/Skyharmonic/#mirror). Select **Remove true flight** and **Check example**. With the audio unchanged, the area halves and the generated recorder disappears from it.
 
 <a href="https://nazeeh111.github.io/Skyharmonic/"><img src="docs/assets/sound-match.jpg" width="820" alt="Simulated recorder comparison with a changing pitch, moving aircraft, highlighted area and start time"></a>
 
-*The first three short examples use saved synthetic fits for instant exploration. Recalculate runs them again. All other comparisons run locally from the waveform. Field accuracy is unknown.*
+*The first three short examples use saved synthetic fits. Recalculate runs them again. All other comparisons run locally from the waveform. Use **New simulation** for a new pair or **Scan full example** to find three passes in a 4:24 recording. Field accuracy is unknown.*
 
 ## Start with your own sound
 

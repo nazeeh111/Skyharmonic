@@ -26,6 +26,7 @@ LIVE_FILES={'Skyharmonic-Match.html','Skyharmonic.html','Skyharmonic.command','S
             'output/pdf/Skyharmonic.pdf','NOTICE.md','results/study.json',
             'docs/prediction-check.md','docs/prediction-design.md','docs/clock-check.md','docs/clock-design.md',
             'docs/simulation-design.md','docs/simulation-check.md','results/simulated.json','results/prediction.json',
+            'docs/pair-design.md','docs/pair-check.md','results/pairing.json',
             'docs/waveform-design.md','docs/waveform-sources.json','docs/figure-design.md','docs/event-design.md',
             'docs/protocol/field.md','docs/protocol/intake.md','requirements.txt','docs/reproduction.md',
             'tools/ridge_v13.js','results/ledger.csv','results/trials.json','results/failure.json','results/event.json',
@@ -42,6 +43,8 @@ SCORER_FILES={'NOTICE.md','.gitignore','requirements.txt','tools/verify.py','too
               'tests/__init__.py','tests/test_match_reports.py','tests/test_study.py','tests/test_field.py','tests/test_figures.py','tests/test_waveforms.py',
               'tools/prediction.cjs','tools/clock_fit.cjs','tools/check_prediction.py','tools/engine.cjs','tests/test_prediction.py','tests/test_scenes.py','tools/check_scenes.py',
               'web/forecast.js','web/transport.js','web/compute.js','web/simulation.js','tools/scenes.cjs',
+              'tools/check_pairs.py','tests/test_pairs.py','tools/pairing.cjs','tools/swap-audit.cjs','web/evidence.js','web/assets/examples.json',
+              'tools/mirror.cjs','web/examples.js',
               'tools/recheck.py','tools/recording_check.py','tools/recording_check.cjs','tools/ridge_v13.js','tools/traffic_check.cjs',
               'web/assets/airports.json','web/inference.js','web/scan.js','web/library.js','web/map.js'}
 SCORER_PREFIXES=('sky/','docs/','results/')
@@ -109,7 +112,7 @@ def produce(label,preview=False):
                             'results/background.json','results/background-long.json','results/event.json','results/waveforms.json',
                             'results/recording-check.json','results/traffic-check.json','results/scan-check.json',
                             'results/traffic-preview.json','results/transfer-check.json','results/traffic-audit.json',
-                            'results/prediction.json','results/simulated.json'}<=names:
+                            'results/prediction.json','results/simulated.json','results/pairing.json'}<=names:
         raise ValueError('Use --preview for a partial archive report')
     live={path for path in LIVE_FILES if not (preview and path.startswith('results/') and path not in names)}
     if not live<=names or 'results/study.json' not in names:raise ValueError('Incomplete live app')

@@ -1,0 +1,1310 @@
+{
+  "inputs": {
+    "docs/pair-design.md": "bf55ed5ab0d295775a0acf1cc1105dbaba5c8503f942630f1cceebeea2252acf",
+    "tools/pairing.cjs": "eb614357d815c520cb32f8818e79baf1bbe973a2337a12b54e756e7d30fc92c2",
+    "tools/engine.cjs": "cf863b12dbeffac3b739232e83acb4f41f277c062135218034914eb5d821a9e9",
+    "web/inference.js": "d4d8959fa49ed6e8dcb3fecccb5410ecb784ac82ea24e6361ddfd99c3c98c254",
+    "web/simulation.js": "eaa4fea128dd143eb1445c8596afbeaf6b1679d3828101ea5ee244025a6bc930",
+    "web/compute.js": "65db225781b29a103d399ac34e0808f5ed30a3cd59f1edd56a0150965dcd3169",
+    "web/evidence.js": "84cefcc6d7415ce380cc2d988d6ca648399ffa9e51f025a272a2153b15cc164f",
+    "results/simulated.json": "4d3baf7c1292b9efb7ce310d765cd7be08bd40f4c6a68f8cea7830df1f76694c"
+  },
+  "rows": [
+    {
+      "seed": 101,
+      "donor": 102,
+      "first": {
+        "answered": true,
+        "possible": 5880,
+        "supported": 271,
+        "share": 0.8383847220190918,
+        "shown": true,
+        "joint": {
+          "count": 274,
+          "share": 0.90050430691197,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 6337,
+          "share": 0.9000498385855386,
+          "hit": true,
+          "zero": 6050
+        }
+      },
+      "both": {
+        "answered": true,
+        "possible": 12,
+        "supported": 4,
+        "share": 1,
+        "shown": true,
+        "joint": {
+          "count": 4,
+          "share": 1,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 12,
+          "share": 1,
+          "hit": true,
+          "zero": 8
+        }
+      },
+      "missing": {
+        "qualified": false,
+        "answered": false
+      },
+      "swapped": {
+        "qualified": false,
+        "answered": false
+      },
+      "shifted": {
+        "qualified": false,
+        "answered": false
+      }
+    },
+    {
+      "seed": 102,
+      "donor": 103,
+      "first": {
+        "answered": true,
+        "possible": 3472,
+        "supported": 199,
+        "share": 0.8303842885466234,
+        "shown": true,
+        "joint": {
+          "count": 197,
+          "share": 0.9006821590606299,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 3859,
+          "share": 0.9005255118048151,
+          "hit": true,
+          "zero": 3643
+        }
+      },
+      "both": {
+        "answered": true,
+        "possible": 6,
+        "supported": 3,
+        "share": 1,
+        "shown": true,
+        "joint": {
+          "count": 3,
+          "share": 1,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 6,
+          "share": 1,
+          "hit": true,
+          "zero": 3
+        }
+      },
+      "missing": {
+        "qualified": false,
+        "answered": false
+      },
+      "swapped": {
+        "qualified": false,
+        "answered": false
+      },
+      "shifted": {
+        "qualified": false,
+        "answered": false
+      }
+    },
+    {
+      "seed": 103,
+      "donor": 104,
+      "first": {
+        "answered": true,
+        "possible": 4480,
+        "supported": 223,
+        "share": 0.8299984232778027,
+        "shown": true,
+        "joint": {
+          "count": 218,
+          "share": 0.9005049172139012,
+          "hit": false,
+          "zero": 0
+        },
+        "product": {
+          "count": 4826,
+          "share": 0.90285980887044,
+          "hit": true,
+          "zero": 4582
+        }
+      },
+      "both": {
+        "answered": true,
+        "possible": 12,
+        "supported": 4,
+        "share": 0.910813461948864,
+        "shown": true,
+        "joint": {
+          "count": 4,
+          "share": 0.910813461948864,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 11,
+          "share": 0.910813461948864,
+          "hit": true,
+          "zero": 7
+        }
+      },
+      "missing": {
+        "qualified": false,
+        "answered": false
+      },
+      "swapped": {
+        "qualified": false,
+        "answered": false
+      },
+      "shifted": {
+        "qualified": false,
+        "answered": false
+      }
+    },
+    {
+      "seed": 104,
+      "donor": 105,
+      "first": {
+        "answered": true,
+        "possible": 4510,
+        "supported": 209,
+        "share": 0.8152085770359455,
+        "shown": true,
+        "joint": {
+          "count": 219,
+          "share": 0.9008503330183096,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 5010,
+          "share": 0.9029413997388832,
+          "hit": true,
+          "zero": 4779
+        }
+      },
+      "both": {
+        "answered": true,
+        "possible": 12,
+        "supported": 4,
+        "share": 0.9042139215934027,
+        "shown": true,
+        "joint": {
+          "count": 4,
+          "share": 0.9042139215934027,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 8,
+          "share": 0.9042139215934027,
+          "hit": true,
+          "zero": 4
+        }
+      },
+      "missing": {
+        "qualified": false,
+        "answered": false
+      },
+      "swapped": {
+        "qualified": false,
+        "answered": false
+      },
+      "shifted": {
+        "qualified": false,
+        "answered": false
+      }
+    },
+    {
+      "seed": 105,
+      "donor": 106,
+      "first": {
+        "answered": true,
+        "possible": 5814,
+        "supported": 225,
+        "share": 0.8323038870439826,
+        "shown": true,
+        "joint": {
+          "count": 240,
+          "share": 0.9013986364903712,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 6174,
+          "share": 0.9003409620424963,
+          "hit": true,
+          "zero": 5931
+        }
+      },
+      "both": {
+        "answered": true,
+        "possible": 9,
+        "supported": 4,
+        "share": 1,
+        "shown": true,
+        "joint": {
+          "count": 4,
+          "share": 1,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 7,
+          "share": 1,
+          "hit": true,
+          "zero": 3
+        }
+      },
+      "missing": {
+        "qualified": false,
+        "answered": false
+      },
+      "swapped": {
+        "qualified": false,
+        "answered": false
+      },
+      "shifted": {
+        "qualified": false,
+        "answered": false
+      }
+    },
+    {
+      "seed": 106,
+      "donor": 107,
+      "first": {
+        "answered": true,
+        "possible": 5992,
+        "supported": 321,
+        "share": 0.8358776626903685,
+        "shown": true,
+        "joint": {
+          "count": 306,
+          "share": 0.9001537283133747,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 6408,
+          "share": 0.9010420932116865,
+          "hit": true,
+          "zero": 6063
+        }
+      },
+      "both": {
+        "answered": true,
+        "possible": 8,
+        "supported": 3,
+        "share": 0.9133468958696261,
+        "shown": true,
+        "joint": {
+          "count": 3,
+          "share": 0.9133468958696261,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 9,
+          "share": 0.9133468958696261,
+          "hit": true,
+          "zero": 6
+        }
+      },
+      "missing": {
+        "qualified": false,
+        "answered": false
+      },
+      "swapped": {
+        "qualified": true,
+        "answered": true
+      },
+      "shifted": {
+        "qualified": false,
+        "answered": false
+      }
+    },
+    {
+      "seed": 107,
+      "donor": 108,
+      "first": {
+        "answered": true,
+        "possible": 5320,
+        "supported": 267,
+        "share": 0.8355922881771775,
+        "shown": true,
+        "joint": {
+          "count": 262,
+          "share": 0.9004883396502845,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 5714,
+          "share": 0.9004460488022052,
+          "hit": true,
+          "zero": 5427
+        }
+      },
+      "both": {
+        "answered": true,
+        "possible": 2,
+        "supported": 2,
+        "share": 1,
+        "shown": true,
+        "joint": {
+          "count": 2,
+          "share": 1,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 2,
+          "share": 1,
+          "hit": true,
+          "zero": 0
+        }
+      },
+      "missing": {
+        "qualified": false,
+        "answered": false
+      },
+      "swapped": {
+        "qualified": false,
+        "answered": false
+      },
+      "shifted": {
+        "qualified": false,
+        "answered": false
+      }
+    },
+    {
+      "seed": 108,
+      "donor": 109,
+      "first": {
+        "answered": true,
+        "possible": 4256,
+        "supported": 180,
+        "share": 0.8238929133429295,
+        "shown": true,
+        "joint": {
+          "count": 191,
+          "share": 0.9014657793045469,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 4572,
+          "share": 0.9036240388980256,
+          "hit": true,
+          "zero": 4376
+        }
+      },
+      "both": {
+        "answered": true,
+        "possible": 1,
+        "supported": 1,
+        "share": 1,
+        "shown": true,
+        "joint": {
+          "count": 1,
+          "share": 1,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 1,
+          "share": 1,
+          "hit": true,
+          "zero": 0
+        }
+      },
+      "missing": {
+        "qualified": false,
+        "answered": false
+      },
+      "swapped": {
+        "qualified": false,
+        "answered": false
+      },
+      "shifted": {
+        "qualified": false,
+        "answered": false
+      }
+    },
+    {
+      "seed": 109,
+      "donor": 110,
+      "first": {
+        "answered": true,
+        "possible": 4730,
+        "supported": 299,
+        "share": 0.8196872851831194,
+        "shown": true,
+        "joint": {
+          "count": 294,
+          "share": 0.9007220170044712,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 5292,
+          "share": 0.9006936061126518,
+          "hit": true,
+          "zero": 4963
+        }
+      },
+      "both": {
+        "answered": true,
+        "possible": 6,
+        "supported": 3,
+        "share": 1,
+        "shown": true,
+        "joint": {
+          "count": 3,
+          "share": 1,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 6,
+          "share": 1,
+          "hit": true,
+          "zero": 3
+        }
+      },
+      "missing": {
+        "qualified": false,
+        "answered": false
+      },
+      "swapped": {
+        "qualified": true,
+        "answered": true
+      },
+      "shifted": {
+        "qualified": false,
+        "answered": false
+      }
+    },
+    {
+      "seed": 110,
+      "donor": 111,
+      "first": {
+        "answered": true,
+        "possible": 3960,
+        "supported": 197,
+        "share": 0.8199530478488972,
+        "shown": true,
+        "joint": {
+          "count": 203,
+          "share": 0.9004514658609745,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 4293,
+          "share": 0.9018954281074176,
+          "hit": true,
+          "zero": 4079
+        }
+      },
+      "both": {
+        "answered": true,
+        "possible": 4,
+        "supported": 2,
+        "share": 1,
+        "shown": true,
+        "joint": {
+          "count": 2,
+          "share": 1,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 4,
+          "share": 1,
+          "hit": true,
+          "zero": 2
+        }
+      },
+      "missing": {
+        "qualified": false,
+        "answered": false
+      },
+      "swapped": {
+        "qualified": false,
+        "answered": false
+      },
+      "shifted": {
+        "qualified": false,
+        "answered": false
+      }
+    },
+    {
+      "seed": 111,
+      "donor": 112,
+      "first": {
+        "answered": true,
+        "possible": 4290,
+        "supported": 241,
+        "share": 0.8192592917816862,
+        "shown": true,
+        "joint": {
+          "count": 241,
+          "share": 0.9005659850371002,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 4742,
+          "share": 0.9000290110466415,
+          "hit": true,
+          "zero": 4479
+        }
+      },
+      "both": {
+        "answered": true,
+        "possible": 12,
+        "supported": 4,
+        "share": 1,
+        "shown": true,
+        "joint": {
+          "count": 4,
+          "share": 1,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 11,
+          "share": 1,
+          "hit": true,
+          "zero": 7
+        }
+      },
+      "missing": {
+        "qualified": false,
+        "answered": false
+      },
+      "swapped": {
+        "qualified": true,
+        "answered": false
+      },
+      "shifted": {
+        "qualified": false,
+        "answered": false
+      }
+    },
+    {
+      "seed": 112,
+      "donor": 101,
+      "first": {
+        "answered": true,
+        "possible": 4424,
+        "supported": 309,
+        "share": 0.8350939084384611,
+        "shown": true,
+        "joint": {
+          "count": 294,
+          "share": 0.9007460185442486,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 4757,
+          "share": 0.9017749502612256,
+          "hit": true,
+          "zero": 4427
+        }
+      },
+      "both": {
+        "answered": true,
+        "possible": 6,
+        "supported": 5,
+        "share": 0.9540572165478862,
+        "shown": true,
+        "joint": {
+          "count": 4,
+          "share": 0.9335351761238456,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 6,
+          "share": 0.9540572165478862,
+          "hit": true,
+          "zero": 1
+        }
+      },
+      "missing": {
+        "qualified": false,
+        "answered": false
+      },
+      "swapped": {
+        "qualified": false,
+        "answered": false
+      },
+      "shifted": {
+        "qualified": false,
+        "answered": false
+      }
+    },
+    {
+      "seed": 701,
+      "donor": 702,
+      "first": {
+        "answered": true,
+        "possible": 4872,
+        "supported": 260,
+        "share": 0.8403306112599819,
+        "shown": true,
+        "joint": {
+          "count": 241,
+          "share": 0.9009054204724256,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 5170,
+          "share": 0.9013241905687376,
+          "hit": true,
+          "zero": 4897
+        }
+      },
+      "both": {
+        "answered": true,
+        "possible": 9,
+        "supported": 5,
+        "share": 1,
+        "shown": true,
+        "joint": {
+          "count": 4,
+          "share": 0.9280702819889624,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 7,
+          "share": 0.9033460863855944,
+          "hit": true,
+          "zero": 3
+        }
+      },
+      "missing": {
+        "qualified": false,
+        "answered": false
+      },
+      "swapped": {
+        "qualified": false,
+        "answered": false
+      },
+      "shifted": {
+        "qualified": false,
+        "answered": false
+      }
+    },
+    {
+      "seed": 702,
+      "donor": 703,
+      "first": {
+        "answered": true,
+        "possible": 5992,
+        "supported": 373,
+        "share": 0.8419292192789092,
+        "shown": true,
+        "joint": {
+          "count": 358,
+          "share": 0.9008154698867664,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 6492,
+          "share": 0.9013937677602865,
+          "hit": true,
+          "zero": 6093
+        }
+      },
+      "both": {
+        "answered": true,
+        "possible": 12,
+        "supported": 5,
+        "share": 0.9600020962894042,
+        "shown": true,
+        "joint": {
+          "count": 5,
+          "share": 0.9600020962894042,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 8,
+          "share": 0.9600020962894042,
+          "hit": true,
+          "zero": 3
+        }
+      },
+      "missing": {
+        "qualified": false,
+        "answered": false
+      },
+      "swapped": {
+        "qualified": true,
+        "answered": true
+      },
+      "shifted": {
+        "qualified": false,
+        "answered": false
+      }
+    },
+    {
+      "seed": 703,
+      "donor": 704,
+      "first": {
+        "answered": true,
+        "possible": 7952,
+        "supported": 342,
+        "share": 0.8312546491815332,
+        "shown": true,
+        "joint": {
+          "count": 337,
+          "share": 0.9004716528441006,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 8581,
+          "share": 0.9005896562408746,
+          "hit": true,
+          "zero": 8215
+        }
+      },
+      "both": {
+        "answered": true,
+        "possible": 6,
+        "supported": 4,
+        "share": 1,
+        "shown": true,
+        "joint": {
+          "count": 4,
+          "share": 1,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 5,
+          "share": 1,
+          "hit": true,
+          "zero": 1
+        }
+      },
+      "missing": {
+        "qualified": false,
+        "answered": false
+      },
+      "swapped": {
+        "qualified": false,
+        "answered": false
+      },
+      "shifted": {
+        "qualified": false,
+        "answered": false
+      }
+    },
+    {
+      "seed": 704,
+      "donor": 705,
+      "first": {
+        "answered": true,
+        "possible": 4400,
+        "supported": 208,
+        "share": 0.8154184109665917,
+        "shown": true,
+        "joint": {
+          "count": 221,
+          "share": 0.9015635417441541,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 4767,
+          "share": 0.9004945302778891,
+          "hit": true,
+          "zero": 4538
+        }
+      },
+      "both": {
+        "answered": true,
+        "possible": 6,
+        "supported": 4,
+        "share": 1,
+        "shown": true,
+        "joint": {
+          "count": 3,
+          "share": 0.9140233198727062,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 5,
+          "share": 1,
+          "hit": true,
+          "zero": 1
+        }
+      },
+      "missing": {
+        "qualified": false,
+        "answered": false
+      },
+      "swapped": {
+        "qualified": true,
+        "answered": false
+      },
+      "shifted": {
+        "qualified": false,
+        "answered": false
+      }
+    },
+    {
+      "seed": 705,
+      "donor": 706,
+      "first": {
+        "answered": true,
+        "possible": 5488,
+        "supported": 265,
+        "share": 0.8345418743391644,
+        "shown": true,
+        "joint": {
+          "count": 269,
+          "share": 0.9009861998688276,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 5966,
+          "share": 0.9005071097218331,
+          "hit": true,
+          "zero": 5680
+        }
+      },
+      "both": {
+        "answered": true,
+        "possible": 6,
+        "supported": 3,
+        "share": 1,
+        "shown": true,
+        "joint": {
+          "count": 3,
+          "share": 1,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 5,
+          "share": 1,
+          "hit": true,
+          "zero": 2
+        }
+      },
+      "missing": {
+        "qualified": false,
+        "answered": false
+      },
+      "swapped": {
+        "qualified": false,
+        "answered": false
+      },
+      "shifted": {
+        "qualified": false,
+        "answered": false
+      }
+    },
+    {
+      "seed": 706,
+      "donor": 707,
+      "first": {
+        "answered": true,
+        "possible": 5060,
+        "supported": 242,
+        "share": 0.8160182499753151,
+        "shown": true,
+        "joint": {
+          "count": 254,
+          "share": 0.9008602543478269,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 5576,
+          "share": 0.9002292034258699,
+          "hit": true,
+          "zero": 5308
+        }
+      },
+      "both": {
+        "answered": true,
+        "possible": 20,
+        "supported": 7,
+        "share": 0.8851909429624368,
+        "shown": true,
+        "joint": {
+          "count": 7,
+          "share": 0.917935147249847,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 23,
+          "share": 0.9270368711883777,
+          "hit": true,
+          "zero": 15
+        }
+      },
+      "missing": {
+        "qualified": false,
+        "answered": false
+      },
+      "swapped": {
+        "qualified": false,
+        "answered": false
+      },
+      "shifted": {
+        "qualified": false,
+        "answered": false
+      }
+    },
+    {
+      "seed": 707,
+      "donor": 708,
+      "first": {
+        "answered": true,
+        "possible": 4902,
+        "supported": 214,
+        "share": 0.8487627840951576,
+        "shown": true,
+        "joint": {
+          "count": 214,
+          "share": 0.9004983479253441,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 5267,
+          "share": 0.9021187904227628,
+          "hit": true,
+          "zero": 5039
+        }
+      },
+      "both": {
+        "answered": true,
+        "possible": 3,
+        "supported": 3,
+        "share": 1,
+        "shown": true,
+        "joint": {
+          "count": 3,
+          "share": 1,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 3,
+          "share": 1,
+          "hit": true,
+          "zero": 0
+        }
+      },
+      "missing": {
+        "qualified": false,
+        "answered": false
+      },
+      "swapped": {
+        "qualified": true,
+        "answered": false
+      },
+      "shifted": {
+        "qualified": false,
+        "answered": false
+      }
+    },
+    {
+      "seed": 708,
+      "donor": 709,
+      "first": {
+        "answered": true,
+        "possible": 3080,
+        "supported": 156,
+        "share": 0.81897029879262,
+        "shown": true,
+        "joint": {
+          "count": 169,
+          "share": 0.9015222279160695,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 3427,
+          "share": 0.9018460431273276,
+          "hit": true,
+          "zero": 3257
+        }
+      },
+      "both": {
+        "answered": true,
+        "possible": 1,
+        "supported": 1,
+        "share": 1,
+        "shown": true,
+        "joint": {
+          "count": 1,
+          "share": 1,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 1,
+          "share": 1,
+          "hit": true,
+          "zero": 0
+        }
+      },
+      "missing": {
+        "qualified": false,
+        "answered": false
+      },
+      "swapped": {
+        "qualified": false,
+        "answered": false
+      },
+      "shifted": {
+        "qualified": false,
+        "answered": false
+      }
+    },
+    {
+      "seed": 709,
+      "donor": 710,
+      "first": {
+        "answered": true,
+        "possible": 3520,
+        "supported": 186,
+        "share": 0.8344464927647481,
+        "shown": true,
+        "joint": {
+          "count": 184,
+          "share": 0.9003225910239054,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 3841,
+          "share": 0.901295827155146,
+          "hit": true,
+          "zero": 3643
+        }
+      },
+      "both": {
+        "answered": true,
+        "possible": 2,
+        "supported": 2,
+        "share": 1,
+        "shown": true,
+        "joint": {
+          "count": 2,
+          "share": 1,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 2,
+          "share": 1,
+          "hit": true,
+          "zero": 0
+        }
+      },
+      "missing": {
+        "qualified": false,
+        "answered": false
+      },
+      "swapped": {
+        "qualified": false,
+        "answered": false
+      },
+      "shifted": {
+        "qualified": false,
+        "answered": false
+      }
+    },
+    {
+      "seed": 710,
+      "donor": 711,
+      "first": {
+        "answered": true,
+        "possible": 5555,
+        "supported": 212,
+        "share": 0.8236218165041859,
+        "shown": true,
+        "joint": {
+          "count": 227,
+          "share": 0.9014637510643272,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 6010,
+          "share": 0.9006915655516224,
+          "hit": true,
+          "zero": 5779
+        }
+      },
+      "both": {
+        "answered": true,
+        "possible": 4,
+        "supported": 2,
+        "share": 1,
+        "shown": true,
+        "joint": {
+          "count": 2,
+          "share": 1,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 4,
+          "share": 1,
+          "hit": true,
+          "zero": 2
+        }
+      },
+      "missing": {
+        "qualified": false,
+        "answered": false
+      },
+      "swapped": {
+        "qualified": false,
+        "answered": false
+      },
+      "shifted": {
+        "qualified": false,
+        "answered": false
+      }
+    },
+    {
+      "seed": 711,
+      "donor": 712,
+      "first": {
+        "answered": true,
+        "possible": 5500,
+        "supported": 225,
+        "share": 0.8185245416264005,
+        "shown": true,
+        "joint": {
+          "count": 237,
+          "share": 0.9002196103392196,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 6107,
+          "share": 0.9007052652729403,
+          "hit": true,
+          "zero": 5859
+        }
+      },
+      "both": {
+        "answered": true,
+        "possible": 12,
+        "supported": 5,
+        "share": 0.9403804997625016,
+        "shown": true,
+        "joint": {
+          "count": 5,
+          "share": 0.9428059863955238,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 10,
+          "share": 0.9428059863955238,
+          "hit": true,
+          "zero": 5
+        }
+      },
+      "missing": {
+        "qualified": false,
+        "answered": false
+      },
+      "swapped": {
+        "qualified": false,
+        "answered": false
+      },
+      "shifted": {
+        "qualified": false,
+        "answered": false
+      }
+    },
+    {
+      "seed": 712,
+      "donor": 701,
+      "first": {
+        "answered": true,
+        "possible": 6608,
+        "supported": 287,
+        "share": 0.830199038377972,
+        "shown": true,
+        "joint": {
+          "count": 301,
+          "share": 0.900331254868727,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 7045,
+          "share": 0.9019063520722195,
+          "hit": true,
+          "zero": 6737
+        }
+      },
+      "both": {
+        "answered": true,
+        "possible": 6,
+        "supported": 3,
+        "share": 0.9319825918591617,
+        "shown": true,
+        "joint": {
+          "count": 3,
+          "share": 0.9319825918591617,
+          "hit": true,
+          "zero": 0
+        },
+        "product": {
+          "count": 7,
+          "share": 0.9319825918591617,
+          "hit": true,
+          "zero": 4
+        }
+      },
+      "missing": {
+        "qualified": false,
+        "answered": false
+      },
+      "swapped": {
+        "qualified": false,
+        "answered": false
+      },
+      "shifted": {
+        "qualified": false,
+        "answered": false
+      }
+    }
+  ]
+}

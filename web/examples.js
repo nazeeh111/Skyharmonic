@@ -20,5 +20,16 @@ const SkyExamples=(()=>{
     const frames=M.spectrum(data.y),trace=M.trace(frames)
     return {...data,frames,trace,sampleCheck:check,result:{...rules,all,joint,matches:[{...leader,...all}]}}
   }
-  return {read}
+  // Two purpose-built teaching passes. Opposite flight paths have the
+  // same altitude, timestamps and speed. Keep the generated audio fixed.
+  function mirrored(omitSource=false){
+    return [1,2].map(index=>{
+      const item=M.examplePass(index)
+      const path=item.tracks[0]
+      const twin=path.map(([t,x,y,h])=>[t,-x,-y,h])
+      item.tracks=index===1?[path,twin]:omitSource?[twin]:[twin,path]
+      return item
+    })
+  }
+  return {read,mirrored}
 })()

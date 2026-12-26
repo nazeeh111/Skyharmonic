@@ -709,6 +709,7 @@ def appendix(d):
     recording_appendix(d)
     if full:timing_appendix(d)
     if (DB/'prediction.json').exists():prediction_appendix(d)
+    if (DB/'pairing.json').exists():place_time_appendix(d)
 
 
 def prediction_appendix(d):
@@ -785,6 +786,56 @@ def prediction_appendix(d):
     d.callout('One recording supplied every correct strict answer',
               'With ±30 seconds the ordered trace won 68.3% of forced choices. Only 55.3% also recovered time within two seconds. All 512 correct strict answers came from Z10. Two other recordings supplied 96 false answers. No location accuracy or prospective field result is implied.',warn=True)
     d.link('Inspect the per-recording clock outcomes',URL+'/blob/main/docs/clock-check.md')
+
+
+def place_time_appendix(d):
+    data=study['pairing']
+    ex=data['example']
+    groups=data['groups']
+    rows=read('pairing.json')['rows']
+    assert len(rows)==24 and [r['seed'] for r in rows]==[*range(101,113),*range(701,713)]
+    n=len(ex['places'])*len(ex['times'])
+    d.page('Appendix   /   O','Why place and time belong together',
+           'A plausible place and a plausible start time can be incompatible. In this simulated flyover the feasible places move east as the assumed start moves later.')
+    d.pair_charts(ex)
+    d.note('Each row is the same shaded cell on both sides, ordered from east to west. Columns are start offsets in seconds. Darker marks carry more weight within each panel. Blank cells have none.')
+    d.para(f"The {len(ex['places'])} shaded cells and {len(ex['times'])} whole seconds suggest {n:,} combinations. Only {len(ex['pairs'])} have weight. Together they hold {per(ex['share'])} of the fit. The sum uses all nine samples per cell and preserves the clock shared by the passes.")
+    d.sub('How much of the fitted grid does each list retain?')
+    d.para('Rank every cell and second by its joint weight or by multiplying the separate map and time weights. In each order, take whole tie groups until their original joint weight reaches at least 90%. Score inclusion of the generated cell and second separately.')
+    body=[]
+    for key,label in [('101','101–112'),('701','701–712')]:
+        for view,passes in [('first','1'),('both','2')]:
+            v=groups[key][view]
+            a,b=v.get('joint',{}),v.get('product',{})
+            body.append([label,passes,fmt(v['answers']),per(v.get('median_supported_fraction')),
+                         per(v.get('median_display_share')),fmt(a.get('median_pairs'),1),
+                         fmt(b.get('median_pairs'),1),str(a.get('covered',0))+' / '+str(b.get('covered',0))])
+    d.table(['Cases','Passes','Fit','Supported','Mass','Joint','Product','Hits J / P'],body,
+            [65,52,36,70,59,60,69,66],step=17)
+    d.note('Fit counts answers out of twelve. Supported is the median fraction of displayed combinations with weight. Mass is their median share of the entire fit. Joint and Product are median list lengths over answers. Hits count true pairs with positive support in each list out of twelve.')
+    d.callout('A shorter list can lose the correct pair',
+              'The joint ordering ranks by the quantity used to assess compression. That gives it an advantage by design. The first group was familiar and the second uses the same generator. Neither establishes field accuracy.',warn=True)
+    d.link('Explore the paired and separate weights',SITE+'explorer.html#pairs')
+
+    d.page('Appendix   /   P','Every generated pair and swap',
+           'Each case uses two simulated passes eight minutes apart. The first twelve repeat an earlier test. The next twelve use additional case numbers with the same solver.')
+    def fit(v):
+        if not v['answered']:return ['No fit','—','—']
+        return [fmt(v['supported'])+' / '+fmt(v['possible']),per(v['share']),
+                ' / '.join('hit' if v[k]['hit'] else 'miss' for k in ('joint','product'))]
+    def control(v):return 'False fit' if v['answered'] else 'Pass only' if v['qualified'] else 'Decline'
+    table=[[str(row['seed']),*fit(row['first']),*fit(row['both']),control(row['swapped'])] for row in rows]
+    d.table(['Case','Pairs 1','Mass 1','Hits 1','Pairs 2','Mass 2','Hits 2','Swap'],table,
+            [44,85,56,70,70,55,70,65],size=8.8,step=14.2,emph=(7,))
+    d.note('1 uses the first pass. 2 combines both. Pairs gives supported combinations over all displayed combinations. Mass gives their share of model weight. Hits are in Joint / Product order as in Appendix O.')
+    def counts(key):
+        return tuple(sum(r[key][k] for r in rows) for k in ('qualified','answered'))
+    swap,missing,shifted=map(counts,('swapped','missing','shifted'))
+    d.para(f"Swap in the next case’s second clip, wrapping within each group. Of {swap[0]} individual fits, {swap[1]} produced a false joint answer. Pass only means the combined check declined.",size=10.1,step=13.4)
+    d.note(f"Second-pass and joint fits out of 24 were {missing[0]} and {missing[1]} with the source missing, {shifted[0]} and {shifted[1]} after a two-hour shift outside coverage. All 48 sources flew lower than their alternatives. Height alone distinguished them.")
+    d.callout('Case 106 paired with sound from case 107',
+              'Two unrelated clips yielded 0.20 km² and a one-second span. The wrong flight’s predicted band met the 6 dB criterion in all 54 overlapping windows. The smooth curve met it in 26.',warn=True)
+    d.link('Replay the false match',SITE+'#swap')
 
 
 def build(out,proof=False):

@@ -13,10 +13,26 @@ doc.write(html);doc.close()
 const $=id=>doc.getElementById(id)
 const canvases=new Map()
 let painted=0
+let aircraft=[]
 win.HTMLCanvasElement.prototype.getContext=function(){
  if(!canvases.has(this.id)){
    const surface=createCanvas(this.width,this.height)
    canvases.set(this.id,surface)
+   if(this.id==="marker"){
+     const ctx=surface.getContext("2d")
+     // Capture the polygon vertices the renderer actually sent to the canvas.
+     let vertices=[]
+     for(const name of ["clearRect","beginPath","moveTo","lineTo","closePath"]){
+       const draw=ctx[name].bind(ctx)
+       ctx[name]=(...args)=>{
+         if(name==="clearRect")aircraft=[]
+         if(name==="beginPath")vertices=[]
+         if(name==="moveTo"||name==="lineTo")vertices.push(args)
+         if(name==="closePath"&&vertices.length>10)aircraft.push(vertices)
+         return draw(...args)
+       }
+     }
+   }
    if(this.id==="surface"){
      const ctx=surface.getContext("2d"),draw=ctx.fillRect.bind(ctx)
      ctx.fillRect=(x,y,w,h)=>{
@@ -36,7 +52,8 @@ const Option=function(title,value){
  element.textContent=title;element.value=String(value);return element
 }
 const app=new Function("window","document","location","Option","cancelAnimationFrame",code+";return SkyMatch")
-const M=app(win,doc,{protocol:"file:"},Option,()=>{})
+const guided=process.argv.includes("--scenes")
+const M=app(win,doc,{protocol:"file:",hash:guided?"#pair-check":""},Option,()=>{})
 function input(id,files){Object.defineProperty($(id),"files",{value:files,configurable:true})}
 function data(index=0){return bytes(M.examplePass(index).y)}
 function bytes(y){
@@ -87,6 +104,48 @@ async function realDay(path){
  assert($("verdict-title").textContent.includes("2 possible regions"))
  assert.equal($("varea").textContent,$("area").textContent.split(" across")[0])
  assert($("vtime").textContent.includes("16:14:"))
+ if(guided){
+   await wait(()=>$("pair-check").open)
+   assert.equal($("pair-title").textContent,"This pair has no support")
+   assert.equal(doc.activeElement,$("pair-check").querySelector("summary"))
+   $("pair-check").open=false;$("pair-check").ontoggle()
+ }
+ assert(!$("pair-check").hidden&&$("pair-mark").hidden)
+ $("pair-check").open=true;$("pair-check").ontoggle()
+ assert.match($("pair-overview").textContent,/238 of 4,902.*86\.1%/)
+ assert.equal($("pair-second").children.length,61)
+ assert.equal($("pair-location").children.length,86)
+ const headline=[$("area").textContent,$("range").textContent,$("detail").textContent]
+ assert.equal($("pair-title").textContent,"This pair has support")
+ assert(!$("pair-miss").hidden)
+ $("pair-miss").click()
+ assert.equal($("pair-title").textContent,"This pair has no support")
+ assert.equal($("pair-weight").textContent,"0%")
+ assert.notEqual($("pair-time-weight").textContent,"0%")
+ assert.notEqual($("pair-place-weight").textContent,"0%")
+ const mismatch=$("pair-second").value,original=$("pair-location").value
+ $("zoom").click()
+ assert.equal($("pair-second").value,mismatch)
+ const mark=$("pair-mark").style
+ const click={clientX:parseFloat(mark.left)+.5*parseFloat(mark.width),clientY:parseFloat(mark.top)+.5*parseFloat(mark.height)}
+ assert(click.clientX>0&&click.clientX<100&&click.clientY>0&&click.clientY<100)
+ $("surface").getBoundingClientRect=()=>({left:0,top:0,width:100,height:100})
+ $("pair-location").value=$("pair-location").lastElementChild.value
+ $("pair-location").onchange()
+ assert.notEqual($("pair-location").value,original)
+ $("surface").onclick(click)
+ assert.equal($("pair-location").value,original)
+ $("pair-best").click()
+ assert.equal($("pair-title").textContent,"This pair has support")
+ assert.notEqual($("pair-second").value,mismatch)
+ $("pair-chart").getBoundingClientRect=()=>({left:0,width:61})
+ $("pair-chart").onclick({clientX:Number(mismatch)+.5})
+ assert.equal($("pair-title").textContent,"This pair has no support")
+ $("zoom").click()
+ assert.deepEqual([$("area").textContent,$("range").textContent,$("detail").textContent],headline)
+ $("pair-check").open=false;$("pair-check").ontoggle()
+ assert($("pair-mark").hidden&&!$("pair-reading").textContent&&!$("pair-location").children.length)
+ console.log("PASS · mismatched place and time, direct map and clock input, keyboard equivalents and unchanged estimate")
  assert(!$("nearest").disabled)
  $("nearest").click()
  const closest=Number($("seek").value)
@@ -138,6 +197,7 @@ async function realDay(path){
  $("regions").children[1].click()
  assert($("adjusted").hidden&&$("correct").getAttribute("aria-pressed")==="false")
  $("candidate").value="0";$("candidate").onchange()
+ assert($("pair-check").hidden)
  assert($("detail").textContent.includes("only this path"))
  console.log("PASS · self-contained demonstration renders the mirror regions, alternatives and times")
  $("candidate").value="-1";$("candidate").onchange()
@@ -160,6 +220,27 @@ async function realDay(path){
    await wait(()=>!$("results").hidden&&!$("play").disabled&&$("cancel").hidden)
    assert($("gain").textContent.includes("Combined "+$("area").textContent.split(" km²")[0]))
    assert(parseFloat($("area").textContent)<parseFloat(first))
+   if(i===2){
+     const estimate=[$("varea").textContent,$("vtime").textContent]
+     $("nearest").click();$("zoom").click()
+     const grid=canvases.get("surface").toBuffer("image/png")
+     for(const action of ["nearest","previous","nearest","next"]){
+       $(action).click()
+       assert.equal(aircraft.length,2,"Show emission and reception markers")
+       assert(aircraft.flat().every(([x,y])=>x>=2&&x<=818&&y>=2&&y<=818),"Cropped aircraft symbol near closest approach")
+       assert(grid.equals(canvases.get("surface").toBuffer("image/png")),"Map shifted on seek")
+     }
+     assert.deepEqual([$("varea").textContent,$("vtime").textContent],estimate)
+     $("zoom").click()
+     console.log("PASS · stationary zoom includes both aircraft at closest approach and five seconds either side")
+     $("pair-check").open=true;$("pair-check").ontoggle()
+     assert.match($("pair-overview").textContent,/6 of 12.*100\.0%/)
+     $("pair-second").value="0";$("pair-second").onchange()
+     assert.equal($("pair-title").textContent,"No cell supports this time")
+     $("offset").value="-30";$("offset").oninput()
+     assert($("pair-check").hidden&&$("pair-mark").hidden&&!$("pair-reading").textContent)
+     $("restore").click();assert(!$("pair-check").hidden&&!$("pair-check").open)
+   }
    $("views").children[1].click()
    assert.equal($("area").textContent,first)
    $("views").children[0].click()
@@ -195,6 +276,37 @@ async function realDay(path){
    assert($("answer-miss").textContent.includes("missing its real source"))
    $("views").children[1].click()
    assert($("no").hidden&&$("verdict-title").textContent)
+   await $("scene-false").onclick()
+   assert.equal($("scene-id").value,"106")
+   assert.equal($("scene-kind").value,"swapped")
+   assert($("no").hidden&&$("verdict-title").textContent.includes("False match"))
+   assert($("takeaway").textContent.includes("case 107"))
+   const estimate=$("varea").textContent+" · "+$("vtime").textContent
+   assert.equal($("listen").value,"1")
+   $("predict").click()
+   await wait(()=>!$("lab-panel").hidden||$("lab-phase").textContent.startsWith("No prediction"))
+   assert(!$("lab-panel").hidden&&$("test-summary").hidden&&!$("test-title").textContent)
+   $("uncover").click()
+   assert.equal($("flight-count").textContent,"54 / 54")
+   assert.equal($("bend-count").textContent,"26 / 54")
+   assert($("test-title").textContent.includes("wrong flight")&&$("test-detail").textContent.includes("another simulation"))
+   $("lab-close").click()
+   assert(!$("test-title").classList.contains("bad")&&!$("test-detail").textContent)
+   assert.equal(estimate,$("varea").textContent+" · "+$("vtime").textContent)
+   const maps=["surface","histogram"].map(id=>canvases.get(id).toBuffer("image/png"))
+   $("reveal").click()
+   assert($("answer").textContent.includes("false match")&&!$("answer").textContent.includes("km"))
+   for(const [i,id] of ["surface","histogram"].entries()){
+     assert(maps[i].equals(canvases.get(id).toBuffer("image/png")),"An unrelated answer marker was revealed")
+   }
+   $("views").children[1].click()
+   assert(!$("verdict-title").textContent.includes("False match"))
+   assert($("answer").textContent.includes("Simulated recorder"))
+   $("views").children[2].click()
+   assert($("verdict-title").textContent.includes("False match")&&$("answer").textContent.includes("true path is absent"))
+   $("views").children[0].click()
+   assert($("takeaway").textContent.includes("no shared recorder"))
+   console.log("PASS · two different generated sources, exposed false match, no invented shared answer",estimate)
    $("scene-random").click()
    assert($("results").hidden&&$("scene-id").valueAsNumber>=1)
    $("scene-close").click()
@@ -203,6 +315,28 @@ async function realDay(path){
    $("reveal").click();assert($("answer").textContent.includes("+7 s"))
    $("reveal").click()
    console.log("PASS · deterministic paired simulation, source omission, answer withheld before reveal and disposal")
+   $("mode").value="mirror"
+   await $("mode").onchange()
+   assert.equal($("regions").children.length,4)
+   assert.equal($("varea").textContent,"0.98 km²")
+   assert.equal($("extend").textContent,"Remove true flight")
+   assert(!$("extend").hidden&&$("takeaway").textContent.includes("identical pitch"))
+   $("reveal").click()
+   assert($("answer").textContent.includes("known pair has joint support"))
+   await $("extend").onclick()
+   assert.equal($("regions").children.length,2)
+   assert.equal($("varea").textContent,"0.49 km²")
+   assert.equal($("extend").textContent,"Restore true flight")
+   assert($("answer").hidden&&$("verdict-title").textContent.includes("False match"))
+   $("reveal").click()
+   assert($("answer").textContent.includes("excludes its cell")&&$("answer").textContent.includes("missing its real source"))
+   $("views").children[1].click()
+   assert($("extend").hidden&&!$("verdict-title").textContent.includes("False match"))
+   $("views").children[0].click()
+   await $("extend").onclick()
+   assert.equal($("regions").children.length,4)
+   assert($("answer").hidden&&!$("verdict-title").textContent.includes("False match"))
+   console.log("PASS · mirrored alternatives, same audio, smaller wrong map after omission, correct restoration")
  }
  if(process.argv.includes("--smoke")){await win.happyDOM.abort();return}
  $("continuous").click()

@@ -67,8 +67,9 @@ canvas{width:100%;display:block}
 #elapsed{position:absolute;top:8px;left:6px;padding:2px 6px;font-size:12px;white-space:nowrap;background:#071820ed;border:1px solid #7697a2;border-radius:4px}
 #cursor.flip #elapsed{left:auto;right:6px}
 .mapbox{position:relative;max-width:448px;margin:16px auto 0}
-#surface{border:1px solid #39464e;border-radius:8px;cursor:pointer}
+#surface{outline:1px solid #39464e;outline-offset:-1px;border-radius:8px;cursor:pointer}
 #marker{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+#pair-mark{position:absolute;pointer-events:none;border:2px solid var(--warm);outline:1px solid #131a20;box-shadow:inset 0 0 0 1px #131a20}
 .axis,#readout{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px}
 .key{margin-top:12px;gap:24px}
 .key span{gap:8px}
@@ -89,6 +90,24 @@ canvas{width:100%;display:block}
 #regions [aria-pressed=true] .ordinal{color:#0b201f;background:#a9f0de}
 #more-regions{color:var(--a)}
 #regions small{margin-top:0}
+#pair-check{border-top:1px solid var(--line);margin-top:14px;padding:8px 0 4px}
+#pair-check .actions{margin:12px 0 0}
+#pair-check button{padding:6px 10px;font-size:13px}
+.pair-fields{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.pair-fields label{font-size:13px;color:var(--soft);flex:1 0 104px;min-width:0}
+.pair-fields label:first-child{flex:2 0 174px}
+.midnight .pair-fields label:last-child{flex-basis:153px}
+.pair-fields select{display:block;width:100%;font-size:13px;margin-top:4px;padding:6px}
+.pair-plot{display:grid;grid-template-columns:60px minmax(0,1fr);align-items:center}
+.pair-plot>div{display:grid;line-height:38px;color:var(--soft);font-size:12px}
+#pair-chart{height:76px;cursor:crosshair}
+#pair-check .axis{margin-left:60px;font-size:12px}
+.pair-answer{border-left:2px solid var(--a);padding-left:12px;margin:12px 0 8px}
+.pair-answer:has(.bad){border-color:var(--warm)}
+#pair-reading{margin:2px 0 0;color:var(--soft)}
+.pair-values{display:grid;grid-template-columns:repeat(3,1fr);margin:8px 0 0;gap:6px}
+.pair-values dt{font-size:12px;color:var(--muted)}
+.pair-values dd{margin:0;font-size:15px;font-weight:550}
 #reveal{padding:4px 0;min-height:36px;color:#efb0dc}
 #answer{border-left:2px solid #efb0dc;padding-left:12px;font-size:14px}
 .audio-mode{margin:12px 0 8px;gap:8px}
@@ -365,6 +384,7 @@ caption{text-align:left;margin-bottom:8px;color:var(--muted)}
 #scene .actions select{max-width:100%}
 #scene .actions :is(input,button,select){min-height:44px;font-size:15px}
 #scene-kind{width:100%}
+#scene-false{color:var(--warm);padding-inline:0}
 #scene-id{width:128px}
 #reveal-miss{color:#efb0dc;padding-left:0;margin-top:8px}
 #answer-miss{color:var(--soft)}

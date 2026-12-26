@@ -29,6 +29,26 @@ The true offset in this generated example is +7 s. The third pass adds no reduct
 - **Test prediction** fits the outer sections without the middle of the selected pass. This runs separately even when a fixed pass failed the ordinary comparison. **Reveal the sound** compares the flight and a generic smooth curve. **Reverse section** tests the same two predictions against reversed sound. **Compare several tones** compares agreement after correcting the sound with the same time coverage as the uncorrected reference. Read the [masked signal test](prediction-check.md) and [relative clock results](clock-check.md).
 - Choose **New simulation** for a reproducible pair with a hidden answer. Change the pitch or drop a flight to see what fails. [All twelve simulated pairs](simulation-check.md) are separate from the 40 published reference signals. The original three short demonstrations use precomputed synthetic grids. Select **Recalculate** to rerun them from the audio. Scans of the long example and all user recordings always recompute.
 
+### Can this place and time go together?
+
+In **Simulated flyover**, open **Check a place and time together** under the map. The map and clock summarize the same evidence in different ways. In this example, the 86 shaded cells and 57 whole seconds suggest 4,902 combinations. Just 238 carry any weight. The combinations inside both summaries hold 86.1% of the total model weight.
+
+1. Choose a shaded cell or use the list. The outline follows your choice. Cell centres are in kilometres from the centre of the declared square. Each cell is 312.5 m wide.
+2. Select **Try a mismatch** when available. The place and the second each have weight, but no position tested in this cell fits that second. Select **Best time here** to see the strongest second for that cell.
+3. Choose another second in the menu or tap the chart. The chart compares all cells with just your chosen cell. Each row scales to its own peak. Read the percentages to compare actual shares. The menu spans all 61 tested seconds, including seconds outside the headline interval.
+
+This check leaves the estimate, selected flight and clock slider unchanged. Return to **All times** and **All paths** if the check is hidden. A zero means no support on this grid under this model. Real field accuracy is unknown. [Read the simulation results](pair-check.md)
+
+**Zoom to fit** frames the shaded cells and the selected pass near closest approach when the flight is within the search square. It stays still while the recording plays. A marker too close to the edge is hidden. Select **Full 20 km** to widen the view.
+
+### A wrong answer that looks precise
+
+Choose [Mirrored flights](https://nazeeh111.github.io/Skyharmonic/#mirror) and select **Check example**. Two opposite places have exactly the same predicted Doppler shift. **Remove true flight** keeps the audio and drops one source path. Select **Check example** again. The displayed area has halved and now excludes the simulated recorder. Restore the flight to bring back all alternatives.
+
+In **New simulation**, choose **Replay a false match**. This replays case 106 with the second sound from case 107. The model still finds an area of 0.20 km² and a one-second start range. There is no common recorder. The app can label the false match because it generated the swapped inputs. It cannot recognize this error for an unknown recording. Switching to **Pass 1** restores that pass’s own simulated answer.
+
+**Swap the second sound** uses the next case number. Cases 112 and 712 wrap to the beginning of their twelve-case group and 999999 wraps to 1. All three demonstration links use synthetic inputs only. [Check a pair](https://nazeeh111.github.io/Skyharmonic/#pair-check) · [Replay the failure](https://nazeeh111.github.io/Skyharmonic/#swap) · [Explore all 24 cases](https://nazeeh111.github.io/Skyharmonic/explorer.html#pairs)
+
 ### Keyboard and text
 
 Tab moves between controls. On the playback slider, Space plays or pauses, left and right move 0.1 seconds, and Shift with an arrow skips five seconds. Use the independent start-time slider to test seconds without changing the estimate. Select a numbered result beneath the map to inspect a region. **Read the charts as text** gives time, measured pitch, model pitch and travel time in a table. The numeric pass editor is an alternative to moving a cut on the waveform. Escape closes the guide or the prediction dialog. Closing the dialog discards its prediction and stops its audio.

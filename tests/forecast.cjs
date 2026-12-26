@@ -86,6 +86,44 @@ async function test(){
   assert.equal(E.influence(items).length,3)
   const pair=M.combine(items.slice(0,2).map(x=>x.result))
   assert.equal(E.influence(items).at(-1).area,pair.all.area)
+  // Both cells and both times have mass, yet the crossed pairs are empty.
+  // Two contributing probes still count as one cell and second.
+  const joint=new Float32Array(3*M.probes*61),time=new Float64Array(61)
+  joint[61+29]=4;joint[4*61+29]=2;joint[28]=1
+  joint[M.probes*61+31]=3;joint[2*M.probes*61+29]=1
+  time[28]=1;time[29]=7;time[31]=3
+  const grid=E.pairs({joint,all:{region:[1,1,0],mass:[7,3,1],time,total:11,lo:-1,hi:1}})
+  assert.deepEqual(grid.order,[0,1])
+  assert.equal(grid.share,9/11)
+  assert.equal(grid.possible,6)
+  assert.equal(grid.supported,2)
+  assert.equal(grid.cells.get(0).weights[29],6)
+  assert.equal(grid.cells.get(0).miss,31)
+  assert.equal(grid.cells.get(1).miss,29)
+  assert.equal(grid.cells.get(1).best,31)
+  assert.equal(E.pairs({reason:"absent"}),null)
+  const {prefix}=require("../tools/pairing.cjs")
+  const tied=[{weight:9,product:25},{weight:0,product:25,truth:true},{weight:1,product:25}]
+  assert.deepEqual(prefix(tied,"weight",10),{count:1,share:.9,hit:false,zero:0})
+  assert.deepEqual(prefix(tied,"product",10),{count:3,share:1,hit:false,zero:1})
+  const tieAtBoundary=[{weight:8},{weight:1},{weight:1,truth:true}]
+  assert.deepEqual(prefix(tieAtBoundary,"weight",10),{count:3,share:1,hit:true,zero:0})
+  for(const result of [items[0].result,pair]){
+    const p=E.pairs(result)
+    let sum=0,count=0
+    for(const k of p.order){
+      const cell=p.cells.get(k)
+      change(cell.weights.reduce((a,b)=>a+b),result.all.mass[k],1e-6)
+      for(let offset=result.all.lo;offset<=result.all.hi;offset++){
+        if(M.supports(result,k,offset))count++
+        sum+=cell.weights[offset+30]
+      }
+    }
+    assert.equal(p.supported,count)
+    change(p.share,sum/result.all.total,1e-10)
+    assert(p.share>=.8-1e-7&&p.share<=1+1e-7)
+    console.log("PASS · cell and clock pairs",count,"of",p.possible,"joint share",p.share)
+  }
   const missing={result:{reason:"test control"}}
   const removed=E.influence([items[0],missing,items[1]])
   assert(removed[0].conflict&&removed[2].conflict&&removed[1].area===pair.all.area)

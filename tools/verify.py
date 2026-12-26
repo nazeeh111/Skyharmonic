@@ -573,6 +573,12 @@ def main():
         else:
             from check_scenes import verify as scenes
         facts['simulated_pairs']=scenes()
+    if args.require_day or (RESULTS/'pairing.json').exists():
+        if __package__:
+            from .check_pairs import verify as pairs
+        else:
+            from check_pairs import verify as pairs
+        facts['place_time']=pairs()
     if args.require_day or (RESULTS/'traffic.json').exists():facts.update(verify_traffic())
     facts['constructed_variants'],facts['matched_cells']=verify_replay()
     for name in ('background','background-long'):

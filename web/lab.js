@@ -9,7 +9,7 @@ const SkyLab=(()=>{
   const describe=(v)=>v.hits+" / "+v.total
   const seconds=x=>Number(x.toFixed(2))+" s"
   let serial=0,model=null,original=null,other=null,locked=null,pending=false
-  let stop=()=>{},listen=()=>{},playing=false,reverse=false
+  let stop=()=>{},listen=()=>{},playing=false,reverse=false,swapped=false
   const selected=()=>reverse?other:original
   function draw(grade){
     const w=chart.width,h=chart.height,flight=model.flight,bend=model.bend
@@ -72,11 +72,15 @@ const SkyLab=(()=>{
     }
     const labels={range:"The prediction goes out of range",weak:"The sound gives little support",
       ahead:"The flight predicted more of the sound",ambiguous:"The flight has no clear advantage"}
-    text("test-title",labels[state])
+    text("test-title",swapped&&state==="ahead"?"The wrong flight beat the smooth curve":labels[state])
+    $("test-title").classList.toggle("bad",swapped)
     text("test-detail","Each count is a frame with a peak at least 6 dB above the mean of the two neighbouring peaks in dB. "+
       (state==="range"?"Too many frames were out of band.":state==="ahead"?
        "The flight led by at least 15 percentage points and covered half the frames or more. This does not prove location.":
        "The test cannot single out this flight from the alternatives."))
+    if(swapped){
+      text("test-detail","The second sound came from another simulation. Its flight is absent from the candidate paths. "+$("test-detail").textContent)
+    }
     const middle=T.inside(selected(),model.start)
     const score=T.reveal(locked?.flight,middle,model.ratios)
     const still=T.reveal(locked?.still,middle,locked?.flat)
@@ -96,6 +100,8 @@ const SkyLab=(()=>{
     stopped()
     chart.width=chart.width
     chart.setAttribute("aria-label","Prediction for the hidden section")
+    swapped=false
+    $("test-title").classList.remove("bad")
     for(const id of ["lab-info","lab-phase","cut-start","cut-end","prediction-text","test-title",
       "test-detail","flight-count","bend-count","multi-score"])text(id,"")
     for(const id of ["lab-panel","lab-progress","listen-test","reverse-test","test-summary","heard-key","multi"])show(id,false)
@@ -104,7 +110,7 @@ const SkyLab=(()=>{
     $("reverse-test").setAttribute("aria-pressed","false")
     show("uncover",true)
   }
-  async function open(item,i){
+  async function open(item,i,swappedExample=false){
     stop();clear()
     const rev=serial
     dlg.showModal()
@@ -123,6 +129,8 @@ const SkyLab=(()=>{
         (_,f)=>{if(rev===serial)$("lab-progress").value=f})
       if(rev!==serial)return
       if(trial.reason){text("lab-phase","No prediction. "+trial.reason);return}
+      // This presentation label is only used after the forecast is fixed.
+      swapped=swappedExample
       model=trial
       const edges=T.outside(outside),block={start:start*4,length:4*(end-start)-2}
       const flat=Float32Array.from(model.ratios,r=>r>.5&&r<1.55?1:0)

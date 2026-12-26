@@ -102,6 +102,9 @@ def summarize():
     if (RESULTS/'prediction.json').exists():
         from tools.check_prediction import verify as verify_prediction
         report['prediction']=verify_prediction()
+    if (RESULTS/'pairing.json').exists():
+        from tools.check_pairs import verify as verify_pairs, illustration as pair_example
+        report['pairing']=dict(groups=verify_pairs(),example=pair_example())
     if (RESULTS/'traffic.json').exists():
         data=read(RESULTS/'traffic.json')
         require(data['source_complete'],'incomplete archive for display')

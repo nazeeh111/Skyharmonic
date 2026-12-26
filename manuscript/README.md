@@ -2,6 +2,8 @@
 
 [Read the PDF](../output/pdf/Skyharmonic.pdf) or [use the text edition](Skyharmonic.md).
 
+Appendices O and P show how keeping place and time together changes the displayed combinations and why a false match can still look precise. Both heatmaps are computed from the generated opening example. See the [24-case comparison](../docs/pair-check.md). When changing these inputs, run `python3 -m sky.study.report` before typesetting to refresh the chart data.
+
 The editable source is [paper.py](paper.py), with [layout.py](layout.py) providing typesetting. Both the PDF and Markdown are generated. Change the source when updating the paper. All graphs use public aggregate outcomes or the simulated illustration in the release. Real tracks and recordings are never embedded.
 
 From the repository root with the pinned requirements installed, run the following.

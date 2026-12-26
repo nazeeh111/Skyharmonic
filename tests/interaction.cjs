@@ -169,6 +169,30 @@ const save=(id,suffix="")=>{
           }
           console.log("PASS · held middle, ordered and reversed pitch, day breakdown and clock recovery")
         }
+        if(source.report.pairing){
+          const data=source.report.pairing,ex=data.example
+          assert($("study-jump").textContent.includes("Place and time"))
+          assert($("pairs-study").textContent.includes("4,902 combinations"))
+          assert($("pairs-study").textContent.includes("238 combinations"))
+          assert($("pairs-study").textContent.includes("86.1%"))
+          for(const j of [0,12,28,37,56]){
+            $("pairs-clock").value=String(ex.lo+j);$("pairs-clock").oninput()
+            const count=ex.pairs.filter(p=>p[1]===j).length
+            assert($("pairs-read").textContent.includes(", "+count+" of the 86"))
+          }
+          for(const k of ["101","701"]){
+            $("pairs-set").value=k;$("pairs-set").onchange()
+            const controls=data.groups[k].swapped
+            assert($("pairs-results").textContent.includes(controls.answered+" false joint answers"))
+            assert($("pairs-results").textContent.includes("in "+controls.qualified+" of 12 cases"))
+          }
+          const pixels=id=>canvases.get($(id)).toBuffer("image/png")
+          assert(!pixels("pair-product").equals(pixels("pair-observed")))
+          assert($("pairs-study").querySelector('a[href$="#pair-check"]'))
+          assert($("pairs-study").querySelector('a[href$="#swap"]'))
+          assert($("pairs-study").querySelector('a[href$="#mirror"]'))
+          console.log("PASS · separate and paired heatmaps, clock slices, two simulation cohorts and controls")
+        }
         if(source.report.recordings){
           const wave=source.report.recordings
           assert.equal($("wave-bars").querySelectorAll("i").length,6)

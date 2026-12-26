@@ -4,6 +4,8 @@ The map and archive index use Python 3.12 standard library code. The numerical s
 
 ## Sound match
 
+The [place and time experiment](pair-check.md) uses 24 generated pairs and three controls for each. From the source, reproduction or scorer folder, use `python3 -S tools/check_pairs.py` to check the saved rows. Run `node tools/pairing.cjs` to rebuild the signals, fit the tracks, compare both orderings, and verify every result in memory. The optional `--candidate` mode saves new files under `.local/pairs-v31`. Use `--resume` for an interrupted candidate run. Source hashes must still match. The program never replaces the distributed outcomes.
+
 The 3.0 checks use the same public reference signals and add no field data. Run `python3 -S tools/check_prediction.py` in the source or scorer package to recompute [ordered and joint timing outcomes](clock-check.md), [hidden sound controls](prediction-check.md), source hashes and day sensitivity. Run `python3 -S tools/check_scenes.py` for the [simulator](simulation-check.md). For source editing and test commands see the developer guide in the complete checkout.
 
 

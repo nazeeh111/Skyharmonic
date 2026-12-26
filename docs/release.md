@@ -18,6 +18,10 @@ The builder writes a new `dist/VERSION` folder. The ZIP comment identifies the c
 
 The GitHub Pages branch is `codex/pages`. It contains `.nojekyll`, two copies of the offline matcher (`index.html` and `Skyharmonic-Match.html`), the map (`explorer.html`) and `output/pdf/Skyharmonic.pdf`. The release builder performs no GitHub writes. The verified download links in each GitHub release point to a specific commit on `codex/downloads`. Confirm deployment against the reviewed files and check the simulation, mobile view, PDF and saved-snapshot fallback after publishing.
 
+## Place and time in 3.1
+
+The [pair experiment](pair-check.md) keeps the 3.0 fit and tests what can be read from its joint weights. Recheck the opening example, inspect a mismatched pair and then the strongest time at the same cell. Neither choice may change the original estimate. In the two-pass example the zoomed view must contain both aircraft at closest approach and five seconds either side, with no motion of the background. The swapped-audio example must label its false answer and never reveal a common recorder.
+
 ## What was checked for 3.0
 
 - The [ordered pitch comparison](clock-check.md) and [prediction experiment](prediction-check.md) reproduced all 80 anonymous recording-and-clock rows. Source hashes bind the computations to their inputs. The earlier single-tone ranking and the variable-source errors remain available.

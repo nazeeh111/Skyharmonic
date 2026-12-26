@@ -795,6 +795,59 @@
     clockInput.value=study.clock||"30"
     clockInput.onchange=refresh;refresh()
   }
+  function pairingPanel(data){
+    if(!data)return ""
+    const d=data.example,n=d.places.length*d.times.length
+    const panel=(id,title,count)=>'<section><h3>'+title+'</h3><p>'+fmt(count)+' combinations</p>'+
+      '<canvas id="'+id+'" width="684" height="344" role="img" aria-label="'+title+', '+fmt(count)+' combinations"></canvas>'+
+      '<div class="pair-ticks"><span>'+d.lo+' s</span><span>Start offset</span><span>+'+d.hi+' s</span></div></section>'
+    return '<section class="group" id="pairs-study"><h2>Do the place and time fit together?</h2>'+
+      '<p>One simulated pass. Each row is the same shaded map cell in both charts, ordered from east to west. Each column is one possible start second. The map and time interval together hold '+pct(d.share)+' of the fitted weight.</p>'+
+      '<div class="study-grid">'+panel("pair-product","Treat them as independent",n)+
+      panel("pair-observed","Keep the actual pairs",d.pairs.length)+'</div>'+
+      '<label class="pair-scrub">Test a start time<input id="pairs-clock" type="range" min="'+d.lo+'" max="'+d.hi+'" value="0" step="1"></label>'+
+      '<output id="pairs-read" for="pairs-clock"></output>'+
+      '<p class="meta">Each chart scales to its own peak. Dark cells have zero weight. The slider tests just the shaded map cells in the example. Field accuracy is unknown.</p>'+
+      '<div class="switcher"><h3>Two groups of simulations</h3><label>Cases <select id="pairs-set"><option value="701">701–712 · additional</option><option value="101">101–112 · earlier</option></select></label></div>'+
+      '<div id="pairs-results" aria-live="polite"></div>'+
+      '<p class="meta">The generating flight was always lower than the other candidate. Try the equal-height example to see how a missing flight can still lead to a false match.</p>'+
+      '<p><a href="Skyharmonic-Match.html#pair-check">Inspect a pair</a> · <a href="Skyharmonic-Match.html#swap">Replay a false match</a> · <a href="Skyharmonic-Match.html#mirror">Equal-height flights</a> · <a href="https://github.com/nazeeh111/Skyharmonic/blob/main/docs/pair-check.md" target="_blank" rel="noreferrer">Method and ledger</a></p></section>'
+  }
+  function attachPairs(data){
+    if(!data)return
+    const d=data.example,bar=$("pairs-clock"),set=$("pairs-set")
+    const product=d.places.flatMap((p,i)=>d.times.map((t,j)=>[i,j,p*t]))
+    function draw(canvas,rows,column){
+      const c=canvas.getContext("2d"),dx=canvas.width/d.times.length,dy=canvas.height/d.places.length
+      const high=rows.reduce((v,e)=>Math.max(v,e[2]),0)
+      c.fillStyle="#0e171c";c.fillRect(0,0,canvas.width,canvas.height)
+      for(const [i,j,w] of rows)if(w>0){
+        c.fillStyle="rgba(138,240,216,"+(.28+.72*Math.sqrt(w/high))+")"
+        c.fillRect(j*dx,i*dy,dx-1,dy)
+      }
+      c.lineWidth=3;c.strokeStyle="#ffcf84"
+      c.strokeRect(column*dx+1.5,1.5,dx-3,canvas.height-3)
+    }
+    function update(){
+      const offset=Number(bar.value),col=offset-d.lo
+      draw($("pair-product"),product,col)
+      draw($("pair-observed"),d.pairs,col)
+      const n=d.pairs.filter(p=>p[1]===col).length
+      const value=(offset>0?"+":"")+offset+" s"
+      bar.setAttribute("aria-valuetext",value)
+      $("pairs-read").textContent="At "+value+", "+n+" of the "+d.places.length+" shaded cells have support."
+    }
+    function summary(){
+      const g=data.groups[set.value],n=g.first.sessions
+      const compare=(name,s)=>'<section><h3>'+name+'</h3>'+
+        line("Answers",s.answers+" / "+n)+line("Median share of pairs with support",pct(s.median_supported_fraction))+
+        line("Median weight in both summaries",pct(s.median_display_share))+
+        line("Simulated truth in both",s.in_display+" / "+n)+'</section>'
+      $("pairs-results").innerHTML='<div class="study-grid">'+compare("First pass",g.first)+compare("Two passes",g.both)+'</div>'+
+        '<p class="experiment-note">Swapped sound passed the second comparison in '+g.swapped.qualified+' of '+n+' cases. It produced '+g.swapped.answered+' false joint answers. Missing source and wrong time produced '+g.missing.answered+' and '+g.shifted.answered+' respectively.</p>'
+    }
+    bar.oninput=update;set.onchange=summary;update();summary()
+  }
   function predictionPanel(data){
     if(!data)return ""
     return '<section class="group" id="predict-study"><div class="switcher"><h2>Can pitch recover a flight and its time?</h2>'+
@@ -902,7 +955,7 @@
     const gate=align.held_day_gate
     const signals=r.signals
     const manuscript=localseed&&window.location?.protocol==="file:"?"https://nazeeh111.github.io/Skyharmonic/output/pdf/Skyharmonic.pdf":(localseed?"output/pdf/Skyharmonic.pdf":"/output/pdf/Skyharmonic.pdf")
-    $("research").innerHTML=predictionPanel(r.prediction)+recordingsPanel(r.recordings)+'<div class="study-grid"><section><h2>When the clock is enough</h2><p><span class="metric">'+k.traffic_time.recorded_window_hits+' / 40</span> selected windows identified by time alone</p><p>These published clips were selected around separate passes. The timestamp test compares those windows only. It cannot tell us how well the method works in continuous traffic.</p></section>'+
+    $("research").innerHTML=predictionPanel(r.prediction)+pairingPanel(r.pairing)+recordingsPanel(r.recordings)+'<div class="study-grid"><section><h2>When the clock is enough</h2><p><span class="metric">'+k.traffic_time.recorded_window_hits+' / 40</span> selected windows identified by time alone</p><p>These published clips were selected around separate passes. The timestamp test compares those windows only. It cannot tell us how well the method works in continuous traffic.</p></section>'+
       '<section><h2>When five passes share a time</h2>'+
       line("Traffic and time",pct(k.traffic_time.tied_five_top1))+line("Endpoint Doppler",pct(k.MI.tied_five_top1))+line("Full-curve Doppler",pct(k.MII.tied_five_top1))+line("Full curve, swapped",pct(k.MII.tied_five_swapped_top1))+
       '<p>Correct pairings across 512 randomized groupings of published measurements. These overlapping times are simulated.</p></section></div>'+
@@ -917,8 +970,9 @@
     attachSessions(r)
     attachRecordings(r.recordings)
     attachPrediction(r.prediction)
+    attachPairs(r.pairing)
     const sections=[
-      ["predict-clock","Flight and clock"],["wave-clock","Recordings"],["event-clock","Timing"],["missing-evidence","Missing tracks"],
+      ["predict-clock","Flight and clock"],["pairs-clock","Place and time"],["wave-clock","Recordings"],["event-clock","Timing"],["missing-evidence","Missing tracks"],
       ["spectro","Spectrogram"],["match-rate","Policy comparison"],["case-set","Sessions"],
       ["witness-heading","AircraftWitness"],["field-heading","Field protocol"]
     ].filter(([id])=>$(id))
@@ -1161,9 +1215,10 @@
     $("mic").disabled=false
     await openIndex(catalog[0])
     if(!localseed&&window.location.hash==="#live")openHub()
-    if(window.location.hash==="#prediction"){
+    if(window.location.hash==="#prediction"||window.location.hash==="#pairs"){
       setView("study")
-      if($("predict-clock")){$("study-jump").value="predict-clock";$("study-jump").onchange()}
+      const section=window.location.hash==="#pairs"?"pairs-clock":"predict-clock"
+      if($(section)){$("study-jump").value=section;$("study-jump").onchange()}
     }
     if(document.fonts)document.fonts.ready.then(()=>{view.cacheKey="";draw()})
     if(window.SKY_TEST_READY)window.SKY_TEST_READY({addLocal,view,selectTrack,normalise,loadBlock,seek,draw,go:setView,api,clock:()=>clock,focus:()=>focus,onscreen:()=>visible})

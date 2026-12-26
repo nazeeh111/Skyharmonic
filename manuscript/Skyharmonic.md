@@ -1258,3 +1258,75 @@ Require a screened signal and a unique score above all non-pairs outside the sig
 > With ±30 seconds the ordered trace won 68.3% of forced choices. Only 55.3% also recovered time within two seconds. All 512 correct strict answers came from Z10. Two other recordings supplied 96 false answers. No location accuracy or prospective field result is implied.
 
 [Inspect the per-recording clock outcomes](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/clock-check.md)
+
+## Why place and time belong together
+
+A plausible place and a plausible start time can be incompatible. In this simulated flyover the feasible places move east as the assumed start moves later.
+
+Generated flyover. 86 cells by 57 whole seconds. Independent weights fill 4,902 pairs. Joint weights fill 238 pairs along a narrow diagonal.
+
+Each row is the same shaded cell on both sides, ordered from east to west. Columns are start offsets in seconds. Darker marks carry more weight within each panel. Blank cells have none.
+
+The 86 shaded cells and 57 whole seconds suggest 4,902 combinations. Only 238 have weight. Together they hold 86.1% of the fit. The sum uses all nine samples per cell and preserves the clock shared by the passes.
+
+### How much of the fitted grid does each list retain?
+
+Rank every cell and second by its joint weight or by multiplying the separate map and time weights. In each order, take whole tie groups until their original joint weight reaches at least 90%. Score inclusion of the generated cell and second separately.
+
+| Cases | Passes | Fit | Supported | Mass | Joint | Product | Hits J / P |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 101–112 | 1 | 12 | 5.0% | 83.0% | 240.5 | 4,918.0 | 11 / 12 |
+| 101–112 | 2 | 12 | 47.2% | 100.0% | 3.5 | 6.5 | 12 / 12 |
+| 701–712 | 1 | 12 | 4.8% | 83.1% | 239.0 | 5,771.0 | 12 / 12 |
+| 701–712 | 2 | 12 | 52.8% | 100.0% | 3.0 | 5.0 | 12 / 12 |
+
+Fit counts answers out of twelve. Supported is the median fraction of displayed combinations with weight. Mass is their median share of the entire fit. Joint and Product are median list lengths over answers. Hits count true pairs with positive support in each list out of twelve.
+
+> **A shorter list can lose the correct pair**
+>
+> The joint ordering ranks by the quantity used to assess compression. That gives it an advantage by design. The first group was familiar and the second uses the same generator. Neither establishes field accuracy.
+
+[Explore the paired and separate weights](https://nazeeh111.github.io/Skyharmonic/explorer.html#pairs)
+
+## Every generated pair and swap
+
+Each case uses two simulated passes eight minutes apart. The first twelve repeat an earlier test. The next twelve use additional case numbers with the same solver.
+
+| Case | Pairs 1 | Mass 1 | Hits 1 | Pairs 2 | Mass 2 | Hits 2 | Swap |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 101 | 271 / 5,880 | 83.8% | hit / hit | 4 / 12 | 100.0% | hit / hit | Decline |
+| 102 | 199 / 3,472 | 83.0% | hit / hit | 3 / 6 | 100.0% | hit / hit | Decline |
+| 103 | 223 / 4,480 | 83.0% | miss / hit | 4 / 12 | 91.1% | hit / hit | Decline |
+| 104 | 209 / 4,510 | 81.5% | hit / hit | 4 / 12 | 90.4% | hit / hit | Decline |
+| 105 | 225 / 5,814 | 83.2% | hit / hit | 4 / 9 | 100.0% | hit / hit | Decline |
+| 106 | 321 / 5,992 | 83.6% | hit / hit | 3 / 8 | 91.3% | hit / hit | False fit |
+| 107 | 267 / 5,320 | 83.6% | hit / hit | 2 / 2 | 100.0% | hit / hit | Decline |
+| 108 | 180 / 4,256 | 82.4% | hit / hit | 1 / 1 | 100.0% | hit / hit | Decline |
+| 109 | 299 / 4,730 | 82.0% | hit / hit | 3 / 6 | 100.0% | hit / hit | False fit |
+| 110 | 197 / 3,960 | 82.0% | hit / hit | 2 / 4 | 100.0% | hit / hit | Decline |
+| 111 | 241 / 4,290 | 81.9% | hit / hit | 4 / 12 | 100.0% | hit / hit | Pass only |
+| 112 | 309 / 4,424 | 83.5% | hit / hit | 5 / 6 | 95.4% | hit / hit | Decline |
+| 701 | 260 / 4,872 | 84.0% | hit / hit | 5 / 9 | 100.0% | hit / hit | Decline |
+| 702 | 373 / 5,992 | 84.2% | hit / hit | 5 / 12 | 96.0% | hit / hit | False fit |
+| 703 | 342 / 7,952 | 83.1% | hit / hit | 4 / 6 | 100.0% | hit / hit | Decline |
+| 704 | 208 / 4,400 | 81.5% | hit / hit | 4 / 6 | 100.0% | hit / hit | Pass only |
+| 705 | 265 / 5,488 | 83.5% | hit / hit | 3 / 6 | 100.0% | hit / hit | Decline |
+| 706 | 242 / 5,060 | 81.6% | hit / hit | 7 / 20 | 88.5% | hit / hit | Decline |
+| 707 | 214 / 4,902 | 84.9% | hit / hit | 3 / 3 | 100.0% | hit / hit | Pass only |
+| 708 | 156 / 3,080 | 81.9% | hit / hit | 1 / 1 | 100.0% | hit / hit | Decline |
+| 709 | 186 / 3,520 | 83.4% | hit / hit | 2 / 2 | 100.0% | hit / hit | Decline |
+| 710 | 212 / 5,555 | 82.4% | hit / hit | 2 / 4 | 100.0% | hit / hit | Decline |
+| 711 | 225 / 5,500 | 81.9% | hit / hit | 5 / 12 | 94.0% | hit / hit | Decline |
+| 712 | 287 / 6,608 | 83.0% | hit / hit | 3 / 6 | 93.2% | hit / hit | Decline |
+
+1 uses the first pass. 2 combines both. Pairs gives supported combinations over all displayed combinations. Mass gives their share of model weight. Hits are in Joint / Product order as in Appendix O.
+
+Swap in the next case’s second clip, wrapping within each group. Of 6 individual fits, 3 produced a false joint answer. Pass only means the combined check declined.
+
+Second-pass and joint fits out of 24 were 0 and 0 with the source missing, 0 and 0 after a two-hour shift outside coverage. All 48 sources flew lower than their alternatives. Height alone distinguished them.
+
+> **Case 106 paired with sound from case 107**
+>
+> Two unrelated clips yielded 0.20 km² and a one-second span. The wrong flight’s predicted band met the 6 dB criterion in all 54 overlapping windows. The smooth curve met it in 26.
+
+[Replay the false match](https://nazeeh111.github.io/Skyharmonic/#swap)

@@ -270,6 +270,32 @@ class Paper:
         self.y+=h+30
         self.md+=['Synthetic spectrogram spanning 100–300 Hz and 0–60 seconds, with the predicted arrival frequency.','']
 
+    def pair_charts(self,data):
+        """Vector heatmaps from the introductory synthetic flyover."""
+        places,times=data['places'],data['times']
+        independent=[(i,j,p*t) for i,p in enumerate(places) for j,t in enumerate(times) if p*t]
+        y=self.y+19
+        w,h=(SPAN-18)/2,112
+        dx,dy=w/len(times),h/len(places)
+        panels=[('Independent weights',independent),('Joint weights',data['pairs'])]
+        for idx,(name,values) in enumerate(panels):
+            x=L+idx*(w+18)
+            self.text(x,self.y,name,10.2,BOLD,INK)
+            self.text(x+w,self.y,fmt(len(values))+' pairs',9.6,BOLD,ACCENT,'right')
+            self.rectangle(x,y,w,h,ALT)
+            high=max(v for i,j,v in values)
+            for i,j,v in values:
+                q=.22+.78*(v/high)**.5
+                colour='#'+''.join(f'{round(a+(b-a)*q):02x}' for a,b in
+                                    [(234,5),(247,93),(246,87)])
+                self.rectangle(x+j*dx,y+i*dy,dx,dy,colour)
+            for r,label,align in [(0,str(data['lo'])+' s','left'),(.5,'0 s','center'),(1,'+'+str(data['hi'])+' s','right')]:
+                self.text(x+r*w,y+h+5,label,8.7,SANS,MUTED,align)
+        self.y=y+h+24
+        self.md += [f"Generated flyover. {len(places)} cells by {len(times)} whole seconds. "
+                    f"Independent weights fill {len(independent):,} pairs. Joint weights fill "
+                    f"{len(data['pairs']):,} pairs along a narrow diagonal.",'']
+
     def save(self,textfile,strict=True):
         self.close_page()
         self.pdf.save()

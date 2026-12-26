@@ -36,3 +36,7 @@ The map and reported area must describe the same cells. Require shared support a
 ## Testing evidence in the matcher
 
 A fixed 18–120 second cut with candidate tracks may run the outer-sections prediction even when the original full trace fails. Keep the middle samples, the displayed solution and any answer key out of its fit. Require matching support for motion and stationary comparisons. Explicitly separate the selected-cut diagnostic, fixed-reference forced ranks, small sets of strict answers and artificial clock errors from location performance. Keep no-match decisions visible. Display area and time together, provide numerical chart alternatives and make every interpretation available by keyboard. Precomputed examples are for generated audio only. Keep user material out of saved or shared cases.
+
+## Reading place and time together
+
+Compute the weight of a selected cell and second from the joint fit. Two separate 90% summaries do not imply 90% joint coverage. Keep pair inspection read-only and separate model weight from measured accuracy. In the [swapped sound controls](pair-check.md) the wrong flight’s predicted band met the 6 dB support criterion in all 54 overlapping windows. A narrower fit can still exclude the true cell when a flight is missing. Never use a prediction lead or area alone to authenticate an answer. Distinguish simple higher-altitude distractors from equal-height alternatives. Label known swaps only in the presentation and retain their false answers in the results.

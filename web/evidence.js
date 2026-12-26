@@ -46,6 +46,37 @@ const SkyEvidence=(()=>{
     }
     return {total,first,last,count}
   }
+  // A shaded map cell and a second inside the headline interval can each
+  // have weight without ever occurring together. Keep the sampled pairs.
+  function pairs(result){
+    const {joint,all}=result
+    if(!joint||!all)return null
+    const cells=new Map()
+    let both=0,supported=0
+    const first=all.lo+30,last=all.hi+30
+    let largest=0
+    for(const w of all.time)largest=Math.max(largest,w)
+    for(let k=0;k<all.region.length;k++){
+      if(!all.region[k])continue
+      const weights=new Float64Array(H)
+      for(let a=0;a<M.probes;a++){
+        const start=(k*M.probes+a)*H
+        for(let b=0;b<H;b++)weights[b]+=joint[start+b]
+      }
+      let best=0,miss=null
+      for(let b=0;b<H;b++){
+        if(weights[b]>weights[best])best=b
+        if(b<first||b>last)continue
+        both+=weights[b]
+        if(weights[b]>0)supported++
+        // Use a time that would also be available to the main time slider.
+        else if(all.time[b]>=.001*largest&&(miss===null||all.time[b]>all.time[miss]))miss=b
+      }
+      cells.set(k,{weights,best,miss})
+    }
+    const order=[...cells.keys()].sort((a,b)=>all.mass[b]-all.mass[a])
+    return {cells,order,share:both/all.total,supported,possible:cells.size*(last-first+1)}
+  }
   // Each re-fit removes the whole observation. Never change or replace a
   // failed combined result. Hold the session's original clock fixed.
   function influence(items){
@@ -72,5 +103,5 @@ const SkyEvidence=(()=>{
     }
     return null
   }
-  return {section,description,column,influence,atReception}
+  return {section,description,column,pairs,influence,atReception}
 })()

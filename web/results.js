@@ -10,6 +10,11 @@ const SkyResults=(()=>{
   const signed=x=>(x>0?"+":"")+x+" s"
   const preset={x:1240,y:1550,offset:7}
   let example=preset
+  function swapText(){
+    return "Pass 2 uses the second sound from case "+view.swap+" with a different set of flights. "+
+      (view.joined?"The two recordings come from different sites. ":"The true path is absent. ")+
+      (view.result.reason?"The comparison declined.":"The answer is a false match.")
+  }
   function answerText(){
     const direction=(v,a,b)=>(Math.abs(v)/1000).toFixed(2)+" km "+(v>=0?a:b)
     return "Simulated recorder · "+direction(example.x,"east","west")+", "+direction(example.y,"north","south")+" · "+
@@ -101,7 +106,7 @@ const SkyResults=(()=>{
       c.fillStyle=i-30>=stat.lo&&i-30<=stat.hi?"#78e8d0":"#4b5a66"
       c.fillRect(i*bar,h-height,bar-4,height)
     }
-    if(view.demo&&checkExample){
+    if(view.demo&&checkExample&&!view.swap){
       const x=(30.5+example.offset)*bar
       line(c,[[x,0],[x,h]],"#efb0dc",5,[12,5])
     }
@@ -126,6 +131,22 @@ const SkyResults=(()=>{
       const x=i%side,y=Math.floor(i/side)
       left=Math.min(left,x);right=Math.max(right,x+1)
       top=Math.max(top,y+1);bottom=Math.min(bottom,y)
+    }
+    // Fit both ends of the delay line around closest approach. Derive
+    // bounds from the fit once, never from the moving playback cursor.
+    function include(q){
+      if(!q||Math.abs(q.x)>10000||Math.abs(q.y)>10000)return
+      const x=(q.x+10000)/M.step,y=(q.y+10000)/M.step
+      left=Math.min(left,Math.floor(x));right=Math.max(right,Math.ceil(x))
+      top=Math.max(top,Math.ceil(y));bottom=Math.min(bottom,Math.floor(y))
+    }
+    const centre=nearest()
+    if(centre!==null)for(const t of [centre-5,centre,centre+5]){
+      if(t<0||t>view.item.y.length/M.rate)continue
+      const p=M.soundAt(current.track,current,t)
+      if(!p)continue
+      include(p)
+      include(SkyEvidence.atReception(current.track,current,t))
     }
     const n=Math.min(side,Math.max(10,Math.max(right-left,top-bottom)+6))
     const low=(a,b)=>Math.max(0,Math.min(side-n,Math.floor((a+b-n)/2)))
@@ -154,7 +175,7 @@ const SkyResults=(()=>{
   function drawMap(stat){
     const [c,w,h]=pen("surface"),bounds=project(stat)
     const s=w/bounds.side,span=M.step*bounds.side
-    map={x:v=>s*((v+10000)/M.step-bounds.x),y:v=>h-s*((v+10000)/M.step-bounds.y)}
+    map={cell:s,x:v=>s*((v+10000)/M.step-bounds.x),y:v=>h-s*((v+10000)/M.step-bounds.y)}
     const px=map.x,py=map.y,highest=peak(stat.mass)
     c.fillStyle="#0e1a22";c.fillRect(0,0,w,h)
     for(let k=0;k<stat.mass.length;k++){
@@ -192,7 +213,7 @@ const SkyResults=(()=>{
       c.beginPath();c.arc(x,y,21,0,Math.PI*2);c.fill();c.stroke()
       c.fillStyle=i===focused?"#0c2525":"#ddfaf6";c.textAlign="center";c.fillText(String(i+1),x,y+8);c.textAlign="left"
     }
-    if(view.demo&&checkExample){
+    if(view.demo&&checkExample&&!view.swap){
       const x=px(example.x),y=py(example.y)
       const draw=(stroke,size)=>{
         line(c,[[x-15,y],[x+15,y]],stroke,size)
@@ -203,6 +224,7 @@ const SkyResults=(()=>{
     $("zoom").textContent=zoom?"Full 20 km":"Zoom to fit"
     $("zoom").setAttribute("aria-pressed",String(zoom))
     $("zoom").disabled=false
+    SkyPairs.bind(view,clock,focused,map)
     const hint=clock!==null?"Assumed second only. ":stat.area<.1?
       "One grid cell. Accuracy within it is unknown. ":"Model estimates only. "
     $("hint").textContent=hint+"Shading marks the 90% model area. "+(items.length>1?"Each dashed line shows one pass at this common position and clock.":"Dashes show the path at this position and clock.")
@@ -247,7 +269,9 @@ const SkyResults=(()=>{
     line(c,[[rx,ry],[x,y]],"#a0dce0b0",2,[6,6])
     c.beginPath();c.arc(rx,ry,6,0,Math.PI*2)
     c.fillStyle="#13212a";c.fill();c.strokeStyle="#fbf5ce";c.lineWidth=2;c.stroke()
-    const inView=(px,py)=>px>=0&&px<=w&&py>=0&&py<=h
+    // The entire symbol, including its stroke, has to fit. Never move an
+    // out-of-frame plane onto the edge, which would imply a false position.
+    const inView=(px,py)=>px>=31&&px<=w-31&&py>=31&&py<=h-31
     const pts=[[27,0],[19,5],[5,6],[-7,23],[-13,23],[-6,5],[-18,4],[-22,11],[-26,11],[-24,0],[-26,-11],[-22,-11],[-18,-4],[-6,-5],[-13,-23],[-7,-23],[5,-6],[19,-5]]
     function plane(q,px,py,filled){
       if(!inView(px,py))return
@@ -266,8 +290,8 @@ const SkyResults=(()=>{
       const small=Math.hypot(px-x,py-y)<42
       line(c,[[x,y],[px,py]],"#ffcb83",2,[4,4])
       if(!small)plane(arrival,px,py,false)
-      $("lag-note").textContent=!inView(x,y)?"The emission point is outside this view.":
-        !inView(px,py)?"The plane was outside this view when the sound arrived.":
+      $("lag-note").textContent=!inView(x,y)?"The emission marker falls at or beyond the edge of this view.":
+        !inView(px,py)?"The arrival marker falls at or beyond the edge of this view.":
         small?"Positions overlap at this zoom.":"Solid at emission, outline when heard"
     }else if(!arrival)$("lag-note").textContent="The reception position is outside the track’s time span."
     plane(p,x,y,true)
@@ -333,7 +357,8 @@ const SkyResults=(()=>{
     const shown=clock===null?stat:M.atOffset(view.result,clock)
     view.shown=shown;$("regions").replaceChildren()
     $("more-regions").hidden=true
-    if(view.demo&&checkExample){
+    if(view.swap&&checkExample)$("answer").textContent=swapText()
+    else if(view.demo&&checkExample){
       const k=Math.floor((example.x+10000)/M.step)+M.G*Math.floor((example.y+10000)/M.step)
       const inside=shown?.region[k],time=stat.lo<=example.offset&&example.offset<=stat.hi
       const paired=clock===null&&!view.single&&M.supports(view.result,k,example.offset)
@@ -344,6 +369,7 @@ const SkyResults=(()=>{
         (time?"includes":"excludes")+" its start. "+status+" "+omissions()
     }
     if(!shown){
+      SkyPairs.reset()
       const [c,w,h]=pen("surface")
       c.fillStyle="#0e1a22";c.fillRect(0,0,w,h)
       c.fillStyle="#ffcf84";c.font="28px sans-serif";c.textAlign="center"
@@ -404,7 +430,7 @@ const SkyResults=(()=>{
   }
   function clear(){
     view=null;current=map=null;focused=seconds=0;clock=null;zoom=checkExample=false
-    SkyReadout.clear()
+    SkyReadout.clear();SkyPairs.reset()
     $("answer-miss").textContent=""
     $("reveal-miss").hidden=$("answer-miss").hidden=true
     example=preset
@@ -434,6 +460,7 @@ const SkyResults=(()=>{
       "A steady tone has no passing pitch change. Try a recording that includes the approach and departure.":result.reason||""
     checks(items)
     if(no){
+      SkyPairs.reset()
       current=map=null
       spectrum(item,null);motion(0)
       $("reveal-miss").hidden=!view.answer
@@ -444,7 +471,7 @@ const SkyResults=(()=>{
   }
   function showMiss(){
     $("answer-miss").hidden=!checkExample
-    $("answer-miss").textContent=checkExample?answerText()+omissions():""
+    $("answer-miss").textContent=checkExample?(view.swap?swapText():answerText()+omissions()):""
     $("reveal-miss").textContent=checkExample?"Hide answer":"Check example"
     $("reveal-miss").setAttribute("aria-pressed",String(checkExample))
   }
@@ -466,6 +493,7 @@ const SkyResults=(()=>{
     if(!map||!view?.shown)return
     const box=$("surface").getBoundingClientRect()
     const x=(e.clientX-box.left)*$("surface").width/box.width,y=(e.clientY-box.top)*$("surface").height/box.height
+    if(SkyPairs.pick(x,y))return
     let best=-1,d=60
     for(const [i,p] of view.shown.parts.entries()){
       const dist=Math.hypot(x-map.x(p.x),y-map.y(p.y)+35)

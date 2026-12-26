@@ -441,6 +441,16 @@ dialog::backdrop{background:#080b0cad}
 #predict-study .study-grid{margin-block:16px}
 #predict-study .study-grid section{min-width:0;overflow-wrap:anywhere}
 #predict-study .study-grid h3{font-size:16px;letter-spacing:0}
+#research #pairs-study:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+#pairs-study .study-grid{margin-block:16px}
+#pairs-study h3{font-size:16px;letter-spacing:0}
+#pairs-study canvas{height:auto;background:#0e171c;border-radius:4px;margin-bottom:4px}
+.pair-ticks,.pair-scrub{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pair-ticks{font-size:12px}
+.pair-scrub{flex-wrap:wrap}
+#pairs-clock{flex:1 0 140px;min-width:0;min-height:32px;accent-color:var(--accent)}
+#pairs-read{display:block;padding-top:4px;color:var(--accent)}
+#pairs-study .switcher{margin-top:20px}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
 @media(forced-colors:active){button,[role=group] input{border:1px solid ButtonText}button[aria-pressed=true]{border:2px solid Highlight}.bar-base i{background-color:Highlight}}
 

@@ -81,7 +81,8 @@ def main():
     if not shutil.which('node'):parser.exit(2,'Install Node 22 or later for numerical tests.\n')
     if a=='extended':
         for args in [('tools/examples.cjs',),('tests/forecast.cjs','--full'),
-                     ('tests/grid.cjs',),('tests/session.cjs','--long'),('tools/scenes.cjs',)]:
+                     ('tests/grid.cjs',),('tests/session.cjs','--long'),('tools/scenes.cjs',),
+                     ('tools/pairing.cjs',),('tools/swap-audit.cjs',),('tools/mirror.cjs',)]:
             run('node',*args)
         return
     if a!='ui':

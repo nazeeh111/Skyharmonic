@@ -26,6 +26,10 @@ The quick path uses the Python standard library and Node built-ins. It checks th
 | Run the standard Python, numerical and UI suites | `python3 tools/workbench.py check` |
 | Run the slower exhaustive, 45-minute and simulation tests | `python3 tools/workbench.py extended` |
 | Check the published prediction ledgers | `python3 -S tools/check_prediction.py` |
+| Check both sets of place and time simulations | `python3 -S tools/check_pairs.py` |
+| Rebuild all 24 cases and 72 controls in memory | `node tools/pairing.cjs` |
+| Compare hidden pitch for the six qualifying swaps and their genuine counterparts | `node tools/swap-audit.cjs` |
+| Recreate the equal-height counterexample and remove one flight | `node tools/mirror.cjs` |
 | Rebuild the manuscript | `python3 manuscript/paper.py` |
 
 Use `python` or `py -3.12` in place of `python3` on Windows as appropriate. Run all commands from the distribution root. A local Python server can also serve the explorer with `python3 -m sky --open`. It binds to loopback. Avoid serving your project root with a general-purpose file server. The `.local` folder may contain private data.
@@ -53,6 +57,7 @@ An existing installation can supply the absolute module directories through `SKY
 | Prediction | `web/forecast.js`, `web/transport.js`, `web/lab.js`. Keep weather, site and clock assumptions explicit. The worker fits guard-separated sections with no middle samples or whole-pass solution. |
 | Charts | `web/results.js`, `web/evidence.js`, `web/readout.js`. Tables and graphics read the same weight grid. Keep a keyboard and text route whenever a pointer action changes the interpretation. |
 | Demonstrations | `web/examples.js` expands only precomputed synthetic cases. `web/simulation.js` creates the independent pair. Keep all answers on the presentation side. |
+| Paired evidence | `web/evidence.js` sums samples by cell and second. `web/pairs.js` handles the map, selections and comparison. `tools/check_pairs.py` independently rebuilds the chart from the simulated weights. |
 | Flight map | `web/index.html`, `web/app.js`, `web/sound.js`, `web/style.css`. Use `python3 -S -m sky.portable` for the offline viewer. |
 | Research | `sky/study`, `tools/verify.py`, `results`. The original field custody workflow remains separate. Recalculate the study report before rebuilding the flight viewer if numerical results change. |
 

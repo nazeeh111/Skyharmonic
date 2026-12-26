@@ -32,7 +32,7 @@
     $("cancel").hidden=!value;$("progress").hidden=!value
     $("setup").setAttribute("aria-busy",String(value))
     $("editor").inert=value
-    $("scene-go").disabled=value
+    $("scene-go").disabled=$("scene-false").disabled=value
     for(const name of ["scan","analyze","add","remove"])$(name).disabled=value
     if(value){$("progress").value=0;progressKey=""}
     $("rerun").disabled=value
@@ -185,7 +185,10 @@
     const i=Number($("candidate").value)
     const single=!joint()&&i>=0?result.matches?.[i]:null
     const utc=recording?recording.utc:joint()?items[0].utc:active.utc
-    V.show({result,item:active,items,joined:joint(),single,utc,continuous:!!recording,demo:!clip,answer:scene?.answer})
+    const swap=scene?.donor&&(joint()||active===items[1])?scene.donor:null
+    const mirrored=!!scene?.mirrored,missing=mirrored&&scene.omitted&&(joint()||active===items[1])
+    if(mirrored)$("extend").hidden=!joint()
+    V.show({result,item:active,items,joined:joint(),single,utc,continuous:!!recording,demo:!clip,answer:scene?.answer,swap,mirrored,missing})
     const length=active.y.length/M.rate
     $("test-invite").hidden=length<18||!active.tracks?.length
     $("invite-text").textContent="Hide the middle of "+(items.length===1?"this pass":"pass "+(items.indexOf(active)+1))+
@@ -221,6 +224,7 @@
     $("edit").textContent=recording?"Review passes":"Edit inputs"
     $("extend").hidden=!!scene||!!clip||list.length>=3||$("mode").value!=="crossing"
     $("extend").textContent=list.length===1?"Add a crossing flight":"Add third flight"
+    if(scene?.mirrored)$("extend").textContent=scene.omitted?"Restore true flight":"Remove true flight"
     $("rerun").hidden=clip!==null||!!recording||!list.some(p=>p.sampleCheck)
     $("rerun").textContent=list.length===1?"Recalculate":"Recalculate all"
     $("play").disabled=false;$("session").hidden=list.length<2
@@ -235,7 +239,7 @@
       list.forEach((c,i)=>{
         tab(i,"Pass "+(i+1));$("listen").add(new Option("Pass "+(i+1),i))
       })
-      $("listen").value="0"
+      $("listen").value=scene?.donor?"1":"0"
       $("gain").textContent=combined.reason?"Inspect each pass separately":
         "First pass "+V.areaText(items[0].result.all.area)+"  ·  Combined "+V.areaText(combined.all.area)
     }
@@ -321,10 +325,21 @@
           const utc=region.utc+offset
           list.push({y,utc,area:{...region,utc}})
         }
+      }else if(action==="mirror"||action==="omit"){
+        const omitted=action==="omit"
+        list=SkyExamples.mirrored(omitted)
+        scene={mirrored:true,omitted,answer:{x:1240,y:1550,offset:7,sources:[0,omitted?null:1]}}
       }else if(action==="simulation"){
-        const generated=SkySimulation.generate($("scene-id").valueAsNumber,$("scene-kind").value)
+        const seed=$("scene-id").valueAsNumber,kind=$("scene-kind").value
+        const generated=SkySimulation.generate(seed,kind==="swapped"?"normal":kind)
         list=generated.items
         scene={answer:generated.answer}
+        if(kind==="swapped"){
+          // The two study groups wrap within twelve. All other numbers
+          // use the next simulation. Only samples cross into this case.
+          scene.donor=seed===112||seed===712?seed-11:seed%999999+1
+          list[1].y=SkySimulation.generate(scene.donor).items[1].y
+        }
       }else if(action==="refresh"){
         list=Array.from({length:more},(_,i)=>M.examplePass(i))
       }else if($("mode").value==="crossing"){
@@ -341,7 +356,7 @@
       const index=clip?$("archive").files[0].slice():null
       const solved=await SkyJobs.start({type:"match",items:list,index},report)
       alive();display([...prior,...solved])
-      if(clip||more||action==="full"||action==="simulation")jump($("no").hidden?"verdict":"no")
+      if(clip||more||action==="full"||scene)jump($("no").hidden?"verdict":"no")
     }catch(e){
       if(id!==epoch)return
       clearResults()
@@ -353,6 +368,7 @@
   }
   function demo(){
     reset()
+    if($("mode").value==="mirror")return execute("mirror")
     if($("mode").value==="scene"){
       $("scene").hidden=false
       $("continuous").hidden=true
@@ -371,6 +387,12 @@
   $("scene-random").onclick=()=>{
     $("scene-id").value=String(1+Math.floor(Math.random()*999999))
     invalidateScene();jump("scene-id")
+  }
+  $("scene-false").onclick=()=>{
+    if($("scene").hidden||clip||$("mode").value!=="scene")return
+    $("scene-id").value="106";$("scene-kind").value="swapped"
+    invalidateScene()
+    return execute("simulation")
   }
   $("scene").onsubmit=e=>{
     e.preventDefault()
@@ -396,7 +418,9 @@
     jump(stage==="editor"&&!recording?extra?"gap2":"scan":stage)
   }
   $("rerun").onclick=()=>{if(!clip&&!recording&&items.length)execute("refresh",items.length)}
-  $("predict").onclick=()=>{if(active&&!$("test-invite").hidden)SkyLab.open(active,items.indexOf(active))}
+  $("predict").onclick=()=>{
+    if(active&&!$("test-invite").hidden)SkyLab.open(active,items.indexOf(active),!!scene?.donor&&active===items[1])
+  }
   $("continuous").onclick=()=>{$("mode").value="recording";demo()}
   $("candidate").onchange=()=>{render();seek(Number($("seek").value))}
   $("seek").oninput=()=>{if(active){stop();seek(Number($("seek").value))}}
@@ -422,7 +446,7 @@
     stop();seek(fraction*active.y.length/M.rate)
   }
   $("listen").onchange=()=>show(-1)
-  $("extend").onclick=()=>execute("short",true)
+  $("extend").onclick=()=>scene?.mirrored?execute(scene.omitted?"mirror":"omit"):execute("short",true)
   $("add").onclick=()=>extras(Math.min(extra+1,2))
   $("remove").onclick=()=>extras(Math.max(0,extra-1))
   $("edit").onclick=()=>{
@@ -466,5 +490,14 @@
   document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()})
   window.addEventListener("pagehide",reset)
   window.addEventListener("pageshow",e=>{if(e.persisted)resetDemo()})
-  demo()
+  // Only fixed teaching examples can open via a link. No inputs, times,
+  // file names or location parameters are read from the URL.
+  if(location.hash==="#swap"){
+    $("mode").value="scene";demo();$("scene-false").click()
+  }else if(location.hash==="#mirror"){
+    $("mode").value="mirror";demo()
+  }else if(location.hash==="#pair-check"){
+    $("mode").value="crossing"
+    Promise.resolve(demo()).then(()=>{if(!clip&&!scene&&!recording&&items.length===1)SkyPairs.example()})
+  }else demo()
 })()
