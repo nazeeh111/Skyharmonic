@@ -21,7 +21,21 @@ The separate, shorter **Simulated flyover** example adds more clips with **Add a
 
 The true offset in this generated example is +7 s. The third pass adds no reduction in these two summaries. The full recording example uses 36-second cuts instead of 42-second clips. Its three-pass result concentrates on one display cell and a single second. Shorter cuts can change which curves survive the model checks. There is no evidence of single-cell field precision. A smaller area can still miss the true location. The [tests on recorded sound](recording-check.md) and the [virtual receiver check](traffic-check.md) answer separate questions.
 
+## Explore the evidence
+
+- **Add a crossing flight** compares the same recorder from another direction. **What does each pass add?** shows the result after leaving out one observation at a time. The clock span is the difference between the upper and lower time quantiles. It can be zero on this one-second grid.
+- **Closest approach** seeks to the arrival of sound emitted at the nearest supported part of the path. With **Show sound delay** on, the solid plane shows emission. The outlined plane shows where it had moved when that sound reached the recorder. When both points overlap or one lies beyond the map, read the displacement beside the chart.
+- **How time moves the search area** plots all model weight by second and east or north displacement, including weight outside the displayed 90% region. Each column sums over the other horizontal direction. A sloping line can mean that changing the assumed clock shifts the feasible recorder location along a flight path. A trend describes the weighted samples. It is not a measured atmospheric effect. Select a column or use the time slider.
+- **Test prediction** fits the outer sections without the middle of the selected pass. This runs separately even when a fixed pass failed the ordinary comparison. **Reveal the sound** compares the flight and a generic smooth curve. **Reverse section** tests the same two predictions against reversed sound. **Compare several tones** compares agreement after correcting the sound with the same time coverage as the uncorrected reference. Read the [masked signal test](prediction-check.md) and [relative clock results](clock-check.md).
+- Choose **New simulation** for a reproducible pair with a hidden answer. Change the pitch or drop a flight to see what fails. [All twelve simulated pairs](simulation-check.md) are separate from the 40 published reference signals. The original three short demonstrations use precomputed synthetic grids. Select **Recalculate** to rerun them from the audio. Scans of the long example and all user recordings always recompute.
+
+### Keyboard and text
+
+Tab moves between controls. On the playback slider, Space plays or pauses, left and right move 0.1 seconds, and Shift with an arrow skips five seconds. Use the independent start-time slider to test seconds without changing the estimate. Select a numbered result beneath the map to inspect a region. **Read the charts as text** gives time, measured pitch, model pitch and travel time in a table. The numeric pass editor is an alternative to moving a cut on the waveform. Escape closes the guide or the prediction dialog. Closing the dialog discards its prediction and stops its audio.
+
 ## Your own stationary recorder
+
+The **Open recording** button accepts a local file. The app does not read its audio until you select your local receipt and confirm authorization. The three step buttons move focus between permission, passes and flight data. To compare a short file directly, skip scanning and complete the archive settings. When possible the app checks the time span against the selected archive before the comparison. A covered time window still may lack a flight path.
 
 Use only a reviewed recording from your own enrolled, consenting site. Exclude third-party investigations and recordings containing bystanders or conversations. Keep blind trials under the [field protocol](protocol/field.md). This app can accept a local text receipt and an operator attestation. It cannot authenticate a receipt, independently verify consent or lock a field answer.
 

@@ -708,6 +708,83 @@ def appendix(d):
     sound_ledger(d)
     recording_appendix(d)
     if full:timing_appendix(d)
+    if (DB/'prediction.json').exists():prediction_appendix(d)
+
+
+def prediction_appendix(d):
+    # Recompute the displayed rates from the stripped records. No signal,
+    # absolute timestamp or spatial reference is available to this renderer.
+    ledger=read('prediction.json')['cohorts']
+    exact,slack=ledger['0'],ledger['30']
+    assert len(exact)==len(slack)==40
+    def total(rows,col,kind='hits'):
+        return sum(r[kind][col] for r in rows)
+    def rate(rows,col,kind='hits'):
+        return total(rows,col,kind)/sum(r['queries'] for r in rows)
+    def ordered(rows,key):return total(rows,key,'ordered')
+    def clocks(rows,key,bound):
+        return sum(r['ordered'][key] is not None and r['ordered'][key]<=bound for r in rows)
+    def answered(rows):return sum(r['ordered']['answered']>0 for r in rows)
+
+    d.page('Appendix   /   L','Can a flight predict missing sound?',
+           'A tone can fit a flight and still be predictable without one. We used the same 40 recordings and known references, with no search for a recorder.')
+    d.para('Take the middle 24 seconds of each file. Hide its middle eight seconds. Discard another quarter second at each boundary so that no Fourier window crosses the split. Fit a source tone and a recorder offset on the outer samples. Predict the missing pitch from the supplied trajectory. Independently fit a cubic in log frequency to the same measured outer points.')
+    d.sub('How often did the flight beat the cubic?')
+    cells=[]
+    for name,rows in [('Exact UTC',exact),('±30 s',slack)]:
+        ds=[r['diagnostic'] for r in rows]
+        counts=[sum(a['status']==v for a in ds) for v in ['ahead','ambiguous','weak','signal','track']]
+        assert sum(counts)==len(ds)
+        cells.append([name,*counts,sum(a.get('reverseAhead',False) for a in ds),
+                      sum(a.get('otherAhead',False) for a in ds)])
+    d.table(['Clock','Ahead','No lead','Weak','Signal','Track','Reverse','Swap'],cells,
+            [83,54,63,52,54,52,63,56],step=19)
+    d.note('Signal and Track count failures before comparison. Weak means less than half the frames supported the flight prediction. Reverse and Swap count leads after reversing the middle or substituting the next recording’s middle. Each row includes all 40 files.')
+    d.para('For each of 30 held frames, measure the highest power within 1.5% of the prediction, allowing at least 2 Hz. A hit requires a 6 dB lead over the mean in dB of the two side peaks. Require at least 90% in-band predictions for each curve, hits on half the frames and a lead of 15 percentage points over the cubic.')
+    d.callout('A useful check can still be easy to pass',
+              'Both curves had a median of 30 hits among the 29 comparable clips. At ±30 seconds, the only flight to lead also led after reversal. A fit on this selected material cannot certify a flight or site.',warn=True)
+    d.sub('What the app does differently')
+    d.para('In the app, the outer fit searches the allowed area and the available paths. A cut can be chosen after hearing the complete sound. This selection can affect the result. The prediction is fixed before the reveal and does not change the original map.')
+    d.link('Read the prediction protocol and anonymous outcomes',URL+'/blob/main/docs/prediction-check.md')
+
+    d.page('Appendix   /   M','What does the order of pitch add?',
+           'A different harmonic can have the same shape. We compared several moving tones with a single ordered trace under the original five-way partitions.')
+    d.para('For the multi-tone score, retain up to eight peaks per frame. Divide each frequency by the predicted Doppler ratio. Deposit the strength into adjacent log-frequency bins 0.01 units apart and normalize each frame to unit length. Average within each block, with a zero for a missing frame. Choose the clock on the outer dot product. Pool the three pairwise dot products.')
+    d.sub('First choices under ±30 seconds of uncertainty')
+    d.bars([('Earlier spectrum',rate(slack,'spectrum'),MUTED),
+            ('Outer blocks alone',rate(slack,'outside'),MUTED),
+            ('Three pairs pooled',rate(slack,'pooled'),ACCENT),
+            ('Middle audio reversed',rate(slack,'reversed'),WARN),
+            ('Full trace in order',rate(slack,'hits','ordered'),ACCENT),
+            ('Full trace reversed',rate(slack,'reversed_hits','ordered'),WARN)],reference=.20)
+    d.note('Dashed mark at 20% chance. Reversing only the hidden audio preserves both outer sections. The last control reverses the order and gaps of the complete extracted trace. These interventions answer different questions.')
+    d.para('The full-trace score uses all 24 seconds. At each whole-second offset, subtract log Doppler ratio from log measured frequency. Remove the mean and minimize RMS. Require 24 supported measurements and 80% of the trace. A forced ranking can still use a trace that the selective pitch screen rejects.')
+    d.callout('The order mattered more than the hidden middle',
+              'Reversing the middle did not reduce the pooled first-choice rate under clock uncertainty. Reversing the complete trace dropped its rate from 68.3% to 22.1%. The first 22 signals informed the choice of error measure. These are exploratory results on selected recordings.')
+    d.link('Inspect the clock experiment and motion controls',URL+'/blob/main/docs/clock-design.md')
+
+    d.page('Appendix   /   N','Which flight and which second?',
+           'A correct first choice and a correct clock must occur together. Count unsupported correct paths as failures even if a tie break selects them.')
+    d.para('Give each file one fixed artificial shift drawn uniformly from −30 to +30 seconds. With the paired path supplied, 4 of the 40 clocks initially fell within two seconds of the unperturbed time. After fitting, 27 did. Four had no supported fit. We cannot determine the publisher’s true clock error.')
+    d.sub('Results by day at ±30 seconds')
+    def group(name,rows):
+        return [name,len(rows),per(rate(rows,'spectrum')),per(rate(rows,'hits','ordered')),
+                per(rate(rows,'reversed_hits','ordered')),clocks(rows,'error',2),
+                per(rate(rows,'joint2','ordered')),answered(rows)]
+    blocks=[group(f'B{i}',[r for r in slack if r['block']=='B'+str(i)]) for i in range(1,7)]
+    d.table(['Day','Files','Earlier','Order','Reverse','Time','Both','Accepted'],
+            blocks+[group('All',slack)],[42,40,69,67,72,48,68,76],highlight=(6,),step=17)
+    d.note('Earlier uses the previous spectral search. Order and Reverse use the full trace. Time counts files within two seconds at the given path. Both requires the right path and a clock within two seconds. Accepted counts distinct recordings with a strict answer. The last day was scored after the engineering choices.')
+    d.sub('When a method may decline')
+    verdicts=[]
+    for title,rows in [('Exact UTC',exact),('±30 s',slack)]:
+        verdicts.append([title,answered(rows)]+[f'{ordered(rows,key):,}' for key in
+                         ['answered','correct','omitted','swapped','late']])
+    d.table(['Clock','Files','Answers','Correct','Omit','Swap','Late'],verdicts,[86,50,79,75,66,66,58],step=18)
+    d.note('Require a screened signal and a unique score above all non-pairs outside the signal day. Each condition has 20,480 choices, reusing 40 signals in 512 partitions. The two-hour control has 13,185 choices with flight support. Omit and Swap count answers to negative controls.')
+    d.callout('One recording supplied every correct strict answer',
+              'With ±30 seconds the ordered trace won 68.3% of forced choices. Only 55.3% also recovered time within two seconds. All 512 correct strict answers came from Z10. Two other recordings supplied 96 false answers. No location accuracy or prospective field result is implied.',warn=True)
+    d.link('Inspect the per-recording clock outcomes',URL+'/blob/main/docs/clock-check.md')
 
 
 def build(out,proof=False):

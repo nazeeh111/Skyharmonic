@@ -5,14 +5,26 @@
   const $=id=>document.getElementById(id)
   const M=SkyMatch,S=SkyScan,R=SkyRecording,V=SkyResults
   const need=(test,message)=>{if(!test)throw Error(message)}
-  let epoch=0,clip=null,recording=null,items=[],combined=null,active=null,focus=0,extra=0
+  let epoch=0,clip=null,recording=null,scene=null,items=[],combined=null,active=null,focus=0,extra=0
   let ctx=null,raf=0,previewEnd=null
   V.onChange(stop)
   const editor=R.createEditor({stop,listen:(y,done)=>playAudio(y,0,null,done)})
+  SkyRegion.setTiming(()=>{
+    if(!clip)return null
+    if(recording)return editor.timing()
+    const gap=extra?$("gap"+(extra+1)).valueAsNumber:0
+    return Number.isFinite(gap)?{start:0,end:gap+12,exact:false}:null
+  })
+  SkyLab.init({stop,listen:(y,done)=>playAudio(y,0,null,done)})
   const joint=()=>focus===-1
+  const speak=text=>{$("announce").textContent=text}
+  const jump=id=>{const el=$(id);if(el&&!el.hidden)el.focus()}
+  let progressKey=""
   const demoSource=()=>!clip&&$("mode").value==="recording"
   function status(text,error=false){
-    $("state").textContent=text;$("state").className=error?"bad":""
+    $("state").textContent=text
+    $("state").className=error?"bad":!$("results").hidden?"sr":""
+    if(error||$("progress").hidden||!text.includes("%"))speak(text)
     $("form-note").textContent=$("setup").hidden?"":text
     $("form-note").className=error?"bad":"muted"
   }
@@ -20,11 +32,15 @@
     $("cancel").hidden=!value;$("progress").hidden=!value
     $("setup").setAttribute("aria-busy",String(value))
     $("editor").inert=value
+    $("scene-go").disabled=value
     for(const name of ["scan","analyze","add","remove"])$(name).disabled=value
-    if(value)$("progress").value=0
+    if(value){$("progress").value=0;progressKey=""}
+    $("rerun").disabled=value
   }
   function progress(text,fraction){
     $("progress").value=Math.min(1,Math.max(0,fraction))
+    const step=Math.floor(4*fraction)
+    if(step!==progressKey){speak(text+" · "+step*25+"%");progressKey=step}
     status(text+" · "+Math.floor(100*fraction)+"%")
   }
   function stop(){
@@ -45,6 +61,8 @@
     $("cursor").style.left=Math.min(100,t/duration*100)+"%"
     R.cursor(recording,(active.elapsed||0)+t)
     V.motion(t)
+    if(!ctx)$("seek").setAttribute("aria-valuetext",t.toFixed(1)+" seconds"+
+      ($("readout").hidden?"":". "+$("frequency").textContent+". "+$("travel").textContent))
   }
   async function playAudio(y,start,onTick,onEnd,model=null){
     // Never play the whole session automatically. The longest playable
@@ -86,7 +104,9 @@
   function clearResults(){
     epoch++;SkyJobs.cancel();stop();busy(false)
     active=null;items=[];combined=null;focus=0
-    V.clear();R.display(null)
+    SkyLab.clear();V.clear();V.compare([],null);R.display(null)
+    $("test-invite").hidden=true
+    $("rerun").hidden=true;$("rerun").textContent="Recalculate"
     for(const id of ["edit","extend","session","cursor"])$(id).hidden=true
     for(const id of ["listen","views","candidate"])$(id).replaceChildren()
     $("timeline").width=$("timeline").width
@@ -108,6 +128,7 @@
     }
     $("add").hidden=n===2;$("remove").hidden=!n
     $("scan").hidden=n>0
+    SkyRegion.preflight();progressSteps()
   }
   function form(open){
     const sample=demoSource()
@@ -124,15 +145,30 @@
     $("scan").hidden=extra>0||!!recording
     $("clear").textContent=sample?"Leave example":"Clear files"
     $("examples").hidden=!!clip||open
-    $("continuous").hidden=sample
+    $("continuous").hidden=sample||!!scene
     $("source").hidden=!clip&&!open
     $("source").textContent=clip?"Local recording":open?"Simulated recording":""
     $("reset").hidden=!clip||open
+    $("steps").hidden=sample
+    if(open)progressSteps()
     if(!open)$("form-note").textContent=""
+  }
+  function progressSteps(){
+    if(!clip||$("setup").hidden)return
+    const ready=$("permit").checked&&!!$("receipt").files?.[0]
+    const filled=["height","longitude","latitude","utc"].every(id=>!!$(id).value)&&!!$("archive").files?.[0]
+    const buttons=$("steps").querySelectorAll("button")
+    const step=!ready?0:!recording&&!extra&&!filled?1:2
+    for(const [i,b] of [...buttons].entries()){
+      b.disabled=i>0&&!ready
+      if(i===step)b.setAttribute("aria-current","step")
+      else b.removeAttribute("aria-current")
+    }
   }
   function reset(){
     clearResults()
-    clip=recording=null;editor.clear();SkyRegion.reset()
+    clip=recording=scene=null;editor.clear();SkyRegion.reset()
+    $("scene").hidden=true
     $("setup").reset();$("audio").value="";extras(0);form(false)
     $("choose-text").textContent="Open recording"
     status("")
@@ -142,18 +178,24 @@
     reset();clip=file;form(true)
     $("choose-text").textContent="Change recording"
     status("Confirm permission before opening the audio.")
+    jump("setup-title")
   }
   function render(){
     const result=joint()?combined:active.result
     const i=Number($("candidate").value)
     const single=!joint()&&i>=0?result.matches?.[i]:null
     const utc=recording?recording.utc:joint()?items[0].utc:active.utc
-    V.show({result,item:active,items,joined:joint(),single,utc,continuous:!!recording,demo:!clip})
-    if(result.reason)status("")
+    V.show({result,item:active,items,joined:joint(),single,utc,continuous:!!recording,demo:!clip,answer:scene?.answer})
+    const length=active.y.length/M.rate
+    $("test-invite").hidden=length<18||!active.tracks?.length
+    $("invite-text").textContent="Hide the middle of "+(items.length===1?"this pass":"pass "+(items.indexOf(active)+1))+
+      " and test the pitch against a smooth curve."
+    if(result.reason){status("");speak("No match. "+$("reason").textContent)}
     else{
       const stat=single||result.all
       const place=stat.parts.length>1?"Multiple possible regions":V.areaText(stat.area)+" in one region"
       status(place+" · "+$("range").textContent+" UTC")
+      speak($("verdict-title").textContent+". "+$("state").textContent+". "+$("takeaway").textContent)
     }
   }
   function show(index){
@@ -177,8 +219,10 @@
     items=list;combined=list.length>1?M.combine(items.map(c=>c.result)):null
     form(false);$("edit").hidden=!clip&&!recording
     $("edit").textContent=recording?"Review passes":"Edit inputs"
-    $("extend").hidden=!!clip||list.length>=3||$("mode").value!=="crossing"
-    $("extend").textContent=list.length===1?"+ Add a crossing flight":"+ Add third flight"
+    $("extend").hidden=!!scene||!!clip||list.length>=3||$("mode").value!=="crossing"
+    $("extend").textContent=list.length===1?"Add a crossing flight":"Add third flight"
+    $("rerun").hidden=clip!==null||!!recording||!list.some(p=>p.sampleCheck)
+    $("rerun").textContent=list.length===1?"Recalculate":"Recalculate all"
     $("play").disabled=false;$("session").hidden=list.length<2
     $("listen").replaceChildren();$("views").replaceChildren()
     function tab(i,name){
@@ -196,6 +240,7 @@
         "First pass "+V.areaText(items[0].result.all.area)+"  ·  Combined "+V.areaText(combined.all.area)
     }
     R.display(recording,list,show)
+    V.compare(list,combined)
     show(combined?-1:0)
   }
   async function authorize(){
@@ -235,11 +280,12 @@
     return region
   }
   async function execute(action,more=false){
-    const prior=more?items.slice():[]
+    const prior=more===true?items.slice():[]
     clearResults();busy(true)
     const id=epoch,alive=()=>need(id===epoch,"Cancelled")
     const report=(text,fraction)=>{alive();progress(text,fraction)}
     status(clip?"Checking files…":"Preparing the example…")
+    if(clip&&action==="local")jump("cancel")
     try{
       if(clip){await authorize();alive()}
       if(action==="scan"||action==="full"){
@@ -253,6 +299,7 @@
         if(!sample||!scanned.windows.length){
           form(true)
           status(scanned.windows.length?"Review the selected passes before comparing.":"No clear candidate. Mark a pass manually if appropriate.")
+          $("editor").inert=false;jump("editor")
           return
         }
       }
@@ -274,40 +321,100 @@
           const utc=region.utc+offset
           list.push({y,utc,area:{...region,utc}})
         }
-      }else list.push(more?M.examplePass(prior.length):M.example($("mode").value))
+      }else if(action==="simulation"){
+        const generated=SkySimulation.generate($("scene-id").valueAsNumber,$("scene-kind").value)
+        list=generated.items
+        scene={answer:generated.answer}
+      }else if(action==="refresh"){
+        list=Array.from({length:more},(_,i)=>M.examplePass(i))
+      }else if($("mode").value==="crossing"){
+        // Finish disposal before presenting the public simulation. Reset or
+        // cancellation in this turn must not resurrect a previous selection.
+        await Promise.resolve();alive()
+        const generated=SkyExamples.read(prior.length)
+        alive();display([...prior,generated])
+        if(more)jump("verdict")
+        return
+      }else list.push(M.example($("mode").value))
       alive()
       M.validateSession([...prior,...list])
       const index=clip?$("archive").files[0].slice():null
       const solved=await SkyJobs.start({type:"match",items:list,index},report)
       alive();display([...prior,...solved])
+      if(clip||more||action==="full"||action==="simulation")jump($("no").hidden?"verdict":"no")
     }catch(e){
       if(id!==epoch)return
       clearResults()
       if(!clip&&!recording)$("reset").hidden=false
       if(recording)form(true)
       status(e instanceof TypeError?"Check the recording and archive formats.":e.message,true)
+      if(clip)jump("form-note")
     }finally{if(id===epoch)busy(false)}
   }
   function demo(){
     reset()
+    if($("mode").value==="scene"){
+      $("scene").hidden=false
+      $("continuous").hidden=true
+      jump("scene-id")
+      return
+    }
     return execute(demoSource()?"full":"short")
   }
   function resetDemo(){$("mode").value="crossing";demo()}
+  function invalidateScene(){
+    if($("scene").hidden)return
+    clearResults();scene=null
+    status("Run the simulation to compare these inputs.")
+  }
+  $("scene").oninput=invalidateScene
+  $("scene-random").onclick=()=>{
+    $("scene-id").value=String(1+Math.floor(Math.random()*999999))
+    invalidateScene();jump("scene-id")
+  }
+  $("scene").onsubmit=e=>{
+    e.preventDefault()
+    if($("scene").hidden||clip||$("mode").value!=="scene")return
+    return execute("simulation")
+  }
+  $("scene-close").onclick=()=>{resetDemo();jump("mode")}
   $("choose").onclick=()=>$("audio").click()
   $("audio").onchange=()=>choose($("audio").files[0])
   $("setup").oninput=e=>{
     if($("analyze").disabled){clearResults();status("Inputs changed. Run the comparison again.")}
+    progressSteps();SkyRegion.preflight()
     if(e.target===$("permit")||e.target===$("receipt")){
       stop()
-      if(clip&&recording){editor.clear();recording=null;form(true)}
+      if(clip&&recording){editor.clear();recording=null;form(true);SkyRegion.preflight()}
       status("")
     }
   }
   $("setup").onsubmit=e=>{e.preventDefault();execute("local")}
   $("scan").onclick=()=>execute("scan")
+  for(const step of $("steps").querySelectorAll("button"))step.onclick=()=>{
+    const stage=step.dataset.stage
+    jump(stage==="editor"&&!recording?extra?"gap2":"scan":stage)
+  }
+  $("rerun").onclick=()=>{if(!clip&&!recording&&items.length)execute("refresh",items.length)}
+  $("predict").onclick=()=>{if(active&&!$("test-invite").hidden)SkyLab.open(active,items.indexOf(active))}
   $("continuous").onclick=()=>{$("mode").value="recording";demo()}
   $("candidate").onchange=()=>{render();seek(Number($("seek").value))}
   $("seek").oninput=()=>{if(active){stop();seek(Number($("seek").value))}}
+  function skip(to){
+    if(!active||!Number.isFinite(to))return
+    stop();seek(Math.max(0,Math.min(active.y.length/M.rate,to)))
+    speak($("seek").getAttribute("aria-valuetext"))
+  }
+  $("seek").onkeydown=e=>{
+    if(e.ctrlKey||e.altKey||e.metaKey)return
+    if(e.key===" "){e.preventDefault();if(!e.repeat)$("play").click()}
+    else if(e.shiftKey&&["ArrowRight","ArrowLeft"].includes(e.key)){
+      e.preventDefault();skip(Number($("seek").value)+(e.key==="ArrowRight"?5:-5))
+    }
+  }
+  $("previous").onclick=()=>skip(Number($("seek").value)-5)
+  $("next").onclick=()=>skip(Number($("seek").value)+5)
+  $("nearest").onclick=()=>skip(V.nearest())
   $("spectrum").onclick=e=>{
     if(!active)return
     const box=$("spectrum").getBoundingClientRect()
@@ -318,10 +425,17 @@
   $("extend").onclick=()=>execute("short",true)
   $("add").onclick=()=>extras(Math.min(extra+1,2))
   $("remove").onclick=()=>extras(Math.max(0,extra-1))
-  $("edit").onclick=()=>{clearResults();form(true);status("Edit the selections, then compare again.")}
+  $("edit").onclick=()=>{
+    clearResults();form(true);status("Edit the selections, then compare again.")
+    jump(recording?"editor":"setup-title")
+  }
   $("mode").onchange=demo
-  $("reset").onclick=$("clear").onclick=resetDemo
-  $("cancel").onclick=()=>{clearResults();status("Comparison stopped.");$("reset").hidden=false}
+  $("reset").onclick=$("clear").onclick=()=>{resetDemo();jump("choose")}
+  $("cancel").onclick=()=>{
+    clearResults();status("Comparison stopped.")
+    if($("setup").hidden){$("reset").hidden=false;jump("reset")}
+    else jump("setup-title")
+  }
   $("play").onclick=()=>{
     if(ctx){stop();return}
     if(active)playAudio(active.y,Number($("seek").value),seek,null,V.correction())
@@ -333,11 +447,15 @@
     const selected=$("correct").getAttribute("aria-pressed")!=="true"
     $("correct").setAttribute("aria-pressed",String(selected))
     $("adjusted").hidden=!selected
+    speak(selected?"Doppler correction on. All sound is retimed.":"Playing at the original timing.")
     if(played)$("play").click()
   }
   $("help").onclick=()=>$("guide").showModal()
   $("close").onclick=()=>$("guide").close()
-  if(location.protocol!=="file:")$("map-link").href="./explorer.html"
+  if(location.protocol!=="file:"){
+    $("map-link").href="./explorer.html"
+    $("guide-study").href=$("study-link").href="./explorer.html#prediction"
+  }
   document.addEventListener("dragover",e=>{e.preventDefault();$("drop").hidden=false})
   document.addEventListener("dragleave",e=>{if(!e.relatedTarget)$("drop").hidden=true})
   document.addEventListener("drop",e=>{

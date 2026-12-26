@@ -33,78 +33,81 @@
 <symbol id="headset-i" viewBox="0 0 24 24"><path d="M3 16v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="12" width="4.8" height="8" rx="2"/><rect x="16.2" y="12" width="4.8" height="8" rx="2"/></symbol>
 <symbol id="mic-i" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 10v1.5a7 7 0 0 0 14 0V10M12 19v3M9 22h6"/></symbol>
 </svg>
+<a href="#main" class="skip-main">Skip to workspace</a>
 <header class="mast">
  <a class="identity" href="Skyharmonic-Match.html" aria-label="Match a recording" title="Match a recording"><img src="/assets/mark.svg" alt="" width="36" height="36"><div>Skyharmonic</div><span>Sound match</span></a>
  <div class="finder">
   <label for="query" class="sr">Search flights, aircraft, airports and cities</label>
-  <div class="searchbox"><svg class="icon"><use href="#find-i"/></svg><input id="query" type="search" autocapitalize="characters" spellcheck="false" autocomplete="off" placeholder="Flight, registration, airport or city" aria-controls="matches" maxlength="60"><kbd>/</kbd></div>
-  <div id="matches" hidden></div>
+  <div class="searchbox"><svg aria-hidden="true" class="icon"><use href="#find-i"/></svg><input id="query" type="search" autocapitalize="characters" spellcheck="false" autocomplete="off" placeholder="Flight, registration, airport or city" aria-controls="matches" aria-describedby="search-help" aria-keyshortcuts="/" maxlength="60"><kbd>/</kbd></div>
+  <div class="sr" id="search-help">Search locally. Down arrow moves to results, Enter opens the first, Escape dismisses.</div>
+  <div class="sr" id="search-count" role="status"></div>
+  <div id="matches" role="group" aria-label="Search results" hidden></div>
  </div>
- <div class="mode" aria-label="Data source">
-  <input hidden id="disk-file" type="file" accept=".sky"><button id="open-file" aria-label="Open local .sky archive" title="Open local .sky archive"><svg class="icon"><use href="#folder-i"/></svg></button>
-  <button id="archive" aria-pressed="true"><svg class="icon"><use href="#clock-i"/></svg>Archive</button>
+ <div class="mode" role="group" aria-label="Data source">
+  <input hidden id="disk-file" type="file" accept=".sky"><button id="open-file" aria-label="Open local .sky archive" title="Open local .sky archive"><svg aria-hidden="true" class="icon"><use href="#folder-i"/></svg></button>
+  <button id="archive" aria-pressed="true"><svg aria-hidden="true" class="icon"><use href="#clock-i"/></svg>Archive</button>
   <button id="live" aria-pressed="false"><span class="status-light"></span>Live</button>
  </div>
 </header>
 <div class="shell">
  <nav aria-label="Workspace" id="rail">
-  <button data-view="explore" aria-current="page" aria-label="Explorer" title="Explorer"><svg class="icon"><use href="#map-i"/></svg><span>Map</span></button>
-  <button data-view="fleet" aria-label="Aircraft list" title="Aircraft list"><svg class="icon"><use href="#plane-i"/></svg><span>Aircraft</span></button>
-  <button data-view="study" aria-label="Acoustic study" title="Acoustic study"><svg class="icon"><use href="#wave-i"/></svg><span>Study</span></button>
-  <button data-view="sources" aria-label="Sources and coverage" title="Sources and coverage"><svg class="icon"><use href="#stack-i"/></svg><span>Sources</span></button>
-  <button id="help" title="Help and shortcuts" aria-label="Help and shortcuts"><svg class="icon"><use href="#help-i"/></svg><span>Help</span></button>
+  <button data-view="explore" aria-current="page" aria-label="Explorer" title="Explorer"><svg aria-hidden="true" class="icon"><use href="#map-i"/></svg><span>Map</span></button>
+  <button data-view="fleet" aria-label="Aircraft list" title="Aircraft list"><svg aria-hidden="true" class="icon"><use href="#plane-i"/></svg><span>Aircraft</span></button>
+  <button data-view="study" aria-label="Acoustic study" title="Acoustic study"><svg aria-hidden="true" class="icon"><use href="#wave-i"/></svg><span>Study</span></button>
+  <button data-view="sources" aria-label="Sources and coverage" title="Sources and coverage"><svg aria-hidden="true" class="icon"><use href="#stack-i"/></svg><span>Sources</span></button>
+  <button id="help" title="Help and shortcuts" aria-label="Help and shortcuts"><svg aria-hidden="true" class="icon"><use href="#help-i"/></svg><span>Help</span></button>
  </nav>
- <main>
+ <main id="main" tabindex="-1">
   <section id="explore" class="view" aria-label="Flight explorer">
    <div class="stage">
     <div class="map-wrap">
-     <canvas id="chart" tabindex="0" aria-label="Traffic map. Arrow keys pan. Plus and minus zoom. The aircraft list provides the same selection by keyboard."></canvas>
+     <canvas id="chart" role="img" tabindex="0" aria-label="Traffic map. Arrow keys pan. Plus and minus zoom. The aircraft list provides the same selection by keyboard."></canvas>
      <div class="map-header">
       <h1 id="area">Traffic map</h1>
       <div id="count" aria-live="polite">Opening local index…</div>
       <select id="capture-picker" hidden aria-label="Saved provider snapshot"></select>
      </div>
      <div class="tools">
-      <button id="recenter" title="Center selected track" aria-label="Center selected track"><svg class="icon"><use href="#focus-i"/></svg></button>
-      <button id="world" title="World view" aria-label="World view"><svg class="icon"><use href="#map-i"/></svg></button>
-      <button id="zoom-in" title="Zoom in" aria-label="Zoom in"><svg class="icon"><use href="#plus-i"/></svg></button>
-      <button id="zoom-out" title="Zoom out" aria-label="Zoom out"><svg class="icon"><use href="#minus-i"/></svg></button>
+      <button id="recenter" title="Center selected track" aria-label="Center selected track"><svg aria-hidden="true" class="icon"><use href="#focus-i"/></svg></button>
+      <button id="world" title="World view" aria-label="World view"><svg aria-hidden="true" class="icon"><use href="#map-i"/></svg></button>
+      <button id="zoom-in" title="Zoom in" aria-label="Zoom in"><svg aria-hidden="true" class="icon"><use href="#plus-i"/></svg></button>
+      <button id="zoom-out" title="Zoom out" aria-label="Zoom out"><svg aria-hidden="true" class="icon"><use href="#minus-i"/></svg></button>
      </div>
      <div class="map-key"><span id="scale"></span><span id="attribution">Natural Earth · OurAirports</span></div>
      <div id="map-tip" hidden></div>
      <div id="notice" role="status" hidden></div>
     </div>
     <div id="sound-strip" role="group" aria-label="Flight sound">
-     <button id="hear" disabled aria-pressed="false" title="Play a 10-second synthesized pass using the selected aircraft’s reported motion"><svg class="icon"><use href="#headset-i"/></svg><span id="hear-name">Hear flight</span></button>
+     <button id="hear" disabled aria-pressed="false" title="Play a 10-second synthesized pass using the selected aircraft’s reported motion"><svg aria-hidden="true" class="icon"><use href="#headset-i"/></svg><span id="hear-name">Hear flight</span></button>
      <div class="sound-caption"><strong id="sound-label">Flight sound</strong><span id="sound-note">Select a flight</span></div>
-     <canvas id="sound-plot" hidden aria-label="Live frequency levels between 45 and 2,200 Hz"></canvas>
+     <canvas role="img" id="sound-plot" hidden aria-label="Live frequency levels between 45 and 2,200 Hz"></canvas>
      <input id="sound-volume" type="range" min="0" max="100" value="42" aria-label="Flyby volume" hidden>
      <button id="other-flight" hidden>Pick flight</button>
-     <button id="mic" disabled aria-pressed="false"><svg class="icon"><use href="#mic-i"/></svg><span id="mic-name">Local mic</span></button>
+     <button id="mic" disabled aria-pressed="false"><svg aria-hidden="true" class="icon"><use href="#mic-i"/></svg><span id="mic-name">Local mic</span></button>
     </div>
     <div id="transport">
      <div class="controls">
       <div class="cluster" id="play-controls">
-       <button id="back" title="Back one minute" aria-label="Back one minute"><svg class="icon"><use href="#back-i"/></svg></button>
-       <button id="play" title="Play" aria-label="Play"><svg class="icon"><use href="#play-i"/></svg></button>
-       <button id="next" title="Forward one minute" aria-label="Forward one minute"><svg class="icon"><use href="#next-i"/></svg></button>
+       <button id="back" title="Back one minute" aria-label="Back one minute"><svg aria-hidden="true" class="icon"><use href="#back-i"/></svg></button>
+       <button id="play" title="Play" aria-label="Play"><svg aria-hidden="true" class="icon"><use href="#play-i"/></svg></button>
+       <button id="next" title="Forward one minute" aria-label="Forward one minute"><svg aria-hidden="true" class="icon"><use href="#next-i"/></svg></button>
        <select id="rate" aria-label="Playback speed"><option value="1">1×</option><option value="5">5×</option><option selected value="15">15×</option><option value="30">30×</option><option value="60">60×</option></select>
       </div>
       <div class="clockgroup"><select id="day" aria-label="Local archive"></select><label class="time"><input type="text" id="time" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="8" placeholder="HH:MM:SS" title="24-hour UTC. Enter HH:MM:SS or six digits." aria-label="Jump to UTC time"> UTC</label></div>
       <button id="span" title="Switch between the selected flight and the whole day">Full day</button>
      </div>
-     <div class="timeline"><canvas id="density" aria-label="Observation counts by time"></canvas>
+     <div class="timeline"><canvas role="img" id="density" aria-label="Observation counts by time"></canvas>
        <input id="seek" type="range" min="0" max="1" step="1" value="0" aria-label="Seek in UTC">
      </div>
      <div class="time-labels" id="ticks"></div>
     </div>
     <div id="live-bar" hidden>
       <span id="live-summary">Select an airport to see local traffic</span>
-      <button id="choose-hub">Airport</button><button id="auto" aria-pressed="false">Auto off</button><button id="refresh"><svg class="icon"><use href="#refresh-i"/></svg>Refresh</button>
+      <button id="choose-hub">Airport</button><button id="auto" aria-pressed="false">Auto off</button><button id="refresh"><svg aria-hidden="true" class="icon"><use href="#refresh-i"/></svg>Refresh</button>
     </div>
    </div>
    <aside id="inspector" aria-label="Aircraft detail">
-    <div class="side-head"><h2 id="inspector-title">Track detail</h2><button id="unselect" title="Clear selection" aria-label="Clear selection"><svg class="icon"><use href="#close-i"/></svg></button></div>
+    <div class="side-head"><h2 id="inspector-title">Track detail</h2><button id="unselect" title="Clear selection" aria-label="Clear selection"><svg aria-hidden="true" class="icon"><use href="#close-i"/></svg></button></div>
     <div id="detail"></div>
     <div class="side-head fleet-head"><h2>In view</h2><button id="show-all">View all</button></div>
     <div id="near"></div>
@@ -120,7 +123,7 @@
    <div class="study-nav">
     <select id="study-jump" aria-label="Jump to a study section"></select>
     <a id="study-paper" target="_blank" rel="noreferrer" hidden>Paper (PDF)</a>
-    <button id="study-top" aria-label="Top of study" title="Top of study"><svg class="icon"><use href="#up-i"/></svg></button>
+    <button id="study-top" aria-label="Top of study" title="Top of study"><svg aria-hidden="true" class="icon"><use href="#up-i"/></svg></button>
    </div>
    <div id="research"></div>
   </section>
@@ -136,7 +139,7 @@
   </section>
  </main>
 </div>
-<dialog id="modal"><div class="side-head"><h2 id="dialog-title">Help</h2><button id="dismiss" aria-label="Close dialog"><svg class="icon"><use href="#close-i"/></svg></button></div><div id="dialog-body"></div></dialog>
+<dialog id="modal" aria-labelledby="dialog-title"><div class="side-head"><h2 id="dialog-title">Help</h2><button id="dismiss" aria-label="Close dialog"><svg aria-hidden="true" class="icon"><use href="#close-i"/></svg></button></div><div id="dialog-body"></div></dialog>
 <noscript>This local viewer needs JavaScript. The study results and manuscript are also available in the release.</noscript>
 <script src="/map.js"></script>
 <script src="/library.js"></script>

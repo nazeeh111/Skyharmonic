@@ -236,7 +236,9 @@
       $("inspector").scrollTop=0
     }catch(e){tip(e.message,true)}
   }
-  function closeSearch(){$("matches").hidden=true;searchID++}
+  function closeSearch(){
+    $("matches").hidden=true;$("search-count").textContent="";searchID++
+  }
   function hover(f,x,y){
     const tip=$("map-tip")
     tip.hidden=!f
@@ -330,7 +332,12 @@
     if(frameTimes.size)$("capture-picker").value=frame?String(clock):""
     visible=view.draw(list,clock,focus,live,frame)
     const caveat=live?(liveStats?.saved?"Saved capture":liveStats?.fresh?"Live snapshot":"Last snapshot"):partial?"Partial archive":index.source.kind==="demo"?"Simulated":index.source.kind==="snapshot"?"Saved capture":"Archive"
-    $("count").textContent=caveat+" · "+(pinnedSpan?(pos?"Isolated track":"No position"):block?fmt(visible.length)+" in view":"Loading…")+(!pinnedSpan&&block?.capped?" · sample":"")
+    const countText=caveat+" · "+(pinnedSpan?(pos?"Isolated track":"No position"):block?fmt(visible.length)+" in view":"Loading…")+(!pinnedSpan&&block?.capped?" · sample":"")
+    const count=$("count")
+    if(count.textContent!==countText){
+      count.setAttribute("aria-live",playing?"off":"polite")
+      count.textContent=countText
+    }
     if(!live){
       updateTime()
       const [a,b]=timeBounds()
@@ -383,6 +390,7 @@
       group(live?"Latest local snapshot":"Flight segments · "+stamp(index.t0)+" UTC"+(rows.length===40?" · first 40":""),hits,"plane")||
       blank(live?"No match in this snapshot. Try an airport code.":"No matches in this archive. Try a callsign, registration, ICAO address, aircraft type or city.")
     const buttons=[...result.querySelectorAll("button")]
+    $("search-count").textContent=buttons.length?buttons.length+" results. Use the down arrow to choose.":"No matching results."
     for(const [i,b] of buttons.entries()){
       b.onclick=()=>selectResult(items[i])
       b.onkeydown=e=>{
@@ -787,6 +795,68 @@
     clockInput.value=study.clock||"30"
     clockInput.onchange=refresh;refresh()
   }
+  function predictionPanel(data){
+    if(!data)return ""
+    return '<section class="group" id="predict-study"><div class="switcher"><h2>Can pitch recover a flight and its time?</h2>'+
+      '<label>Clock uncertainty <select id="predict-clock"><option value="30">±30 seconds</option><option value="0">Exact UTC</option></select></label></div>'+
+      '<p>We shifted the clock on 40 recordings. Each contest includes the paired flight and four alternatives. The reference position is already known. The test never searches for a recorder.</p>'+
+      '<div class="line-ranking"><div id="order-bars"></div><div id="order-timing" aria-live="polite"></div></div>'+
+      '<p id="order-limit" class="experiment-note"></p>'+
+      '<details id="day-sensitivity"><summary>Inspect by recording day</summary><div class="tablebox" tabindex="0" role="region" aria-label="Ordered pitch results by source day"><table><caption>Correct first choices and clock recovery at the supplied flight</caption><thead><tr><th>Day</th><th>Files</th><th>Spectrum</th><th>Ordered</th><th>Reversed</th><th>Within 2 s</th><th>Files answered</th></tr></thead><tbody id="order-days"></tbody></table></div><p class="meta">B1–B5 informed the error measure. B6 is one later source day on the same familiar corpus. Forced ranking includes all recordings. Files answered counts unique recordings under a separate strict rule.</p></details>'+
+      '<h3>What if the middle is hidden?</h3>'+
+      '<p>Hold back the middle eight seconds. Track up to eight tones per frame. The right motion model should bring the frequencies back together when we remove its Doppler shift.</p>'+
+      '<div id="predict-bars"></div><p class="meta">First choices out of five at known references. The same 40 recordings are regrouped 512 times. Chance is 20%.</p>'+
+      '<div class="study-grid"><section><h3>Combining three sections</h3><div id="predict-meaning" aria-live="polite"></div></section>'+
+      '<section><h3>When the source is missing</h3><div id="predict-controls"></div></section></div>'+
+      '<p id="predict-days" class="meta"></p>'+
+      '<p><a href="Skyharmonic-Match.html">Try the simulated example</a> · <a href="https://github.com/nazeeh111/Skyharmonic/blob/main/docs/clock-check.md" target="_blank" rel="noreferrer">Methods and every decision</a></p></section>'
+  }
+  function attachPrediction(data){
+    if(!data)return
+    const selector=$("predict-clock")
+    const labels={peak:"Peak energy time",spectrum:"Earlier spectrum",strongest:"Strongest peak",outside:"Outer sections only",
+      middle:"Middle against ends",pooled:"All three comparisons",reversed:"Middle reversed"}
+    function update(){
+      const s=data[selector.value],q=s.ranking_percent
+      study.predictionClock=selector.value
+      $("predict-bars").innerHTML=Object.entries(labels).map(([id,label])=>{
+        const rate=q[id].toFixed(1)+"%"
+        const style=id==="reversed"?" swap":id==="pooled"?" curve":""
+        return '<div class="event-bar'+style+'"><span>'+label+'</span><span class="bar-base"><i style="width:'+rate+'"></i></span><b>'+rate+'</b></div>'
+      }).join("")
+      const t=s.ordered
+      const rate=n=>n.toFixed(1)+"%"
+      const measure=(label,percent,kind="")=>'<div class="event-bar '+kind+'"><span>'+label+'</span><span class="bar-base"><i style="width:'+rate(percent)+'"></i></span><b>'+rate(percent)+'</b></div>'
+      $("order-bars").innerHTML=measure("Earlier spectrum",q.spectrum)+measure("Pitch in order",t.forced,"curve")+
+        measure("Order reversed",t.reversed,"swap")+
+        '<p class="meta">First choices among five. Dashed mark at 20% chance. All 512 partitions reuse the same 40 files.</p>'
+      $("order-timing").innerHTML=selector.value==="30"?
+        line("Supplied time within 2 s",t.initial2+" / "+t.n)+line("After fitting the paired path",t.within2+" / "+t.n)+
+        line("Right path and within 2 s",rate(t.paired2))+line("Right path and within 5 s",rate(t.paired5)):
+        line("Paired path supported",t.supported_files+" / "+t.n)+'<p>With the unperturbed clock supplied, there is no clock error to recover.</p>'
+      $("order-limit").textContent="With abstentions, the ordered rule answered for "+t.answered_files+" of 40 recordings. "+
+        fmt(t.correct)+" of "+fmt(t.answered)+" accepted choices were correct. It made "+t.omitted+" false matches with the paired path removed and "+
+        t.swapped+" after swapping recordings. All correct accepted choices came from one recording."
+      $("order-days").innerHTML=s.ordered_by_day.map((row,i)=>'<tr><th scope="row">B'+(i+1)+'</th>'+
+        [row.n,rate(row.earlier),rate(row.forced),rate(row.reversed),selector.value==="30"?row.within2:"—",row.answered_files]
+        .map(v=>'<td>'+v+'</td>').join("")+'</tr>').join("")
+      const change=q.pooled-q.outside,against=q.pooled-q.reversed
+      const delta=v=>Math.abs(v).toFixed(1)+" points "+(v>0?"above":"below")
+      $("predict-meaning").innerHTML=line("Pooled vs outer sections",delta(change))+
+        line("Pooled vs reversed middle",delta(against))+
+        '<p>The multi-tone rule answered for '+s.answered_files+' of '+s.files+' recordings. It picked correctly in '+
+        fmt(s.correct)+' of '+fmt(s.answered)+' answers across repeated groups. This does not measure location accuracy.</p>'
+      $("predict-controls").innerHTML=line("False · source removed",fmt(s.omitted)+" / "+fmt(s.omitted_supported))+
+        line("False · swapped sound",fmt(s.swapped)+" / "+fmt(s.swapped_supported))+
+        line("False · two hours late",fmt(s.late)+" / "+fmt(s.late_supported))+
+        '<p>Denominators count groups with a supported candidate. The acceptance threshold uses mismatched signals from other days.</p>'
+      $("predict-days").textContent="Across the six recording days, the changes were "+
+        s.day_delta_pp.map(v=>(v>0?"+":"")+v.toFixed(1)).join(", ")+
+        " percentage points compared with the earlier spectrum search. The same 40 recordings appear below."
+    }
+    selector.value=study.predictionClock||"30"
+    selector.onchange=update;update()
+  }
   function recordingsPanel(r){
     if(!r)return ""
     const a=r.signals,c=r.counts
@@ -832,7 +902,7 @@
     const gate=align.held_day_gate
     const signals=r.signals
     const manuscript=localseed&&window.location?.protocol==="file:"?"https://nazeeh111.github.io/Skyharmonic/output/pdf/Skyharmonic.pdf":(localseed?"output/pdf/Skyharmonic.pdf":"/output/pdf/Skyharmonic.pdf")
-    $("research").innerHTML=recordingsPanel(r.recordings)+'<div class="study-grid"><section><h2>When the clock is enough</h2><p><span class="metric">'+k.traffic_time.recorded_window_hits+' / 40</span> selected windows identified by time alone</p><p>These published clips were selected around separate passes. The timestamp test compares those windows only. It cannot tell us how well the method works in continuous traffic.</p></section>'+
+    $("research").innerHTML=predictionPanel(r.prediction)+recordingsPanel(r.recordings)+'<div class="study-grid"><section><h2>When the clock is enough</h2><p><span class="metric">'+k.traffic_time.recorded_window_hits+' / 40</span> selected windows identified by time alone</p><p>These published clips were selected around separate passes. The timestamp test compares those windows only. It cannot tell us how well the method works in continuous traffic.</p></section>'+
       '<section><h2>When five passes share a time</h2>'+
       line("Traffic and time",pct(k.traffic_time.tied_five_top1))+line("Endpoint Doppler",pct(k.MI.tied_five_top1))+line("Full-curve Doppler",pct(k.MII.tied_five_top1))+line("Full curve, swapped",pct(k.MII.tied_five_swapped_top1))+
       '<p>Correct pairings across 512 randomized groupings of published measurements. These overlapping times are simulated.</p></section></div>'+
@@ -846,8 +916,9 @@
       (r.paper?'<a href="'+manuscript+'" target="_blank" rel="noreferrer">Open the manuscript</a>':"")+'</section>'
     attachSessions(r)
     attachRecordings(r.recordings)
+    attachPrediction(r.prediction)
     const sections=[
-      ["wave-clock","Recordings"],["event-clock","Timing"],["missing-evidence","Missing tracks"],
+      ["predict-clock","Flight and clock"],["wave-clock","Recordings"],["event-clock","Timing"],["missing-evidence","Missing tracks"],
       ["spectro","Spectrogram"],["match-rate","Policy comparison"],["case-set","Sessions"],
       ["witness-heading","AircraftWitness"],["field-heading","Field protocol"]
     ].filter(([id])=>$(id))
@@ -964,7 +1035,7 @@
     $("recenter").onclick=center
     $("unselect").onclick=()=>selectTrack(null)
     $("show-all").onclick=()=>setView("fleet")
-    $("query").oninput=search;$("query").onfocus=search
+    $("query").oninput=search;$("query").onfocus=()=>{if($("matches").hidden)search()}
     $("query").onkeydown=e=>{
       if(e.key==="Enter"||e.key==="ArrowDown"){
         const btn=$("matches").querySelector("button")
@@ -984,7 +1055,8 @@
     document.addEventListener("keydown",e=>{
       if($("modal").open||e.ctrlKey||e.altKey||e.metaKey)return
       if(e.key==="Escape"){
-        if(!$("matches").hidden){closeSearch();$("query").blur()}else if(active!=="explore")setView("explore")
+        if(!$("matches").hidden){e.preventDefault();$("query").focus();closeSearch()}
+        else if(active!=="explore"){setView("explore");$("chart").focus()}
         else if(focus)selectTrack(null)
         return
       }
@@ -1089,6 +1161,10 @@
     $("mic").disabled=false
     await openIndex(catalog[0])
     if(!localseed&&window.location.hash==="#live")openHub()
+    if(window.location.hash==="#prediction"){
+      setView("study")
+      if($("predict-clock")){$("study-jump").value="predict-clock";$("study-jump").onchange()}
+    }
     if(document.fonts)document.fonts.ready.then(()=>{view.cacheKey="";draw()})
     if(window.SKY_TEST_READY)window.SKY_TEST_READY({addLocal,view,selectTrack,normalise,loadBlock,seek,draw,go:setView,api,clock:()=>clock,focus:()=>focus,onscreen:()=>visible})
   }

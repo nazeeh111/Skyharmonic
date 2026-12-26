@@ -1,0 +1,491 @@
+{
+  "inputs": {
+    "docs/simulation-design.md": "4ec94c0d1c25abdf3e57dfcb13870b5cd7fb1b0e25144768696909ea9a51e893",
+    "web/simulation.js": "eaa4fea128dd143eb1445c8596afbeaf6b1679d3828101ea5ee244025a6bc930",
+    "web/inference.js": "d4d8959fa49ed6e8dcb3fecccb5410ecb784ac82ea24e6361ddfd99c3c98c254",
+    "web/compute.js": "65db225781b29a103d399ac34e0808f5ed30a3cd59f1edd56a0150965dcd3169",
+    "tools/scenes.cjs": "d3db51b75a65e43555c8ba5bf0e4596a7cc8e7f05d4cfa1a6cf737b7bc742fd0"
+  },
+  "rows": [
+    {
+      "seed": 101,
+      "first": {
+        "answered": true,
+        "area": 10.25390625,
+        "span": 55,
+        "spatial": true,
+        "temporal": true,
+        "paired": true,
+        "survived": [
+          true
+        ]
+      },
+      "both": {
+        "answered": true,
+        "area": 0.29296875,
+        "span": 3,
+        "spatial": true,
+        "temporal": true,
+        "paired": true,
+        "survived": [
+          true,
+          true
+        ]
+      },
+      "drift": {
+        "answered": false,
+        "survived": [
+          false,
+          false
+        ]
+      },
+      "missing": {
+        "answered": false,
+        "survived": [
+          true,
+          null
+        ]
+      }
+    },
+    {
+      "seed": 102,
+      "first": {
+        "answered": true,
+        "area": 6.0546875,
+        "span": 55,
+        "spatial": true,
+        "temporal": true,
+        "paired": true,
+        "survived": [
+          true
+        ]
+      },
+      "both": {
+        "answered": true,
+        "area": 0.1953125,
+        "span": 2,
+        "spatial": true,
+        "temporal": true,
+        "paired": true,
+        "survived": [
+          true,
+          true
+        ]
+      },
+      "drift": {
+        "answered": false,
+        "survived": [
+          false,
+          false
+        ]
+      },
+      "missing": {
+        "answered": false,
+        "survived": [
+          true,
+          null
+        ]
+      }
+    },
+    {
+      "seed": 103,
+      "first": {
+        "answered": true,
+        "area": 7.8125,
+        "span": 55,
+        "spatial": true,
+        "temporal": true,
+        "paired": true,
+        "survived": [
+          true
+        ]
+      },
+      "both": {
+        "answered": true,
+        "area": 0.29296875,
+        "span": 3,
+        "spatial": true,
+        "temporal": true,
+        "paired": true,
+        "survived": [
+          true,
+          true
+        ]
+      },
+      "drift": {
+        "answered": false,
+        "survived": [
+          false,
+          false
+        ]
+      },
+      "missing": {
+        "answered": false,
+        "survived": [
+          true,
+          null
+        ]
+      }
+    },
+    {
+      "seed": 104,
+      "first": {
+        "answered": true,
+        "area": 8.0078125,
+        "span": 54,
+        "spatial": true,
+        "temporal": true,
+        "paired": true,
+        "survived": [
+          true
+        ]
+      },
+      "both": {
+        "answered": true,
+        "area": 0.29296875,
+        "span": 3,
+        "spatial": true,
+        "temporal": true,
+        "paired": true,
+        "survived": [
+          true,
+          true
+        ]
+      },
+      "drift": {
+        "answered": false,
+        "survived": [
+          false,
+          false
+        ]
+      },
+      "missing": {
+        "answered": false,
+        "survived": [
+          true,
+          null
+        ]
+      }
+    },
+    {
+      "seed": 105,
+      "first": {
+        "answered": true,
+        "area": 9.9609375,
+        "span": 56,
+        "spatial": true,
+        "temporal": true,
+        "paired": true,
+        "survived": [
+          true
+        ]
+      },
+      "both": {
+        "answered": true,
+        "area": 0.29296875,
+        "span": 2,
+        "spatial": true,
+        "temporal": true,
+        "paired": true,
+        "survived": [
+          true,
+          true
+        ]
+      },
+      "drift": {
+        "answered": false,
+        "survived": [
+          false,
+          false
+        ]
+      },
+      "missing": {
+        "answered": false,
+        "survived": [
+          true,
+          null
+        ]
+      }
+    },
+    {
+      "seed": 106,
+      "first": {
+        "answered": true,
+        "area": 10.44921875,
+        "span": 55,
+        "spatial": true,
+        "temporal": true,
+        "paired": true,
+        "survived": [
+          true
+        ]
+      },
+      "both": {
+        "answered": true,
+        "area": 0.1953125,
+        "span": 3,
+        "spatial": true,
+        "temporal": true,
+        "paired": true,
+        "survived": [
+          true,
+          true
+        ]
+      },
+      "drift": {
+        "answered": false,
+        "survived": [
+          false,
+          false
+        ]
+      },
+      "missing": {
+        "answered": false,
+        "survived": [
+          true,
+          null
+        ]
+      }
+    },
+    {
+      "seed": 107,
+      "first": {
+        "answered": true,
+        "area": 9.27734375,
+        "span": 55,
+        "spatial": true,
+        "temporal": true,
+        "paired": true,
+        "survived": [
+          true
+        ]
+      },
+      "both": {
+        "answered": true,
+        "area": 0.1953125,
+        "span": 0,
+        "spatial": true,
+        "temporal": true,
+        "paired": true,
+        "survived": [
+          true,
+          true
+        ]
+      },
+      "drift": {
+        "answered": false,
+        "survived": [
+          false,
+          false
+        ]
+      },
+      "missing": {
+        "answered": false,
+        "survived": [
+          true,
+          null
+        ]
+      }
+    },
+    {
+      "seed": 108,
+      "first": {
+        "answered": true,
+        "area": 7.421875,
+        "span": 55,
+        "spatial": true,
+        "temporal": true,
+        "paired": true,
+        "survived": [
+          true
+        ]
+      },
+      "both": {
+        "answered": true,
+        "area": 0.09765625,
+        "span": 0,
+        "spatial": true,
+        "temporal": true,
+        "paired": true,
+        "survived": [
+          true,
+          true
+        ]
+      },
+      "drift": {
+        "answered": false,
+        "survived": [
+          false,
+          false
+        ]
+      },
+      "missing": {
+        "answered": false,
+        "survived": [
+          true,
+          null
+        ]
+      }
+    },
+    {
+      "seed": 109,
+      "first": {
+        "answered": true,
+        "area": 8.3984375,
+        "span": 54,
+        "spatial": true,
+        "temporal": true,
+        "paired": true,
+        "survived": [
+          true
+        ]
+      },
+      "both": {
+        "answered": true,
+        "area": 0.1953125,
+        "span": 2,
+        "spatial": true,
+        "temporal": true,
+        "paired": true,
+        "survived": [
+          true,
+          true
+        ]
+      },
+      "drift": {
+        "answered": false,
+        "survived": [
+          false,
+          false
+        ]
+      },
+      "missing": {
+        "answered": false,
+        "survived": [
+          true,
+          null
+        ]
+      }
+    },
+    {
+      "seed": 110,
+      "first": {
+        "answered": true,
+        "area": 7.03125,
+        "span": 54,
+        "spatial": true,
+        "temporal": true,
+        "paired": true,
+        "survived": [
+          true
+        ]
+      },
+      "both": {
+        "answered": true,
+        "area": 0.1953125,
+        "span": 1,
+        "spatial": true,
+        "temporal": true,
+        "paired": true,
+        "survived": [
+          true,
+          true
+        ]
+      },
+      "drift": {
+        "answered": false,
+        "survived": [
+          false,
+          false
+        ]
+      },
+      "missing": {
+        "answered": false,
+        "survived": [
+          true,
+          null
+        ]
+      }
+    },
+    {
+      "seed": 111,
+      "first": {
+        "answered": true,
+        "area": 7.6171875,
+        "span": 54,
+        "spatial": true,
+        "temporal": true,
+        "paired": true,
+        "survived": [
+          true
+        ]
+      },
+      "both": {
+        "answered": true,
+        "area": 0.29296875,
+        "span": 3,
+        "spatial": true,
+        "temporal": true,
+        "paired": true,
+        "survived": [
+          true,
+          true
+        ]
+      },
+      "drift": {
+        "answered": false,
+        "survived": [
+          false,
+          false
+        ]
+      },
+      "missing": {
+        "answered": false,
+        "survived": [
+          true,
+          null
+        ]
+      }
+    },
+    {
+      "seed": 112,
+      "first": {
+        "answered": true,
+        "area": 7.71484375,
+        "span": 55,
+        "spatial": true,
+        "temporal": true,
+        "paired": true,
+        "survived": [
+          true
+        ]
+      },
+      "both": {
+        "answered": true,
+        "area": 0.1953125,
+        "span": 2,
+        "spatial": true,
+        "temporal": true,
+        "paired": true,
+        "survived": [
+          true,
+          true
+        ]
+      },
+      "drift": {
+        "answered": false,
+        "survived": [
+          false,
+          false
+        ]
+      },
+      "missing": {
+        "answered": false,
+        "survived": [
+          true,
+          null
+        ]
+      }
+    }
+  ]
+}

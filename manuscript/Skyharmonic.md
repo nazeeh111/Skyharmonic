@@ -1169,3 +1169,92 @@ Span is the difference between clock quantiles. Omit, Late and Swap gave 0 / 5, 
 > **Field evidence remains open**
 >
 > No prospective recordings, new field sites or blind trials enter these tables. A model cell can contain the simulated receiver even when an unrelated path is ranked first.
+
+## Can a flight predict missing sound?
+
+A tone can fit a flight and still be predictable without one. We used the same 40 recordings and known references, with no search for a recorder.
+
+Take the middle 24 seconds of each file. Hide its middle eight seconds. Discard another quarter second at each boundary so that no Fourier window crosses the split. Fit a source tone and a recorder offset on the outer samples. Predict the missing pitch from the supplied trajectory. Independently fit a cubic in log frequency to the same measured outer points.
+
+### How often did the flight beat the cubic?
+
+| Clock | Ahead | No lead | Weak | Signal | Track | Reverse | Swap |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Exact UTC | 2 | 26 | 1 | 7 | 4 | 1 | 0 |
+| ±30 s | 1 | 26 | 2 | 7 | 4 | 1 | 0 |
+
+Signal and Track count failures before comparison. Weak means less than half the frames supported the flight prediction. Reverse and Swap count leads after reversing the middle or substituting the next recording’s middle. Each row includes all 40 files.
+
+For each of 30 held frames, measure the highest power within 1.5% of the prediction, allowing at least 2 Hz. A hit requires a 6 dB lead over the mean in dB of the two side peaks. Require at least 90% in-band predictions for each curve, hits on half the frames and a lead of 15 percentage points over the cubic.
+
+> **A useful check can still be easy to pass**
+>
+> Both curves had a median of 30 hits among the 29 comparable clips. At ±30 seconds, the only flight to lead also led after reversal. A fit on this selected material cannot certify a flight or site.
+
+### What the app does differently
+
+In the app, the outer fit searches the allowed area and the available paths. A cut can be chosen after hearing the complete sound. This selection can affect the result. The prediction is fixed before the reveal and does not change the original map.
+
+[Read the prediction protocol and anonymous outcomes](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/prediction-check.md)
+
+## What does the order of pitch add?
+
+A different harmonic can have the same shape. We compared several moving tones with a single ordered trace under the original five-way partitions.
+
+For the multi-tone score, retain up to eight peaks per frame. Divide each frequency by the predicted Doppler ratio. Deposit the strength into adjacent log-frequency bins 0.01 units apart and normalize each frame to unit length. Average within each block, with a zero for a missing frame. Choose the clock on the outer dot product. Pool the three pairwise dot products.
+
+### First choices under ±30 seconds of uncertainty
+
+| Condition | Rate |
+| --- | --- |
+| Earlier spectrum | 59.9% |
+| Outer blocks alone | 64.8% |
+| Three pairs pooled | 63.6% |
+| Middle audio reversed | 63.9% |
+| Full trace in order | 68.3% |
+| Full trace reversed | 22.1% |
+
+Dashed mark at 20% chance. Reversing only the hidden audio preserves both outer sections. The last control reverses the order and gaps of the complete extracted trace. These interventions answer different questions.
+
+The full-trace score uses all 24 seconds. At each whole-second offset, subtract log Doppler ratio from log measured frequency. Remove the mean and minimize RMS. Require 24 supported measurements and 80% of the trace. A forced ranking can still use a trace that the selective pitch screen rejects.
+
+> **The order mattered more than the hidden middle**
+>
+> Reversing the middle did not reduce the pooled first-choice rate under clock uncertainty. Reversing the complete trace dropped its rate from 68.3% to 22.1%. The first 22 signals informed the choice of error measure. These are exploratory results on selected recordings.
+
+[Inspect the clock experiment and motion controls](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/clock-design.md)
+
+## Which flight and which second?
+
+A correct first choice and a correct clock must occur together. Count unsupported correct paths as failures even if a tie break selects them.
+
+Give each file one fixed artificial shift drawn uniformly from −30 to +30 seconds. With the paired path supplied, 4 of the 40 clocks initially fell within two seconds of the unperturbed time. After fitting, 27 did. Four had no supported fit. We cannot determine the publisher’s true clock error.
+
+### Results by day at ±30 seconds
+
+| Day | Files | Earlier | Order | Reverse | Time | Both | Accepted |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| B1 | 3 | 45.3% | 54.2% | 26.6% | 1 | 20.9% | 1 |
+| B2 | 2 | 71.0% | 67.0% | 84.9% | 2 | 67.0% | 0 |
+| B3 | 3 | 91.1% | 83.3% | 48.6% | 3 | 83.3% | 0 |
+| B4 | 3 | 58.3% | 71.5% | 23.7% | 2 | 45.6% | 2 |
+| B5 | 11 | 62.2% | 77.4% | 13.5% | 7 | 61.9% | 0 |
+| B6 | 18 | 54.8% | 62.2% | 14.9% | 12 | 52.6% | 0 |
+| All | 40 | 59.9% | 68.3% | 22.1% | 27 | 55.3% | 3 |
+
+Earlier uses the previous spectral search. Order and Reverse use the full trace. Time counts files within two seconds at the given path. Both requires the right path and a clock within two seconds. Accepted counts distinct recordings with a strict answer. The last day was scored after the engineering choices.
+
+### When a method may decline
+
+| Clock | Files | Answers | Correct | Omit | Swap | Late |
+| --- | --- | --- | --- | --- | --- | --- |
+| Exact UTC | 2 | 572 | 512 | 60 | 64 | 0 |
+| ±30 s | 3 | 608 | 512 | 96 | 121 | 0 |
+
+Require a screened signal and a unique score above all non-pairs outside the signal day. Each condition has 20,480 choices, reusing 40 signals in 512 partitions. The two-hour control has 13,185 choices with flight support. Omit and Swap count answers to negative controls.
+
+> **One recording supplied every correct strict answer**
+>
+> With ±30 seconds the ordered trace won 68.3% of forced choices. Only 55.3% also recovered time within two seconds. All 512 correct strict answers came from Z10. Two other recordings supplied 96 false answers. No location accuracy or prospective field result is implied.
+
+[Inspect the per-recording clock outcomes](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/clock-check.md)

@@ -18,6 +18,14 @@ The builder writes a new `dist/VERSION` folder. The ZIP comment identifies the c
 
 The GitHub Pages branch is `codex/pages`. It contains `.nojekyll`, two copies of the offline matcher (`index.html` and `Skyharmonic-Match.html`), the map (`explorer.html`) and `output/pdf/Skyharmonic.pdf`. The release builder performs no GitHub writes. The verified download links in each GitHub release point to a specific commit on `codex/downloads`. Confirm deployment against the reviewed files and check the simulation, mobile view, PDF and saved-snapshot fallback after publishing.
 
+## What was checked for 3.0
+
+- The [ordered pitch comparison](clock-check.md) and [prediction experiment](prediction-check.md) reproduced all 80 anonymous recording-and-clock rows. Source hashes bind the computations to their inputs. The earlier single-tone ranking and the variable-source errors remain available.
+- Editing only the middle of a manually selected synthetic WAV changed the revealed test counts and made the ordinary matcher decline. Its pre-reveal prediction and training status were identical. The dialog tests also cover silence, a reversed centre, a different passage and equal support masks.
+- The UI checks exercise fast starter examples, text tables and keyboard seeking, the clock projection, a new simulated pair, a missing path, permission revocation, cancellation, archive time coverage and a virtual receiver in the full 15 December 2026 index. The ordinary solver has the same location thresholds as version 2.0.
+- All 12 [generated pairs](simulation-check.md) produced results in the stable-tone condition. All 12 changing-pitch pairs and 12 omission controls returned no combined result. These are software checks.
+- The current live feed could not be verified through this environment’s HTTP 403 network block. The manual saved-snapshot route remains available. No microphone hardware, Windows installation, prospective enrollment or GPS reveal was used.
+
 ## What was checked for 2.0
 
 - The [read-only archive replay](../tools/recheck.py) reproduced the published outcome rescoring, original fixed-reference subset, curve fits, reconstructed profile comparisons and event-time rankings. It compares the numerical records directly and omits only the machine-specific timing field of the subset analysis.

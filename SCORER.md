@@ -1,5 +1,8 @@
 # Skyharmonic offline scorer
 
+For the flight and clock experiment, read the [ordered comparison](docs/clock-check.md), [missing sound check](docs/prediction-check.md) and [simulation outcomes](docs/simulation-check.md). The short checks need only Python. The raw replays also use Node 24.
+
+
 Start in the folder containing this distribution’s `sky`, `results`, `tests` and `tools` directories. You can check the shipped, already-scored results with Python 3.12 alone.
 
 ```sh
@@ -15,7 +18,7 @@ For the prospective study, install the pinned packages in a local virtual enviro
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m unittest -v tests.test_field tests.test_figures tests.test_study tests.test_waveforms tests.test_match_reports
+.venv/bin/python -m unittest -v tests.test_field tests.test_figures tests.test_study tests.test_waveforms tests.test_match_reports tests.test_prediction tests.test_scenes
 .venv/bin/python -m sky.study.field --help
 ```
 

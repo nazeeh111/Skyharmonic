@@ -561,6 +561,18 @@ def main():
     facts.update(verify_event())
     facts.update(verify_waveforms())
     facts.update(verify_matcher(args.require_day))
+    if args.require_day or (RESULTS/'prediction.json').exists():
+        if __package__:
+            from .check_prediction import verify as prediction
+        else:
+            from check_prediction import verify as prediction
+        facts['prediction']=prediction()
+    if args.require_day or (RESULTS/'simulated.json').exists():
+        if __package__:
+            from .check_scenes import verify as scenes
+        else:
+            from check_scenes import verify as scenes
+        facts['simulated_pairs']=scenes()
     if args.require_day or (RESULTS/'traffic.json').exists():facts.update(verify_traffic())
     facts['constructed_variants'],facts['matched_cells']=verify_replay()
     for name in ('background','background-long'):

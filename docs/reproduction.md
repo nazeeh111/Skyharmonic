@@ -4,6 +4,9 @@ The map and archive index use Python 3.12 standard library code. The numerical s
 
 ## Sound match
 
+The 3.0 checks use the same public reference signals and add no field data. Run `python3 -S tools/check_prediction.py` in the source or scorer package to recompute [ordered and joint timing outcomes](clock-check.md), [hidden sound controls](prediction-check.md), source hashes and day sensitivity. Run `python3 -S tools/check_scenes.py` for the [simulator](simulation-check.md). For source editing and test commands see the developer guide in the complete checkout.
+
+
 Open `Skyharmonic-Match.html` for the self-contained audio app. The example contains synthetic tones and flights only. Follow the [recording guide](match.md) for data limits and tests. The archive experiments are separate from private field scoring.
 
 - [Pitch extraction](recording-check.md) has a public count check, `python3 -S tools/recording_check.py`. With the pinned waveform data, repeat the numerical comparison offline using `python3 tools/recording_check.py --replay`.
@@ -58,6 +61,9 @@ The separate [figure comparison](figure-design.md) uses the publisher’s two ve
 The [timing comparison](event-design.md) gives every informed rule the same sound arrival estimate, draws disjoint donors for the corrupted features and reruns the five-way ranking under two clock assumptions. Its per-profile and per-day counts are in [event.json](../results/event.json). The 512 partitions reuse 40 passages. They do not create independent trials.
 
 ## Compute offline
+
+Use `python3 -m sky.study.prediction` from the source or scorer distribution to repeat both the ordered and withheld comparisons from the checked private research inputs. It requires the same virtual environment, Node 24 and the prepared waveform study inputs below. The procedure sends mono samples and relative motion ratios into a local child process. No user media arguments or network services are involved. It verifies all 80 decision records, including controls. To recompute the simulated aircraft cases without those input files, run `node tools/scenes.cjs`.
+
 
 For a read-only numerical comparison after preparing the pinned AircraftWitness outcomes, first-edition subset, second-edition tables and figure files, use `.venv/bin/python tools/recheck.py`. This compares the released outcome counts, the earlier fixed-reference comparison, fitted curves, reconstructed track comparisons and event-clock results with the stored reports. It skips only the machine-specific CPU reading in the subset comparison. The later waveform selector has its own replay under Sound match above.
 

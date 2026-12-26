@@ -74,6 +74,7 @@ const SkyRecording=(()=>{
       return SkyScan.check(ranges,source.y.length/rate)
     }
     function sync(){
+      SkyRegion.preflight()
       $("insert").disabled=ranges.length>=3
       $("whole").hidden=source.y.length/rate>120
       $("revert").disabled=!source.windows.length
@@ -92,7 +93,7 @@ const SkyRecording=(()=>{
       if(preview)preview.textContent="Listen"
       preview=null
     }
-    function render(){
+    function render(focus=false){
       const rows=$("sections")
       rows.replaceChildren()
       for(const [j,p] of ranges.entries()){
@@ -117,7 +118,7 @@ const SkyRecording=(()=>{
           listen(source.y.subarray(p.start*rate,p.end*rate),stopped)
         }
         del.onclick=()=>{
-          stop();ranges.splice(j,1);chosen=Math.max(0,Math.min(j,ranges.length-1));render()
+          stop();ranges.splice(j,1);chosen=Math.max(0,Math.min(j,ranges.length-1));render(true)
         }
         start.onfocus=len.onfocus=()=>{chosen=j;sync()}
         start.oninput=len.oninput=()=>{
@@ -131,6 +132,7 @@ const SkyRecording=(()=>{
         rows.append(row)
       }
       sync()
+      if(focus)(rows.children[chosen]?.querySelector("input")||$("insert")).focus()
     }
     function restore(){
       stop();chosen=0
@@ -165,7 +167,7 @@ const SkyRecording=(()=>{
         if(right>=left+12){
           ranges.splice(i,0,SkyScan.manual([],right-left))
           ranges[i].start+=left;ranges[i].end+=left
-          chosen=i;render();return
+          chosen=i;render(true);return
         }
         left=ranges[i]?.end
       }
@@ -191,7 +193,10 @@ const SkyRecording=(()=>{
       p.start=Math.max(start,Math.min(end-span,Math.round(t-span/2)));p.end=p.start+span
       render()
     }
-    return {open,clear,stopped,read(utc){
+    return {open,clear,stopped,timing(){
+      try{check()}catch{return null}
+      return source&&ranges.length?{start:ranges[0].start,end:ranges.at(-1).end,exact:true}:null
+    },read(utc){
       check()
       return SkyScan.cut(source.y,ranges,utc)
     }}

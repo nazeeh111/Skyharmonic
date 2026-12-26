@@ -1,12 +1,22 @@
 {
-  "name":"skyharmonic",
-  "version":"2.0.0",
-  "private":true,
-  "description":"Optional DOM and canvas verification for the self-contained release",
-  "engines":{"node":">=22"},
-  "scripts":{
-    "test":"node tests/listening.cjs && node tests/match.cjs && node tests/session.cjs && node tests/worker.cjs && node tests/match-ui.cjs && node tests/sound.cjs && node tests/interaction.cjs",
-    "test:extended":"node tests/grid.cjs && node tests/session.cjs --long"
+  "name": "skyharmonic",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Local numerical, waveform, keyboard, canvas and archive checks for Skyharmonic",
+  "engines": {
+    "node": ">=22"
   },
-  "devDependencies":{"@napi-rs/canvas":"^0.1.80","happy-dom":"20.9.0"}
+  "scripts": {
+    "test": "node tests/forecast.cjs && node tests/listening.cjs && node tests/match.cjs && node tests/session.cjs && node tests/worker.cjs && node tests/match-ui.cjs && node tests/sound.cjs && node tests/interaction.cjs",
+    "test:extended": "node tests/grid.cjs && node tests/session.cjs --long",
+    "test:quick": "node tests/listening.cjs && node tests/forecast.cjs && node tests/sound.cjs",
+    "test:ui": "node tests/match-ui.cjs --smoke",
+    "test:scenes": "node tests/match-ui.cjs --smoke --scenes",
+    "test:examples": "node tools/examples.cjs",
+    "examples": "node tools/examples.cjs --write"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "0.1.100",
+    "happy-dom": "20.9.0"
+  }
 }

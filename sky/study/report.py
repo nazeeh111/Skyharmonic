@@ -99,6 +99,9 @@ def summarize():
         report['recordings']=dict(n=direct['n'],signals=raw['signals'],
             counts={k:direct['shape'][k] for k in ('correct','missing_answer','wrong_time_answer','wrong_time_supported')},
             by_clock={k:v['summary'] for k,v in raw['cohorts'].items()})
+    if (RESULTS/'prediction.json').exists():
+        from tools.check_prediction import verify as verify_prediction
+        report['prediction']=verify_prediction()
     if (RESULTS/'traffic.json').exists():
         data=read(RESULTS/'traffic.json')
         require(data['source_complete'],'incomplete archive for display')

@@ -154,6 +154,21 @@ const save=(id,suffix="")=>{
         assert($("match-caption").textContent.includes("4 of 20"))
         assert($("match-rows").textContent.includes("Geometry"))
         assert($("research").textContent.includes("14,349"))
+        if(source.report.prediction){
+          assert($("study-jump").textContent.includes("Flight and clock"))
+          assert.equal($("predict-clock").value,"30")
+          for(const k of ["0","30"]){
+            $("predict-clock").value=k;$("predict-clock").onchange()
+            const report=source.report.prediction[k]
+            assert.equal($("order-days").children.length,6)
+            assert($("order-limit").textContent.includes("one recording"))
+            assert($("order-bars").textContent.includes(report.ordered.forced.toFixed(1)+"%"))
+            assert($("predict-bars").textContent.includes(report.ranking_percent.reversed.toFixed(1)+"%"))
+            assert($("predict-controls").textContent.includes("13,185"))
+            assert($("order-timing").textContent.includes(k==="30"?"27 / 40":"35 / 40"))
+          }
+          console.log("PASS · held middle, ordered and reversed pitch, day breakdown and clock recovery")
+        }
         if(source.report.recordings){
           const wave=source.report.recordings
           assert.equal($("wave-bars").querySelectorAll("i").length,6)

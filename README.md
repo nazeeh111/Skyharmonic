@@ -1,31 +1,42 @@
 # Skyharmonic
 
-**Where and when was this flyover recorded?** Skyharmonic compares a sound file with archived civil flight paths. It shows possible recording areas and start times, keeps competing explanations visible and can return no match.
+**Where and when did this flyover reach the recorder?** Compare the changing pitch in a recording with archived civil flight paths. Explore possible regions and UTC start times, listen with and without Doppler correction, and see why a plausible result can still be wrong.
 
-[Open Sound match](https://nazeeh111.github.io/Skyharmonic/) · [Download the offline matcher](https://github.com/nazeeh111/Skyharmonic/raw/refs/heads/main/Skyharmonic-Match.html) · [Method and setup](docs/match.md)
+[Open Sound match](https://nazeeh111.github.io/Skyharmonic/) · [Download the apps](https://github.com/nazeeh111/Skyharmonic/releases/latest) · [Explore the results](https://nazeeh111.github.io/Skyharmonic/explorer.html#prediction) · [Developer guide](docs/development.md)
 
-## Start with sound
+## Try it without a recording
 
-Choose **Scan full example** to try a simulated 4:24 recording. Listen to a pass, switch **Undo Doppler** on and off, then compare **Pass 1** with **Combined**. Select a possible region, move the clock slider and use **Check example** to reveal the simulated recorder and time.
+1. Open the simulated flyover. Select **Closest approach** and watch how far the aircraft moves before its sound arrives. Press **Play**, then **Undo Doppler**.
+2. Select **Test prediction**. The solver hides the middle of the pass and fits the two ends. Reveal the sound, compare with a smooth curve, then reverse the hidden section. On the first pass the two predictions tie.
+3. Choose **Add a crossing flight**. Switch between **Pass 1** and **Combined**, then **Check example**. Explore the time slider or use **How time moves the search area**.
+4. Select **New simulation** for another pair. Try the same number with a changing engine pitch or a missing flight. **Scan full example** demonstrates finding three flyovers in a continuous 4:24 recording.
 
-<a href="https://nazeeh111.github.io/Skyharmonic/"><img src="docs/assets/sound-match.jpg" width="740" alt="Three simulated passes, a playback cursor at 21 seconds, the observed and predicted pitch, and the joint area and UTC estimate"></a>
+<a href="https://nazeeh111.github.io/Skyharmonic/"><img src="docs/assets/sound-match.jpg" width="820" alt="Simulated recorder comparison with a changing pitch, moving aircraft, highlighted area and start time"></a>
 
-*Simulated example. The highlighted cell and second are a model result. Field accuracy is unknown.*
+*The first three short examples use saved synthetic fits for instant exploration. Recalculate runs them again. All other comparisons run locally from the waveform. Field accuracy is unknown.*
 
-For your own enrolled, consenting stationary site, use the standalone app offline.
+## Start with your own sound
 
-1. Prepare the UTC traffic day in advance. Open **Skyharmonic-Match.html**, choose a recording and confirm permission with your local receipt.
-2. Choose **Find flyovers** on a WAV up to 45 minutes. Review, listen to and edit up to three suggestions. A single 12–120 second clip works too.
-3. Supply the local `.sky` file, your declared 20 × 20 km square, approximate ground elevation and start UTC within 30 seconds. Use the first sample of the original recording, including any lead-in.
-4. Choose **Compare selected passes**. The app checks for a position and recorder clock that explain every measured pitch contour. It can keep alternatives or withhold the result.
+Use only a reviewed recording from your consenting, enrolled stationary site. The [offline workflow](docs/match.md) needs a declared **20 × 20 km** square, approximate elevation, a local **.sky** traffic archive and the first sample’s UTC time within **30 seconds**. Sound alone cannot establish an arbitrary date or location. Use the [separate custody procedure](docs/protocol/field.md) for blind trials.
 
-A sound file alone does not reveal an arbitrary place and date. The estimates depend on the supplied region, time and available traffic. Field accuracy is unknown. Keep third-party audio and blind trials out of this interface. [How to read the estimates](docs/match.md)
+1. Unzip **Skyharmonic-Live.zip**. Run **Prepare Day** for the public UTC date. Disconnect and open **Skyharmonic-Match.html**.
+2. Choose the recording, supply your local receipt and confirm permission. Run **Find flyovers** on a WAV up to 45 minutes. Review, listen to and edit up to three suggestions. A short 12–120 second clip also works.
+3. Enter the search window, area, elevation and local archive. Compare the passes. The app can keep alternative regions or withhold an answer when paths, timing or audio disagree.
 
-The new scanner’s first suggestion followed the **shape** of the published pitch trace on **39 of 40** selected recordings after a constant frequency adjustment. Only **9 of 40** agreed in absolute frequency. One reversed clip triggered a proposal. These are signal measurements. They say nothing about how often the app finds the correct place or time. [Methods and held-day results](docs/recording-check.md) · [Anonymous decisions](results/recording-check.json) · [Tests with generated audio and archived traffic](docs/traffic-check.md)
+The matcher reads files in memory and blocks network connections. It cannot authenticate a consent receipt. Keep third-party recordings and identifying material out. Keyboard controls and numerical chart alternatives are built in.
 
-In 16 three-minute simulations with archived traffic, the revised rule gave two answers. Both retained the generating track and known cell and second. It declined all 15 attempted negative comparisons, including five that had passed an earlier version. The same examples informed the change.
+## What sound added
 
-In a separate software check, eight new time windows used archived traffic and generated sound. Five had suitable sources. The app answered four times and retained the known virtual receiver cell and clock together in those four. Earlier cuts also produced matches for unrelated flights. [Read all eight outcomes and the negative controls](docs/traffic-check.md#how-to-interpret-the-checks).
+| Known-reference question | Result |
+| --- | --- |
+| Did pitch recover the injected clock shift within two seconds with the paired path supplied? | 27 of 40 files, compared with 4 before fitting |
+| Did the correct flight rank first among five with ±30 s uncertainty? | 68.3% in pitch order, 59.9% in the earlier spectrum search, 22.1% with the pitch order reversed |
+| Were both flight and clock right within two seconds? | 55.3% of repeated choices |
+| How often did the strict ordered rule answer? | 3 of 40 files. All correct accepted answers came from one recording |
+
+These are 512 groupings of the same 40 selected recordings at known references. The example locations are virtual. [Clock experiment](docs/clock-check.md) · [Hidden audio and controls](docs/prediction-check.md) · [Every timing decision](results/prediction.json) · [Simulation outcomes](docs/simulation-check.md)
+
+The first automatic cut captured the scale-adjusted contour on 39 of 40 recordings. Only nine matched absolute pitch. In 16 three-minute generated windows over real traffic the solver answered twice. In eight favourable additional windows it answered four times. [Signal test](docs/recording-check.md) · [Traffic and timing tests](docs/traffic-check.md)
 
 ## Explore flights
 

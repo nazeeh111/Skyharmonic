@@ -32,3 +32,7 @@ Keep a single-file offline experience. For a consented, reviewed WAV from one en
 ## Interpreting a fit
 
 The map and reported area must describe the same cells. Require shared support at the same sampled position and second, with no extrapolation past a flight fragment. Compare each complete pitch residual with a smooth trajectory-free curve before assigning weight. The 2.0 rule requires at least a 25% improvement over a cubic in log frequency as well as the simpler sweep controls. Preserve the earlier false matches. Report how many negative controls reached trajectory comparison separately from how many sessions were supplied. Corrected playback is a listening aid and supplies no additional evidence.
+
+## Testing evidence in the matcher
+
+A fixed 18–120 second cut with candidate tracks may run the outer-sections prediction even when the original full trace fails. Keep the middle samples, the displayed solution and any answer key out of its fit. Require matching support for motion and stationary comparisons. Explicitly separate the selected-cut diagnostic, fixed-reference forced ranks, small sets of strict answers and artificial clock errors from location performance. Keep no-match decisions visible. Display area and time together, provide numerical chart alternatives and make every interpretation available by keyboard. Precomputed examples are for generated audio only. Keep user material out of saved or shared cases.

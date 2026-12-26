@@ -15,3 +15,5 @@ python3 manuscript/paper.py
 The proof goes to `tmp/pdfs`. The production build stops on a page overflow or undersized table entry. It uses a fixed document date for reproducibility. After adding or changing the PDF, run `python3 -m sky.study.report` followed by `python3 -m sky.portable` to update the viewer. The stable report uses the complete set of verified release files. Treat the archive-input preparation and any prospective field collection as separate work.
 
 Appendices I–K cover the 2.0 recording selector and interactive solver separately from the original study. Check the anonymous rows and actual control counts with `python3 -S tools/verify.py --require-day` before typesetting. The direct waveform and window timing protocols in `docs` identify the source editions, scope and limitations.
+
+Appendices L–N report the masked pitch test, multi-tone ablations and recovery of artificial clock errors. Run `python3 -S tools/check_prediction.py` to recompute the anonymous decisions. The [design](../docs/clock-design.md) and [control report](../docs/prediction-check.md) distinguish the two reversal conditions.

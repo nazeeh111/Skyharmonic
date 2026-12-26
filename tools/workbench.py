@@ -1,0 +1,105 @@
+"""Developer checks for Skyharmonic. Never installs packages or uploads data."""
+from __future__ import annotations
+import argparse
+import importlib.util
+from pathlib import Path
+import os
+import shutil
+import subprocess
+import sys
+
+ROOT=Path(__file__).resolve().parents[1]
+VERSION=(3,12)
+NODE_MINIMUM=22
+OPTIONAL=('numpy','scipy','pypdf','reportlab')
+TEST_JS=('tests/listening.cjs','tests/forecast.cjs','tests/sound.cjs')
+INTERACTION=('tests/match-ui.cjs','tests/interaction.cjs')
+
+
+def check_env():
+    node=shutil.which('node')
+    version=subprocess.check_output([node,'--version'],text=True).strip() if node else ''
+    base=sys.version_info>=VERSION and bool(version) and int(version[1:].split('.')[0])>=NODE_MINIMUM
+    libraries=all(importlib.util.find_spec(x) for x in OPTIONAL)
+    ui=False
+    if node:
+        code="""try{
+          require(process.env.SKY_TEST_DOM||"happy-dom");
+          require(process.env.SKY_TEST_CANVAS||"@napi-rs/canvas").createCanvas(2,2)
+        }catch(e){process.exitCode=1}"""
+        ui=subprocess.run([node,'-e',code],cwd=ROOT,capture_output=True).returncode==0
+    print('Python',sys.version.split()[0],'· Node',version or 'missing',flush=True)
+    print('Core checks', 'ready' if base else 'need Python 3.12 and Node 22 or later')
+    print('Interaction tests', 'ready' if ui else 'optional · npm install')
+    print('Study and paper', 'ready' if libraries else 'optional · install requirements.txt in your virtual environment')
+    return base,ui,libraries
+
+
+def run(*args):
+    print('→',Path(args[0]).name,*args[1:],flush=True)
+    subprocess.run(args,cwd=ROOT,check=True)
+
+
+def check_build():
+    # Read-only check suited to a source ZIP without a git index.
+    sys.path.insert(0,str(ROOT))
+    from sky.matcher import build
+    from check_public import verify, viewer_payload
+    file=ROOT/'Skyharmonic-Match.html'
+    if file.read_text()!=build():raise ValueError('Rebuild with python3 -S -m sky.matcher')
+    viewer=ROOT/'Skyharmonic.html'
+    viewer_text=viewer.read_text()
+    verify(viewer.name,viewer_text.encode())
+    import json
+    seed=viewer_payload(viewer_text)
+    if seed['report']!=json.loads((ROOT/'results/study.json').read_bytes()):
+        raise ValueError('Study report differs. Rebuild the offline viewer.')
+    for name in ('map.js','app.js','library.js','sound.js'):
+        if (ROOT/'web'/name).read_text() not in viewer_text:
+            raise ValueError('Viewer is stale. Run python3 -S -m sky.portable')
+    print('Both simulated apps match their numerical and interface sources.',flush=True)
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action',choices=('doctor','quick','ui','check','build','extended'),
+                        default='quick',nargs='?',help='Default quick test requires no package installation.')
+    a=parser.parse_args().action
+    py=sys.executable
+    if a=='build':
+        run(py,'-S','-m','sky.matcher')
+        run(py,'-S','-m','sky.portable')
+        check_build()
+        return
+    if a=='doctor':
+        check_env()
+        return
+    if a in ('check','ui'):
+        base,ui,num=check_env()
+        if not base or not ui or (a=='check' and not num):
+            parser.exit(2,'Missing optional test packages. See docs/development.md or use quick.\n')
+    if not shutil.which('node'):parser.exit(2,'Install Node 22 or later for numerical tests.\n')
+    if a=='extended':
+        for args in [('tools/examples.cjs',),('tests/forecast.cjs','--full'),
+                     ('tests/grid.cjs',),('tests/session.cjs','--long'),('tools/scenes.cjs',)]:
+            run('node',*args)
+        return
+    if a!='ui':
+        check_build()
+        run(py,'-S','tools/verify.py','--require-day')
+        for test in TEST_JS:run('node',test)
+        if a=='quick':return
+        run(py,'-m','unittest','discover','-s','tests','-v')
+        for test in ('tests/match.cjs','tests/session.cjs','tests/worker.cjs'):
+            run('node',test)
+    os.environ['PYTHON']=py
+    for test in INTERACTION:run('node',test)
+
+
+if __name__=='__main__':
+    try:
+        main()
+    except subprocess.CalledProcessError as exc:
+        raise SystemExit(exc.returncode) from None
+    except (ValueError,OSError) as exc:
+        raise SystemExit(str(exc)) from None

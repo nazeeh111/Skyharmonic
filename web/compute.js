@@ -5,6 +5,14 @@ const SkyCompute=(()=>{
   "use strict"
   const M=SkyMatch
   async function run(task,progress){
+    if(task.type==="predict"){
+      if(Object.keys(task).some(k=>!["type","outside","tracks"].includes(k)))
+        throw Error("The prediction must use isolated flanks only.")
+      const result=await SkyForecast.fit(task.outside,task.tracks,(i,n,f)=>
+        progress("Predicting from the outer sections",(i+f)/n))
+      await progress("Prediction fixed",1)
+      return result
+    }
     if(task.type==="scan"){
       const y=task.y||await M.readWave(task.wave,f=>progress("Reading WAV",.25*f))
       const windows=await SkyScan.suggest(y,f=>progress("Finding falling tones",.25+.75*f))
@@ -21,7 +29,10 @@ const SkyCompute=(()=>{
       await report("Measuring pitch",0)
       data.frames=M.spectrum(data.y)
       data.trace=M.trace(data.frames)
-      if(!data.trace.reason&&!data.tracks){
+      // A manually fixed eligible cut can be tested even when the
+      // middle spoils the full-pass trace. Do not screen its candidate
+      // list using the audio we are about to hold out.
+      if(!data.tracks&&(!data.trace.reason||data.y.length>=18*M.rate)){
         if(!db){
           await report("Opening traffic index",.04)
           db=await SkyLibrary.open(task.index)
