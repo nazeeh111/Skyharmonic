@@ -1,0 +1,1260 @@
+# What does an aircraft sound add to a traffic record?
+
+Skyharmonic  ·  Civil flight playback and an offline test of Doppler evidence
+
+### Abstract
+
+A passing aircraft can leave both a timed position report and a change in pitch. We asked when that sound distinguishes candidate tracks after accounting for the information in the clock. We rescored two published archives, tested forward predictions at supplied references, and replayed time-limited decisions with virtual listeners. These experiments answer different questions.
+
+With ±30 s of clock error the original clip windows distinguished all 40 passages. After aligning five candidates at their midpoints, a direct spectral comparison of the middle 24 s ranked the correct flight first in 59.9% of assignments. Peak energy timing gave 20.4% and chance was 20%. A separate fit using the publisher’s selected tones reached 77.7%.
+
+> **Ranking and rejection differ**
+>
+> The automatic rule with abstention answered for only two recordings, both from one day. It was correct on 56.3% of its answers. In a separate comparison of measured curves and 40 original tracks, the initial rule gave 15 correct first choices and still answered 38 times after the correct track was removed.
+
+### Three distinct questions
+
+| Question | Evidence | What can be evaluated |
+| --- | --- | --- |
+| Was sound informative? | 40 recorded flyovers | Association under controlled timing |
+| Did a method decline? | 15,276 released benchmark rows | Answers, misses and corrupted inputs |
+| Which pass to inspect? | Virtual listeners and delayed reports | Wait, area, compute and abstention |
+
+In the 20 constructed checks the uncertainty rule answered 14 times, with median error 360 m and P90 1,034 m among answers. The outcomes depend on the constructed geometry and event model. On independent traffic with simulated sound it answered 0 of 32 windows.
+
+Field status · Zero enrolled development sessions and zero blind field trials have been scored. There is no claim of field accuracy, external preregistration, or reliability on unknown recordings.
+
+[Interactive explorer and trial browser](https://nazeeh111.github.io/Skyharmonic/)
+
+[Source, protocols, outcome tables and reproduction instructions](https://github.com/nazeeh111/Skyharmonic)
+
+## What each archive contributes
+
+We report each collection separately. Several denominators overlap.
+
+### Two study designs
+
+AircraftWitness [1, 2] evaluates localization against controls in a 20 km square. Its fresh cohort uses 300 s of clock slack. We validated published result rows and counted answers and errors, with no attempt to recover the location of any recording. The release distinguishes targeted clips, random recordings and fitted legacy cases.
+
+Pathak [3, 4] supplies measurements for 40 selected flyovers in the Livermore region. We used the declared 20 × 20 km frame containing the two author-supplied references. The archive window runs from 9 May 2026 at 00:00 UTC to 18 May at 00:00 UTC, exclusive. The clips span six dates. We held the references fixed throughout.
+
+| Input | Count | Operation | Boundary |
+| --- | --- | --- | --- |
+| Release score rows | 15,276 | Independent recount | No media processing |
+| Pathak table | 40 | Paired error, signature tests | Reported estimates |
+| Published vector panels | 40 | Refit and 40-way test | Reconstructed profiles |
+| Frequency plus KML | 12 | Clock and propagation fit | Given references |
+| Paired waveforms | 40 | Direct spectral comparison | Given references |
+| Anonymous waveforms | 12 | Tone detection, null tests | No joining to tracks |
+| Selected time bins | 25 | Playback at published times | Constructed geometry |
+| Development + check | 12 + 20 | Selection and scoring | Virtual listeners |
+| Independent traffic | 32 | Consecutive 45 min windows | Simulated acoustics |
+| Field sessions | 0 | Future custody protocol | No measurements |
+
+### Acquisition and scope
+
+We verified the version 2 table by digest and checked all 40 slant distances against the benchmark. A credited subset [5] supplied 12 track pairs and one WAV for the first check. The anonymous detector exercise [6] overlaps that set. The full study uses all 40 passages from the original ZIPs [11].
+
+> **Which versions were tested?**
+>
+> The full experiment uses version 1 recordings and tracks with the publisher’s version 2 reference table and first-sample times. We checked every original frequency marker against version 2. The second raw ZIP was unavailable, so exact PCM identity across editions remains open.
+
+All audio calculations took place offline. The release excludes waveforms, recorded spectrograms, aircraft tracks, recorder coordinates, absolute clip times and identifying metadata.
+
+## What survives the controls?
+
+We recomputed raw counts in 876 fresh and 14,400 end-to-end rows. Each cell gives hits within 1 km divided by answers unless stated otherwise.
+
+### Fresh set · 73 clips at 24 places, per condition
+
+| Method | Recorded | Wrong time | Swap | Hit places | Place rate, 95% |
+| --- | --- | --- | --- | --- | --- |
+| Reference | 3 / 30 | 1 / 32 | 0 / 31 | 2 / 24 | 2%–26% |
+| DopplerPrint | 4 / 16 | 0 / 10 | 0 / 7 | 4 / 24 | 7%–36% |
+| Unheard | 1 / 15 | 0 / 16 | 0 / 11 | 1 / 24 | 1%–20% |
+| Consensus | 2 / 4 | 0 / 1 | 0 / 1 | 2 / 24 | 2%–26% |
+
+DopplerPrint hit four places. Reference hit two places and one under wrong time. Wilson intervals describe the fraction of places with a hit. Many clips produced no answer.
+
+### End-to-end set · 1,600 packets per method and condition
+
+| Method | Recorded | Wrong time | Swap | Missing P / W / A |
+| --- | --- | --- | --- | --- |
+| DopplerPrint | 0 / 7 | 0 / 0 | 0 / 0 | 292 / 603 / 1001 |
+| Reference | 2 / 13 | 0 / 4 | 1 / 3 | 291 / 603 / 1001 |
+| Unheard | 1 / 20 | 1 / 7 | 0 / 1 | 293 / 603 / 1001 |
+
+P is original, W wrong time, A swapped audio. Only 997 P/W and 599 P/A pairs per method have both runs available. Missing executions are distinct from a negative detection. Statuses are in results/witness.json.
+
+### Legacy comparison · 40 selected cases, 2 s protocol
+
+| Published method | Answers | Hits at 1 km | Median, m | P90, m | Runtime, s |
+| --- | --- | --- | --- | --- | --- |
+| Dopplergeist | 34 | 4 | 6,706 | 16,053 | 272.61 |
+| DopplerPrint / package | 38 | 19 | 1,355 | 12,995 | 6.11 |
+| DopplerPrint / source | 39 | 20 | 901 | 11,250 | 8.48 |
+| Planes | 35 | 23 | 290 | 12,156 | 9.00 |
+
+Runtime is the reported median on different machines. A separate 360-case table gives the center one hit, DopplerPrint 29, Reference 21 and Unheard 12. We keep cohorts separate.
+
+> **Chance benchmark**
+>
+> In 400 km² a uniform independent point has at most pi/400, or 0.785%, probability of lying within 1 km of a fixed point. Summing the chance of at least one hit over the observed clip counts gives at most 0.57 hit places in 24 if every clip gets a guess. Repeated geography and selective answering limit this analogy.
+
+## What happens when time cannot decide?
+
+The released measurements let us remove the clock advantage without locating any recorder.
+
+### Error against the reported flight parameters
+
+| Measure | Pairs | End, % | Curve, % | Missing E / C | Gain, pp | Flip p |
+| --- | --- | --- | --- | --- | --- | --- |
+| Speed | 40 | 17.89 | 5.93 | 0 / 0 | 8.95 | 0.0156 |
+| Slant range | 40 | 30.19 | 17.19 | 0 / 0 | 7.82 | 0.0469 |
+| Derived height | 26 | 33.13 | 17.82 | 13 / 7 | 10.97 | 0.0312 |
+
+Paired median absolute percentage errors use only common observations. E denotes Method I, the endpoint method. C denotes Method II, the whole-curve fit. Gain averages the within-day mean differences over six days. The one-sided sign-flip diagnostic enumerates 64 signs per measure. Small day counts and multiple tests limit inference.
+
+Reported heights depend on the known cross-track offset. We excluded them from the acoustic signature. For candidate j we compared the log speed ratio and log slant-distance ratio, scaled by 0.20 and 0.35, with smallest squared distance winning. The source estimates may reflect upstream tuning.
+
+### One true passage, four distractors
+
+| Condition | Rate |
+| --- | --- |
+| Time alone | 19.2% |
+| Endpoint | 51.0% |
+| Full curve | 75.0% |
+| Full curve, swapped | 24.6% |
+
+Figure 1. Correct first choices, with dashed line at uniform chance (20%). The same tie ordering is used for each rule. Swaps rotate the acoustic measurements by one case in UTC order.
+
+With the original clip starts, one seeded uniform shift in ±30 s per clip left no competing windows. All 40 time-only choices were correct. For the stress test we drew 512 partitions of the 40 records into groups of five, assigning one time to each group. These assignments reuse the same records and are statistically dependent.
+
+Across partitions, the central 90% of full-curve hit fractions ranged from 67.5% to 82.5%. Without time, among all 40 choices, the full curve picked 14 correctly, the endpoint signature four and the random order one. The time-only result on the separated windows says little about a complete local traffic stream.
+
+All-pairs scores and simulation seed are in results/pathak.json. The partition ranges describe sensitivity to grouping, not uncertainty over future recordings.
+
+## How much is left after event timing?
+
+In a second comparison every informed rule knows the same sound arrival time. Only the spectral features vary.
+
+We realigned all 40 clips at their midpoints. For each of 512 new partitions into sets of five we jittered the observed arrival uniformly within ±30 s, then repeated with an exact clock. The true profile was included in every contest. Repeated rankings of the same passages measure sensitivity to the comparison set.
+
+### Which track came first?
+
+| Information | ±30 s | Exact UTC | Rescues | Harms | Mean rank |
+| --- | --- | --- | --- | --- | --- |
+| Common midpoint | 20.3% | 20.3% | 1,449 | 2,717 | 2.99 |
+| Fitted arrival alone | 26.5% | 63.9% | 0 | 0 | 2.70 |
+| + Published endpoints | 54.6% | 73.5% | 7,831 | 2,080 | 1.88 |
+| + Fitted speed | 69.3% | 82.7% | 9,961 | 1,204 | 1.43 |
+| + Fitted distance | 60.6% | 80.0% | 8,620 | 1,635 | 1.63 |
+| + Both fitted values | 77.7% | 85.8% | 11,393 | 912 | 1.29 |
+| + Both from another pass | 24.2% | 50.2% | 3,193 | 3,668 | 2.82 |
+
+Rows beginning with + each start from fitted arrival alone. Rescues count wrong first choices that became correct and harms count the reverse, over 20,480 rankings at ±30 s. Rank 1 is best. The swapped pair comes from a disjoint set of five. It preserves the original arrival cue.
+
+A nonlinear acoustic fit gives the time of arrival of the sound emitted at closest approach. Compare this with the arrival expected for each candidate at the publisher’s reference. On chords of up to 40 s, find the nearest supported point in three dimensions and add its slant distance divided by 340 m/s to its emission time.
+
+For each candidate, integrate a Gaussian timing error of width 1.95 s over the clock distribution. Add the negative log likelihood to the squared log-ratio score from the previous page, scaled by one half. A shared random ordering breaks ties. Without an event time the common midpoint cannot distinguish the five profiles.
+
+> **Timing and spectral information are complementary**
+>
+> Adding refitted speed and slant distance improved first choices by 51.2 percentage points under clock uncertainty and 21.9 points with exact UTC. All six source days improved. At ±30 s the range was 40.6 to 77.6 points.
+
+Exploratory comparison. The event time itself uses sound. The original windows were already selected and the parameters were already visible. These 40 known passages cannot measure open-world rejection, independent recorder accuracy or population-level uncertainty. See docs/event-design.md and results/event.json.
+
+## From an emitted tone to an arrival
+
+The recorded clock and the position report refer to different events. Sound takes time to reach a stationary receiver.
+
+Let u be emission time, x(u) a local position relative to the published reference, R its Euclidean length, c sound speed, and delta a recording clock offset. Positive radial velocity points away. For constant source frequency f0, the predicted frequency follows the derivative of arrival time.
+
+```
+t = u + R(u) / c + delta       R(u) = norm(x(u))
+f(t) / f0 = c / (c + dot(x(u), v(u)) / R(u))
+```
+
+Convert positions to a short WGS84 tangent plane and subtract the published elevation. Solve for emission time by three Newton updates on each supported chord. Velocities use finite differences on contiguous track segments. No derivative or interpolation may bridge a gap above 40 s. The model omits wind, refraction, terrain and changes in engine speed.
+
+Profile a constant log source frequency on up to 96 evenly indexed ridge points. Try 61 shifts from –30 to +30 seconds in one-second steps at 333, 340 and 347 m/s. Require support of 85% or more. The loss is the root mean squared log residual plus 0.05 times the unsupported fraction. The initial gate requires loss at most 0.03 and log-frequency span above 0.06.
+
+Synthetic spectrogram spanning 100–300 Hz and 0–60 seconds, with the predicted arrival frequency.
+
+Figure 2. Synthetic example only. Vertical scale in hertz, horizontal scale in arrival seconds. Gold is the predicted pitch. The input tone is 192 Hz, speed 85 m/s, perpendicular distance 1,350 m and c is 340 m/s. No recorded spectrogram is published.
+
+### Waveform check at a supplied reference
+
+A 4,096 Hz mono signal gives a 0.75 s Hann window, a 0.25 s hop and 1 Hz FFT spacing. We subtract bin and frame medians. In the first subset’s paired waveform, a profiled predicted curve scored 1.593 above adjacent frequency bands, versus 0.261 with the curve reversed in time. This is a single descriptive contrast.
+
+The ridge detector traces a path through 55–950 Hz and fits a constant-speed curve with robust loss. It produced candidates on seven of twelve anonymous originals and on zero reversed or phase-randomized versions. These transformations test detector behavior on selected material. They cannot estimate false alarms in ambient field audio.
+
+## Recovering all 40 measured curves
+
+The publisher released plots as vector graphics. Their drawn markers supply a way to check the reported fits without a second round of frequency selection.
+
+Both version 2 PDFs matched the checksums on Zenodo [4]. We calibrated the grid lines against numeric tick labels and read the center of each circular marker. The 14,349 points in 40 panels matched all published case counts. The second PDF reproduces the same points with a different time origin. Maximum cross-document discrepancy was 0.000229 Hz.
+
+| Independent comparison | Support | Largest absolute discrepancy |
+| --- | --- | --- |
+| CSV versus marker times | 3,763 points | 0.0330 ms |
+| CSV versus marker frequency | 3,763 points | 0.0000663 Hz |
+| KML versus emission time | 105 knots | 0.01693 s |
+| KML versus horizontal range | 105 knots | 6.052 m |
+| KML versus height | 105 knots | 0.0446 m |
+
+The comparison uses 12 checksum-paired cases. Conversion choices were informed by this overlap. A later test covered all 40 original curves. Error against the original KML concerns range from the supplied reference, never an estimate of the recorder location.
+
+### Refit and prediction through a missing middle
+
+We fit four free parameters by unweighted least squares on frequency in hertz. These were source tone, speed, closest slant distance and reception time at closest emission. We used two initial distances, selecting the converged solution with lower residual. Neither starting values nor bounds use a reference track or published fit.
+
+| Model | Fits | Speed, % | Slant, % | Fit RMS, Hz | Omitted RMS, Hz |
+| --- | --- | --- | --- | --- | --- |
+| Travel time | 40 | 5.93 | 17.19 | 2.78 | 3.32 |
+| Instantaneous | 40 | 5.91 | 15.43 | 2.87 | 3.17 |
+| Constant tone | 40 | — | — | — | 17.99 |
+
+Each entry is a median over cases. Speed and slant use absolute percentage error against the published aircraft measurements. The instantaneous fit sets arrival and emission times equal. The constant baseline is the mean training frequency.
+
+Maximum differences from Method II were approximately 0.00049 km/h and 0.0101 m. Withholding the middle fifth of each duration removed 3,148 markers. Travel time beat a constant prediction on 40 curves and the instantaneous fit on 19 of 40. One propagation fit reached a bound in this interpolation test and was retained.
+
+Agreement verifies a numerical reproduction on the same upstream selections. It cannot validate the underlying choice of harmonic, the raw audio detector or the physical accuracy of the idealized flight model.
+
+## The initial 12-track comparison
+
+To remove absolute time as a clue, we compared every measured curve to every candidate trajectory using elapsed time from each clip start.
+
+The initial rule chooses the lowest penalized loss and checks its spectral span. It returned 12 answers for 12 curves. The true track had adequate temporal support in 10 cases. On those tracks, median log RMS × 100 was 0.82. The median width of offsets within 0.005 of the best loss was 7.5 s.
+
+| Case | Pts | Support | RMS | Loss | Rank | Hit | Swap | Omit | Strict omit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C01 | 123 | 100% | 0.79 | 0.79 | 1 | yes | yes | yes | — |
+| C02 | 147 | 100% | 3.22 | 3.22 | 2 | — | yes | yes | — |
+| C03 | 108 | 100% | 0.47 | 0.47 | 1 | yes | yes | yes | — |
+| C04 | 403 | 100% | 1.26 | 1.26 | 1 | yes | — | — | — |
+| C05 | 309 | 100% | 0.50 | 0.50 | 1 | yes | — | yes | yes |
+| C06 | 235 | 100% | 0.72 | 0.72 | 1 | yes | — | — | — |
+| C07 | 381 | — | — | — | — | — | — | yes | — |
+| C08 | 341 | — | — | — | — | — | — | yes | — |
+| C09 | 295 | 100% | 2.13 | 2.13 | 5 | — | — | yes | — |
+| C10 | 451 | 100% | 0.84 | 0.84 | 1 | yes | yes | yes | — |
+| C11 | 541 | 100% | 1.33 | 1.33 | 1 | yes | yes | yes | — |
+| C12 | 429 | 100% | 0.73 | 0.73 | 1 | yes | — | yes | yes |
+
+RMS and loss are 100 times log-frequency error and penalized error respectively. Rank, support and residual refer to the true pair. A dash in a numerical column denotes no supported fit. In a yes/no column it denotes no. Swap and omit flag erroneous acceptances under corruption. Case codes carry no recording names.
+
+### Three attempts to break the association
+
+Shifting elapsed times by two hours gave 0 matches, but only 2 comparisons retained support. Rotating the observed curves against the fixed paired tracks gave 5 accepted pairs. Removing the true candidate and ranking the rest produced 10 false acceptances. A time check alone is an easy negative control.
+
+With a uniformly permuted true column, the expected number of top choices was 1.0. In 9,999 seeded permutations the plus-one tail fraction for 8 or more correct answers was 0.0001. Shared days, aircraft and selection violate strong exchangeability assumptions. This is a conditional diagnostic.
+
+> **Exploratory rejection after inspecting the failure**
+>
+> Leave one of 5 dates out. Require a loss smaller than every supported mismatched pair from the other dates and a runner-up loss above 1.5 times the best. The rule retained 3 correct answers in 3 positive calls. It still made 2 false calls when the true track was absent. This revision requires independent evaluation.
+
+## Forty candidates under a shared clock
+
+The second Zenodo document gives ground paths and profiles of height and speed in a local frame. Each panel uses its own fixed, published reference.
+
+We reconstructed 565 vertices on 40 paths, including clipped endpoints. The speed and height panels are drawn in arrival time. We subtract slant distance divided by 340 m/s, then choose the alternating sequence of vertices that agrees best with interior chord speeds and midpoint times. This choice uses the plotted geometry. No frequency fit selects the vertices.
+
+The largest median absolute log speed residual was 0.0022 and the largest median time discrepancy at midpoints was 0.0011 s. We required these errors to be below 0.03 and 0.20 s respectively. The published profiles lack the original out-of-window track. Their errors and coverage differ from those of full KML files.
+
+### Central 24 s, all candidates aligned by clip midpoint
+
+| Condition | Rate |
+| --- | --- |
+| Correct first choice | 42.5% |
+| Correct track absent | 95.0% |
+| Swapped curve | 80.0% |
+| Two-hour shift | 0.0% |
+
+Figure 3. Each row uses 40 comparisons. The first bar counts correct accepted choices. The next three count false acceptances. The dashed line is one hit in 40 under a uniform choice. The swap checks a particular wrong pairing, while the omission test searches the 39 remaining profiles.
+
+The original gate accepted 39 of the 40 labeled pairs when tested alone. Searching all candidates yielded 40 answers and 17 correct choices, versus 1 expected by chance. The median number of other passing profiles was 36. The 9,999-permutation diagnostic gave p = 0.0001.
+
+A two-hour shift left no temporal support. In a separate check on the known pair we injected one integer offset per curve, uniformly between –30 and +30 seconds. The recovered shift was within 2 s in 29 of 40, with median absolute residual 1 s. This tests internal timing recovery on plots already aligned by the publisher.
+
+> **The low-error rule rarely identifies absence**
+>
+> With the correct track removed, 38 of 40 searches still returned a match. The held-day rule retained 1 correct answer in 1 positive call, with 1 answer on missing-profile trials. A single retained success cannot establish reliability.
+
+## Back to the recordings
+
+The full audio test follows the published-curve analysis. Both use the same 40 passages at known research references.
+
+The four version 1 archives [11] passed their size and MD5 checks. The 40 original KML files matched the reference hashes in AircraftWitness. All 14,349 original CSV markers agree with the version 2 frequency plots within 0.0382 ms and 0.000166 Hz. All measured points fall inside the corresponding WAV using the version 2 sample origin.
+
+### The original tracks change the controls
+
+| Central 24 seconds of selected ridge | Plot profiles | Original KML |
+| --- | --- | --- |
+| Paired track supported | 40 | 36 |
+| Paired curve passes | 39 | 35 |
+| Correct first choice | 17 | 15 |
+| Swapped curve accepted | 32 | 30 |
+| Own track removed, any answer | 38 | 38 |
+| Two hours late, track supported | 0 | 7 |
+| Two hours late, any answer | 0 | 2 |
+
+All rows have 40 opportunities. These comparisons use published frequency selections, allowing ±30 s and three sound speeds. Swaps are assigned to the source signal day. Restricting the plots to the interval on the page limits both support and false matches.
+
+> **Do not assume that a wrong time makes a match impossible**
+>
+> Our first run stopped when we discovered original tracks with observations two hours later. We removed the assumption, retained all later comparisons and found 2 false answers among 7 supported pairs. The clipped plots could never expose this failure.
+
+### Starting from samples only
+
+On whole recordings, the prespecified ridge detector found a candidate in 23 of 40, versus 0 reversed and 0 phase-randomized recordings. Among detections, median absolute errors were 9.8% in speed and 21.2% in slant. These conditional errors omit every failed detection.
+
+At the supplied clock, 34 whole recordings had adequate temporal support. Forward spectra beat the reversed path in 34 and a static tone in 34. Median scores in the same order were 1.694, 0.245 and 0.205. These are relative contrasts, without physical amplitude calibration.
+
+We compared the same admissible ratios in each fixed-track control. A frame must have a bracket no longer than 40 s and a predicted frequency multiplier between 0.50 and 1.55. Each score requires at least 80% frame support.
+
+## Can sound choose among five tracks?
+
+Use only the central 24 seconds of the waveform. Remove absolute time and compare aligned recording midpoints. Each candidate set contains one correct track.
+
+Each of 40 recordings gets one seeded integer clock error in ±30 s. Reuse the same error across 512 partitions into groups of five, then repeat with no error. The common midpoint gives a random order. The support rule counts admissible offsets. Peak time uses the loudest second. For detector misses use the same random order.
+
+| First-choice rule | ±30 s hits | ±30 s rate | Exact hits | Exact rate |
+| --- | --- | --- | --- | --- |
+| Common midpoint | 4,159 | 20.3% | 4,159 | 20.3% |
+| Track support only | 4,320 | 21.1% | 4,139 | 20.2% |
+| Peak energy time | 4,180 | 20.4% | 3,694 | 18.0% |
+| Detected arrival | 4,344 | 21.2% | 6,690 | 32.7% |
+| Arrival, speed and distance | 6,788 | 33.1% | 7,988 | 39.0% |
+| Spectrogram against track | 12,272 | 59.9% | 15,010 | 73.3% |
+
+Each column has 20,480 rankings from 40 recorded passes. Chance is 20%. The detector found a tone in 25 central clips. On those same detections at ±30 s, timing reached 21.7% and adding speed and distance reached 40.8%.
+
+Profile the emitted tone at 3 Hz steps from 70 through 979 Hz and test every integer shift. Sample the spectrogram every half second. Score the local five-bin maximum minus the nonnegative mean of the two flanks at ±12 Hz. Require both track support and in-band support on 80% of frames. Missing frames contribute zero.
+
+At ±30 s the spectrum corrected 9,857 wrong peak-time rankings and lost 1,765 correct ones. The net change was 39.5 points. It was positive on 6 of six days, ranging from 32.0 to 60.2 points. Repeated candidate sets describe this archive only.
+
+### Allow the system to abstain
+
+| Clock | Answers | Correct | Declined | Omitted | Swaps | Late / supported |
+| --- | --- | --- | --- | --- | --- | --- |
+| ±30 s | 1,024 | 577 | 19,456 | 888 | 947 | 0 / 13,185 |
+| Exact | 1,024 | 733 | 19,456 | 586 | 679 | 0 / 13,185 |
+
+Require a unique winner above every off-pair score from other days. Exclude both signal and candidate on the test signal’s day when fitting that threshold. Omitted and Swaps count false answers over all groups. Late uses only groups with support two hours later. The donor belongs to a disjoint group and retains its clock and day.
+
+Removing one day at a time leaves spectral accuracy between 57.4% and 64.1%. Only Z10 and Z11 from day B4 received answers, both in every grouping. That concentration limits generalization.
+
+Exploratory estimates. Earlier results and the composition of the cohort were visible. Some candidate flights overlap across day splits. No field localization was attempted.
+
+## Why a single pass can leave two regions
+
+A scalar closest distance does not give a side of the flight path. A clock offset can also trade against displacement along the path.
+
+Place a virtual listener at q in a 20 × 20 km square. Discretize into 160 × 160 cells, each 125 m wide. A forecast gives direction e, left normal n, signed offset b, height h, speed v and time T of closest approach to the center. For a candidate q, the predicted emission time U and slant R are
+
+```
+U(q) = T + dot(e, q) / v        R(q) = sqrt((dot(n, q) - b)^2 + h^2)
+arrival = U(q) + R(q) / c + delta + noise
+```
+
+Use a uniform prior over cells. Within a session, integrate one shared clock delta over ±30 s using the Gaussian integral after completing the square. Average the likelihood over c in {333, 340, 347} m/s. Arrival variance combines 1.8 s timing noise and a 0.75 s allowance in quadrature. This is a deliberately simple proxy for correlated errors.
+
+Illustrated 90% regions in a synthetic 20 km square. One pass gives 30.8 km². Two passes give 2.06 km².
+
+Figure 4. Synthetic 90% regions after one and two nonparallel passes. Each square spans 20 km in both directions. The cross is the virtual listener, visible here for explanation only. The mass threshold retains ties and all connected components.
+
+For slant, use Gaussian width sqrt(160² + (kR)²) m, with k = 0.34 for endpoint and 0.195 for full curve. Reject an absolute log speed error above max(0.45, 2.1k). The time-only comparator receives the event timestamp and quality but no range or speed penalty. A separate traffic rule weights expected proximity with a 3.5 km Gaussian width. The uniform null uses independent digests for point and ordering.
+
+The estimate is the grid mode. Reject for failed consistency, a second 8-connected region with at least 15% probability, area above 12 km², or less than half the probability within 1 km of the mode. An answer excluding truth from its 90% region is flagged even if point error is small. These thresholds are exploratory.
+
+This inference exercise operates on virtual sites. It makes no estimate of a third-party recording location.
+
+## What was available at the decision?
+
+The selector has 45 minutes. It pays for an inspection before it learns whether the sound was usable.
+
+### Two constructed schedules
+
+A01–A25 use the actual occupied UTC bins of the 40 selected passages. Fourteen bins contain one pass, eight contain two, two contain three and one contains four. The other 263 of 288 bins have no released clip. We count them as unobserved. Quiet conditions cannot be inferred from an absent upload.
+
+D01–D12 and V01–V20 resample the published signatures in a busier schedule containing explicit empty sessions. The first block uses two virtual sites. The next uses four sites, including two new ones, over five day labels. We sealed the development batch before the check batch. Reconstructible seeds and known published outcomes preclude a blind-study claim.
+
+### Causal order within each simulated session
+
+| Step | Information available to the decision rule |
+| --- | --- |
+| 1    Forecast | Track geometry and send time, visible only after receipt. |
+| 2    Deadline | Choose among the visible, unexpired forecasts. A skipped deadline expires. |
+| 3    Inspect | Charge one attempt. Keep the sound hidden until the planned completion. |
+| 4    Update | A discard still costs one attempt. Otherwise update all retained regions. |
+| 5    Lock | Freeze the answer or refusal and the region before the scoring operation. |
+
+Constructed flights have random headings and the reported cross-track distances relative to the virtual listener. Heights, speeds and estimate errors come from published passages. Arrival uses a uniform common time shift, a sound speed drawn between 333 and 347 m/s, and 1.8 s Gaussian jitter. A 13% quality rejection probability is added to the resampled schedule. Selected traffic can itself be informative by construction.
+
+At a deadline, next-pass takes the earliest opportunity. Geometry favors an angle distinct from prior reservations and shorter slant. Uncertainty scores the predictive spread of arrival and log range at 256 equal-mass samples, discounts correlation, and penalizes altitude. It approximates potential information before observing quality. The all-pass arm removes the attempt cap only.
+
+> **Timing and cost convention**
+>
+> For constructed passes, commitments are 210 s before the forecast center, with completion 210 s afterward. Feed delays are 0, 6 or 30 s, with 6 s primary. Wait ends at the last completion after three inspections, or at 45 min if fewer occur. All-pass waits the full window. CPU measures the numerical replay, excluding upstream archive preparation and waveform fitting.
+
+The separate background control freezes a real traffic stream independently of the virtual listener.
+
+## How often does each policy answer?
+
+Constructed evidence. Error summaries condition on accepted answers.
+
+| Policy | Answers | Empty | Try / drop | Med, m | P90, m | Hit | Out | Cover |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Next pass | 14 / 20 | 2 | 45 / 4 | 312 | 2,014 | 11 | 2 | 86% |
+| Geometry | 13 / 20 | 2 | 45 / 5 | 359 | 1,034 | 11 | 1 | 92% |
+| Uncertainty | 14 / 20 | 2 | 45 / 3 | 360 | 1,034 | 12 | 1 | 93% |
+| All usable | 14 / 20 | 2 | 75 / 5 | 105 | 755 | 13 | 0 | 100% |
+| Dev · U | 7 / 12 | 2 | 28 / 5 | 301 | 1,435 | 4 | 1 | 86% |
+| Schedule · U | 8 / 25 | 3 | 30 / 0 | 435 | 1,850 | 7 | 2 | 75% |
+
+Top four rows cover 20 virtual checks. U selects by uncertainty. Empty counts windows without eligible forecasts. Hit counts answers within 1 km. Out counts regions excluding truth. Cover is containment among accepted cases.
+
+### Fixed next-pass policy, changing the evidence
+
+| Method | Answers | Median, m | P90, m | Hit, 1 km | Area, km² | CPU, ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| Uniform | 0 / 20 | — | — | 0 | — | 1.8 |
+| Traffic only | 0 / 20 | — | — | 0 | — | 8.0 |
+| Event time | 8 / 20 | 142 | 404 | 8 | 0.320 | 38.2 |
+| Endpoint | 13 / 20 | 187 | 1,854 | 11 | 0.344 | 37.1 |
+| Full curve | 14 / 20 | 312 | 2,014 | 11 | 0.336 | 38.5 |
+
+Area is the median among answers. CPU is the median across all sessions. The event-time comparator gets acoustic event timing. Its accepted subset may be easier.
+
+### Delay and false confidence
+
+| Delay | Next | Geometry | Uncertainty | All usable |
+| --- | --- | --- | --- | --- |
+| 0 s | 15 / 20 | 14 / 20 | 15 / 20 | 15 / 20 |
+| 6 s | 14 / 20 | 13 / 20 | 14 / 20 | 14 / 20 |
+| 30 s | 13 / 20 | 12 / 20 | 14 / 20 | 14 / 20 |
+
+A two-hour shift produced no accepted answer. Swapped measurements produced three, and a substitute geometry for a missing track produced two. Every one of those five accepted corrupted cases excluded the virtual truth. None is a valid identification.
+
+> **Aspirations remain field questions**
+>
+> Uncertainty selection gave 14 / 20 answers, 6 within 250 m, 12 within 1 km, and 2 errors above 1 km. The accepted median of 360 m and P90 of 1,034 m both exceed the desired field thresholds. No simulation counts toward enrollment or field success.
+
+## Compare like answer rates and coverage
+
+We rank by concentration, adjusted for area and consistency, before revealing virtual truth.
+
+### Accepted answers only · 12 of 20, by policy
+
+| Rule | k | Area, km² | Wait, min | CPU, ms | Raw cov. | Med, m | P90, m |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Next pass | 12 | 0.474 | 23.94 | 53.33 | 92% | 217 | 755 |
+| Geometry | 12 | 0.665 | 30.94 | 52.92 | 92% | 326 | 777 |
+| Uncertainty | 12 | 0.459 | 27.73 | 53.64 | 100% | 298 | 755 |
+| All usable | 12 | 0.126 | 45.00 | 88.48 | 100% | 74 | 361 |
+
+The common feasible ceiling is 13. Among the 12 top-ranked acceptances per rule, uncertainty used slightly less area than next-pass, with a longer wait. All-pass used the least area and more compute. The sample is small and dependent.
+
+### Same next-pass policy · eight accepted answers per method
+
+| Rule | k | Area, km² | Wait, min | CPU, ms | Raw cov. | Med, m | P90, m |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Event time | 8 | 0.389 | 23.94 | 50.98 | 88% | 142 | 404 |
+| Endpoint | 8 | 0.350 | 23.94 | 53.71 | 88% | 142 | 404 |
+| Full curve | 8 | 0.264 | 23.94 | 56.32 | 100% | 180 | 419 |
+
+Each method picked its own eight cases. Event times alone can carry substantial information here. Neither uniform guessing nor traffic alone passes the acceptance rule, so a strict five-method comparison has ceiling zero.
+
+### Forced responses only · 12 ranks per method
+
+| Rule | k | Area, km² | Wait, min | CPU, ms | Raw cov. | Med, m | P90, m |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Uniform | 12 | 360.000 | 25.09 | 1.80 | 100% | 8,355 | 15,612 |
+| Traffic only | 12 | 15.370 | 23.94 | 8.50 | 100% | 1,170 | 2,548 |
+| Event time | 12 | 1.850 | 23.11 | 50.28 | 92% | 215 | 419 |
+| Endpoint | 12 | 0.647 | 21.42 | 52.34 | 75% | 175 | 1,854 |
+| Full curve | 12 | 0.474 | 23.94 | 53.33 | 92% | 217 | 755 |
+
+Forced ranks override abstentions. Ties keep a uniform square indivisible, so 360 km² averages empty and whole-square regions.
+
+> **Retrospective area at 90% empirical containment**
+>
+> For each truth cell compute the probability mass in strictly denser cells. Take the rank at 90% of k and randomize inclusion at the boundary to achieve the target in expectation. Report mean area, median wait and median CPU on the selected k. Raw coverage is shown separately. Calibration at the corresponding rate is unavailable because the required development rank exceeds the number of eligible development cases.
+
+## Results depend on the listener and day
+
+The primary rule uses full-curve measurements and selection by uncertainty. All sites and days here are virtual.
+
+### By virtual site
+
+| Group | Answers | Rate, 95% | Median, m | P90, m | Hit | Out | Cover, 95% |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| S1 | 4 / 5 | 38%–96% | 360 | 4,114 | 3 | 1 | 30%–95% |
+| S2 | 3 / 5 | 23%–88% | 198 | 388 | 3 | 0 | 44%–100% |
+| S3 | 4 / 5 | 38%–96% | 766 | 1,034 | 3 | 0 | 51%–100% |
+| S4 | 3 / 5 | 23%–88% | 106 | 236 | 3 | 0 | 44%–100% |
+
+The simulation reuses S1 and S2 from development. S3 and S4 have new virtual positions. All four use resampled signatures from the same archive.
+
+### By virtual day block
+
+| Group | Answers | Rate, 95% | Median, m | P90, m | Hit | Out | Cover, 95% |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| B4 | 3 / 4 | 30%–95% | 1,034 | 4,114 | 1 | 1 | 21%–94% |
+| B5 | 2 / 4 | 15%–85% | 569 | 777 | 2 | 0 | 34%–100% |
+| B6 | 4 / 4 | 51%–100% | 275 | 755 | 4 | 0 | 51%–100% |
+| B7 | 3 / 4 | 30%–95% | 359 | 500 | 3 | 0 | 44%–100% |
+| B8 | 2 / 4 | 15%–85% | 182 | 236 | 2 | 0 | 34%–100% |
+
+Rate and cover are Wilson intervals on answers per scheduled session and contained regions per accepted answer. The hit count is within 1 km. Out flags a false-confident region. A dash denotes an undefined statistic, including coverage when no answer was returned.
+
+### Leave one group out
+
+| Omit one | Answer range | Median, m | P90, m | Coverage range |
+| --- | --- | --- | --- | --- |
+| Site | 67%–73% | 217–388 | 388–1,034 | 90%–100% |
+| Day | 62%–75% | 298–375 | 755–1,034 | 90%–100% |
+
+Overall, 14 of 20 sessions returned a position (descriptive 95% interval 48%–85%). Accepted coverage was 92.9% (69%–99%). Counting all scheduled sessions, the 1 km hit rate was 60.0% (39%–78%).
+
+> **Small clusters limit generalization**
+>
+> Four virtual sites over five blocks provide few independent units. Leave-one-out extremes show sensitivity to a single group. They are not confidence bounds. The P90 is the empirical nearest-rank quantile and is especially unstable here.
+
+## Do the choices survive continuous traffic?
+
+This second experiment removes a shortcut in the first simulation. The traffic stream is sealed before placing the four virtual listeners.
+
+Use all 32 consecutive 45-minute UTC windows on 15 December 2026 around the public SFO airport reference. Keep eligible ADS-B observations with geometric height in a 150 km buffer. A straight-line forecast uses the first qualifying pair of observations 5–40 s apart. Only packets received by commitment may be selected. Sound is simulated at a virtual listener within the 20 km square.
+
+The short forecast predicts 60–180 s ahead, committing 60 s before the center. An earlier 210–450 s horizon commits 210 s before the center. Both require an arrival within a centered 120 s capture, under 7 km slant and at least 150 m above the reference. The closest supported chord must be available by completion. Apply paired speed and slant error ratios drawn from the 40 published measurements, clock slack and timing jitter.
+
+### Six seconds of injected delay
+
+| Lead | Rule | Answers | Empty | Tried | Dropped | Med, m | Out | Wait, min |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Short | Next pass | 0 / 32 | 2 | 86 | 75 | — | 0 | 11.0 |
+| Short | Geometry | 0 / 32 | 2 | 85 | 76 | — | 0 | 13.0 |
+| Short | Uncertainty | 0 / 32 | 2 | 85 | 77 | — | 0 | 12.0 |
+| Short | All usable | 1 / 32 | 2 | 341 | 292 | 8,422 | 1 | 45.0 |
+| Long | Next pass | 0 / 32 | 0 | 89 | 89 | — | 0 | 11.3 |
+| Long | Geometry | 0 / 32 | 0 | 89 | 89 | — | 0 | 14.6 |
+| Long | Uncertainty | 0 / 32 | 0 | 89 | 89 | — | 0 | 14.2 |
+| Long | All usable | 0 / 32 | 0 | 587 | 585 | — | 0 | 45.0 |
+
+Short and long windows use the same 527,688 filtered trajectory points. There were 401 short and 760 long forecasts before the deadline test. Empty refers to no eligible opportunity. Wait is over all 32 sessions. Out counts accepted regions excluding truth.
+
+A pilot on 10,000 flight segments found no usable signal under the long rule. That motivated the added short rule before running the full stream. The pilot is inside the final archive. Both rules are exploratory. In the missing-track test the true association is replaced with an earlier received geometry where available. A substitute is omitted when the stream has none.
+
+> **Traffic was observed. Audio was generated.**
+>
+> The 7 km gate is a modeling choice. Archive position gaps, long extrapolation, altitude uncertainty and the transfer of selected aircraft errors to scheduled traffic can dominate the result. There is no inference that real microphones would hear the flights or that this day describes any other region.
+
+## Timing stress and missing associations
+
+Results for independent archived traffic and simulated observations. All denominators include 32 windows per condition.
+
+### How much does the feed delay change selection?
+
+| Lead | Delay | Next | Geometry | Uncertainty | All usable |
+| --- | --- | --- | --- | --- | --- |
+| Short | 0 s | 0 / 88 | 1 / 87 | 1 / 87 | 1 / 369 |
+| Short | 6 s | 0 / 86 | 0 / 85 | 0 / 85 | 1 / 341 |
+| Short | 30 s | 0 / 83 | 0 / 82 | 0 / 83 | 6 / 299 |
+| Long | 0 s | 0 / 89 | 0 / 89 | 0 / 89 | 0 / 602 |
+| Long | 6 s | 0 / 89 | 0 / 89 | 0 / 89 | 0 / 587 |
+| Long | 30 s | 0 / 89 | 0 / 89 | 0 / 89 | 0 / 553 |
+
+In this table each pair is answers / paid inspections. The all-pass arm may use more than three attempts per window. Other tables specify their own denominators.
+
+### False matches with the uncertainty rule
+
+| Condition | Short ans. | Drops | Tries | Long ans. | Drops | Tries |
+| --- | --- | --- | --- | --- | --- | --- |
+| Wrong time | 0 | 85 | 85 | 0 | 89 | 89 |
+| Swapped sound | 1 | 76 | 85 | 0 | 88 | 89 |
+| Missing track | 0 | 77 | 83 | 0 | 83 | 83 |
+
+In the short rule, 1 windows lacked a donor for the cyclic sound swap and 31 opportunities lacked an earlier substitute for an omitted track. Wrong times are shifted by two hours. Every answer under an imposed corruption is a false match in this experiment.
+
+### Next pass with different evidence · short rule
+
+| Method | Answers | Median, m | P90, m | Hit, 1 km | Out | CPU, ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| Uniform | 0 / 32 | — | — | 0 | 0 | 1.51 |
+| Traffic only | 0 / 32 | — | — | 0 | 0 | 6.80 |
+| Event time | 0 / 32 | — | — | 0 | 0 | 0.50 |
+| Endpoint | 0 / 32 | — | — | 0 | 0 | 0.38 |
+| Full curve | 0 / 32 | — | — | 0 | 0 | 0.33 |
+
+The common accepted count was at most 0 for all four policies and 0 for all five evidence rules. A ceiling of zero means there is no accepted-only operating point to compare. The JSON contains any feasible matched points and separate forced ranks. Neither can validate a field threshold.
+
+All-pass error and area are conditional on acceptance. Empty windows, source-class exclusions and unusable inspections can each produce an abstention. Reducing time-to-answer by omitting those windows would change the task.
+
+## A confident answer in the wrong place
+
+A retrospective check on G20, the only answer from the all-pass policy under the short forecast with a six-second delay. The listener and recordings are simulated.
+
+Fourteen inspections produced eleven discards and three usable observations. The rule returned a single region with area 2.30 square kilometres. It excluded the virtual listener. The point error was 8.42 km. We kept the original forecast, choice of evidence, clock shift and scoring threshold fixed.
+
+### Where did the predictions disagree?
+
+| Pass | Arrival, s | Range, m | Speed, % | Added timing error, s |
+| --- | --- | --- | --- | --- |
+| 1 | 11.56 | -9,353 | -19.7 | -1.85 |
+| 2 | 19.93 | 344 | -16.6 | 4.25 |
+| 3 | 12.11 | -261 | -9.6 | -3.98 |
+
+The first three differences compare the closest supported part of the archived motion with its earlier straight-line forecast, before adding synthetic measurement errors. Negative range means the aircraft came closer than predicted. Passes follow inspection completion order.
+
+On the first pass the actual track came about 9.35 km closer than forecast. All three arrivals lagged their predictions. A shared clock shift can help explain a common delay. It cannot correct the very different range residuals.
+
+### Change one source of error at a time
+
+| Recalculation | Used | Decision | Area, km² | Covered | Error, m |
+| --- | --- | --- | --- | --- | --- |
+| Original simulation | 3 | Answer | 2.30 | No | 8,422 |
+| No measurement errors | 3 | Answer | 4.64 | No | 8,321 |
+| Motion follows forecast | 3 | Decline | 17.70 | No | — |
+| Both idealized | 3 | Decline | 17.53 | Yes | — |
+
+Coverage for this diagnostic asks whether the nominal region includes truth, even for a declined point estimate. In the motion intervention the simulated measurements use the original prediction at the virtual reference, retaining proportional transfer errors and the same timing noise unless both are removed.
+
+> **The false confidence survives cleaner sound**
+>
+> Removing measurement errors still leaves an 8.32 km miss. When the synthetic motion follows the forecast, the rule declines because the region is too broad. The diagnosis implicates motion mismatch in this one example. It cannot establish how often that mechanism occurs.
+
+This analysis was designed after seeing G20 and does not change any decision. A useful development test would propagate trajectory error through the position likelihood before trusting a narrow region. Such a revision would need a new evaluation.
+
+## What a reported position means
+
+The viewer distinguishes an observation, a short supported interpolation and a reporting gap. An empty map cannot establish absence.
+
+The explorer retains listed airline prefixes, compatible types and unflagged addresses. It omits general aviation and can miss civil traffic or misclassify an operator. Pressure and geometric heights are distinct. Supported time sums brackets at most 45 s apart with consistent ground state and plausible displacement. Longitude and track angle follow the shorter arc.
+
+### Verification on real inputs
+
+Three public JFK responses retained 18 of 38, 19 of 41 and 122 of 152 records. Median position ages were 3.067, 0.952 and 0.340 s relative to the feed. File acquisition lags included operator time and ranged from 1.369 to 266 s. The first was stale. Across all responses we verified 159 reports, 143 segments and 16 breaks.
+
+After SHA-256 checks, 64,426 input files contained 94,795,882 reports. The index retained 46,716,427 positions from 17,735 addresses, grouped into 105,551 service segments. There were 380,587 unsupported intervals. Duration-weighted support within retained segments was 91.9%.
+
+| Region | Candidates | Seek, ms | Repeat, ms | Disk, ms | Midpoints | Gaps |
+| --- | --- | --- | --- | --- | --- | --- |
+| North Atlantic | 1097 | 5,851.6 | 7,335.4 | 29,268 | 81 | 0 |
+| Western Europe | 379 | 3,123.6 | 2,078.8 | 6,873 | 947 | 1 |
+| Northwest Pacific | 251 | 1,062.3 | 51.1 | 5,568 | 379 | 1 |
+| Date line | 26 | 45.8 | 7.1 | 853 | 616 | 4 |
+
+Seek and repeat use SQLite. The browser decoder in Node opened 4,411,807 bytes of 935,569,270, reconstructed four tracks, checked 12 searches and rejected a damaged directory. Cached file reads took 5–1,322 ms, with no extra file bytes. All timings reflect one heavily loaded host.
+
+### Feed selection · checked December 2026
+
+adsb.lol [7] offers ODbL data, 500 keyless calls per IP per day, a free daily archive and no latency guarantee. Attribution and share-alike obligations apply to public use of adapted databases. OpenSky [8] offers conditional research access, 400 anonymous daily credits and 10 s anonymous or 5 s authenticated state resolution. A live operational application requires written permission.
+
+Flightradar24 API [9] offers monthly plans at $9, $90 and $900 with credit limits and a 30-day raw storage rule. FlightAware Firehose [10] is a quoted licensed stream. Its recovery-cursor lag is distinct from aircraft observation age. Neither paid service was purchased. Regional completeness and comparable end-to-end latency remain unmeasured.
+
+The Pages build requested live data only on demand. A tested browser blocked cross-origin access to the provider. The viewer offers a local JSON reader and the local server can issue direct requests. No third-party relay is used.
+
+## What would count as a field result?
+
+Enrollment, preregistration, recordings, independent custody and GPS reveal are all outstanding. This is a candidate protocol.
+
+> **Field evidence remains open**
+>
+> 0 / 12 development sessions and 0 / 20 blind sessions. The aspirations are at least 12 accepted blind answers, accepted median at most 250 m and accepted P90 at most 1 km. All conditions must be reported. No simulation or published excerpt can replace a field session.
+
+### Before inspecting recordings
+
+A custodian prospectively declares one 20 × 20 km square, archive dates, UTC convention, ±30 s clock bound and 45-minute schedule. Use consenting adults at their own authorized, stationary sites only. The custodian verifies stationarity, consent, the reference datum and source clocks, handles withdrawal and excludes speech and third-party material.
+
+Complete 12 development sessions first. Freeze the code, model, selection rule, calibration and no-match thresholds. Register 20 nonreplaceable sessions at four or more sites on at least three UTC days, with at least two sites absent from development. Commit the protocol and plan with an independent timestamp before collection.
+
+### Blind analysis and scoring
+
+Use random codes, relative positions and elapsed times inside the numerical routine. Remove file comments and identity cues, and restrict intake and reports to the local custodian. Commit each GPS reference with a per-session secret. Withhold the GPS file and site mapping from an analyst. Independent custody is essential because software cannot certify that humans remained blind.
+
+Lock the batch of decisions, regions and inspection logs. Have a second custodian retain the digest before releasing GPS. Preserve no data, withdrawals, clock violations, no eligible pass, abstentions, inconsistent evidence, false confidence and errors exceeding 1 km. Report answered and all-session denominators, intervals and leave-one-site and leave-one-day sensitivity.
+
+### Interpretation and limits
+
+All numerical analysis runs offline. No model is involved in selecting, inferring or scoring. A separate optional command previews a fixed count-only request. Any OpenAI Responses API call would require explicit approval of the exact redacted payload. No such call was used. Do not use the system for investigating third-party locations, navigation or operational safety.
+
+Conclusion · Timing can solve a curated identification problem by itself. When candidates compete in time, spectral shape can help. A low residual alone fails the missing-track test. The next empirical question is the joint frequency of usable signals, alternative tracks and calibrated abstentions in prospectively enrolled sessions.
+
+## Sources and reproducibility
+
+All reported counts and plots can be read offline. Links below lead to the original publications, provider terms or specific source revisions.
+
+[[1] K. Atallah. AircraftWitness: How Often Aircraft Can Locate Recordings (2026).](https://arxiv.org/abs/2611.08791)
+
+arXiv 2611.08791. The fresh, end-to-end and legacy cohorts use different sampling rules.
+
+[[2] AircraftWitness benchmark and result tables.](https://github.com/nyu-kr/aircraftwitness/tree/9dacbaaa8363a267dd5674429410fb4904f21b1c)
+
+Pinned to 9dacbaaa8363. The verification checks the individual published files and all 21 method/condition totals.
+
+[[3] P. Pathak, D. Rakestraw and V. Singh. Aircraft speed and height from Doppler-shifted sound and flight-track data (2026).](https://arxiv.org/abs/2611.12033)
+
+arXiv 2611.12033. Methods I and II supply the endpoint and fitted estimates.
+
+[[4] P. Pathak. Aeroplane data full analysis and raw files. Version 2, Zenodo.](https://doi.org/10.5281/zenodo.24075029)
+
+DOI 10.5281/zenodo.24075029. CC BY 4.0. Transformed measurement comparisons, no redistributed source media.
+
+[[5] Credited version 1 subset, 12 frequency series and tracks.](https://github.com/Legendile7/aircraft-sound-geolocation/tree/3da2387ca5512dcdf76e8271ba2e145b74c07da9/examples)
+
+[[6] Tesselate Doppler Lab. Anonymous waveform examples.](https://tesselate.ca/doppler/)
+
+[[7] adsb.lol contributors. Live API and licenses.](https://www.adsb.lol/docs/open-data/api)
+
+[      adsb.lol daily archives for 2026.](https://github.com/adsblol/globe_history_2026/releases)
+
+[[8] OpenSky Network terms of use.](https://opensky-network.org/about/terms-of-use)
+
+[[9] Flightradar24 API credit overview.](https://fr24api.flightradar24.com/docs/credit-overview)
+
+[[10] FlightAware Firehose product FAQ.](https://support.flightaware.com/hc/en-us/articles/37737289228311-Firehose-Product-FAQ)
+
+[[11] P. Pathak. Aeroplane data full analysis and raw files. Version 1, Zenodo.](https://doi.org/10.5281/zenodo.23424278)
+
+[      Research mirror, archived publisher manifest and checksums](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/waveform-sources.json)
+
+### Reproduction paths
+
+The source package contains the estimator, numerical simulations, score tables, ledgers and this typesetting program. Run the dependency-free aggregate checks before obtaining any licensed inputs. The numerical path uses Python 3.12, NumPy 2.3.5, SciPy 1.17.1 and pypdf 6.21.4. Timing varies by machine. The CLI blocks Python sockets during offline computations.
+
+[Reproduction instructions and input digests](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/reproduction.md)
+
+[Published-figure extraction, validation and assumptions](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/figure-design.md)
+
+[Rights, costs, provider documentation and attribution](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/data.md)
+
+[Prospective field protocol and scoring procedures](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/protocol/field.md)
+
+The map uses public-domain Natural Earth and OurAirports data. Traffic information is made available by adsb.lol under ODbL 1.0. Local code credits include Cascade, SoundMap and Second Lab. The repository contains notices and details of reuse. The project publishes no real movement database.
+
+## Development simulations
+
+Twelve generated sessions at two virtual listeners. These are distinct from the future development recordings.
+
+| Trial | Site / day | Elig. | Try / drop | Outcome | Error | Area | Sets | Wait | CPU |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| D01 | S1 / B1 | 3 | 3 / 0 | Accepted | 177 | 0.38 | 1 | 35.2 | 50.7 |
+| D02 | S2 / B1 | 6 | 3 / 0 | Outside | 1,435 | 0.41 | 1 | 27.2 | 57.7 |
+| D03 | S1 / B2 | 6 | 3 / 0 | Accepted | 301 | 0.41 | 1 | 24.4 | 53.2 |
+| D04 | S2 / B2 | 0 | 0 / 0 | No pass | — | — | 0 | 45.0 | 0.1 |
+| D05 | S1 / B3 | 4 | 3 / 1 | Accepted | 1,226 | 1.16 | 1 | 39.6 | 38.2 |
+| D06 | S2 / B3 | 4 | 3 / 0 | Accepted | 156 | 0.88 | 1 | 36.5 | 56.5 |
+| D07 | S1 / B1 | 0 | 0 / 0 | No pass | — | — | 0 | 45.0 | 0.3 |
+| D08 | S2 / B1 | 8 | 3 / 1 | Accepted | 1,197 | 0.80 | 1 | 32.5 | 43.0 |
+| D09 | S1 / B2 | 2 | 2 / 1 | Alternatives | — | 32.06 | 2 | 45.0 | 22.5 |
+| D10 | S2 / B2 | 6 | 3 / 2 | Alternatives | — | 14.45 | 2 | 26.7 | 24.5 |
+| D11 | S1 / B3 | 6 | 3 / 0 | Accepted | 240 | 0.25 | 1 | 28.9 | 51.2 |
+| D12 | S2 / B3 | 2 | 2 / 0 | Too broad | — | 3.73 | 1 | 45.0 | 36.0 |
+
+Six-second delay, uncertainty rule and full curve. Error in metres is shown only for an accepted answer. Area is the nominal 90% region in km², including proposals withheld as ambiguous. Sets counts connected regions. Wait is in minutes and CPU in milliseconds. Outside denotes an accepted answer whose region excluded truth.
+
+An attempt consumes one slot even if discarded. No pass means no eligible opportunity. No signal means no usable measurement. Trial codes refer only to simulated sessions. All policies, delays and corrupted variants are retained in the accompanying machine-readable ledgers.
+
+### Signal-only diagnostic · anonymous examples
+
+| Code | Original | Reversed | Random phase |
+| --- | --- | --- | --- |
+| W01 | candidate | none | none |
+| W02 | none | none | none |
+| W03 | none | none | none |
+| W04 | candidate | none | none |
+| W05 | candidate | none | none |
+| W06 | none | none | none |
+| W07 | candidate | none | none |
+| W08 | none | none | none |
+| W09 | candidate | none | none |
+| W10 | candidate | none | none |
+| W11 | candidate | none | none |
+| W12 | none | none | none |
+
+An anonymous W code has no published link to a trajectory. Candidate indicates only a detectable tonal path meeting the fitted-curve checks. The phase null preserves Fourier magnitudes.
+
+## Virtual checks
+
+Twenty scheduled checks at four virtual sites over five simulated day blocks. Two sites were absent during development.
+
+| Trial | Site / day | Elig. | Try / drop | Outcome | Error | Area | Sets | Wait | CPU |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| V01 | S1 / B4 | 5 | 3 / 1 | Outside | 4,114 | 1.73 | 2 | 25.4 | 38.3 |
+| V02 | S2 / B4 | 7 | 3 / 0 | Accepted | 198 | 0.23 | 1 | 12.2 | 54.0 |
+| V03 | S3 / B4 | 2 | 2 / 0 | Accepted | 1,034 | 3.98 | 1 | 45.0 | 37.0 |
+| V04 | S4 / B4 | 0 | 0 / 0 | No pass | — | — | 0 | 45.0 | 0.2 |
+| V05 | S1 / B5 | 4 | 3 / 0 | Accepted | 361 | 0.19 | 1 | 18.6 | 54.5 |
+| V06 | S2 / B5 | 1 | 1 / 0 | Too broad | — | 14.89 | 1 | 45.0 | 20.3 |
+| V07 | S3 / B5 | 8 | 3 / 0 | Accepted | 777 | 0.69 | 1 | 20.8 | 58.0 |
+| V08 | S4 / B5 | 3 | 3 / 1 | Alternatives | — | 4.34 | 2 | 24.8 | 41.8 |
+| V09 | S1 / B6 | 6 | 3 / 0 | Accepted | 162 | 0.28 | 1 | 29.1 | 56.3 |
+| V10 | S2 / B6 | 6 | 3 / 1 | Accepted | 388 | 0.66 | 1 | 32.3 | 34.4 |
+| V11 | S3 / B6 | 1 | 1 / 0 | Accepted | 755 | 2.14 | 1 | 45.0 | 19.8 |
+| V12 | S4 / B6 | 5 | 3 / 0 | Accepted | 106 | 0.25 | 1 | 26.5 | 59.4 |
+| V13 | S1 / B7 | 4 | 3 / 0 | Accepted | 359 | 0.41 | 1 | 29.0 | 53.3 |
+| V14 | S2 / B7 | 1 | 1 / 0 | Alternatives | — | 14.45 | 2 | 45.0 | 24.5 |
+| V15 | S3 / B7 | 7 | 3 / 0 | Accepted | 500 | 0.39 | 1 | 32.6 | 57.2 |
+| V16 | S4 / B7 | 3 | 3 / 0 | Accepted | 106 | 0.09 | 1 | 39.1 | 50.5 |
+| V17 | S1 / B8 | 0 | 0 / 0 | No pass | — | — | 0 | 45.0 | 0.1 |
+| V18 | S2 / B8 | 6 | 3 / 0 | Accepted | 127 | 0.30 | 1 | 16.8 | 52.3 |
+| V19 | S3 / B8 | 1 | 1 / 0 | Alternatives | — | 28.12 | 2 | 45.0 | 25.0 |
+| V20 | S4 / B8 | 5 | 3 / 0 | Accepted | 236 | 0.30 | 1 | 21.4 | 52.1 |
+
+Six-second delay, uncertainty rule and full curve. Error in metres is shown only for an accepted answer. Area is the nominal 90% region in km², including proposals withheld as ambiguous. Sets counts connected regions. Wait is in minutes and CPU in milliseconds. Outside denotes an accepted answer whose region excluded truth.
+
+An attempt consumes one slot even if discarded. No pass means no eligible opportunity. No signal means no usable measurement. Trial codes refer only to simulated sessions. All policies, delays and corrupted variants are retained in the accompanying machine-readable ledgers.
+
+> **All scheduled checks remain in the denominator**
+>
+> The two explicit quiet sessions have zero inspections and a 45-minute wait. Errors are never assigned to abstentions. The machine-readable file also contains diagnostic proposals for forced-rank analysis. Those proposals cannot count as unconditional answers.
+
+## Occupied archive windows
+
+One virtual replay for each of 25 UTC bins with a released passage. The other 263 bins are unobserved. No recorder position is inferred.
+
+| Trial | Site / day | Elig. | Try / drop | Outcome | Error | Area | Sets | Wait | CPU |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A01 | S1 / B1 | 1 | 1 / 0 | Too broad | — | 8.58 | 1 | 45.0 | 22.2 |
+| A02 | S2 / B1 | 2 | 2 / 0 | Outside | 221 | 0.25 | 1 | 45.0 | 35.8 |
+| A03 | S3 / B2 | 1 | 1 / 0 | Accepted | 806 | 3.56 | 1 | 45.0 | 20.9 |
+| A04 | S4 / B2 | 1 | 1 / 0 | Alternatives | — | 15.56 | 2 | 45.0 | 18.6 |
+| A05 | S1 / B3 | 1 | 1 / 0 | Too broad | — | 10.06 | 1 | 45.0 | 22.7 |
+| A06 | S2 / B3 | 1 | 1 / 0 | Too broad | — | 8.48 | 1 | 45.0 | 20.8 |
+| A07 | S3 / B3 | 1 | 1 / 0 | Alternatives | — | 18.52 | 2 | 45.0 | 21.0 |
+| A08 | S4 / B4 | 2 | 2 / 0 | Accepted | 236 | 0.83 | 2 | 45.0 | 37.8 |
+| A09 | S1 / B5 | 2 | 2 / 0 | Accepted | 449 | 1.66 | 1 | 45.0 | 33.4 |
+| A10 | S2 / B5 | 1 | 1 / 0 | Alternatives | — | 39.08 | 2 | 45.0 | 20.8 |
+| A11 | S3 / B5 | 1 | 1 / 0 | Alternatives | — | 55.20 | 2 | 45.0 | 22.0 |
+| A12 | S4 / B5 | 1 | 1 / 0 | Too broad | — | 18.94 | 1 | 45.0 | 22.6 |
+| A13 | S1 / B5 | 0 | 0 / 0 | No pass | — | — | 0 | 45.0 | 0.1 |
+| A14 | S2 / B5 | 1 | 1 / 0 | Too broad | — | 11.88 | 1 | 45.0 | 20.8 |
+| A15 | S3 / B5 | 1 | 1 / 0 | Alternatives | — | 25.62 | 2 | 45.0 | 22.8 |
+| A16 | S4 / B5 | 1 | 1 / 0 | Too broad | — | 14.89 | 1 | 45.0 | 19.5 |
+| A17 | S1 / B6 | 1 | 1 / 0 | Alternatives | — | 28.03 | 2 | 45.0 | 20.4 |
+| A18 | S2 / B6 | 2 | 2 / 0 | Outside | 1,850 | 0.91 | 1 | 45.0 | 37.5 |
+| A19 | S3 / B6 | 2 | 2 / 0 | Accepted | 421 | 0.97 | 1 | 45.0 | 38.6 |
+| A20 | S4 / B6 | 0 | 0 / 0 | No pass | — | — | 0 | 45.0 | 0.1 |
+| A21 | S1 / B6 | 1 | 1 / 0 | Too broad | — | 12.30 | 1 | 45.0 | 20.4 |
+| A22 | S2 / B6 | 1 | 1 / 0 | Alternatives | — | 25.25 | 2 | 45.0 | 20.2 |
+| A23 | S3 / B6 | 0 | 0 / 0 | No pass | — | — | 0 | 45.0 | 0.1 |
+| A24 | S4 / B6 | 3 | 3 / 0 | Accepted | 457 | 0.56 | 1 | 38.7 | 53.7 |
+| A25 | S1 / B6 | 2 | 2 / 0 | Accepted | 320 | 0.89 | 1 | 45.0 | 37.9 |
+
+Six-second delay, uncertainty rule and full curve. Error in metres is shown only for an accepted answer. Area is the nominal 90% region in km², including proposals withheld as ambiguous. Sets counts connected regions. Wait is in minutes and CPU in milliseconds. Outside denotes an accepted answer whose region excluded truth.
+
+An attempt consumes one slot even if discarded. No pass means no eligible opportunity. No signal means no usable measurement. Trial codes refer only to simulated sessions. All policies, delays and corrupted variants are retained in the accompanying machine-readable ledgers.
+
+## Published-curve checks  01–20
+
+Z codes identify the same plots in both documents. All curve and flight-profile calculations use the supplied references.
+
+| Code | Pts | V, % | R, % | Fit | Gap | Rank | Rivals | Hit | Swap | Omit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Z01 | 184 | 4.5 | 11.6 | 8.70 | 10.87 | 2 | 11 | — | — | yes |
+| Z02 | 358 | 12.3 | 41.2 | 5.78 | 6.27 | 8 | 35 | — | yes | yes |
+| Z03 | 107 | 4.9 | 19.4 | 2.12 | 2.25 | 1 | 28 | yes | yes | yes |
+| Z04 | 123 | 26.5 | 50.9 | 3.49 | 4.91 | 9 | 35 | — | yes | yes |
+| Z05 | 147 | 7.1 | 2.2 | 10.17 | 19.60 | 1 | 0 | yes | — | — |
+| Z06 | 108 | 0.5 | 2.3 | 0.76 | 0.44 | 1 | 7 | yes | yes | yes |
+| Z07 | 170 | 20.0 | 9.1 | 7.36 | 9.83 | 5 | 2 | — | — | yes |
+| Z08 | 340 | 13.7 | 31.9 | 1.88 | 2.57 | 4 | 33 | — | yes | yes |
+| Z09 | 440 | 1.9 | 17.8 | 1.61 | 4.76 | 4 | 37 | — | yes | yes |
+| Z10 | 403 | 0.5 | 1.6 | 2.70 | 0.51 | 1 | 32 | yes | yes | yes |
+| Z11 | 217 | 6.5 | 10.4 | 2.29 | 5.39 | 10 | 36 | — | yes | yes |
+| Z12 | 272 | 2.0 | 55.3 | 2.21 | 2.19 | 2 | 37 | — | yes | yes |
+| Z13 | 244 | 2.6 | 10.8 | 2.70 | 3.91 | 1 | 37 | yes | yes | yes |
+| Z14 | 309 | 5.6 | 8.7 | 4.12 | 2.72 | 2 | 37 | — | yes | yes |
+| Z15 | 514 | 29.8 | 94.4 | 2.01 | 1.59 | 1 | 35 | yes | yes | yes |
+| Z16 | 642 | 10.6 | 52.2 | 16.55 | 25.51 | 1 | 3 | yes | — | yes |
+| Z17 | 130 | 25.7 | 60.2 | 4.30 | 6.22 | 1 | 0 | yes | — | — |
+| Z18 | 276 | 15.8 | 33.6 | 2.52 | 3.63 | 1 | 36 | yes | yes | yes |
+| Z19 | 235 | 3.9 | 11.1 | 2.57 | 2.64 | 2 | 29 | — | yes | yes |
+| Z20 | 608 | 2.9 | 4.4 | 1.42 | 1.31 | 1 | 36 | yes | yes | yes |
+
+Pts is the number of recovered frequency samples. V and R are absolute percentage errors against flight measurements. Fit and Gap give RMS in hertz for the propagation-aware model on all points and on the withheld middle fifth, respectively.
+
+Rank and Rivals refer to the central 24-second comparison. Rivals counts additional candidates passing the rule. Hit requires the correct candidate to rank first and pass. Swap and Omit are false acceptances. A dash in a flag column means no.
+
+> **All exclusions remain visible**
+>
+> Neither the complete fit nor the internal interpolation exercise lost a case. The time-shift control had no supported profiles, so its zero false answers carry little weight. Per-case losses, support, offsets and strict decisions are available in the public result tables.
+
+## Published-curve checks  21–40
+
+Z codes identify the same plots in both documents. All curve and flight-profile calculations use the supplied references.
+
+| Code | Pts | V, % | R, % | Fit | Gap | Rank | Rivals | Hit | Swap | Omit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Z21 | 381 | 6.3 | 26.4 | 2.62 | 3.05 | 5 | 36 | — | yes | yes |
+| Z22 | 360 | 3.2 | 7.9 | 1.35 | 1.72 | 1 | 30 | yes | — | yes |
+| Z23 | 476 | 1.4 | 6.3 | 1.69 | 1.50 | 1 | 37 | yes | yes | yes |
+| Z24 | 485 | 12.4 | 27.8 | 3.16 | 5.49 | 1 | 37 | yes | yes | yes |
+| Z25 | 553 | 4.4 | 8.1 | 6.55 | 4.70 | 1 | 37 | yes | yes | yes |
+| Z26 | 322 | 24.8 | 61.7 | 2.44 | 2.89 | 9 | 36 | — | yes | yes |
+| Z27 | 582 | 0.8 | 3.1 | 4.97 | 11.91 | 13 | 35 | — | yes | yes |
+| Z28 | 322 | 3.4 | 21.7 | 3.67 | 3.63 | 9 | 36 | — | yes | yes |
+| Z29 | 341 | 1.5 | 1.9 | 2.86 | 3.49 | 3 | 11 | — | — | yes |
+| Z30 | 295 | 25.8 | 21.4 | 2.34 | 3.16 | 30 | 37 | — | yes | yes |
+| Z31 | 451 | 2.1 | 4.0 | 3.14 | 2.66 | 2 | 37 | — | yes | yes |
+| Z32 | 365 | 34.3 | 81.6 | 4.26 | 2.09 | 4 | 33 | — | yes | yes |
+| Z33 | 346 | 6.5 | 16.6 | 1.98 | 1.62 | 1 | 37 | yes | yes | yes |
+| Z34 | 306 | 19.9 | 53.6 | 1.99 | 1.74 | 1 | 37 | yes | yes | yes |
+| Z35 | 419 | 12.2 | 34.0 | 9.41 | 26.09 | 14 | 37 | — | yes | yes |
+| Z36 | 541 | 6.9 | 29.4 | 4.19 | 9.55 | 9 | 37 | — | yes | yes |
+| Z37 | 748 | 3.5 | 14.7 | 3.77 | 4.76 | 8 | 36 | — | yes | yes |
+| Z38 | 531 | 0.1 | 4.5 | 2.10 | 3.05 | 1 | 27 | yes | yes | yes |
+| Z39 | 269 | 14.5 | 29.5 | 3.25 | 3.49 | 3 | 36 | — | yes | yes |
+| Z40 | 429 | 1.5 | 15.8 | 3.23 | 2.41 | 6 | 36 | — | — | yes |
+
+Pts is the number of recovered frequency samples. V and R are absolute percentage errors against flight measurements. Fit and Gap give RMS in hertz for the propagation-aware model on all points and on the withheld middle fifth, respectively.
+
+Rank and Rivals refer to the central 24-second comparison. Rivals counts additional candidates passing the rule. Hit requires the correct candidate to rank first and pass. Swap and Omit are false acceptances. A dash in a flag column means no.
+
+| Day group | Curves | Hits | Swap calls | Omit calls | Strict hits | Strict omit |
+| --- | --- | --- | --- | --- | --- | --- |
+| B1 | 3 | 1 | 2 | 3 | 0 | 0 |
+| B2 | 2 | 1 | 1 | 1 | 0 | 0 |
+| B3 | 3 | 1 | 2 | 3 | 0 | 0 |
+| B4 | 3 | 1 | 3 | 3 | 1 | 1 |
+| B5 | 11 | 7 | 8 | 10 | 0 | 0 |
+| B6 | 18 | 6 | 16 | 18 | 0 | 0 |
+
+## Short horizon · independent traffic
+
+Each of 32 UTC windows contains archived traffic or an explicitly retained absence of eligible traffic. Sound and listeners are simulated.
+
+| Trial | Site / day | Elig. | Try / drop | Outcome | Error | Area | Sets | Wait | CPU |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| G01 | S1 / B1 | 15 | 3 / 3 | No signal | — | — | 0 | 8.5 | 2.1 |
+| G02 | S2 / B1 | 16 | 3 / 2 | Too broad | — | 23.69 | 1 | 6.1 | 20.5 |
+| G03 | S3 / B1 | 11 | 3 / 3 | No signal | — | — | 0 | 7.2 | 1.7 |
+| G04 | S4 / B1 | 10 | 3 / 3 | No signal | — | — | 0 | 12.1 | 2.4 |
+| G05 | S1 / B1 | 18 | 3 / 3 | No signal | — | — | 0 | 9.1 | 1.6 |
+| G06 | S2 / B1 | 17 | 3 / 2 | Alternatives | — | 42.80 | 2 | 20.4 | 18.5 |
+| G07 | S3 / B1 | 9 | 3 / 3 | No signal | — | — | 0 | 12.0 | 1.7 |
+| G08 | S4 / B1 | 12 | 3 / 2 | Alternatives | — | 84.75 | 2 | 8.5 | 25.1 |
+| G09 | S1 / B1 | 9 | 3 / 3 | No signal | — | — | 0 | 8.4 | 1.6 |
+| G10 | S2 / B1 | 12 | 3 / 3 | No signal | — | — | 0 | 10.1 | 2.7 |
+| G11 | S3 / B1 | 8 | 3 / 3 | No signal | — | — | 0 | 10.5 | 2.5 |
+| G12 | S4 / B1 | 4 | 3 / 2 | Alternatives | — | 87.66 | 2 | 33.8 | 23.4 |
+| G13 | S1 / B1 | 0 | 0 / 0 | No pass | — | — | 0 | 45.0 | 0.2 |
+| G14 | S2 / B1 | 3 | 3 / 3 | No signal | — | — | 0 | 43.4 | 1.0 |
+| G15 | S3 / B1 | 4 | 3 / 3 | No signal | — | — | 0 | 14.2 | 1.0 |
+| G16 | S4 / B1 | 1 | 1 / 1 | No signal | — | — | 0 | 45.0 | 1.0 |
+| G17 | S1 / B1 | 1 | 1 / 1 | No signal | — | — | 0 | 45.0 | 0.9 |
+| G18 | S2 / B1 | 0 | 0 / 0 | No pass | — | — | 0 | 45.0 | 0.3 |
+| G19 | S3 / B1 | 3 | 2 / 2 | No signal | — | — | 0 | 45.0 | 1.9 |
+| G20 | S4 / B1 | 14 | 3 / 3 | No signal | — | — | 0 | 11.6 | 0.9 |
+| G21 | S1 / B1 | 7 | 3 / 2 | Too broad | — | 50.95 | 1 | 10.5 | 20.6 |
+| G22 | S2 / B1 | 6 | 3 / 3 | No signal | — | — | 0 | 32.5 | 1.2 |
+| G23 | S3 / B1 | 13 | 3 / 3 | No signal | — | — | 0 | 13.3 | 1.3 |
+| G24 | S4 / B1 | 12 | 3 / 2 | Too broad | — | 43.84 | 1 | 9.8 | 17.6 |
+| G25 | S1 / B1 | 10 | 3 / 3 | No signal | — | — | 0 | 17.4 | 1.8 |
+| G26 | S2 / B1 | 20 | 3 / 3 | No signal | — | — | 0 | 7.9 | 2.0 |
+| G27 | S3 / B1 | 16 | 3 / 3 | No signal | — | — | 0 | 12.0 | 1.4 |
+| G28 | S4 / B1 | 15 | 3 / 2 | Alternatives | — | 113.34 | 2 | 14.3 | 22.0 |
+| G29 | S1 / B1 | 18 | 3 / 3 | No signal | — | — | 0 | 8.5 | 1.5 |
+| G30 | S2 / B1 | 15 | 3 / 3 | No signal | — | — | 0 | 12.7 | 2.0 |
+| G31 | S3 / B1 | 18 | 3 / 3 | No signal | — | — | 0 | 13.4 | 1.7 |
+| G32 | S4 / B1 | 24 | 3 / 2 | Alternatives | — | 81.47 | 2 | 4.8 | 19.3 |
+
+Six-second delay, uncertainty rule and full curve. Error in metres is shown only for an accepted answer. Area is the nominal 90% region in km², including proposals withheld as ambiguous. Sets counts connected regions. Wait is in minutes and CPU in milliseconds. Outside denotes an accepted answer whose region excluded truth.
+
+An attempt consumes one slot even if discarded. No pass means no eligible opportunity. No signal means no usable measurement. Trial codes refer only to simulated sessions. All policies, delays and corrupted variants are retained in the accompanying machine-readable ledgers.
+
+## Long horizon · independent traffic
+
+Each of 32 UTC windows contains archived traffic or an explicitly retained absence of eligible traffic. Sound and listeners are simulated.
+
+| Trial | Site / day | Elig. | Try / drop | Outcome | Error | Area | Sets | Wait | CPU |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| G01 | S1 / B1 | 20 | 3 / 3 | No signal | — | — | 0 | 15.2 | 3.1 |
+| G02 | S2 / B1 | 19 | 3 / 3 | No signal | — | — | 0 | 11.2 | 1.8 |
+| G03 | S3 / B1 | 16 | 3 / 3 | No signal | — | — | 0 | 16.5 | 2.2 |
+| G04 | S4 / B1 | 18 | 3 / 3 | No signal | — | — | 0 | 11.7 | 2.8 |
+| G05 | S1 / B1 | 30 | 3 / 3 | No signal | — | — | 0 | 13.2 | 4.3 |
+| G06 | S2 / B1 | 27 | 3 / 3 | No signal | — | — | 0 | 10.2 | 3.3 |
+| G07 | S3 / B1 | 28 | 3 / 3 | No signal | — | — | 0 | 12.4 | 2.2 |
+| G08 | S4 / B1 | 21 | 3 / 3 | No signal | — | — | 0 | 14.5 | 1.8 |
+| G09 | S1 / B1 | 20 | 3 / 3 | No signal | — | — | 0 | 12.8 | 2.9 |
+| G10 | S2 / B1 | 18 | 3 / 3 | No signal | — | — | 0 | 11.5 | 2.9 |
+| G11 | S3 / B1 | 9 | 3 / 3 | No signal | — | — | 0 | 14.4 | 1.8 |
+| G12 | S4 / B1 | 6 | 3 / 3 | No signal | — | — | 0 | 25.3 | 2.4 |
+| G13 | S1 / B1 | 2 | 2 / 2 | No signal | — | — | 0 | 45.0 | 0.8 |
+| G14 | S2 / B1 | 3 | 3 / 3 | No signal | — | — | 0 | 35.4 | 0.9 |
+| G15 | S3 / B1 | 2 | 2 / 2 | No signal | — | — | 0 | 45.0 | 0.9 |
+| G16 | S4 / B1 | 1 | 1 / 1 | No signal | — | — | 0 | 45.0 | 1.0 |
+| G17 | S1 / B1 | 2 | 2 / 2 | No signal | — | — | 0 | 45.0 | 1.0 |
+| G18 | S2 / B1 | 1 | 1 / 1 | No signal | — | — | 0 | 45.0 | 0.5 |
+| G19 | S3 / B1 | 8 | 3 / 3 | No signal | — | — | 0 | 25.9 | 1.5 |
+| G20 | S4 / B1 | 16 | 3 / 3 | No signal | — | — | 0 | 14.7 | 2.3 |
+| G21 | S1 / B1 | 15 | 3 / 3 | No signal | — | — | 0 | 21.2 | 3.2 |
+| G22 | S2 / B1 | 19 | 3 / 3 | No signal | — | — | 0 | 16.0 | 1.5 |
+| G23 | S3 / B1 | 28 | 3 / 3 | No signal | — | — | 0 | 13.9 | 2.5 |
+| G24 | S4 / B1 | 27 | 3 / 3 | No signal | — | — | 0 | 11.4 | 3.0 |
+| G25 | S1 / B1 | 32 | 3 / 3 | No signal | — | — | 0 | 11.8 | 4.2 |
+| G26 | S2 / B1 | 31 | 3 / 3 | No signal | — | — | 0 | 12.4 | 2.9 |
+| G27 | S3 / B1 | 27 | 3 / 3 | No signal | — | — | 0 | 11.4 | 3.7 |
+| G28 | S4 / B1 | 29 | 3 / 3 | No signal | — | — | 0 | 11.9 | 3.1 |
+| G29 | S1 / B1 | 27 | 3 / 3 | No signal | — | — | 0 | 12.2 | 1.9 |
+| G30 | S2 / B1 | 30 | 3 / 3 | No signal | — | — | 0 | 11.1 | 1.5 |
+| G31 | S3 / B1 | 32 | 3 / 3 | No signal | — | — | 0 | 11.5 | 4.4 |
+| G32 | S4 / B1 | 23 | 3 / 3 | No signal | — | — | 0 | 16.9 | 4.1 |
+
+Six-second delay, uncertainty rule and full curve. Error in metres is shown only for an accepted answer. Area is the nominal 90% region in km², including proposals withheld as ambiguous. Sets counts connected regions. Wait is in minutes and CPU in milliseconds. Outside denotes an accepted answer whose region excluded truth.
+
+An attempt consumes one slot even if discarded. No pass means no eligible opportunity. No signal means no usable measurement. Trial codes refer only to simulated sessions. All policies, delays and corrupted variants are retained in the accompanying machine-readable ledgers.
+
+## Direct waveform ledger
+
+One row per recording. Day codes group passages by the publisher’s UTC day. No waveform, flight identifier or site coordinate appears here.
+
+| Code | Day | All | Cut | Peak | Spec | Calls | Hits | Omit | Mix | Late |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Z01 | B1 | Yes | Yes | 7 | 512 | 0 | 0 | 0 | 0 | 0 |
+| Z02 | B1 | Yes | Yes | 0 | 184 | 0 | 0 | 0 | 0 | 0 |
+| Z03 | B1 | Yes | Yes | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Z04 | B2 | — | Yes | 123 | 215 | 0 | 0 | 0 | 0 | 0 |
+| Z05 | B2 | Yes | — | 26 | 512 | 0 | 0 | 0 | 0 | 0 |
+| Z06 | B3 | Yes | Yes | 126 | 512 | 0 | 0 | 0 | 0 | 0 |
+| Z07 | B3 | — | — | 224 | 421 | 0 | 0 | 0 | 0 | 0 |
+| Z08 | B3 | — | — | 125 | 466 | 0 | 0 | 0 | 0 | 0 |
+| Z09 | B4 | Yes | — | 15 | 319 | 0 | 0 | 0 | 0 | 0 |
+| Z10 | B4 | Yes | Yes | 156 | 512 | 512 | 512 | 389 | 441 | 0 |
+| Z11 | B4 | Yes | Yes | 138 | 65 | 512 | 65 | 499 | 506 | 0 |
+| Z12 | B5 | — | Yes | 153 | 264 | 0 | 0 | 0 | 0 | 0 |
+| Z13 | B5 | Yes | Yes | 158 | 372 | 0 | 0 | 0 | 0 | 0 |
+| Z14 | B5 | Yes | — | 0 | 377 | 0 | 0 | 0 | 0 | 0 |
+| Z15 | B5 | — | — | 216 | 453 | 0 | 0 | 0 | 0 | 0 |
+| Z16 | B5 | — | Yes | 105 | 423 | 0 | 0 | 0 | 0 | 0 |
+| Z17 | B5 | Yes | Yes | 149 | 452 | 0 | 0 | 0 | 0 | 0 |
+| Z18 | B5 | Yes | — | 205 | 346 | 0 | 0 | 0 | 0 | 0 |
+| Z19 | B5 | — | Yes | 1 | 448 | 0 | 0 | 0 | 0 | 0 |
+| Z20 | B5 | — | Yes | 0 | 369 | 0 | 0 | 0 | 0 | 0 |
+| Z21 | B5 | — | Yes | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Z22 | B5 | Yes | Yes | 151 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Z23 | B6 | — | Yes | 167 | 512 | 0 | 0 | 0 | 0 | 0 |
+| Z24 | B6 | — | Yes | 266 | 273 | 0 | 0 | 0 | 0 | 0 |
+| Z25 | B6 | Yes | Yes | 124 | 463 | 0 | 0 | 0 | 0 | 0 |
+| Z26 | B6 | — | Yes | 131 | 146 | 0 | 0 | 0 | 0 | 0 |
+| Z27 | B6 | Yes | — | 328 | 249 | 0 | 0 | 0 | 0 | 0 |
+| Z28 | B6 | — | — | 512 | 109 | 0 | 0 | 0 | 0 | 0 |
+| Z29 | B6 | Yes | Yes | 16 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Z30 | B6 | — | — | 118 | 12 | 0 | 0 | 0 | 0 | 0 |
+| Z31 | B6 | Yes | Yes | 17 | 512 | 0 | 0 | 0 | 0 | 0 |
+| Z32 | B6 | Yes | Yes | 58 | 407 | 0 | 0 | 0 | 0 | 0 |
+| Z33 | B6 | Yes | — | 0 | 512 | 0 | 0 | 0 | 0 | 0 |
+| Z34 | B6 | Yes | Yes | 121 | 94 | 0 | 0 | 0 | 0 | 0 |
+| Z35 | B6 | — | — | 0 | 150 | 0 | 0 | 0 | 0 | 0 |
+| Z36 | B6 | Yes | Yes | 114 | 191 | 0 | 0 | 0 | 0 | 0 |
+| Z37 | B6 | — | — | 0 | 374 | 0 | 0 | 0 | 0 | 0 |
+| Z38 | B6 | Yes | Yes | 2 | 512 | 0 | 0 | 0 | 0 | 0 |
+| Z39 | B6 | — | — | 128 | 329 | 0 | 0 | 0 | 0 | 0 |
+| Z40 | B6 | Yes | — | 0 | 205 | 0 | 0 | 0 | 0 | 0 |
+
+All and Cut indicate detector success on the full recording and its central 24 seconds. Peak and Spec count correct forced rankings at ±30 s. Calls and Hits count spectral acceptances and correct acceptances. Omit, Mix and Late count false answers. Each recording enters 512 rankings per condition.
+
+All denominators, exact-clock controls and per-day totals are in results/waveforms.json. With the time shifted by two hours, unsupported comparisons abstain. A dash denotes a detector miss.
+
+## What the first sound suggestion captures
+
+This engineering check of the 2.0 interface uses the same 40 selected recordings as Appendix H. It measures the extracted pitch, with no search for a listener or a flight.
+
+We developed the detector on five UTC days (22 recordings) and froze its rules before replaying the sixth day (18 recordings). Earlier experiments had already used this corpus. The last day tests the implementation on different files within this study. It cannot establish performance on a new population.
+
+### A fixed cut and a scan of the whole file
+
+For each file, compare the centre 36 seconds with the first ranked suggestion from the full recording. The scan steps by 12 seconds and requires a falling tonal contour in at least a third of the frames. It ranks windows without seeing any reference labels, trajectories or recording times.
+
+| Files | Method | N | Proposed | Shape | Pitch | Reverse | Phase |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| All | 1.3 centre | 40 | 36 | 32 | 6 | 3 | 0 |
+| All | 2.0 centre | 40 | 37 | 36 | 9 | 0 | 0 |
+| All | 2.0 scan | 40 | 39 | 39 | 9 | 1 | 0 |
+| Day 6 | 1.3 centre | 18 | 17 | 16 | 3 | 1 | 0 |
+| Day 6 | 2.0 centre | 18 | 16 | 15 | 3 | 0 | 0 |
+| Day 6 | 2.0 scan | 18 | 18 | 18 | 3 | 1 | 0 |
+
+A proposal is a window to review. Shape and Pitch count agreements with the manual trace. Reverse and Phase count false proposals after reversing or randomizing the phase of each waveform. Each method uses all N files, including abstentions.
+
+### How much does the frequency scale matter?
+
+Require 24 or more overlapping points spanning at least 12 seconds. A match requires at least 70% of those points to agree within 3%. For Shape, remove the median log-frequency difference once per clip. For Pitch, keep absolute hertz. The two tests use the same frame times, with no temporal shift.
+
+| Condition | Rate |
+| --- | --- |
+| Scaled contour | 97.5% |
+| Absolute pitch | 22.5% |
+
+> **A similar shape can come from another harmonic**
+>
+> The full scan recovered more shapes on the reserved day, but also proposed one reversed recording. None of these counts measures correct locations, correct start times or the false alarm rate per hour of unselected ambient sound.
+
+[Signal protocol and anonymous decisions](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/recording-check.md)
+
+## How the window affects a match
+
+All receivers and sounds here are virtual. The candidate flights come from the archived day of 15 December 2026. These are engineering checks, separate from the selection policies in the main study.
+
+Use four UTC hours at each of four public airports. Ten windows admit a source within 8 km. The other six contain a steady tone and noise. Compare a fixed 36 s clip, an assisted cut near the same aircraft’s closest approach, and the first automatic suggestion from 180 s containing the original samples.
+
+| ID | Tone | Fixed | Assisted | Automatic | Assist km² | Auto km² |
+| --- | --- | --- | --- | --- | --- | --- |
+| V01 | Yes | Signal | Inside | Inside | 0.10 | 0.10 |
+| V02 | Yes | Signal | Signal | Signal | — | — |
+| V03 | No | Signal | Signal | Signal | — | — |
+| V04 | Yes | Signal | Fit | Fit | — | — |
+| V05 | Yes | Signal | Signal | Fit | — | — |
+| V06 | No | Signal | Signal | Signal | — | — |
+| V07 | No | Signal | Signal | Signal | — | — |
+| V08 | Yes | Signal | Signal | Signal | — | — |
+| V09 | No | Signal | Signal | Signal | — | — |
+| V10 | Yes | Signal | Fit | Signal | — | — |
+| V11 | Yes | Fit | Fit | Fit | — | — |
+| V12 | Yes | Signal | Signal | Inside | — | 0.39 |
+| V13 | Yes | Signal | Signal | Signal | — | — |
+| V14 | No | Signal | Signal | Signal | — | — |
+| V15 | Yes | Signal | Signal | Signal | — | — |
+| V16 | No | Signal | Signal | Signal | — | — |
+
+Signal indicates no qualifying contour or no suggested cut. Fit indicates a failed trajectory test. Inside requires that the source survives, both marginal sets contain truth and the true cell and second have shared support. Miss fails a position or time check. Other retains only unrelated paths. Areas summarize 90% of model weight.
+
+### Controls and coverage
+
+| Window choice | Answers / inside | Missing path | Wrong time | Swapped |
+| --- | --- | --- | --- | --- |
+| Fixed | 0 / 0 | 0 / 1 | 0 / 1 | 0 / 1 |
+| Assisted | 1 / 1 | 0 / 4 | 0 / 4 | 0 / 4 |
+| Automatic | 2 / 2 | 0 / 5 | 0 / 5 | 0 / 5 |
+
+Each row uses 16 windows. The last three columns give false answers / attempted trajectory comparisons. Missing path applies to ten source windows. No proposal or no available paths can prevent a comparison. The assisted cut uses information unavailable in a blind trial. Automatic selection sees sound only.
+
+[Virtual timing protocol, limitations and individual decisions](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/traffic-check.md)
+
+## A false match can survive a good fit
+
+The first scoring rule accepted an unrelated flight in each of two assisted examples after the generating flight was removed. Both also gave false answers with a two-hour shift and a cyclic swap.
+
+We added a smooth alternative that does not use flight information. Fit a cubic in log pitch to the measured frames. Require the trajectory to reduce the root mean square error by at least 25% against this alternative as well as the earlier sweep controls. The original 16 windows are now development data.
+
+| Timing | Fit rule | Answers | Top | Missing | Late | Swap |
+| --- | --- | --- | --- | --- | --- | --- |
+| Assisted | First | 2 | 0 | 2 / 4 | 2 / 4 | 2 / 4 |
+| Assisted | Revised | 1 | 1 | 0 / 4 | 0 / 4 | 0 / 4 |
+| Automatic | First | 3 | 1 | 2 / 5 | 2 / 5 | 1 / 5 |
+| Automatic | Revised | 2 | 2 | 0 / 5 | 0 / 5 | 0 / 5 |
+
+Each row uses 16 windows. Top counts the times the source ranked first. Missing, Late and Swap show false answers / attempted comparisons after removing the source, shifting the clock or swapping sounds. The failures that motivated the revision cannot independently validate it.
+
+### Eight additional virtual windows
+
+At two new hours on the same day, place a virtual receiver 500 m horizontally from a qualifying report. Select on geometry before generating the tone. Keep the window even when no such report exists. Each row lists the airport, UTC hour, presence of a source, decision and any false control answers.
+
+| ID | Place | Hour | Tone | Result | km² | Span (s) | False controls |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| T01 | ORD | 04 | Yes | Fit | — | — | - |
+| T02 | ORD | 16 | Yes | Inside | 4.49 | 20 | - |
+| T03 | ATL | 04 | No | Signal | — | — | - |
+| T04 | ATL | 16 | Yes | Inside | 0.29 | 0 | - |
+| T05 | AMS | 04 | No | Signal | — | — | - |
+| T06 | AMS | 16 | Yes | Inside | 0.20 | 0 | - |
+| T07 | DXB | 04 | No | Signal | — | — | - |
+| T08 | DXB | 16 | Yes | Inside | 0.68 | 1 | - |
+
+Span is the difference between clock quantiles. Omit, Late and Swap gave 0 / 5, 0 / 5, 0 / 4 false answers / attempted comparisons respectively. All answers occurred at 16 UTC on the same archive day. The favourable geometries limit generalization.
+
+> **Field evidence remains open**
+>
+> No prospective recordings, new field sites or blind trials enter these tables. A model cell can contain the simulated receiver even when an unrelated path is ranked first.
+
+## Can a flight predict missing sound?
+
+A tone can fit a flight and still be predictable without one. We used the same 40 recordings and known references, with no search for a recorder.
+
+Take the middle 24 seconds of each file. Hide its middle eight seconds. Discard another quarter second at each boundary so that no Fourier window crosses the split. Fit a source tone and a recorder offset on the outer samples. Predict the missing pitch from the supplied trajectory. Independently fit a cubic in log frequency to the same measured outer points.
+
+### How often did the flight beat the cubic?
+
+| Clock | Ahead | No lead | Weak | Signal | Track | Reverse | Swap |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Exact UTC | 2 | 26 | 1 | 7 | 4 | 1 | 0 |
+| ±30 s | 1 | 26 | 2 | 7 | 4 | 1 | 0 |
+
+Signal and Track count failures before comparison. Weak means less than half the frames supported the flight prediction. Reverse and Swap count leads after reversing the middle or substituting the next recording’s middle. Each row includes all 40 files.
+
+For each of 30 held frames, measure the highest power within 1.5% of the prediction, allowing at least 2 Hz. A hit requires a 6 dB lead over the mean in dB of the two side peaks. Require at least 90% in-band predictions for each curve, hits on half the frames and a lead of 15 percentage points over the cubic.
+
+> **A useful check can still be easy to pass**
+>
+> Both curves had a median of 30 hits among the 29 comparable clips. At ±30 seconds, the only flight to lead also led after reversal. A fit on this selected material cannot certify a flight or site.
+
+### What the app does differently
+
+In the app, the outer fit searches the allowed area and the available paths. A cut can be chosen after hearing the complete sound. This selection can affect the result. The prediction is fixed before the reveal and does not change the original map.
+
+[Read the prediction protocol and anonymous outcomes](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/prediction-check.md)
+
+## What does the order of pitch add?
+
+A different harmonic can have the same shape. We compared several moving tones with a single ordered trace under the original five-way partitions.
+
+For the multi-tone score, retain up to eight peaks per frame. Divide each frequency by the predicted Doppler ratio. Deposit the strength into adjacent log-frequency bins 0.01 units apart and normalize each frame to unit length. Average within each block, with a zero for a missing frame. Choose the clock on the outer dot product. Pool the three pairwise dot products.
+
+### First choices under ±30 seconds of uncertainty
+
+| Condition | Rate |
+| --- | --- |
+| Earlier spectrum | 59.9% |
+| Outer blocks alone | 64.8% |
+| Three pairs pooled | 63.6% |
+| Middle audio reversed | 63.9% |
+| Full trace in order | 68.3% |
+| Full trace reversed | 22.1% |
+
+Dashed mark at 20% chance. Reversing only the hidden audio preserves both outer sections. The last control reverses the order and gaps of the complete extracted trace. These interventions answer different questions.
+
+The full-trace score uses all 24 seconds. At each whole-second offset, subtract log Doppler ratio from log measured frequency. Remove the mean and minimize RMS. Require 24 supported measurements and 80% of the trace. A forced ranking can still use a trace that the selective pitch screen rejects.
+
+> **The order mattered more than the hidden middle**
+>
+> Reversing the middle did not reduce the pooled first-choice rate under clock uncertainty. Reversing the complete trace dropped its rate from 68.3% to 22.1%. The first 22 signals informed the choice of error measure. These are exploratory results on selected recordings.
+
+[Inspect the clock experiment and motion controls](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/clock-design.md)
+
+## Which flight and which second?
+
+A correct first choice and a correct clock must occur together. Count unsupported correct paths as failures even if a tie break selects them.
+
+Give each file one fixed artificial shift drawn uniformly from −30 to +30 seconds. With the paired path supplied, 4 of the 40 clocks initially fell within two seconds of the unperturbed time. After fitting, 27 did. Four had no supported fit. We cannot determine the publisher’s true clock error.
+
+### Results by day at ±30 seconds
+
+| Day | Files | Earlier | Order | Reverse | Time | Both | Accepted |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| B1 | 3 | 45.3% | 54.2% | 26.6% | 1 | 20.9% | 1 |
+| B2 | 2 | 71.0% | 67.0% | 84.9% | 2 | 67.0% | 0 |
+| B3 | 3 | 91.1% | 83.3% | 48.6% | 3 | 83.3% | 0 |
+| B4 | 3 | 58.3% | 71.5% | 23.7% | 2 | 45.6% | 2 |
+| B5 | 11 | 62.2% | 77.4% | 13.5% | 7 | 61.9% | 0 |
+| B6 | 18 | 54.8% | 62.2% | 14.9% | 12 | 52.6% | 0 |
+| All | 40 | 59.9% | 68.3% | 22.1% | 27 | 55.3% | 3 |
+
+Earlier uses the previous spectral search. Order and Reverse use the full trace. Time counts files within two seconds at the given path. Both requires the right path and a clock within two seconds. Accepted counts distinct recordings with a strict answer. The last day was scored after the engineering choices.
+
+### When a method may decline
+
+| Clock | Files | Answers | Correct | Omit | Swap | Late |
+| --- | --- | --- | --- | --- | --- | --- |
+| Exact UTC | 2 | 572 | 512 | 60 | 64 | 0 |
+| ±30 s | 3 | 608 | 512 | 96 | 121 | 0 |
+
+Require a screened signal and a unique score above all non-pairs outside the signal day. Each condition has 20,480 choices, reusing 40 signals in 512 partitions. The two-hour control has 13,185 choices with flight support. Omit and Swap count answers to negative controls.
+
+> **One recording supplied every correct strict answer**
+>
+> With ±30 seconds the ordered trace won 68.3% of forced choices. Only 55.3% also recovered time within two seconds. All 512 correct strict answers came from Z10. Two other recordings supplied 96 false answers. No location accuracy or prospective field result is implied.
+
+[Inspect the per-recording clock outcomes](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/clock-check.md)
