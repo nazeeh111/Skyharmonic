@@ -7,7 +7,7 @@ The map and archive index use Python 3.12 standard library code. The numerical s
 Open `Skyharmonic-Match.html` for the self-contained audio app. The example contains synthetic tones and flights only. Follow the [recording guide](match.md) for data limits and tests. The archive experiments are separate from private field scoring.
 
 - [Pitch extraction](recording-check.md) has a public count check, `python3 -S tools/recording_check.py`. With the pinned waveform data, repeat the numerical comparison offline using `python3 tools/recording_check.py --replay`.
-- [Window timing](traffic-check.md) uses the complete local day index and generates its own waveforms. The app and experiment use the same browser solver. No unknown listener is sought in published recordings.
+- [Window timing](traffic-check.md) uses the complete local day index and generates its own waveforms. The app and experiment use the same browser solver. The `--scan`, `--transfer` and `--audit` modes test automatic selection, new examples and the point at which each comparison stopped. No unknown listener is sought in published recordings.
 
 ## Offline first use
 
@@ -58,6 +58,8 @@ The separate [figure comparison](figure-design.md) uses the publisher’s two ve
 The [timing comparison](event-design.md) gives every informed rule the same sound arrival estimate, draws disjoint donors for the corrupted features and reruns the five-way ranking under two clock assumptions. Its per-profile and per-day counts are in [event.json](../results/event.json). The 512 partitions reuse 40 passages. They do not create independent trials.
 
 ## Compute offline
+
+For a read-only numerical comparison after preparing the pinned AircraftWitness outcomes, first-edition subset, second-edition tables and figure files, use `.venv/bin/python tools/recheck.py`. This compares the released outcome counts, the earlier fixed-reference comparison, fitted curves, reconstructed track comparisons and event-clock results with the stored reports. It skips only the machine-specific CPU reading in the subset comparison. The later waveform selector has its own replay under Sound match above.
 
 Disconnect before processing. The modules block Python socket creation and name resolution as an additional precaution. This is not an operating-system security boundary.
 

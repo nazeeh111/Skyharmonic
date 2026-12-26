@@ -325,6 +325,100 @@ def sound_ledger(d):
     d.note('All denominators, exact-clock controls and per-day totals are in results/waveforms.json. With the time shifted by two hours, unsupported comparisons abstain. A dash denotes a detector miss.')
 
 
+def recording_appendix(d):
+    r=read('recording-check.json')['counts']
+    d.page('Appendix   /   I','What the first sound suggestion captures',
+           'This engineering check of the 2.0 interface uses the same 40 selected recordings as Appendix H. It measures the extracted pitch, with no search for a listener or a flight.')
+    d.para('We developed the detector on five UTC days (22 recordings) and froze its rules before replaying the sixth day (18 recordings). Earlier experiments had already used this corpus. The last day tests the implementation on different files within this study. It cannot establish performance on a new population.')
+    d.sub('A fixed cut and a scan of the whole file')
+    d.para('For each file, compare the centre 36 seconds with the first ranked suggestion from the full recording. The scan steps by 12 seconds and requires a falling tonal contour in at least a third of the frames. It ranks windows without seeing any reference labels, trajectories or recording times.')
+    rows=[]
+    for key,batch in [('all','All'),('reserved','Day 6')]:
+        for method,name in [('clip_1_3','1.3 centre'),('clip_2','2.0 centre'),('scan_2','2.0 scan')]:
+            v=r[key][method]
+            rows.append([batch,name]+[v[f] for f in ('n','proposed','shape','absolute','reverse','phase')])
+    d.table(['Files','Method','N','Proposed','Shape','Pitch','Reverse','Phase'],rows,
+            [56,92,38,78,59,54,68,58],left=(0,1),highlight=(2,5),step=19)
+    d.note('A proposal is a window to review. Shape and Pitch count agreements with the manual trace. Reverse and Phase count false proposals after reversing or randomizing the phase of each waveform. Each method uses all N files, including abstentions.')
+    d.sub('How much does the frequency scale matter?')
+    d.para('Require 24 or more overlapping points spanning at least 12 seconds. A match requires at least 70% of those points to agree within 3%. For Shape, remove the median log-frequency difference once per clip. For Pitch, keep absolute hertz. The two tests use the same frame times, with no temporal shift.')
+    v=r['all']['scan_2']
+    d.bars([('Scaled contour',v['shape'],ACCENT),('Absolute pitch',v['absolute'],WARN)],denom=v['n'])
+    d.callout('A similar shape can come from another harmonic',
+              'The full scan recovered more shapes on the reserved day, but also proposed one reversed recording. None of these counts measures correct locations, correct start times or the false alarm rate per hour of unselected ambient sound.',warn=True)
+    d.link('Signal protocol and anonymous decisions',URL+'/blob/main/docs/recording-check.md')
+
+
+def timing_appendix(d):
+    test=read('traffic-check.json')
+    scan=read('scan-check.json')['automatic']
+    audit=read('traffic-audit.json')
+    fixed,centred=test['fixed'],test['centred']
+    rows=[]
+    def outcome(r):
+        if not r['answered']:
+            return {'no paths':'Missing','coverage':'Gap','pitch':'Signal',
+                    'fit':'Fit','sweep':'Sweep'}[r['outcome']]
+        if not r['retained']:return 'Other'
+        return 'Inside' if r['spatial'] and r['temporal'] and r['joint'] else 'Miss'
+    def report(group):
+        answers=sum(r['answered'] for r in group)
+        success=sum(outcome(r)=='Inside' for r in group)
+        return f'{answers} / {success}'
+    for f,g,h in zip(fixed,centred,scan,strict=True):
+        assert f['id']==g['id']==h['id']
+        rows.append([f['id'],'Yes' if f['generated'] else 'No',outcome(f),outcome(g),outcome(h),
+                     fmt(g['area'],2),fmt(h['area'],2)])
+    d.page('Appendix   /   J','How the window affects a match',
+           'All receivers and sounds here are virtual. The candidate flights come from the archived day of 15 December 2026. These are engineering checks, separate from the selection policies in the main study.')
+    d.para('Use four UTC hours at each of four public airports. Ten windows admit a source within 8 km. The other six contain a steady tone and noise. Compare a fixed 36 s clip, an assisted cut near the same aircraft’s closest approach, and the first automatic suggestion from 180 s containing the original samples.')
+    d.table(['ID','Tone','Fixed','Assisted','Automatic','Assist km²','Auto km²'],rows,
+            [47,42,72,79,84,78,75],left=(0,1,2,3,4),size=9.0,step=14.5)
+    d.note('Signal indicates no qualifying contour or no suggested cut. Fit indicates a failed trajectory test. Inside requires that the source survives, both marginal sets contain truth and the true cell and second have shared support. Miss fails a position or time check. Other retains only unrelated paths. Areas summarize 90% of model weight.')
+    groups=[fixed,centred,scan]
+    d.sub('Controls and coverage')
+    def rate(k,group,label):
+        compared=sum(r[k]=='compared' for r in audit[label])
+        return str(sum(r[k] is True for r in group))+' / '+str(compared)
+    def total(k):
+        return [rate(k,g,label) for g,label in zip(groups,['fixed','centred','automatic'],strict=True)]
+    d.table(['Window choice','Answers / inside','Missing path','Wrong time','Swapped'],
+            [[name,report(g),*(total(k)[j] for k in ['missing','wrong','swap'])]
+             for j,(name,g) in enumerate(zip(['Fixed','Assisted','Automatic'],groups,strict=True))],
+             [109,110,97,100,83],size=9,step=15)
+    d.note('Each row uses 16 windows. The last three columns give false answers / attempted trajectory comparisons. Missing path applies to ten source windows. No proposal or no available paths can prevent a comparison. The assisted cut uses information unavailable in a blind trial. Automatic selection sees sound only.')
+    d.link('Virtual timing protocol, limitations and individual decisions',URL+'/blob/main/docs/traffic-check.md')
+
+
+    preview=read('traffic-preview.json')
+    extra=read('transfer-check.json')['transfer']
+    d.page('Appendix   /   K','A false match can survive a good fit',
+           'The first scoring rule accepted an unrelated flight in each of two assisted examples after the generating flight was removed. Both also gave false answers with a two-hour shift and a cyclic swap.')
+    d.para('We added a smooth alternative that does not use flight information. Fit a cubic in log pitch to the measured frames. Require the trajectory to reduce the root mean square error by at least 25% against this alternative as well as the earlier sweep controls. The original 16 windows are now development data.')
+    comp=[]
+    for name,q in [('Assisted','centred'),('Automatic','automatic')]:
+        for version,group in [('First',preview[q]),('Revised',centred if q=='centred' else scan)]:
+            comp.append([name,version]+[sum(r[k] is True for r in group) for k in ('answered','top')]+
+                        [rate(k,group,q) for k in ('missing','wrong','swap')])
+    d.table(['Timing','Fit rule','Answers','Top','Missing','Late','Swap'],comp,
+            [100,78,72,52,73,57,60],left=(0,1),step=17)
+    d.note('Each row uses 16 windows. Top counts the times the source ranked first. Missing, Late and Swap show false answers / attempted comparisons after removing the source, shifting the clock or swapping sounds. The failures that motivated the revision cannot independently validate it.')
+    d.sub('Eight additional virtual windows')
+    d.para('At two new hours on the same day, place a virtual receiver 500 m horizontally from a qualifying report. Select on geometry before generating the tone. Keep the window even when no such report exists. Each row lists the airport, UTC hour, presence of a source, decision and any false control answers.')
+    def trace_row(i,r):
+        label=['ORD','ATL','AMS','DXB'][i//2]
+        marks=[v for k,v in [('missing','Omit'),('wrong','Late'),('swap','Swap')] if r[k]]
+        return [r['id'],label,['04','16'][i%2],'Yes' if r['generated'] else 'No',outcome(r),
+                fmt(r['area'],2),fmt(r['timeWidth']),', '.join(marks) or '-']
+    d.table(['ID','Place','Hour','Tone','Result','km²','Span (s)','False controls'],
+            [trace_row(i,r) for i,r in enumerate(extra)],
+            [44,50,41,42,66,53,66,132],left=(0,1,3,4,7),step=15,size=9)
+    attempts=', '.join(rate(k,extra,'transfer') for k in ('missing','wrong','swap'))
+    d.note(f'Span is the difference between clock quantiles. Omit, Late and Swap gave {attempts} false answers / attempted comparisons respectively. All answers occurred at 16 UTC on the same archive day. The favourable geometries limit generalization.')
+    d.callout('Field evidence remains open',
+              'No prospective recordings, new field sites or blind trials enter these tables. A model cell can contain the simulated receiver even when an unrelated path is ranked first.',warn=True)
+
+
 def posterior(d):
     d.page('06   /   Simulation model','Why a single pass can leave two regions',
            'A scalar closest distance does not give a side of the flight path. A clock offset can also trade against displacement along the path.')
@@ -612,6 +706,8 @@ def appendix(d):
 
 
     sound_ledger(d)
+    recording_appendix(d)
+    if full:timing_appendix(d)
 
 
 def build(out,proof=False):

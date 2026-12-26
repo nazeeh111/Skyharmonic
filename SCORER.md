@@ -15,7 +15,7 @@ For the prospective study, install the pinned packages in a local virtual enviro
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m unittest -v tests.test_field tests.test_figures tests.test_study tests.test_waveforms
+.venv/bin/python -m unittest -v tests.test_field tests.test_figures tests.test_study tests.test_waveforms tests.test_match_reports
 .venv/bin/python -m sky.study.field --help
 ```
 

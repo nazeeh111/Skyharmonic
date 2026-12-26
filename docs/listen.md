@@ -2,6 +2,8 @@
 
 For a recording you already have, start with **Skyharmonic-Match.html**. Try **Scan full example** with no account, uploads or microphone. For an enrolled stationary site, use **Prepare Day.command** on Mac or **Prepare Day.cmd** on Windows first, or run `python3 -m sky.day` from this folder. The public day importer needs Python 3.12, curl, internet access and several gigabytes. It asks for a UTC date only. Then disconnect, open the matcher and select your own reviewed recording. See the [recording workflow](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/match.md).
 
+The desktop ZIP includes the offline guide in `docs/match.md` and the paper in `output/pdf`. The flight app needs no extra Python packages. The research instructions and `requirements.txt` apply to the separate [scorer and reproduction downloads](https://github.com/nazeeh111/Skyharmonic/releases/latest).
+
 ## Choose a flight
 
 Open **Skyharmonic.html** to try the demonstration. Tap any plane and press **Hear flight**. If the selected track is grounded or missing a speed or altitude, choose **Pick flight** to move to an airborne example.

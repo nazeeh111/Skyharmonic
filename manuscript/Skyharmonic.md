@@ -1058,3 +1058,114 @@ One row per recording. Day codes group passages by the publisher’s UTC day. No
 All and Cut indicate detector success on the full recording and its central 24 seconds. Peak and Spec count correct forced rankings at ±30 s. Calls and Hits count spectral acceptances and correct acceptances. Omit, Mix and Late count false answers. Each recording enters 512 rankings per condition.
 
 All denominators, exact-clock controls and per-day totals are in results/waveforms.json. With the time shifted by two hours, unsupported comparisons abstain. A dash denotes a detector miss.
+
+## What the first sound suggestion captures
+
+This engineering check of the 2.0 interface uses the same 40 selected recordings as Appendix H. It measures the extracted pitch, with no search for a listener or a flight.
+
+We developed the detector on five UTC days (22 recordings) and froze its rules before replaying the sixth day (18 recordings). Earlier experiments had already used this corpus. The last day tests the implementation on different files within this study. It cannot establish performance on a new population.
+
+### A fixed cut and a scan of the whole file
+
+For each file, compare the centre 36 seconds with the first ranked suggestion from the full recording. The scan steps by 12 seconds and requires a falling tonal contour in at least a third of the frames. It ranks windows without seeing any reference labels, trajectories or recording times.
+
+| Files | Method | N | Proposed | Shape | Pitch | Reverse | Phase |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| All | 1.3 centre | 40 | 36 | 32 | 6 | 3 | 0 |
+| All | 2.0 centre | 40 | 37 | 36 | 9 | 0 | 0 |
+| All | 2.0 scan | 40 | 39 | 39 | 9 | 1 | 0 |
+| Day 6 | 1.3 centre | 18 | 17 | 16 | 3 | 1 | 0 |
+| Day 6 | 2.0 centre | 18 | 16 | 15 | 3 | 0 | 0 |
+| Day 6 | 2.0 scan | 18 | 18 | 18 | 3 | 1 | 0 |
+
+A proposal is a window to review. Shape and Pitch count agreements with the manual trace. Reverse and Phase count false proposals after reversing or randomizing the phase of each waveform. Each method uses all N files, including abstentions.
+
+### How much does the frequency scale matter?
+
+Require 24 or more overlapping points spanning at least 12 seconds. A match requires at least 70% of those points to agree within 3%. For Shape, remove the median log-frequency difference once per clip. For Pitch, keep absolute hertz. The two tests use the same frame times, with no temporal shift.
+
+| Condition | Rate |
+| --- | --- |
+| Scaled contour | 97.5% |
+| Absolute pitch | 22.5% |
+
+> **A similar shape can come from another harmonic**
+>
+> The full scan recovered more shapes on the reserved day, but also proposed one reversed recording. None of these counts measures correct locations, correct start times or the false alarm rate per hour of unselected ambient sound.
+
+[Signal protocol and anonymous decisions](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/recording-check.md)
+
+## How the window affects a match
+
+All receivers and sounds here are virtual. The candidate flights come from the archived day of 15 December 2026. These are engineering checks, separate from the selection policies in the main study.
+
+Use four UTC hours at each of four public airports. Ten windows admit a source within 8 km. The other six contain a steady tone and noise. Compare a fixed 36 s clip, an assisted cut near the same aircraft’s closest approach, and the first automatic suggestion from 180 s containing the original samples.
+
+| ID | Tone | Fixed | Assisted | Automatic | Assist km² | Auto km² |
+| --- | --- | --- | --- | --- | --- | --- |
+| V01 | Yes | Signal | Inside | Inside | 0.10 | 0.10 |
+| V02 | Yes | Signal | Signal | Signal | — | — |
+| V03 | No | Signal | Signal | Signal | — | — |
+| V04 | Yes | Signal | Fit | Fit | — | — |
+| V05 | Yes | Signal | Signal | Fit | — | — |
+| V06 | No | Signal | Signal | Signal | — | — |
+| V07 | No | Signal | Signal | Signal | — | — |
+| V08 | Yes | Signal | Signal | Signal | — | — |
+| V09 | No | Signal | Signal | Signal | — | — |
+| V10 | Yes | Signal | Fit | Signal | — | — |
+| V11 | Yes | Fit | Fit | Fit | — | — |
+| V12 | Yes | Signal | Signal | Inside | — | 0.39 |
+| V13 | Yes | Signal | Signal | Signal | — | — |
+| V14 | No | Signal | Signal | Signal | — | — |
+| V15 | Yes | Signal | Signal | Signal | — | — |
+| V16 | No | Signal | Signal | Signal | — | — |
+
+Signal indicates no qualifying contour or no suggested cut. Fit indicates a failed trajectory test. Inside requires that the source survives, both marginal sets contain truth and the true cell and second have shared support. Miss fails a position or time check. Other retains only unrelated paths. Areas summarize 90% of model weight.
+
+### Controls and coverage
+
+| Window choice | Answers / inside | Missing path | Wrong time | Swapped |
+| --- | --- | --- | --- | --- |
+| Fixed | 0 / 0 | 0 / 1 | 0 / 1 | 0 / 1 |
+| Assisted | 1 / 1 | 0 / 4 | 0 / 4 | 0 / 4 |
+| Automatic | 2 / 2 | 0 / 5 | 0 / 5 | 0 / 5 |
+
+Each row uses 16 windows. The last three columns give false answers / attempted trajectory comparisons. Missing path applies to ten source windows. No proposal or no available paths can prevent a comparison. The assisted cut uses information unavailable in a blind trial. Automatic selection sees sound only.
+
+[Virtual timing protocol, limitations and individual decisions](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/traffic-check.md)
+
+## A false match can survive a good fit
+
+The first scoring rule accepted an unrelated flight in each of two assisted examples after the generating flight was removed. Both also gave false answers with a two-hour shift and a cyclic swap.
+
+We added a smooth alternative that does not use flight information. Fit a cubic in log pitch to the measured frames. Require the trajectory to reduce the root mean square error by at least 25% against this alternative as well as the earlier sweep controls. The original 16 windows are now development data.
+
+| Timing | Fit rule | Answers | Top | Missing | Late | Swap |
+| --- | --- | --- | --- | --- | --- | --- |
+| Assisted | First | 2 | 0 | 2 / 4 | 2 / 4 | 2 / 4 |
+| Assisted | Revised | 1 | 1 | 0 / 4 | 0 / 4 | 0 / 4 |
+| Automatic | First | 3 | 1 | 2 / 5 | 2 / 5 | 1 / 5 |
+| Automatic | Revised | 2 | 2 | 0 / 5 | 0 / 5 | 0 / 5 |
+
+Each row uses 16 windows. Top counts the times the source ranked first. Missing, Late and Swap show false answers / attempted comparisons after removing the source, shifting the clock or swapping sounds. The failures that motivated the revision cannot independently validate it.
+
+### Eight additional virtual windows
+
+At two new hours on the same day, place a virtual receiver 500 m horizontally from a qualifying report. Select on geometry before generating the tone. Keep the window even when no such report exists. Each row lists the airport, UTC hour, presence of a source, decision and any false control answers.
+
+| ID | Place | Hour | Tone | Result | km² | Span (s) | False controls |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| T01 | ORD | 04 | Yes | Fit | — | — | - |
+| T02 | ORD | 16 | Yes | Inside | 4.49 | 20 | - |
+| T03 | ATL | 04 | No | Signal | — | — | - |
+| T04 | ATL | 16 | Yes | Inside | 0.29 | 0 | - |
+| T05 | AMS | 04 | No | Signal | — | — | - |
+| T06 | AMS | 16 | Yes | Inside | 0.20 | 0 | - |
+| T07 | DXB | 04 | No | Signal | — | — | - |
+| T08 | DXB | 16 | Yes | Inside | 0.68 | 1 | - |
+
+Span is the difference between clock quantiles. Omit, Late and Swap gave 0 / 5, 0 / 5, 0 / 4 false answers / attempted comparisons respectively. All answers occurred at 16 UTC on the same archive day. The favourable geometries limit generalization.
+
+> **Field evidence remains open**
+>
+> No prospective recordings, new field sites or blind trials enter these tables. A model cell can contain the simulated receiver even when an unrelated path is ranked first.

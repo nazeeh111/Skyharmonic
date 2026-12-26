@@ -8,6 +8,10 @@
 
 Choose **Scan full example** to try a simulated 4:24 recording. Listen to a pass, switch **Undo Doppler** on and off, then compare **Pass 1** with **Combined**. Select a possible region, move the clock slider and use **Check example** to reveal the simulated recorder and time.
 
+<a href="https://nazeeh111.github.io/Skyharmonic/"><img src="docs/assets/sound-match.jpg" width="740" alt="Three simulated passes, a playback cursor at 21 seconds, the observed and predicted pitch, and the joint area and UTC estimate"></a>
+
+*Simulated example. The highlighted cell and second are a model result. Field accuracy is unknown.*
+
 For your own enrolled, consenting stationary site, use the standalone app offline.
 
 1. Prepare the UTC traffic day in advance. Open **Skyharmonic-Match.html**, choose a recording and confirm permission with your local receipt.
@@ -18,6 +22,10 @@ For your own enrolled, consenting stationary site, use the standalone app offlin
 A sound file alone does not reveal an arbitrary place and date. The estimates depend on the supplied region, time and available traffic. Field accuracy is unknown. Keep third-party audio and blind trials out of this interface. [How to read the estimates](docs/match.md)
 
 The new scanner’s first suggestion followed the **shape** of the published pitch trace on **39 of 40** selected recordings after a constant frequency adjustment. Only **9 of 40** agreed in absolute frequency. One reversed clip triggered a proposal. These are signal measurements. They say nothing about how often the app finds the correct place or time. [Methods and held-day results](docs/recording-check.md) · [Anonymous decisions](results/recording-check.json) · [Tests with generated audio and archived traffic](docs/traffic-check.md)
+
+In 16 three-minute simulations with archived traffic, the revised rule gave two answers. Both retained the generating track and known cell and second. It declined all 15 attempted negative comparisons, including five that had passed an earlier version. The same examples informed the change.
+
+In a separate software check, eight new time windows used archived traffic and generated sound. Five had suitable sources. The app answered four times and retained the known virtual receiver cell and clock together in those four. Earlier cuts also produced matches for unrelated flights. [Read all eight outcomes and the negative controls](docs/traffic-check.md#how-to-interpret-the-checks).
 
 ## Explore flights
 

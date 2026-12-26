@@ -453,6 +453,103 @@ def verify_background(name):
     return len(rows),verify_coverage(rows,obj,read(name+'-profiles.json'))
 
 
+def window_summary(rows, cohort):
+    extra=cohort=='transfer'
+    n=8 if extra else 16
+    prefix='T' if extra else 'V'
+    flags={'generated','proposed','answered','retained','top','spatial','temporal','joint','swap','wrong'}
+    fields=flags|{'fragments','id','outcome','area','timeWidth','missing'}
+    check([r['id'] for r in rows]==[f'{prefix}{i:02d}' for i in range(1,n+1)],'virtual check denominator')
+    for r in rows:
+        check(set(r)==fields and all(type(r[k]) is bool for k in flags),'virtual check row')
+        check(type(r['fragments']) is int and 0<=r['fragments']<=120,'virtual fragments')
+        check(r['outcome'] in ('answer','pitch','no paths','sweep','fit','coverage') and
+              r['answered']==(r['outcome']=='answer') and r['proposed']==(r['outcome']!='pitch'),
+              'match outcome')
+        check(r['top']<=r['retained']<=r['answered']<=r['proposed'],'candidate status')
+        if r['generated']:
+            check((r['fragments']>0 or cohort=='automatic') and type(r['missing']) is bool and
+                  r['answered']==(r['retained'] or r['missing']),'target omission')
+            if r['answered'] and not r['missing']:
+                check(r['top'],'only generating track survived')
+        else:
+            check(r['missing'] is None and not r['retained'],'source-free case')
+        if not r['proposed']:
+            check(not (r['wrong'] or r['swap']),'unproposed sound cannot answer a control')
+        if r['answered']:
+            check(r['fragments']>0 and type(r['area']) in (float,int) and 0<r['area']<=400 and
+                  type(r['timeWidth']) is int and 0<=r['timeWidth']<=60,'answer size or duration')
+        else:
+            check(r['area'] is None and r['timeWidth'] is None and
+                  not any(r[k] for k in ('spatial','temporal','joint')),'abstention state')
+    return {'windows':len(rows),
+            **{k:sum(r[k] is True for r in rows) for k in sorted(flags|{'missing'})},
+            'paired_coverage':sum(r['retained'] and r['spatial'] and r['temporal'] and r['joint'] for r in rows)}
+
+
+def control_summary(rows,audit):
+    """Count actual trajectory searches separately from whole sessions."""
+    tests=('primary','missing','wrong','swap')
+    gate={'pitch':'signal','sweep':'sweep','no paths':'empty',
+          'fit':'compared','coverage':'compared','answer':'compared'}
+    stages={'compared','signal','empty','sweep','inapplicable'}
+    for row,rec in zip(rows,audit,strict=True):
+        check(set(rec)=={'id',*tests} and rec['id']==row['id'],'control record ID')
+        check(rec['primary']==gate[row['outcome']],'primary comparison stage')
+        for k in tests:
+            status=rec[k]
+            check(status in stages,'unknown control stage')
+            if k=='missing' and not row['generated']:
+                check(status=='inapplicable' and row[k] is None,'omission eligibility')
+                continue
+            check(status!='inapplicable' and (status=='signal')==(not row['proposed']),
+                  'unavailable signal counted as a comparison')
+            answer=row['answered' if k=='primary' else k]
+            check(status=='compared' or not answer,'answer without a grid search')
+    return {k:dict(sorted(Counter(r[k] for r in audit).items())) for k in tests}
+
+
+def verify_matcher(require_day):
+    # Public signal-only decisions and the corresponding detector sources.
+    import runpy
+    verify=runpy.run_path(str(ROOT/'tools/recording_check.py'))['verify']
+    signals=verify()['all']['scan_2']
+    facts={'scanned_recordings':signals['n'],'agreed_shape':signals['shape'],
+           'agreed_pitch':signals['absolute'],'reversed_proposals':signals['reverse'],
+           'phase_proposals':signals['phase']}
+    if not require_day and not (RESULTS/'traffic-check.json').exists():
+        return facts
+    source=read('traffic.json')['archive_release']
+    def load(file,keys):
+        data=read(file+'.json')
+        check(data.pop('source')==source and set(data)==set(keys),'virtual report or archive')
+        return data
+    data=load('traffic-check',['fixed','centred'])
+    data.update(load('scan-check',['automatic']))
+    preview=load('traffic-preview',data.keys())
+    audit=load('traffic-audit',[*data,'transfer'])
+    for name,rows in data.items():
+        before=preview[name]
+        facts['preview_'+name]=window_summary(before,name)
+        facts['sound_match_'+name]=window_summary(rows,name)
+        facts['controls_'+name]=control_summary(rows,audit[name])
+        control_summary(before,audit[name])
+        for a,b in zip(before,rows,strict=True):
+            check(all(a[k]==b[k] for k in ('id','generated','proposed','fragments')),
+                  'changed input or window selection')
+            # The added cubic limit can only exclude model states. The
+            # normalized support set and top-ranked track can still change.
+            check(all(not b[k] or a[k] for k in ('retained','answered','missing','swap','wrong','joint')),
+                  'additional cutoff created a new fit')
+    check(sum(r['generated'] for r in data['fixed'])==10,'virtual source count')
+    for a,b,c in zip(data['fixed'],data['centred'],data['automatic'],strict=True):
+        check(a['generated']==b['generated']==c['generated'],'virtual recut eligibility')
+    transfer=load('transfer-check',['transfer'])
+    facts['sound_match_transfer']=window_summary(transfer['transfer'],'transfer')
+    facts['controls_transfer']=control_summary(transfer['transfer'],audit['transfer'])
+    return facts
+
+
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--require-day',action='store_true',help='Fail if either full-day scenario is absent.')
@@ -463,6 +560,7 @@ def main():
     facts.update(verify_figures())
     facts.update(verify_event())
     facts.update(verify_waveforms())
+    facts.update(verify_matcher(args.require_day))
     if args.require_day or (RESULTS/'traffic.json').exists():facts.update(verify_traffic())
     facts['constructed_variants'],facts['matched_cells']=verify_replay()
     for name in ('background','background-long'):
