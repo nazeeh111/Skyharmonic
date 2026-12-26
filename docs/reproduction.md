@@ -2,6 +2,13 @@
 
 The map and archive index use Python 3.12 standard library code. The numerical suite uses NumPy and SciPy. Vector reconstruction uses pypdf. The document build uses ReportLab. The working directory for all commands is the repository root.
 
+## Sound match
+
+Open `Skyharmonic-Match.html` for the self-contained audio app. The example contains synthetic tones and flights only. Follow the [recording guide](match.md) for data limits and tests. The archive experiments are separate from private field scoring.
+
+- [Pitch extraction](recording-check.md) has a public count check, `python3 -S tools/recording_check.py`. With the pinned waveform data, repeat the numerical comparison offline using `python3 tools/recording_check.py --replay`.
+- [Window timing](traffic-check.md) uses the complete local day index and generates its own waveforms. The app and experiment use the same browser solver. No unknown listener is sought in published recordings.
+
 ## Offline first use
 
 Open the self-contained HTML directly or serve the project locally with `python3 -m sky`. The default example is simulated. If a verified date index exists in `.local/data`, the Python app prefers it. Files selected in the viewer are read by its local File API.

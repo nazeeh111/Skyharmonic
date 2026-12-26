@@ -1,9 +1,12 @@
 {
   "name":"skyharmonic",
-  "version":"1.3.0",
+  "version":"2.0.0",
   "private":true,
   "description":"Optional DOM and canvas verification for the self-contained release",
   "engines":{"node":">=22"},
-  "scripts":{"test":"node tests/match.cjs && node tests/match-ui.cjs && node tests/sound.cjs && node tests/interaction.cjs"},
+  "scripts":{
+    "test":"node tests/listening.cjs && node tests/match.cjs && node tests/session.cjs && node tests/worker.cjs && node tests/match-ui.cjs && node tests/sound.cjs && node tests/interaction.cjs",
+    "test:extended":"node tests/grid.cjs && node tests/session.cjs --long"
+  },
   "devDependencies":{"@napi-rs/canvas":"^0.1.80","happy-dom":"20.9.0"}
 }

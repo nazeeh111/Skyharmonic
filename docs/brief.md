@@ -24,3 +24,7 @@ The primary interface starts from one reviewed recording. Given a declared 20 km
 ## Comparing passes
 
 Keep one recording sufficient for a comparison. Let the operator optionally compare two or three distinct flyovers from the same enrolled stationary recorder within 45 minutes, using a shared start clock and known relative clip times. Show how one pass and the combined evidence differ. A combined answer requires compatible support at the same position and clock offset. Withhold it when a pass fails or the observations conflict. Preserve individual evidence, label clock-conditioned views as hypothetical and keep the blind procedure separate.
+
+## From one uncut recording
+
+Keep a single-file offline experience. For a consented, reviewed WAV from one enrolled stationary recorder, allow up to 45 minutes and suggest at most three non-overlapping windows from the sound alone. Preserve the first sample as the time origin, including after a cut is edited. Let the operator inspect and correct each pass before the trajectory comparison. Keep the short-clip route. Distinguish a tonal suggestion, archive support, a conditional model fit and an actual validation result. Link the spectrum and moving aircraft to the selected region, clock and sound delay. A deliberately requested traffic day may be prepared separately from the audio app using only the date. Keep the official three-inspection field protocol unchanged.

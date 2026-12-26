@@ -1,0 +1,51 @@
+// Exercise the exact worker source in the shipped HTML. No DOM library,
+// network, input recording, clock metadata or device permissions required.
+const fs=require("node:fs"),assert=require("node:assert/strict"),{Worker}=require("node:worker_threads")
+const html=fs.readFileSync("Skyharmonic-Match.html","utf8")
+const source=html.split('<script id="compute">')[1].split("</script>")[0]
+assert(html.includes("worker-src blob:")&&html.includes("connect-src 'none'"))
+const {M,S}=new Function(source+";return {M:SkyMatch,S:SkyScan}")()
+const shim=`
+const {parentPort}=require("node:worker_threads")
+const self={postMessage:(v,t)=>parentPort.postMessage(v,t)}
+`
+async function submit(task){
+  const worker=new Worker(shim+source+';SkyCompute.worker(self);parentPort.on("message",data=>self.onmessage({data}))',{eval:true})
+  try{
+    return await new Promise((resolve,reject)=>{
+      let prior=0
+      worker.on("error",reject)
+      worker.on("message",data=>{
+        if(data.error)return reject(Error(data.error))
+        if(data.result){assert.equal(prior,1);resolve(data.result);return}
+        assert(data.message&&data.fraction>=prior&&data.fraction<=1)
+        prior=data.fraction
+      })
+      worker.postMessage(task)
+    })
+  }finally{await worker.terminate()}
+}
+function wave(y){
+  const out=Buffer.alloc(44+2*y.length)
+  out.write("RIFF");out.writeUInt32LE(out.length-8,4);out.write("WAVEfmt ",8);out.writeUInt32LE(16,16)
+  out.writeUInt16LE(1,20);out.writeUInt16LE(1,22);out.writeUInt32LE(M.rate,24);out.writeUInt32LE(M.rate*2,28)
+  out.writeUInt16LE(2,32);out.writeUInt16LE(16,34);out.write("data",36);out.writeUInt32LE(2*y.length,40)
+  y.forEach((v,i)=>out.writeInt16LE(Math.round(v*32767),44+2*i))
+  return new Blob([out],{type:"audio/wav"})
+}
+;(async()=>{
+  await assert.rejects(submit({type:"unknown"}),/Unknown operation/)
+  await assert.rejects(submit({type:"scan",wave:new Blob(["malformed"])}),/WAV/)
+  const d=S.demo()
+  const {windows,y}=await submit({type:"scan",wave:wave(d.y)})
+  assert.equal(windows.length,3)
+  assert(y instanceof Float32Array&&y.length===d.y.length)
+  const items=S.cut(y,windows,d.utc)
+  for(const c of items)c.tracks=S.demoTracks(d.tracks,c.elapsed,c.y.length/M.rate)
+  const result=await submit({type:"match",items})
+  assert(result.every(c=>c.result.matches?.length))
+  const combined=M.combine(result.map(c=>c.result))
+  const k=Math.floor((1240+10000)/M.step)+M.G*Math.floor((1550+10000)/M.step)
+  assert(combined.all?.region[k]&&M.supports(combined,k,7))
+  console.log("PASS · bundled worker, actual WAV Blob, all three windows, shared position and clock, bad inputs")
+})().catch(e=>{console.error(e);process.exitCode=1})

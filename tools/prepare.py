@@ -117,29 +117,12 @@ def get_aw(directory=None):
 
 
 def get_day(day):
-    import datetime
-    clean=datetime.date.fromisoformat(day)
-    tag="v"+clean.strftime("%Y.%m.%d")+"-planes-readsb-prod-0"
-    source=f"https://api.github.com/repos/adsblol/globe_history_{clean.year}/releases/tags/{tag}"
-    manifest=CACHE/(tag+".json")
-    if not manifest.exists():
-        with urlopen(source,timeout=45) as response:
-            manifest.write_bytes(response.read())
-    listing=json.loads(manifest.read_text())
-    assert listing["tag_name"]==tag
-    for a in listing["assets"]:
-        if not re.fullmatch(re.escape(tag)+r"\.tar(\.[a-z]{2})?",a["name"]):
-            continue
-        dest=CACHE/a["name"]
-        expected=f"https://github.com/adsblol/globe_history_{clean.year}/releases/download/{tag}/{dest.name}"
-        if a["browser_download_url"]!=expected:
-            raise ValueError("Unexpected release host")
-        if not dest.is_file() or dest.stat().st_size<a["size"]:
-            subprocess.run(["curl","-fsSL","--retry","2","--continue-at","-","--output",str(dest),expected],check=True)
-        with dest.open("rb") as f:
-            if "sha256:"+hashlib.file_digest(f,"sha256").hexdigest()!=a["digest"]:
-                raise ValueError("Archive part checksum mismatch")
-        print("Verified",dest.name)
+    sys.path.insert(0,str(BASE))
+    from sky.archive import verified_inputs
+    from sky.day import fetch_parts,tag_for
+    paths,manifest=fetch_parts(day,CACHE)
+    verified_inputs(paths,manifest)
+    tag=tag_for(day)
     print(f"Index with python -m sky.archive --resume .local/sources/{tag}.json .local/sources/{tag}.tar* -o .local/data/{day}.sqlite")
 
 

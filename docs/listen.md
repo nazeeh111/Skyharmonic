@@ -1,6 +1,6 @@
 # Skyharmonic Live
 
-For a recording you already have, open **Skyharmonic-Match.html**. See the [recording workflow](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/match.md).
+For a recording you already have, start with **Skyharmonic-Match.html**. Try **Scan full example** with no account, uploads or microphone. For an enrolled stationary site, use **Prepare Day.command** on Mac or **Prepare Day.cmd** on Windows first, or run `python3 -m sky.day` from this folder. The public day importer needs Python 3.12, curl, internet access and several gigabytes. It asks for a UTC date only. Then disconnect, open the matcher and select your own reviewed recording. See the [recording workflow](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/match.md).
 
 ## Choose a flight
 

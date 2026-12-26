@@ -15,17 +15,20 @@ from check_public import ROOT,check_index,verify
 SCORER_FOLDER='Skyharmonic-scorer'
 PROJECT_FOLDER='Skyharmonic'
 LIVE_FOLDER='Skyharmonic-Live'
-LIVE_FILES={'Skyharmonic-Match.html','Skyharmonic.html','Skyharmonic.command','Skyharmonic.cmd','docs/listen.md','docs/match.md',
+LIVE_FILES={'Skyharmonic-Match.html','Skyharmonic.html','Skyharmonic.command','Skyharmonic.cmd','Prepare Day.command','Prepare Day.cmd',
+            'docs/listen.md','docs/match.md','docs/recording-check.md','docs/traffic-check.md','docs/data.md',
             'output/pdf/Skyharmonic.pdf','NOTICE.md','results/study.json',
-            'docs/attribution/PublicSans-OFL.txt'}|{
-                'sky/'+name+'.py' for name in ('__init__','__main__','archive','checkpoint',
+            'docs/attribution/PublicSans-OFL.txt','docs/attribution/SoundMap-MIT.txt',
+            'docs/attribution/Cascade-MIT.txt','docs/attribution/Second-Lab-MIT.txt'}|{
+                'sky/'+name+'.py' for name in ('__init__','__main__','archive','bundle','checkpoint','day',
                                               'demo','live','server','traffic')}
 PAPER='output/pdf/Skyharmonic.pdf'
 REQUIRED={'Skyharmonic-Match.html','Skyharmonic.html',PAPER,'manuscript/Skyharmonic.md','manuscript/paper.py',
           'manuscript/layout.py','tools/verify.py','sky/study/field.py','results/trials.json','results/profiles.json'}
 SCORER_FILES={'NOTICE.md','.gitignore','requirements.txt','tools/verify.py','tools/prepare.py',
               'tests/__init__.py','tests/test_study.py','tests/test_field.py','tests/test_figures.py','tests/test_waveforms.py',
-              'web/assets/airports.json'}
+              'tools/recording_check.py','tools/recording_check.cjs','tools/ridge_v13.js','tools/traffic_check.cjs',
+              'web/assets/airports.json','web/inference.js','web/scan.js','web/library.js','web/map.js'}
 SCORER_PREFIXES=('sky/','docs/','results/')
 
 
@@ -57,7 +60,7 @@ def package(target,paths,folder,commit):
             item=zipfile.ZipInfo(folder+'/'+name,(2026,12,16,12,0,0))
             item.compress_type=zipfile.ZIP_DEFLATED
             item.create_system=3
-            item.external_attr=(0o100755 if name=="Skyharmonic.command" else 0o100644)<<16
+            item.external_attr=(0o100755 if name in {"Skyharmonic.command","Prepare Day.command"} else 0o100644)<<16
             out.writestr(item,raw)
     with zipfile.ZipFile(target,'r') as check:
         if check.testzip() or check.namelist()!=[folder+'/'+p for p in files]:raise ValueError('Invalid zip')
@@ -74,7 +77,8 @@ def produce(label,preview=False):
     if set(git('ls-tree','--name-only','-r','HEAD').splitlines())!=names:raise ValueError('Tree disagrees')
     if not REQUIRED<=names:raise ValueError('Missing deliverable')
     if not preview and not {'results/traffic.json','results/refit.json','results/figure-tracks.json',
-                            'results/background.json','results/background-long.json','results/event.json','results/waveforms.json'}<=names:
+                            'results/background.json','results/background-long.json','results/event.json','results/waveforms.json',
+                            'results/recording-check.json'}<=names:
         raise ValueError('Use --preview for a partial archive report')
     command=[sys.executable,'tools/verify.py']
     if not preview:command.append('--require-day')

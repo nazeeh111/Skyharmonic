@@ -137,8 +137,8 @@ class Handler(BaseHTTPRequestHandler):
                           "Cache-Control":"private, max-age=86400" if static else "no-store",
                           "X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY",
                           "Referrer-Policy":"no-referrer","Cross-Origin-Resource-Policy":"same-origin",
-                          "Permissions-Policy":"microphone=(self), camera=(), geolocation=()",
-                          "Content-Security-Policy":"default-src 'none'; img-src data:; font-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'" if matcher else "default-src 'self'; connect-src 'self' https://api.adsb.lol; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; style-src 'self' 'unsafe-inline' "}.items():
+                          "Permissions-Policy":"microphone=(), camera=(), geolocation=()" if matcher else "microphone=(self), camera=(), geolocation=()",
+                          "Content-Security-Policy":"default-src 'none'; img-src data:; font-src data:; script-src 'unsafe-inline'; worker-src blob:; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'" if matcher else "default-src 'self'; connect-src 'self' https://api.adsb.lol; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; style-src 'self' 'unsafe-inline' "}.items():
             self.send_header(key,value)
         if compressed:
             self.send_header("Content-Encoding","gzip")

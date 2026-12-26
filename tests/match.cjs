@@ -73,15 +73,49 @@ const run=async()=>{
    const joint=M.combine(results)
    assert(!joint.reason,joint.reason)
    assert(joint.all.lo<=7&&joint.all.hi>=7)
-   assert(joint.all.region[trueCell])
+   assert(joint.all.region[trueCell]&&M.supports(joint,trueCell,7))
    assert(joint.all.area<r.all.area)
    assert(M.atOffset(joint,7).region[trueCell])
    assert(!M.atOffset(joint,-30))
    console.log("PASS · shared site and clock",results.length,joint.all.area,joint.all.lo,joint.all.hi)
  }
+ // The two clips are plausible separately. Shifting the second clock by
+ // 11 seconds creates overlapping marginal tails with no shared full fit.
+ const first=await M.rank(f,[ex.tracks[0]])
+ const other=cases[1].tracks[0].map(([t,...xyz])=>[t-11,...xyz])
+ const second=await M.rank(read(cases[1].y),[other])
+ assert(first.all&&second.all)
+ assert(!first.joint.some((w,i)=>w>0&&second.joint[i]>0))
+ assert.match(M.combine([first,second]).reason,/disagree/)
+ // Independently check the full pitch residual of every retained state,
+ // including cells outside the displayed high-weight region.
+ for(const [result,track,trace] of [[first,ex.tracks[0],f],[second,other,read(cases[1].y)]]){
+   const {path}=trace
+   for(let j=0;j<result.joint.length;j++){
+     if(!result.joint[j])continue
+     const k=Math.floor(j/61),offset=j%61-30
+     const {x,y}=M.point(Math.floor(k/M.probes),k%M.probes)
+     const valid=[333,340,347].some(c=>{
+       const d=path.map(o=>Math.log(o.hz/M.soundAt(track,{x,y,offset,c},o.t)?.ratio))
+       const mean=d.reduce((a,b)=>a+b,0)/d.length
+       const rms=Math.sqrt(d.reduce((a,v)=>a+(v-mean)**2,0)/d.length)
+       return rms<=result.limit+1e-10
+     })
+     assert(valid,"unsupported joint weight")
+   }
+   for(const p of result.matches[0].parts){
+     const k=Math.floor((p.x+10000)/M.step)+M.G*Math.floor((p.y+10000)/M.step)
+     assert(M.supports(result,k,p.offset))
+   }
+ }
+ console.log("PASS · full pitch support at every kept cell and time, incompatible passes withheld")
  // Identical spatial and time marginals with disjoint joint support.
- const x=new Float64Array(64*64*61),q=new Float64Array(x.length)
+ const x=new Float64Array(M.G*M.G*M.probes*61),q=new Float64Array(x.length)
  x[0]=x[62]=q[1]=q[61]=1
+ assert(M.combine([{joint:x},{joint:q}]).reason)
+ // Each pass supports a different point in one displayed cell at one
+ // clock second. Pooling before multiplication would give a false match.
+ x.fill(0);q.fill(0);x[0]=q[61]=1
  assert(M.combine([{joint:x},{joint:q}]).reason)
  assert(M.combine([r,{reason:"absent"}]).reason)
  assert.throws(()=>M.atOffset(r,31))
@@ -158,6 +192,7 @@ async function archive(path){
    assert(!result.reason)
    const cell=Math.floor((x+10000)/M.step)+M.G*Math.floor((y+10000)/M.step)
    assert(result.all.region[cell]&&result.all.lo<=4&&result.all.hi>=4)
+   assert(M.supports(result,cell,4))
    console.log("PASS · virtual receiver in joint model projection")
    success=true;break
  }

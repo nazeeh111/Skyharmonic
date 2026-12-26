@@ -8,6 +8,8 @@ python3 tools/verify.py --show virtual
 
 This reconstructs answer counts, inspection budgets, precision, matched areas, waits and computation from the anonymous records. The error table covers simulated listeners only. [Run from original data](docs/reproduction.md) to check published numerical inputs separately.
 
+The [recording check](docs/recording-check.md) and [virtual timing controls](docs/traffic-check.md) cover Sound match separately. The scripts for those experiments require Node 24 to replay. Neither reads a private enrollment vault.
+
 For the prospective study, install the pinned packages in a local virtual environment, disconnect, then run the synthetic rehearsal.
 
 ```sh

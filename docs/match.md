@@ -1,56 +1,83 @@
-# Find a flyover in a recording
+# Match a flyover recording
 
-[Open Sound match](https://nazeeh111.github.io/Skyharmonic/) or open **Skyharmonic-Match.html** locally. The first example generates a new 42-second waveform, measures its pitch, and compares three simulated flights. Try **Missing aircraft** or **Steady tone** to see the app decline a match. [Flight map](https://nazeeh111.github.io/Skyharmonic/explorer.html) opens the separate live and archive explorer.
+[Try Sound match](https://nazeeh111.github.io/Skyharmonic/) · [Get the offline app](https://github.com/nazeeh111/Skyharmonic/releases/latest) · [Open the flight map](https://nazeeh111.github.io/Skyharmonic/explorer.html)
 
-## Try the comparison
+Skyharmonic estimates **which parts of a declared 20 × 20 km square and which start seconds within ±30 s** fit a flyover. It needs the square, approximate UTC, approximate ground elevation and a local flight archive. Sound alone cannot determine an arbitrary date or locate a recording anywhere on Earth.
 
-The default example leaves two mirror regions. Select **Add a crossing flight**, then **Add third flight**. The clips in this example come from the same virtual recorder eight minutes apart. Use the pass buttons to compare each alone with **Combined**. The playback selector changes the sound and spectral fit without changing the combined estimate. Drag the playback slider to a point and press Play to hear it.
+## A one-minute tour
 
-| Simulated evidence | Spatial area in km² | Central start offset interval |
+1. Select **Scan full example**. The app scans a simulated 4:24 recording, marks the three passes and compares them against simulated traffic.
+2. Pick **Pass 1**, then **Combined**. Select a numbered region to see its flight path and start interval. Drag the time slider to ask which places fit a particular second. Choose **All times** to return to the estimate.
+3. Press **Play**. The plane marks where the sound was emitted. The measured pitch and predicted Doppler curve share a time axis. **Undo Doppler** plays the same samples on the selected model’s emission clock. The tone should sound steadier if that model explains it. This changes the timing of all sounds, including interference. It cannot independently confirm the result.
+4. **Check example** reveals the simulated recorder and known time. **Review passes** lets you listen, move or remove a cut. Try **Missing aircraft** and **Steady tone** to see how the app withholds a match.
+
+The separate, shorter **Simulated flyover** example adds more clips with **Add a crossing flight** and **Add third flight**. The clips start eight minutes apart. The first pass admits solutions on both sides of a straight flight. More than one group of cells can occur on the same side.
+
+| Short example | Area of the displayed cells | Central start offset interval |
 | --- | ---: | ---: |
-| First flyover | 8.98 | −27 to +27 s |
-| First two flyovers | 0.39 | +2 to +9 s |
-| All three flyovers | 0.39 | +5 to +9 s |
+| First pass | 8.40 km² | −28 to +28 s |
+| First two | 0.39 km² | +6 to +8 s |
+| All three | 0.39 km² | +6 to +8 s |
 
-These are outputs of a controlled example with a true offset of +7 s. The third pass reduces the time interval while leaving area unchanged. This example uses 312.5 m grid cells and constant-speed flight. It does not measure field accuracy.
+The true offset in this generated example is +7 s. The third pass adds no reduction in these two summaries. A smaller area can still miss the true location. The [tests on recorded sound](recording-check.md) and the [virtual receiver check](traffic-check.md) answer separate questions.
 
-Move **Explore a start time** to condition the map on one assumed start second. **All times** restores the full estimate. The clock histogram stays unchanged for comparison. An offset below one thousandth of the largest clock weight suppresses the conditional map. These views use all qualifying paths. When inspecting one flight path, select **All paths** to bring back this control.
+## Your own stationary recorder
 
-## Your own enrolled site
+Use only a reviewed recording from your own enrolled, consenting site. Exclude third-party investigations and recordings containing bystanders or conversations. Keep blind trials under the [field protocol](protocol/field.md). This app can accept a local text receipt and an operator attestation. It cannot authenticate a receipt, independently verify consent or lock a field answer.
 
-Use an exploratory recording from your own consenting, enrolled stationary site. Keep blind trial material under the [separate field protocol](protocol/field.md). Never use this screen to locate a third party. Do not send recordings, positions, receipts or identifiers to anyone.
+### Prepare the flight data first
 
-1. Get the standalone matcher from the [downloads](https://github.com/nazeeh111/Skyharmonic/releases/latest). Prepare the local [indexed archive](../README.md#index-a-real-day-locally) before disconnecting. Include at least 110 seconds before the nominal start and 30 seconds after the end. The 110 seconds allow for a clock error and up to 80 seconds of acoustic delay. The window is intentionally bounded.
-2. Disconnect and open the matcher in a modern browser. Select **Open recording** or drop a 12–120 second clip containing one pass. Include both approach and departure. PCM WAV up to 64 MiB is preferred. Browser-decodable compressed clips up to 8 MiB may also work. Avoid speech and remove unrelated material. For a trimmed clip, use the updated time of the first sample.
-3. Enter the approximate recording start in UTC to the second. Select the .sky file and the original local consent receipt for the site. Enter the centre of your declared 20 × 20 km region and approximate ground elevation. Leave the true receiver position out. Use **Add another pass** only for a distinct flyover from the same stationary recorder. Enter elapsed seconds from the **first** clip start, including silence between clips. For example, use 480 and 960 for clips eight and sixteen minutes later. All clips must be non-overlapping and finish within 45 minutes of the first start. Confirm your authority for every recording, then choose **Compare flights**. Use **Edit inputs** to revise the comparison without selecting all the original files again.
-4. Inspect **Pitch over time**, the spatial regions and the UTC distribution together. Switch paths to see which regions and times remain under a particular flight. Clear the session with **Reset to example**. Close the tab after use.
+Download and unzip **Skyharmonic-Live.zip**. With Python 3.12 installed, open **Prepare Day.command** on Mac or **Prepare Day.cmd** on Windows. Enter a public UTC date. From a terminal, an equivalent command in the package folder is
 
-The browser checks for a nonempty UTF-8 receipt and requires an explicit attestation. The operator verifies the document, site, recording, enrollment and permission. The page cannot independently authenticate those facts. It checks for repeated PCM with short trims, gain or polarity changes. You must still verify the passes are distinct and the relative timing is accurate. Do not combine separate clocks, drifted recordings, clips of the same event, retimed audio or moving receivers. The numerical code receives only a mono signal, relative tracks and their declared frame. The page reads no GPS tags or file creation timestamps as evidence. It has no API calls, persistent storage, telemetry or microphone access. A content security policy disables network connections. The map and documentation links navigate to separate pages.
+```sh
+python3 -m sky.day 2026-12-15
+```
 
-## How to read a result
+Replace the date with the relevant day. Allow several gigabytes for the download and indexes. Keep the terminal open and note the printed path to the resulting `.sky` file. On Mac, use Command + Shift + G in the file picker to enter a path in the hidden `.local` directory. This separate importer uses the date only. It can resume a download and a partially built day index. `--offline` prevents network requests. Existing bundles are checked by directory checksum and source metadata. This does not verify every observation block up front.
 
-- The bright cells represent more relative model weight. The area reports the size of a set containing at least 90% of spatial weight, including ties. Numbers mark peaks of connected regions. Each regional percentage sums its included cells, so the list need not total 100%. Coordinates are grid cell centres. The metre-scale precision of a field deployment has not been established.
-- Each regional time range is conditional on the cells in that region. The overall clock plot is a separate marginal. Its highlight spans the central 90% of the time weights. The reported time is the **start of the clip**, not the instant the aircraft was directly overhead. Spatial and time summaries do not form a 90% joint guarantee.
-- The pitch graph overlays the best-fit prediction from the highest-weight qualifying path, or the selected path. A single straight path can admit two mirror regions. A position farther along the track can trade off against a different clock error.
-- A path share is conditional on the listed possibilities and the thresholds below. Even one remaining path can be wrong. There is no calibrated probability that an aircraft was present, nor an unrestricted search for an unknown country, date or flight.
+Allow at least 110 seconds of history before the first selected window and 30 seconds after the last. The 110 seconds cover 30 seconds of clock uncertainty and up to 80 seconds of sound propagation. The current matcher requires one index covering all windows. If the day ends inside a window, the app will decline it. An aircraft can still be absent even when the archive spans the whole interval.
 
-## Exploratory calculation
+### Open the recording offline
 
-The implementation in [inference.js](../web/inference.js) reuses the archive reader and adapts the acoustic study’s [spectral trace and propagation calculation](../sky/study/audio.py). The field estimator and its preregistered rules are unchanged.
+1. Disconnect and open **Skyharmonic-Match.html** from the package. Choose **Open recording** or drop a file. Provide the local enrollment receipt and confirm permission. Use a fresh copy of the app if you cannot verify the origin of the file.
+2. For a WAV between 12 seconds and 45 minutes, choose **Find flyovers**. The scan uses the audio alone. Listen to the suggestions and keep up to three distinct flyovers. Edit the start and duration or click the waveform to reposition the selected window. You can also mark a pass the detector missed. A suggestion is a review aid.
+3. Supply the UTC of **the first sample of the original file**, to the second. Select the local `.sky` file. Enter the previously declared square’s centre and approximate elevation in metres above sea level. If the centre was a public airport, use the offline airport search. Keep the actual recorder coordinates out.
+4. Choose **Compare selected passes**. You can cancel while the app is working. If a pass lacks support, inspect the separate passes and the reasons under **What qualified?**. Keep the unsuccessful outcomes in your records.
+5. **Reset to example** clears the in-memory session and stops audio. The matcher has no network connection or persistent session store. The separate map and its live feed have their own [controls](listen.md).
 
-1. Band-limit the audio at 4096 samples/s. Use 0.75 s Hann windows spaced 0.25 s apart, a 4096-point transform and median background removal. Before consulting any flight data, trace a predominantly falling narrowband peak between 55 and 950 Hz with dynamic programming. Reject inadequate support, duration or pitch change.
-2. Seek local archive blocks around the declared centre. Split tracks on unsupported gaps over 40 s, jumps, ground states and invalid speeds. Require at least three observations per fragment and evaluate only supported arrival times. Heights above ground are approximated with geometric altitude where supplied, otherwise pressure altitude, minus one local elevation. Wind, terrain, reflections, source RPM changes, overlapping aircraft and missing surveillance can all distort the result.
-3. Use the positive delay root of the travel-time equation along each straight segment. The same segment velocity determines the radial speed and pitch. Evaluate a 64 × 64 grid of 312.5 m cells, 61 possible start offsets at one-second intervals and three sound speeds of 333, 340 and 347 m/s. Use equal prior weights across these hypotheses and track fragments. Solve the arrival equation inside each segment. With distance r and sound speed c, arrival is emission plus r/c. The received frequency equals an unknown steady emitted frequency times c/(c + radial velocity), positive velocity pointing away. Predictions are tabulated every half-second.
-4. Profile the unknown log source frequency with a mean across up to 23 uniformly spaced ridge points. Weight by exp(−8 × mean squared log-frequency error / (2 × 0.022²)). Contributions over 0.012 mean squared error are negligible and omitted. The scale and eight effective observations are engineering assumptions, not learned calibration.
-5. Require each path's best hypothesis to pass an all-frame check. Root mean square log error must be at most 0.015, squared error at most 35% of the flat-tone variance, and error below 75% of the better of two simple drift fits (linear in Hz or log Hz). Reject sweeps already fitting within 0.003 log error. A path that fails contributes no weight. Return **No match** when none qualify. Thresholds were revised using generated controls, including a false match when a flight was missing. These controls are development tests.
-6. Sum weights across surviving hypotheses and normalize. Show joint evidence through region-conditioned time intervals. Report alternatives instead of forcing a unique recording location.
+WAV support includes 8, 16, 24 and 32-bit integer PCM and 32-bit float, 1–8 channels, 4–192 kHz, up to 2 GiB. The reader seeks to sample ranges and skips descriptive chunks. For a 12–120 second clip, you can go directly to **Compare flights**. Browser-decodable compressed clips up to 8 MiB may work. Browser decoding is less predictable than PCM. To compare separate clips, give the elapsed whole seconds from the first start, including gaps. Keep them in order and within 45 minutes of the first start. Trimmed clips require the corresponding new first-sample UTC.
 
-## Shared position and clock
+## Read the result
 
-For each clip, sum over qualifying paths and nuisance sound speeds before linking clips. Multiply the per-clip weights **at the same position cell and second of clock error**. Never multiply the displayed spatial and time marginals separately. The model assumes independent pass errors given the common location and offset. Shared atmospheric or altitude biases could make it overconfident. Each path’s pitch prediction remains its best individual fit.
+The area covers at least 90% of the model weight after summing over clock offsets. Ties at the cutoff stay in the set. The histogram sums over location, with a central 90% start interval. Separate projections can both contain the answer while the actual pair has no support. A regional percentage uses total weight as its denominator, so the displayed percentages can sum to less than 100%. Regions connect adjacent cells, including diagonals. The position shown for a region is one supported sample in its highest-weight cell.
 
-When any clip fails, the combined view reports no match. It also withholds a result if the largest product of the individually peak-normalized grids is below 0.05. The latter is a heuristic disagreement check. Tiny overlapping tails alone should not produce a confident-looking map. Inspect individual passes even if the combined result is withheld. This workflow is exploratory. It leaves the preregistered scorer unchanged.
+**Explore a start time** conditions the map on the assumed second while keeping the original histogram visible. The map is suppressed when that second has less than one thousandth of the peak clock weight. When viewing a particular flight path, choose **All paths** to restore this control.
 
-## Checks
+Only retain a combined result when every pass fits at a common position and clock shift. Weather, altitude errors, nonconstant engine speed, echoes, clock drift, repeated tones and missing tracks can all invalidate a match. A displayed weight is conditional on the available paths and model. There is no calibrated probability of a correct answer or a valid field precision claim.
 
-Run `node tests/match.cjs` for generated waveforms and controls. With the complete December 15, 2026 archive, run `node tests/match.cjs .local/data/2026-12-15.sky`. That test constructs a virtual receiver and a synthetic waveform by independent propagation inversion along a real archived flight. It checks whether the known place and time fall in the two marginal summaries. The first testable synthetic geometry is a software check with no claim of field accuracy. Run `node tests/match-ui.cjs` with the development packages and Python 3.12 for the local file workflow.
+## Calculation
+
+1. Mix to mono and resample to 4,096 Hz. Use a 0.75 s Hann window every 0.25 s and a 4,096-point transform. Remove stationary frequency content and local spectral background. Follow a spectral ridge with a continuity cost. Refine each supported frequency by fitting through three bins.
+2. Scan 36 s windows at 12 s steps, including the final window. For a shorter file, use its whole seconds. Require support in at least a third of the frames for an automatic suggestion. Rank by contour duration, support, contrast and direction. Separate suggested starts by at least 90 seconds. Use at most three proposals. Manual cuts still pass through the subsequent signal checks.
+3. Read nearby airborne track fragments from the local index. Prefer geometric altitude when available, fall back to pressure altitude and subtract the specified ground elevation. Reject unsupported gaps and speeds. Do not extrapolate. The solver uses a local tangent plane, a 64 × 64 grid of 312.5 m display cells, nine interior positions per cell, 61 integer clock offsets and sound speeds 333, 340 and 347 m/s.
+4. For each traced arrival time solve `t = u + distance(u) / c` on the supported straight segment. Here `u` is emission time and `c` is the sound speed. The predicted pitch is the source pitch times `c / (c + radial_velocity(u))`, where positive velocity means receding. Fit one unknown log source frequency by its mean residual. The graphic uses the same model. It can offer corrected playback only when the trajectory spans the full clip.
+5. Reject a simple linear or exponential sweep with log RMS error below 0.003. For every remaining position, offset, path and speed, require all measured frames to be covered. The RMS limit is the smallest of 0.015, a jitter allowance, 75% of the better sweep error and the square root of 35% of flat-tone variance. The jitter allowance starts at 0.005 and adds 2.5 times an estimate based on the median absolute second difference of log pitch. These engineering thresholds were developed on controls. Search shortcuts bound the minimum possible error across a tile and the partial residual within a trajectory. They cannot create a weight.
+6. For a surviving hypothesis of log RMS error `r`, assign relative weight `exp(-4 (r / 0.022)^2)`. This uses eight effective observations to limit the apparent precision of correlated frames. Sum over the path and speed alternatives. The normalized result is sensitive to this assumed scale and the supply of fragments in the index.
+7. Multiply the per-pass weights **at the identical subcell position and clock offset** before pooling the nine samples into a displayed cell. Reject if any pass fails or if the largest product of peak-normalized grids is below 0.05. This last check is a heuristic. Shared atmospheric or altitude biases can make the result too narrow.
+
+The scan and manual editing tools are exploratory. Their use does not implement the field rule of three inspections including discards. That rule, chronological replay and delayed feeds remain in the separate study scorer.
+
+## Software checks
+
+Run from the source checkout using Node 24. The first five checks use generated audio. The optional archive argument also exercises independent sound propagation from a real trajectory to a virtual receiver. No real observer location is estimated.
+
+```sh
+node tests/listening.cjs
+node tests/session.cjs --long
+node tests/worker.cjs
+node tests/grid.cjs
+node tests/match.cjs .local/data/2026-12-15.sky
+node tests/match-ui.cjs
+```
+
+The last check requires the development packages and Python 3.12. The application itself does not require Node or an account.

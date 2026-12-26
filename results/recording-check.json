@@ -1,0 +1,1250 @@
+{
+  "comparison": "fixed-reference pitch only",
+  "counts": {
+    "B1": {
+      "clip_1_3": {
+        "absolute": 1,
+        "n": 3,
+        "phase": 0,
+        "proposed": 2,
+        "reverse": 0,
+        "shape": 2
+      },
+      "clip_2": {
+        "absolute": 2,
+        "n": 3,
+        "phase": 0,
+        "proposed": 3,
+        "reverse": 0,
+        "shape": 3
+      },
+      "scan_2": {
+        "absolute": 2,
+        "n": 3,
+        "phase": 0,
+        "proposed": 3,
+        "reverse": 0,
+        "shape": 3
+      }
+    },
+    "B2": {
+      "clip_1_3": {
+        "absolute": 0,
+        "n": 2,
+        "phase": 0,
+        "proposed": 2,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "n": 2,
+        "phase": 0,
+        "proposed": 2,
+        "reverse": 0,
+        "shape": 2
+      },
+      "scan_2": {
+        "absolute": 0,
+        "n": 2,
+        "phase": 0,
+        "proposed": 2,
+        "reverse": 0,
+        "shape": 2
+      }
+    },
+    "B3": {
+      "clip_1_3": {
+        "absolute": 0,
+        "n": 3,
+        "phase": 0,
+        "proposed": 2,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "n": 3,
+        "phase": 0,
+        "proposed": 2,
+        "reverse": 0,
+        "shape": 2
+      },
+      "scan_2": {
+        "absolute": 1,
+        "n": 3,
+        "phase": 0,
+        "proposed": 3,
+        "reverse": 0,
+        "shape": 3
+      }
+    },
+    "B4": {
+      "clip_1_3": {
+        "absolute": 0,
+        "n": 3,
+        "phase": 0,
+        "proposed": 3,
+        "reverse": 0,
+        "shape": 2
+      },
+      "clip_2": {
+        "absolute": 1,
+        "n": 3,
+        "phase": 0,
+        "proposed": 3,
+        "reverse": 0,
+        "shape": 3
+      },
+      "scan_2": {
+        "absolute": 1,
+        "n": 3,
+        "phase": 0,
+        "proposed": 3,
+        "reverse": 0,
+        "shape": 3
+      }
+    },
+    "B5": {
+      "clip_1_3": {
+        "absolute": 2,
+        "n": 11,
+        "phase": 0,
+        "proposed": 10,
+        "reverse": 2,
+        "shape": 10
+      },
+      "clip_2": {
+        "absolute": 3,
+        "n": 11,
+        "phase": 0,
+        "proposed": 11,
+        "reverse": 0,
+        "shape": 11
+      },
+      "scan_2": {
+        "absolute": 2,
+        "n": 11,
+        "phase": 0,
+        "proposed": 10,
+        "reverse": 0,
+        "shape": 10
+      }
+    },
+    "B6": {
+      "clip_1_3": {
+        "absolute": 3,
+        "n": 18,
+        "phase": 0,
+        "proposed": 17,
+        "reverse": 1,
+        "shape": 16
+      },
+      "clip_2": {
+        "absolute": 3,
+        "n": 18,
+        "phase": 0,
+        "proposed": 16,
+        "reverse": 0,
+        "shape": 15
+      },
+      "scan_2": {
+        "absolute": 3,
+        "n": 18,
+        "phase": 0,
+        "proposed": 18,
+        "reverse": 1,
+        "shape": 18
+      }
+    },
+    "all": {
+      "clip_1_3": {
+        "absolute": 6,
+        "n": 40,
+        "phase": 0,
+        "proposed": 36,
+        "reverse": 3,
+        "shape": 32
+      },
+      "clip_2": {
+        "absolute": 9,
+        "n": 40,
+        "phase": 0,
+        "proposed": 37,
+        "reverse": 0,
+        "shape": 36
+      },
+      "scan_2": {
+        "absolute": 9,
+        "n": 40,
+        "phase": 0,
+        "proposed": 39,
+        "reverse": 1,
+        "shape": 39
+      }
+    },
+    "development": {
+      "clip_1_3": {
+        "absolute": 3,
+        "n": 22,
+        "phase": 0,
+        "proposed": 19,
+        "reverse": 2,
+        "shape": 16
+      },
+      "clip_2": {
+        "absolute": 6,
+        "n": 22,
+        "phase": 0,
+        "proposed": 21,
+        "reverse": 0,
+        "shape": 21
+      },
+      "scan_2": {
+        "absolute": 6,
+        "n": 22,
+        "phase": 0,
+        "proposed": 21,
+        "reverse": 0,
+        "shape": 21
+      }
+    },
+    "reserved": {
+      "clip_1_3": {
+        "absolute": 3,
+        "n": 18,
+        "phase": 0,
+        "proposed": 17,
+        "reverse": 1,
+        "shape": 16
+      },
+      "clip_2": {
+        "absolute": 3,
+        "n": 18,
+        "phase": 0,
+        "proposed": 16,
+        "reverse": 0,
+        "shape": 15
+      },
+      "scan_2": {
+        "absolute": 3,
+        "n": 18,
+        "phase": 0,
+        "proposed": 18,
+        "reverse": 1,
+        "shape": 18
+      }
+    }
+  },
+  "sources": {
+    "docs/recording-check.md": "c2679f87152b90c8b2bf3da8df189bf7fa579b6d765b30113aac89e48afcdecd",
+    "docs/waveform-sources.json": "b2d85952267c7746cf1e06214de7dd94750cc2cb9ce744bd6ab4c6d0988dbb70",
+    "tools/recording_check.cjs": "7347a659ece7d1fe5fd34630fbbf7317d74f80b44804cefb94b99d4f4289fd19",
+    "tools/recording_check.py": "e76e69cb3aea2618ec88f6b64cdcb3581d3b3e099c68c1a58908f9c08dbe1c74",
+    "tools/ridge_v13.js": "43a9ce1b06c7baa44b0ab3650d85e4777ed79db9d2fd69ebe14f6d2cf3ba15de",
+    "web/inference.js": "bd2c2611aa15f2386f0c17855202e59a1b8194f1a908e12cad1dc08d60e058d5",
+    "web/scan.js": "b13125850c0196bcdb13f577cf659144def7d3e2fca03e88bf59b383fd24f473"
+  },
+  "trials": [
+    {
+      "block": 1,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z01",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 1,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 0,
+        "reverse": 0,
+        "shape": 0
+      },
+      "clip_2": {
+        "absolute": 1,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z02",
+      "scan_2": {
+        "absolute": 1,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 1,
+      "clip_1_3": {
+        "absolute": 1,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 1,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z03",
+      "scan_2": {
+        "absolute": 1,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 2,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z04",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 2,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 0
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z05",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 3,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z06",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 3,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 0
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 0,
+        "reverse": 0,
+        "shape": 0
+      },
+      "id": "Z07",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 3,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 0,
+        "reverse": 0,
+        "shape": 0
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z08",
+      "scan_2": {
+        "absolute": 1,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 4,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 0
+      },
+      "clip_2": {
+        "absolute": 1,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z09",
+      "scan_2": {
+        "absolute": 1,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 4,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z10",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 4,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z11",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 5,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z12",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 5,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z13",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 5,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 1,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z14",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 5,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z15",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 5,
+      "clip_1_3": {
+        "absolute": 1,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 1,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z16",
+      "scan_2": {
+        "absolute": 1,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 5,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 0,
+        "reverse": 0,
+        "shape": 0
+      },
+      "clip_2": {
+        "absolute": 1,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z17",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 0,
+        "reverse": 0,
+        "shape": 0
+      }
+    },
+    {
+      "block": 5,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z18",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 5,
+      "clip_1_3": {
+        "absolute": 1,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 1,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z19",
+      "scan_2": {
+        "absolute": 1,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 5,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z20",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 5,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 1,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z21",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 5,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z22",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 6,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z23",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 6,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z24",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 6,
+      "clip_1_3": {
+        "absolute": 1,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 1,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z25",
+      "scan_2": {
+        "absolute": 1,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 6,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 1,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z26",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 6,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 0,
+        "reverse": 0,
+        "shape": 0
+      },
+      "id": "Z27",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 6,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z28",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 6,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 0
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 0
+      },
+      "id": "Z29",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 6,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z30",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 6,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z31",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 6,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z32",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 6,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z33",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 6,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z34",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 6,
+      "clip_1_3": {
+        "absolute": 1,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 0,
+        "reverse": 0,
+        "shape": 0
+      },
+      "id": "Z35",
+      "scan_2": {
+        "absolute": 1,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 1,
+        "shape": 1
+      }
+    },
+    {
+      "block": 6,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z36",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 6,
+      "clip_1_3": {
+        "absolute": 1,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 1,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z37",
+      "scan_2": {
+        "absolute": 1,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 6,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z38",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 6,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "clip_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z39",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    },
+    {
+      "block": 6,
+      "clip_1_3": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 0,
+        "reverse": 0,
+        "shape": 0
+      },
+      "clip_2": {
+        "absolute": 1,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      },
+      "id": "Z40",
+      "scan_2": {
+        "absolute": 0,
+        "phase": 0,
+        "proposed": 1,
+        "reverse": 0,
+        "shape": 1
+      }
+    }
+  ]
+}

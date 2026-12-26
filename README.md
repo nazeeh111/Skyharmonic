@@ -4,11 +4,20 @@
 
 [Open Sound match](https://nazeeh111.github.io/Skyharmonic/) · [Download the offline matcher](https://github.com/nazeeh111/Skyharmonic/raw/refs/heads/main/Skyharmonic-Match.html) · [Method and setup](docs/match.md)
 
-## Match a recording
+## Start with sound
 
-1. Start with the simulated flyover. Move **Explore a start time** to see the two possible regions shift. Choose **All times**, then **Add a crossing flight**. Switch between **Pass 1**, **Pass 2** and **Combined** to see what the second recording adds. The third example narrows the clock range while the area stays the same.
-2. For your own enrolled stationary site, open **Skyharmonic-Match.html** offline. Choose one reviewed 12–120 second recording, your local consent receipt and a [local flight archive](#index-a-real-day-locally). Supply the declared 20 km square and approximate start UTC within 30 seconds.
-3. Optionally add two more distinct passes from the same recorder within 45 minutes. Enter the seconds between the first clip’s start and each new start. Inspect alternative regions and their time ranges. The weights depend on the model and available tracks. A single pass often leaves a wide time window. There is no verified field accuracy. Keep third-party investigations and blind trial data out of this interface.
+Choose **Scan full example** to try a simulated 4:24 recording. Listen to a pass, switch **Undo Doppler** on and off, then compare **Pass 1** with **Combined**. Select a possible region, move the clock slider and use **Check example** to reveal the simulated recorder and time.
+
+For your own enrolled, consenting stationary site, use the standalone app offline.
+
+1. Prepare the UTC traffic day in advance. Open **Skyharmonic-Match.html**, choose a recording and confirm permission with your local receipt.
+2. Choose **Find flyovers** on a WAV up to 45 minutes. Review, listen to and edit up to three suggestions. A single 12–120 second clip works too.
+3. Supply the local `.sky` file, your declared 20 × 20 km square, approximate ground elevation and start UTC within 30 seconds. Use the first sample of the original recording, including any lead-in.
+4. Choose **Compare selected passes**. The app checks for a position and recorder clock that explain every measured pitch contour. It can keep alternatives or withhold the result.
+
+A sound file alone does not reveal an arbitrary place and date. The estimates depend on the supplied region, time and available traffic. Field accuracy is unknown. Keep third-party audio and blind trials out of this interface. [How to read the estimates](docs/match.md)
+
+The new scanner’s first suggestion followed the **shape** of the published pitch trace on **39 of 40** selected recordings after a constant frequency adjustment. Only **9 of 40** agreed in absolute frequency. One reversed clip triggered a proposal. These are signal measurements. They say nothing about how often the app finds the correct place or time. [Methods and held-day results](docs/recording-check.md) · [Anonymous decisions](results/recording-check.json) · [Tests with generated audio and archived traffic](docs/traffic-check.md)
 
 ## Explore flights
 
@@ -39,15 +48,13 @@ Civil coverage is deliberately conservative. A missing report does not establish
 
 ## Index a real day locally
 
-Use Python 3.12. The explorer needs only the standard library. Keep several gigabytes free for the original parts and the two local indexes.
+Use Python 3.12 and keep several gigabytes free. In the project folder open **Prepare Day.command** on Mac or **Prepare Day.cmd** on Windows. From a terminal on any platform, substitute the public UTC date of interest in this command.
 
 ```sh
-python3 tools/prepare.py day --date 2026-12-15
-python3 -m sky.archive --resume .local/sources/v2026.12.15-planes-readsb-prod-0.json .local/sources/v2026.12.15-planes-readsb-prod-0.tar.* -o .local/data/2026-12-15.sqlite
-python3 -m sky.bundle .local/data/2026-12-15.sqlite
+python3 -m sky.day 2026-12-15
 ```
 
-An interrupted index build can be restarted with the same command. Each checkpoint commits 500 input files. The importer verifies the source digests before resuming and preserves existing completed files.
+The importer requests a global day. It sends no recording or site information. It checks the release listing before download, verifies source digests before indexing and prints the resulting file path. Repeat the command after an interruption. Add `--offline` to use local files only. Existing bundles are checked by directory checksum and source metadata.
 
 Open `.local/data/2026-12-15.sky` with the folder button. For a multi-day library, repeat the steps for each day and run `python3 -m sky --open`. If the device blocks local ports, the launcher offers the standalone HTML. The server also discovers indexed [saved snapshots](docs/reproduction.md#inspect-a-live-response). Neither the publisher nor a map tile server receives your pan, search or playback history. [Data formats and limits](docs/data.md)
 
