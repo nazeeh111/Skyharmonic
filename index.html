@@ -50,6 +50,7 @@ small{display:block;margin-top:4px;font-weight:400}
 .actions select{max-width:144px}
 .toolbar{border-top:1px solid var(--line);padding:16px 0}
 #mode{font-weight:500}
+#state:empty{display:none}
 #state{color:var(--a);margin-left:auto;font-size:14px;font-weight:500;overflow-wrap:anywhere}
 #state.bad,.bad,#no h2,#validation,#conditional.pinned,#place-heading.pinned{color:var(--warm)}
 #progress{display:block;accent-color:var(--a);width:100%;height:6px;margin-bottom:12px}
@@ -70,6 +71,8 @@ canvas{width:100%;display:block}
 #spectrum,#histogram.interactive{cursor:crosshair}
 #spectrum{border-radius:6px;aspect-ratio:3.08}
 #cursor,#needle{position:absolute;top:0;bottom:0;width:2px;background:white;pointer-events:none;outline:1px solid #09101577}
+#elapsed{position:absolute;top:8px;left:6px;padding:2px 6px;font-size:12px;white-space:nowrap;background:#071820ed;border:1px solid #7697a2;border-radius:4px}
+#cursor.flip #elapsed{left:auto;right:6px}
 .mapbox{position:relative;max-width:448px;margin:16px auto 0}
 #surface{border:1px solid #39464e;border-radius:8px;cursor:pointer}
 #marker{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
@@ -298,16 +301,16 @@ input[type=checkbox]{accent-color:var(--a);width:20px;min-width:20px}
  <div class="axis"><span>0:00</span><span id="timeline-mid"></span><span id="timeline-end"></span></div>
 </div>
 <div id="results" hidden>
-<section id="no" hidden><h2>No match</h2><p id="reason"></p></section>
+<section id="no" role="status" hidden><h2>No match</h2><p id="reason"></p></section>
 <div class="grid">
  <section class="panel signal">
   <div class="line"><h2>Pitch over time</h2>
    <div class="actions"><select id="listen" aria-label="Pass to hear" hidden></select>
    <button id="play" aria-label="Play recording"><svg class="icon"><use id="play-shape" href="#play-i"/></svg><span id="play-text">Play</span></button></div>
   </div>
-  <div class="chart"><canvas id="spectrum" width="1440" height="464" aria-label="Measured spectrum and predicted pitch"></canvas><div id="cursor" hidden></div></div>
+  <div class="chart"><canvas id="spectrum" width="1440" height="464" aria-label="Measured spectrum and predicted pitch"></canvas><div id="cursor" hidden><span id="elapsed" aria-hidden="true"></span></div></div>
   <input type="range" id="seek" min="0" value="0" step="0.1" aria-label="Recording position in seconds">
-  <div class="axis"><span id="elapsed">0 s</span><span id="middle"></span><span id="end"></span></div>
+  <div class="axis"><span>0 s</span><span id="middle"></span><span id="end"></span></div>
   <div class="key"><span class="measured">Measured pitch</span><span class="predicted" id="forecast">Predicted Doppler</span></div>
   <div class="line audio-mode">
    <p id="quality"></p>
@@ -2627,7 +2630,9 @@ const SkyResults=(()=>{
     const {result,item,items}=view
     const no=!!result.reason
     $("results").hidden=false;$("results").className=no?"empty":""
-    $("no").hidden=!no;$("reason").textContent=result.reason||""
+    $("no").hidden=!no
+    $("reason").textContent=no&&view.demo&&$("mode").value==="steady"?
+      "A steady tone has no passing pitch change. Try a recording that includes the approach and departure.":result.reason||""
     checks(items)
     if(no){
       current=map=null
@@ -2706,7 +2711,9 @@ const SkyResults=(()=>{
     const duration=active.y.length/M.rate
     $("seek").value=String(t)
     $("elapsed").textContent=t.toFixed(1)+" s"
+    $("seek").setAttribute("aria-valuetext",t.toFixed(1)+" seconds")
     $("cursor").hidden=t<=0
+    $("cursor").classList.toggle("flip",t>.76*duration)
     $("cursor").style.left=Math.min(100,t/duration*100)+"%"
     R.cursor(recording,(active.elapsed||0)+t)
     V.motion(t)
@@ -2756,6 +2763,7 @@ const SkyResults=(()=>{
     for(const id of ["listen","views","candidate"])$(id).replaceChildren()
     $("timeline").width=$("timeline").width
     $("seek").value="0";$("seek").max="0"
+    $("seek").removeAttribute("aria-valuetext")
     for(const id of ["gain","elapsed","overview-title","overview-note","timeline-mid","timeline-end"])$(id).textContent=""
     $("needle").style.left="0"
     $("play").disabled=true
@@ -2813,7 +2821,7 @@ const SkyResults=(()=>{
     const single=!joint()&&i>=0?result.matches?.[i]:null
     const utc=recording?recording.utc:joint()?items[0].utc:active.utc
     V.show({result,item:active,items,joined:joint(),single,utc,continuous:!!recording,demo:!clip})
-    if(result.reason)status("No match",true)
+    if(result.reason)status("")
     else{
       const stat=single||result.all
       const place=stat.parts.length>1?"Multiple possible regions":V.areaText(stat.area)+" in one region"
