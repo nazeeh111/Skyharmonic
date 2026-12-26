@@ -368,7 +368,9 @@ const SkyResults=(()=>{
     const {result,item,items}=view
     const no=!!result.reason
     $("results").hidden=false;$("results").className=no?"empty":""
-    $("no").hidden=!no;$("reason").textContent=result.reason||""
+    $("no").hidden=!no
+    $("reason").textContent=no&&view.demo&&$("mode").value==="steady"?
+      "A steady tone has no passing pitch change. Try a recording that includes the approach and departure.":result.reason||""
     checks(items)
     if(no){
       current=map=null

@@ -39,7 +39,9 @@
     const duration=active.y.length/M.rate
     $("seek").value=String(t)
     $("elapsed").textContent=t.toFixed(1)+" s"
+    $("seek").setAttribute("aria-valuetext",t.toFixed(1)+" seconds")
     $("cursor").hidden=t<=0
+    $("cursor").classList.toggle("flip",t>.76*duration)
     $("cursor").style.left=Math.min(100,t/duration*100)+"%"
     R.cursor(recording,(active.elapsed||0)+t)
     V.motion(t)
@@ -89,6 +91,7 @@
     for(const id of ["listen","views","candidate"])$(id).replaceChildren()
     $("timeline").width=$("timeline").width
     $("seek").value="0";$("seek").max="0"
+    $("seek").removeAttribute("aria-valuetext")
     for(const id of ["gain","elapsed","overview-title","overview-note","timeline-mid","timeline-end"])$(id).textContent=""
     $("needle").style.left="0"
     $("play").disabled=true
@@ -146,7 +149,7 @@
     const single=!joint()&&i>=0?result.matches?.[i]:null
     const utc=recording?recording.utc:joint()?items[0].utc:active.utc
     V.show({result,item:active,items,joined:joint(),single,utc,continuous:!!recording,demo:!clip})
-    if(result.reason)status("No match",true)
+    if(result.reason)status("")
     else{
       const stat=single||result.all
       const place=stat.parts.length>1?"Multiple possible regions":V.areaText(stat.area)+" in one region"

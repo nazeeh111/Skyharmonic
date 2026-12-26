@@ -111,16 +111,16 @@
  <div class="axis"><span>0:00</span><span id="timeline-mid"></span><span id="timeline-end"></span></div>
 </div>
 <div id="results" hidden>
-<section id="no" hidden><h2>No match</h2><p id="reason"></p></section>
+<section id="no" role="status" hidden><h2>No match</h2><p id="reason"></p></section>
 <div class="grid">
  <section class="panel signal">
   <div class="line"><h2>Pitch over time</h2>
    <div class="actions"><select id="listen" aria-label="Pass to hear" hidden></select>
    <button id="play" aria-label="Play recording"><svg class="icon"><use id="play-shape" href="#play-i"/></svg><span id="play-text">Play</span></button></div>
   </div>
-  <div class="chart"><canvas id="spectrum" width="1440" height="464" aria-label="Measured spectrum and predicted pitch"></canvas><div id="cursor" hidden></div></div>
+  <div class="chart"><canvas id="spectrum" width="1440" height="464" aria-label="Measured spectrum and predicted pitch"></canvas><div id="cursor" hidden><span id="elapsed" aria-hidden="true"></span></div></div>
   <input type="range" id="seek" min="0" value="0" step="0.1" aria-label="Recording position in seconds">
-  <div class="axis"><span id="elapsed">0 s</span><span id="middle"></span><span id="end"></span></div>
+  <div class="axis"><span>0 s</span><span id="middle"></span><span id="end"></span></div>
   <div class="key"><span class="measured">Measured pitch</span><span class="predicted" id="forecast">Predicted Doppler</span></div>
   <div class="line audio-mode">
    <p id="quality"></p>
