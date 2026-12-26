@@ -183,7 +183,7 @@ const save=(id,suffix="")=>{
           for(const k of ["101","701"]){
             $("pairs-set").value=k;$("pairs-set").onchange()
             const controls=data.groups[k].swapped
-            assert($("pairs-results").textContent.includes(controls.answered+" false joint answers"))
+            assert($("pairs-results").textContent.includes("accepted "+controls.answered+" of those swaps."))
             assert($("pairs-results").textContent.includes("in "+controls.qualified+" of 12 cases"))
           }
           const pixels=id=>canvases.get($(id)).toBuffer("image/png")

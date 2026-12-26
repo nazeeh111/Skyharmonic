@@ -2404,7 +2404,7 @@ const SkySound=(()=>{
         line("Median weight in both summaries",pct(s.median_display_share))+
         line("Simulated truth in both",s.in_display+" / "+n)+'</section>'
       $("pairs-results").innerHTML='<div class="study-grid">'+compare("First pass",g.first)+compare("Two passes",g.both)+'</div>'+
-        '<p class="experiment-note">Swapped sound passed the second comparison in '+g.swapped.qualified+' of '+n+' cases. It produced '+g.swapped.answered+' false joint answers. Missing source and wrong time produced '+g.missing.answered+' and '+g.shifted.answered+' respectively.</p>'
+        '<p class="experiment-note">The swapped clip qualified in '+g.swapped.qualified+' of '+n+' cases. The combined fit accepted '+g.swapped.answered+' of those swaps. It also accepted '+g.missing.answered+' cases with the source missing and '+g.shifted.answered+' with the wrong time.</p>'
     }
     bar.oninput=update;set.onchange=summary;update();summary()
   }
