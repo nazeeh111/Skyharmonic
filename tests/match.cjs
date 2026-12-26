@@ -26,7 +26,7 @@ const run=async()=>{
  assert(!f.reason&&f.path.length>125)
  const r=await M.rank(f,ex.tracks)
  assert(!r.reason&&r.matches[0].id===0)
- assert(r.matches.every(m=>m.best.check<=.015))
+ assert(r.matches.every(m=>m.best.check<=.015&&m.best.check<=.75*r.smooth))
  assert(!r.matches.some(m=>m.id===2))
  for(const p of r.all.parts)assert(p.lo>=-30&&p.hi<=30&&p.lo<=p.hi)
  const inside=(x,y)=>r.all.region[Math.floor((x+10000)/M.step)+M.G*Math.floor((y+10000)/M.step)]
@@ -81,6 +81,12 @@ const run=async()=>{
  }
  // The two clips are plausible separately. Shifting the second clock by
  // 11 seconds creates overlapping marginal tails with no shared full fit.
+ const incomplete=[0,14,29].map(t=>[t,2000+120*t,0,1000])
+ const coverage=await M.rank(f,[incomplete])
+ assert(29*(1+120/333)<f.path.at(-1).t-f.path[0].t)
+ assert.deepEqual(coverage.reject,{coverage:1,shape:0})
+ assert(!coverage.all)
+ console.log("PASS · a coarse travel bound cannot certify coverage of an entire pitch trace")
  const first=await M.rank(f,[ex.tracks[0]])
  const other=cases[1].tracks[0].map(([t,...xyz])=>[t-11,...xyz])
  const second=await M.rank(read(cases[1].y),[other])
@@ -135,6 +141,24 @@ const run=async()=>{
  const reject=await M.rank(read(chirp),ex.tracks)
  assert(reject.reason&&!reject.all)
  console.log("PASS · linear sweep rejected")
+ // A strong falling tone with curvature can defeat a straight sweep test.
+ // Fit the same null on the measured frames, including any missing samples.
+ for(const noise of [0,.03]){
+   let phase=0,state=62698
+   const bent=Float32Array.from(ex.y,(_,i)=>{
+     const z=2*i/ex.y.length-1
+     phase+=2*Math.PI*243*Math.exp(-.33*z+.08*z*z+.04*z*z*z)/M.rate
+     state=(Math.imul(state,1664525)+1013904223)>>>0
+     return .14*Math.sin(phase)+noise*(state/4294967296-.5)
+   })
+   const generic=read(bent)
+   assert(!generic.reason&&M.drift(generic.path)>.01)
+   if(noise)assert(M.bend(generic.path)<.002)
+   const verdict=await M.rank(generic,[ex.tracks[0]])
+   assert(verdict.reason&&!verdict.all)
+   assert(verdict.limit<=.75*M.bend(generic.path))
+ }
+ console.log("PASS · smooth nonlinear sweep withheld")
  const shifted=ex.tracks.map(track=>track.map(([t,...p])=>[t+180,...p]))
  assert((await M.rank(f,shifted)).reason)
  assert((await M.rank(f,[])).reason)
@@ -144,7 +168,7 @@ const run=async()=>{
  console.log("PASS · time shift, empty tracks, silence, truncated and short files")
  if(process.argv[2])await archive(process.argv[2])
 }
-async function archive(path){
+async function virtualReceiver(path){
  const fd=fs.openSync(path,"r")
  let bytes=0
  const index=await Library.open({size:fs.statSync(path).size,slice(a,b){return {arrayBuffer:async()=>{
@@ -162,7 +186,6 @@ async function archive(path){
  // Simulate a stationary receiver under an archive path. Do not inspect the
  // position of any real observer. Use a densely sampled independent phase
  // integral, not prediction() or the demo waveform.
- let success=false
  for(const track of tracks){
    const k=track.findIndex(q=>q[0]>=15)
    if(k<1||track[0][0]>-45||track.at(-1)[0]<55)continue
@@ -187,15 +210,19 @@ async function archive(path){
    }
    const f=read(audio)
    if(f.reason)continue
-   const result=await M.rank(f,tracks)
-   console.log("Real traffic, generated sound, full candidate set",result.reason||[result.all.area,result.all.lo,result.all.hi])
-   assert(!result.reason)
    const cell=Math.floor((x+10000)/M.step)+M.G*Math.floor((y+10000)/M.step)
-   assert(result.all.region[cell]&&result.all.lo<=4&&result.all.hi>=4)
-   assert(M.supports(result,cell,4))
-   console.log("PASS · virtual receiver in joint model projection")
-   success=true;break
+   return {audio,area,cell,f,tracks}
  }
- assert(success,"No test geometry")
+ throw Error("No test geometry")
 }
-run().catch(e=>{console.error(e);process.exitCode=1})
+async function archive(path){
+ const {f,tracks,cell}=await virtualReceiver(path)
+ const result=await M.rank(f,tracks)
+ console.log("Real traffic, generated sound, full candidate set",result.reason||[result.all.area,result.all.lo,result.all.hi])
+ assert(!result.reason)
+ assert(result.all.region[cell]&&result.all.lo<=4&&result.all.hi>=4)
+ assert(M.supports(result,cell,4))
+ console.log("PASS · virtual receiver in joint model projection")
+}
+module.exports={virtualReceiver}
+if(require.main===module)run().catch(e=>{console.error(e);process.exitCode=1})

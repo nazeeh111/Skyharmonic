@@ -127,7 +127,7 @@
    <button id="correct" type="button" aria-pressed="false" aria-describedby="adjusted" hidden>Undo Doppler</button>
   </div>
   <p id="adjusted" hidden>Playback follows the selected flight’s emission clock. Listen for a steadier tone. This changes all sounds. The chart still shows the original.</p>
-  <div id="readout" hidden><span id="frequency"></span><span id="travel"></span></div>
+  <div id="readout" hidden><span id="frequency"></span><span id="direction"></span><span id="travel"></span></div>
  </section>
  <section class="panel place">
   <div class="line"><h2 id="place-heading">Possible recording area</h2><button id="zoom" aria-pressed="false">Zoom to fit</button></div>
@@ -137,6 +137,7 @@
   </div>
   <div class="line legend"><span>Less weight</span><canvas id="scale" width="180" height="8" aria-hidden="true"></canvas><span>More weight</span></div>
   <h3 id="area"></h3><div id="regions"></div>
+  <button id="more-regions" type="button" class="plain" aria-controls="regions" hidden></button>
   <p id="hint"></p>
   <button class="plain" type="button" id="reveal" aria-pressed="false" hidden>Check example</button>
   <p id="answer" hidden></p>
@@ -159,7 +160,7 @@
  <p id="detail"></p>
 </section>
 <details id="checks"><summary>What qualified?</summary><div id="checks-list"></div></details>
-<p class="foot" id="limits">Area and time summarize 90% of the model weight separately. Region percentages use all model weight as the denominator. Each 312.5 m cell contains nine tested positions. These weights have no verified field calibration.</p>
+<p class="foot" id="limits">Area and time each summarize 90% of model weight. Each 312.5 m cell contains nine tested positions. The percentages describe the model. Field accuracy is unknown.</p>
 </div>
 </main>
 <dialog id="guide">
@@ -168,9 +169,9 @@
  <p>For your own material, use a reviewed recording from an enrolled, consenting stationary site. Open the standalone app offline. Choose an original receipt and confirm permission. Keep conversations, third-party recordings and blind trials out.</p>
  <p>Scan a PCM WAV lasting 12 seconds to 45 minutes. Review the proposed times, play each window and edit the cuts. Or supply one to three separate 12–120 second clips with known time gaps. Short MP3, M4A, FLAC and Ogg files may work depending on your browser.</p>
  <p>Enter the original file’s approximate start UTC, a local .sky traffic index, approximate ground elevation and the centre of the declared 20 km square. The app tests every whole-second offset from −30 to +30 seconds. Moving the time slider tests a hypothesis without changing the estimate.</p>
- <p>The spectrogram shows a moving pitch. Predictions account for aircraft motion, travel time and three sound speeds. The plane marker represents the moment sound left the aircraft for one individual fit. It may differ from other possible explanations.</p>
+ <p>The spectrogram shows a moving pitch. Predictions account for aircraft motion, travel time and three sound speeds. The plane marks the position when the sound left the aircraft. The dotted line leads to a supported receiver. The signed percentage compares the predicted pitch with the fitted source tone. It may differ from other possible explanations.</p>
  <p>Use <b>Undo Doppler</b> to hear the same audio retimed for the illustrated path and clock. A correctly modelled constant tone should sound steadier. It is a listening aid. It cannot confirm a location. This control requires trajectory support for the whole clip.</p>
- <p>A straight path can fit either side of a flight. Relative weights assume a compatible aircraft was observed. Missing tracks, engine changes, echoes and wind can defeat the model. These examples do not establish field accuracy.</p>
+ <p>A candidate must reduce the error by at least a quarter compared with a smooth pitch bend. A straight path can fit either side of a flight. Relative weights assume a compatible aircraft was observed. Missing tracks, engine changes, echoes and wind can defeat the model. These examples do not establish field accuracy.</p>
  <p>All comparisons stay in memory. This document blocks network connections. Reset clears the active session. The flight explorer and setup instructions open separately.</p>
  <a href="https://github.com/nazeeh111/Skyharmonic/blob/main/docs/match.md" target="_blank" rel="noreferrer">Archive setup and method ↗</a>
 </dialog>

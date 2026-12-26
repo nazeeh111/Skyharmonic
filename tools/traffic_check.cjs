@@ -9,7 +9,7 @@ const spec=require("../results/traffic.json"),airports=require("../web/assets/ai
 const stations=["SFO","JFK","LHR","HND"],hours=[1,7,13,19]
 const zero=Date.UTC(2026,11,15)/1000,seconds=36
 const round=x=>Math.round(1e4*x)/1e4
-function generated(track,truth,lead=0){
+function generated(track,truth,lead=0,seedOffset=0){
   const {x,y,c,offset,tone,index}=truth
   let seed=276041+index
   const out=new Float32Array((seconds+2*lead)*M.rate)
@@ -19,7 +19,7 @@ function generated(track,truth,lead=0){
   let i=1
   for(let j=0;j<out.length;j++){
     const t=j/M.rate-lead
-    if(!t)seed=176041+index
+    if(!t)seed=176041+index+seedOffset
     seed=(Math.imul(seed,1664525)+1013904223)>>>0
     out[j]=.08*(seed/4294967296-.5)+.04*Math.sin(2*Math.PI*127*t)
     const receive=t+offset
@@ -122,7 +122,30 @@ async function automatic(db,origin,data,other){
   assert(!trace.reason)
   return {truth,target:source&&match<0?-2:match,trace,tracks:candidates,wrong,swap}
 }
-async function run(path,scan=false){
+// Fresh software checks on other airports and UTC hours. Give each
+// opportunity a nearby virtual receiver. No sound or fitted result may
+// guide which aircraft generates the test.
+function transfer(tracks,index){
+  const offset=[-17,14,-9,7,21,-8,12,-23][index]
+  const c=[336,343,339,346][index%4],tone=180+11*index
+  const truth={x:0,y:0,offset,c,tone,index}
+  let target=-1,least=6
+  for(const [id,track] of tracks.entries()){
+    for(const p of track){
+      const [,e,n,h]=p
+      if(Math.max(Math.abs(e),Math.abs(n))>9000||h<1000||h>5000)continue
+      const x=e+500*Math.sin(index+.4),y=n+500*Math.cos(index+.4)
+      const hear=r=>r[0]+Math.hypot(r[1]-x,r[2]-y,r[3])/c-offset
+      const d=Math.abs(hear(p)-seconds/2)
+      if(d>=least||hear(track[0])>0||hear(track.at(-1))<seconds)continue
+      least=d;target=id;truth.x=x;truth.y=y
+    }
+  }
+  const audio=generated(tracks[target],truth,0,800000)
+  return {truth,target,trace:M.trace(M.spectrum(audio)),tracks}
+}
+async function run(path,mode){
+  const scan=mode==="--scan",check=mode==="--transfer"
   const fd=fs.openSync(path,"r")
   const file={size:fs.fstatSync(fd).size,slice(a,b){
     return {arrayBuffer:async()=>{
@@ -135,14 +158,18 @@ async function run(path,scan=false){
   assert.equal(db.summary.source.release,spec.archive_release)
   assert.equal(db.summary.positions,spec.aggregate.positions)
   assert.deepEqual(db.summary.source.sha256,spec.parts_sha256)
-  const groups=scan?{automatic:[]}:{fixed:[],centred:[]}
-  const origins=stations.flatMap(station=>{
+  const groups=check?{transfer:[]}:scan?{automatic:[]}:{fixed:[],centred:[]}
+  const origins=(check?["ORD","ATL","AMS","DXB"]:stations).flatMap(station=>{
     const hub=airports.find(a=>a[0]===station)
-    return hours.map(hour=>({lat:hub[6],lon:hub[5],height:0,utc:zero+3600*hour}))
+    return (check?[4,16]:hours).map(hour=>({lat:hub[6],lon:hub[5],height:0,utc:zero+3600*hour}))
   })
   for(const [index,origin] of origins.entries()){
-    const data=scene(await M.nearby(db,origin,seconds),index)
-    if(scan){
+    const tracks=await M.nearby(db,origin,seconds)
+    const data=check?transfer(tracks,index):scene(tracks,index)
+    if(check){
+      data.wrong=await M.nearby(db,{...origin,utc:origin.utc+7200},seconds)
+      groups.transfer.push(data)
+    }else if(scan){
       const other=origins[(index+1)%origins.length]
       groups.automatic.push(await automatic(db,origin,data,other))
     }else{
@@ -153,11 +180,7 @@ async function run(path,scan=false){
     console.error("Prepared window",index+1,"of",origins.length)
   }
   fs.closeSync(fd)
-  const result={source:spec.archive_release}
-  for(const [key,scenes] of Object.entries(groups)){
-    result[key]=await scoreAll(scenes,key)
-  }
-  process.stdout.write(JSON.stringify(result,null,2)+"\n")
+  return groups
 }
 async function scoreAll(scenes,label){
   const rows=[]
@@ -165,6 +188,7 @@ async function scoreAll(scenes,label){
     const {truth,trace,tracks,wrong,target}=s
     const r=await M.rank(trace,tracks)
     const row=score(s,r)
+    if(label==="transfer")row.id="T"+row.id.slice(1)
     const other=scenes[(truth.index+1)%scenes.length]
     row.missing=target===-1?null:!!(await M.rank(trace,tracks.filter((_,i)=>i!==target))).all
     assert.equal(row.missing===true,target!==-1&&!!r.matches?.some(m=>m.id!==target))
@@ -175,6 +199,49 @@ async function scoreAll(scenes,label){
   }
   return rows
 }
-assert(process.argv.length===3||process.argv.length===4&&process.argv[3]==="--scan",
-  "Expected an archive path and optionally --scan")
-run(process.argv[2],process.argv[3]==="--scan").catch(e=>{console.error(e.message);process.exitCode=1})
+// Replay the exact control inputs and distinguish an early return from
+// reaching the first grid evaluation. The progress callback stops this
+// separate audit. The score runs above always finish all comparisons.
+async function stage(trace,tracks){
+  const started=Symbol()
+  try{
+    await M.rank(trace,tracks,()=>{throw started})
+  }catch(error){
+    if(error===started)return "compared"
+    throw error
+  }
+  if(trace.reason)return "signal"
+  if(!tracks.length)return "empty"
+  assert(M.drift(trace.path)<.003)
+  return "sweep"
+}
+async function auditAll(scenes,label){
+  const rows=[]
+  for(const [i,s] of scenes.entries()){
+    const {truth,trace,tracks,wrong,target}=s
+    assert.equal(i,truth.index)
+    const other=scenes[(i+1)%scenes.length]
+    rows.push({
+      id:(label==="transfer"?"T":"V")+String(i+1).padStart(2,"0"),
+      primary:await stage(trace,tracks),
+      missing:target===-1?"inapplicable":await stage(trace,tracks.filter((_,i)=>i!==target)),
+      wrong:await stage(trace,wrong),
+      swap:await stage(trace,s.swap||other.tracks)
+    })
+  }
+  return rows
+}
+async function main(path,mode){
+  const audit=mode==="--audit"
+  const result={source:spec.archive_release}
+  for(const which of audit?[undefined,"--scan","--transfer"]:[mode]){
+    const groups=await run(path,which)
+    for(const [key,scenes] of Object.entries(groups)){
+      result[key]=audit?await auditAll(scenes,key):await scoreAll(scenes,key)
+    }
+  }
+  process.stdout.write(JSON.stringify(result,null,2)+"\n")
+}
+assert(process.argv.length===3||process.argv.length===4&&["--scan","--transfer","--audit"].includes(process.argv[3]),
+  "Expected an archive path and optionally --scan, --transfer or --audit")
+main(process.argv[2],process.argv[3]).catch(e=>{console.error(e.message);process.exitCode=1})

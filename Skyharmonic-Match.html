@@ -67,6 +67,7 @@ small{display:block;margin-top:4px;font-weight:400}
 #play{min-width:92px;color:var(--a)}
 canvas{width:100%;display:block}
 .chart{margin-top:16px;position:relative}
+#spectrum,#histogram.interactive{cursor:crosshair}
 #spectrum{border-radius:6px;aspect-ratio:3.08}
 #cursor,#needle{position:absolute;top:0;bottom:0;width:2px;background:white;pointer-events:none;outline:1px solid #09101577}
 .mapbox{position:relative;max-width:448px;margin:16px auto 0}
@@ -77,16 +78,20 @@ canvas{width:100%;display:block}
 .key span{gap:8px}
 .key span:before{content:"";width:20px;border-top:2px solid #ffc878}
 .key .predicted:before{border-top:2px dashed #82eee0}
+#direction{color:var(--a)}
 #readout{padding-top:12px;margin-top:12px;border-top:1px solid var(--line);color:var(--soft);font-size:14px}
 .panel p,.compare p,#regions,.foot,#checks p{font-size:13px}
 .legend{margin:8px auto 16px;max-width:448px}
 #scale{height:8px;flex:1;min-width:32px;width:0;border-radius:2px}
 #zoom,#restore{min-height:36px;font-size:13px;padding:4px 12px}
-#regions{max-height:160px;overflow:auto;margin-top:8px}
-#regions button{display:flex;width:100%;justify-content:space-between;gap:12px;text-align:left;margin-top:4px;border-color:transparent;color:var(--soft);background:transparent}
+#regions{margin-top:8px}
+#regions button{display:grid;width:100%;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;text-align:left;margin-top:4px;border-color:transparent;color:var(--soft);background:transparent}
 #regions button:hover{background:var(--lift)}
 #regions [aria-pressed=true]{border-color:var(--control);background:#1b292c}
-#regions b{font-weight:550;color:var(--a)}
+#regions b{font-weight:550;color:var(--a);text-align:right}
+.ordinal{display:grid;place-items:center;border:1px solid #78b2a9;color:#bcf2e7;border-radius:50%;width:24px;height:24px;font-size:13px}
+#regions [aria-pressed=true] .ordinal{color:#0b201f;background:#a9f0de}
+#more-regions{color:var(--a)}
 #regions small{margin-top:0}
 #reveal{padding:4px 0;min-height:36px;color:#efb0dc}
 #answer{border-left:2px solid #efb0dc;padding-left:12px;font-size:14px}
@@ -171,6 +176,7 @@ input[type=checkbox]{accent-color:var(--a);width:20px;min-width:20px}
  .actions button,#examples button,select{min-height:44px}
  #gain{font-size:13px}#candidate{width:100%}
  #examples{width:100%;display:grid;grid-template-columns:1fr 1fr}
+ #examples:has(#continuous[hidden]){display:contents}
  #examples>*{font-size:13px;padding-inline:8px}
  #extend{grid-column:1/-1}
  input[type=range],#seek{min-height:40px}
@@ -180,6 +186,8 @@ input[type=checkbox]{accent-color:var(--a);width:20px;min-width:20px}
  #timeline{height:56px}
  #overview .line{gap:4px}
  #state{font-size:13px}
+ #regions button{padding:8px}
+ #readout{font-size:13px}
 }
 @media(max-width:365px){
  header .wrap{gap:4px}.logo{font-size:14px}.logo img{width:22px}
@@ -306,7 +314,7 @@ input[type=checkbox]{accent-color:var(--a);width:20px;min-width:20px}
    <button id="correct" type="button" aria-pressed="false" aria-describedby="adjusted" hidden>Undo Doppler</button>
   </div>
   <p id="adjusted" hidden>Playback follows the selected flight’s emission clock. Listen for a steadier tone. This changes all sounds. The chart still shows the original.</p>
-  <div id="readout" hidden><span id="frequency"></span><span id="travel"></span></div>
+  <div id="readout" hidden><span id="frequency"></span><span id="direction"></span><span id="travel"></span></div>
  </section>
  <section class="panel place">
   <div class="line"><h2 id="place-heading">Possible recording area</h2><button id="zoom" aria-pressed="false">Zoom to fit</button></div>
@@ -316,6 +324,7 @@ input[type=checkbox]{accent-color:var(--a);width:20px;min-width:20px}
   </div>
   <div class="line legend"><span>Less weight</span><canvas id="scale" width="180" height="8" aria-hidden="true"></canvas><span>More weight</span></div>
   <h3 id="area"></h3><div id="regions"></div>
+  <button id="more-regions" type="button" class="plain" aria-controls="regions" hidden></button>
   <p id="hint"></p>
   <button class="plain" type="button" id="reveal" aria-pressed="false" hidden>Check example</button>
   <p id="answer" hidden></p>
@@ -338,7 +347,7 @@ input[type=checkbox]{accent-color:var(--a);width:20px;min-width:20px}
  <p id="detail"></p>
 </section>
 <details id="checks"><summary>What qualified?</summary><div id="checks-list"></div></details>
-<p class="foot" id="limits">Area and time summarize 90% of the model weight separately. Region percentages use all model weight as the denominator. Each 312.5 m cell contains nine tested positions. These weights have no verified field calibration.</p>
+<p class="foot" id="limits">Area and time each summarize 90% of model weight. Each 312.5 m cell contains nine tested positions. The percentages describe the model. Field accuracy is unknown.</p>
 </div>
 </main>
 <dialog id="guide">
@@ -347,9 +356,9 @@ input[type=checkbox]{accent-color:var(--a);width:20px;min-width:20px}
  <p>For your own material, use a reviewed recording from an enrolled, consenting stationary site. Open the standalone app offline. Choose an original receipt and confirm permission. Keep conversations, third-party recordings and blind trials out.</p>
  <p>Scan a PCM WAV lasting 12 seconds to 45 minutes. Review the proposed times, play each window and edit the cuts. Or supply one to three separate 12–120 second clips with known time gaps. Short MP3, M4A, FLAC and Ogg files may work depending on your browser.</p>
  <p>Enter the original file’s approximate start UTC, a local .sky traffic index, approximate ground elevation and the centre of the declared 20 km square. The app tests every whole-second offset from −30 to +30 seconds. Moving the time slider tests a hypothesis without changing the estimate.</p>
- <p>The spectrogram shows a moving pitch. Predictions account for aircraft motion, travel time and three sound speeds. The plane marker represents the moment sound left the aircraft for one individual fit. It may differ from other possible explanations.</p>
+ <p>The spectrogram shows a moving pitch. Predictions account for aircraft motion, travel time and three sound speeds. The plane marks the position when the sound left the aircraft. The dotted line leads to a supported receiver. The signed percentage compares the predicted pitch with the fitted source tone. It may differ from other possible explanations.</p>
  <p>Use <b>Undo Doppler</b> to hear the same audio retimed for the illustrated path and clock. A correctly modelled constant tone should sound steadier. It is a listening aid. It cannot confirm a location. This control requires trajectory support for the whole clip.</p>
- <p>A straight path can fit either side of a flight. Relative weights assume a compatible aircraft was observed. Missing tracks, engine changes, echoes and wind can defeat the model. These examples do not establish field accuracy.</p>
+ <p>A candidate must reduce the error by at least a quarter compared with a smooth pitch bend. A straight path can fit either side of a flight. Relative weights assume a compatible aircraft was observed. Missing tracks, engine changes, echoes and wind can defeat the model. These examples do not establish field accuracy.</p>
  <p>All comparisons stay in memory. This document blocks network connections. Reset clears the active session. The flight explorer and setup instructions open separately.</p>
  <a href="https://github.com/nazeeh111/Skyharmonic/blob/main/docs/match.md" target="_blank" rel="noreferrer">Archive setup and method ↗</a>
 </dialog>
@@ -1417,6 +1426,27 @@ const SkyMatch=(()=>{
     }
     return Math.min(error(true),error(false))
   }
+  // A smooth pitch bend can fit many unrelated trajectories. Fit a cubic
+  // in log pitch using an orthogonal basis on the actual observed times.
+  // Keep this test outside the audio-only proposal generator.
+  function bend(path){
+    const n=path.length,t0=path[0].t,span=path[n-1].t-t0
+    const t=path.map(p=>2*(p.t-t0)/span-1)
+    const residual=path.map(p=>Math.log(p.hz))
+    function remove(y,v){
+      let a=0,b=0
+      for(let i=0;i<n;i++){a+=y[i]*v[i];b+=v[i]*v[i]}
+      for(let i=0;i<n;i++)y[i]-=a/b*v[i]
+    }
+    const basis=[]
+    for(let k=0;k<=3;k++){
+      const col=t.map(x=>x**k)
+      for(const v of basis)remove(col,v)
+      basis.push(col)
+      remove(residual,col)
+    }
+    return Math.sqrt(sum(residual.map(sq))/n)
+  }
   // Test endpoints, then the middle of each remaining interval. Partial
   // squared deviations about their own fitted mean cannot decrease when
   // more frames are added. This makes early rejection exact.
@@ -1501,8 +1531,9 @@ const SkyMatch=(()=>{
         const mid=(tile-1)/2
         envelope(segments,center(edge+mid),center(top+mid),c,radius,low,high)
         const possible=eligible(obs,bound,low,high)
-        if(possible)supported=true
-        if(possible<2)continue
+        // An envelope is only a bound. If pitch already rules the tile
+        // out, test its clock coverage until one actual sample qualifies.
+        if(!possible||possible===1&&supported)continue
         for(let row=top;row<top+tile;row++)for(let col=edge;col<edge+tile;col++){
           const x=center(col),y=center(row),cell=Math.floor(row/sub)*G+Math.floor(col/sub)
           const k=cell*probes+row%sub*sub+col%sub
@@ -1513,6 +1544,8 @@ const SkyMatch=(()=>{
           const lo=Math.max(0,Math.ceil(first.t+start/c-left-1e-8))
           const hi=Math.min(H-1,Math.floor(last.end+end/c-right+1e-8))
           if(hi<lo)continue
+          supported=true
+          if(possible===1)continue
           prediction(segments,x,y,c,curve,4,.375)
           for(let b=lo;b<=hi;b++){
             const shift=4*b
@@ -1541,9 +1574,9 @@ const SkyMatch=(()=>{
     const {path,reason}=trace
     if(reason)return {reason}
     if(!tracks.length)return {reason:"No continuous airborne tracks cover the window. Check the archive date and coverage."}
-    const simple=drift(path)
+    const simple=drift(path),smooth=bend(path)
     if(simple<.003)return {reason:"A simple pitch sweep fits this sound. There is too little evidence of aircraft motion."}
-    const obs=arranged(path),limit=Math.min(allowance(path),.75*simple,Math.sqrt(.35*obs.variance))
+    const obs=arranged(path),limit=Math.min(allowance(path),.75*simple,.75*smooth,Math.sqrt(.35*obs.variance))
     const joint=new Float32Array(size),cells=new Float32Array(size),matches=[]
     const reject={coverage:0,shape:0}
     for(const [id,raw] of tracks.entries()){
@@ -1558,12 +1591,12 @@ const SkyMatch=(()=>{
       matches.push({id,best,...stats})
     }
     matches.sort((a,b)=>b.total-a.total)
-    if(!matches.length)return {reject,limit,reason:reject.shape?
-      "No path follows the full pitch trace closely enough. The aircraft may be missing or the engine speed may have changed.":
+    if(!matches.length)return {reject,limit,simple,smooth,reason:reject.shape?
+      "No path fit the whole trace well enough to distinguish it from a smooth pitch change. Check the time and flight coverage.":
       "None of the available paths span the measured tone. Check the time and archive coverage."}
     const all=project(joint)
     for(const a of matches)a.weight=a.total/all.total
-    return {matches,all,joint,simple,reject,limit,flat:Math.sqrt(obs.variance)}
+    return {matches,all,joint,simple,smooth,reject,limit,flat:Math.sqrt(obs.variance)}
   }
   function project(joint){
     const space=new Float64Array(G*G),time=new Float64Array(H)
@@ -1672,7 +1705,7 @@ const SkyMatch=(()=>{
     if(mode==="missing")tracks.shift()
     return {y,tracks,utc:Date.UTC(2026,0,1,16,15)/1000}
   }
-  return {pcm,readWave,inspectWave,resample,spectrum,powers,whiten,drift,trace,nearby,coordinates,rank,combine,atOffset,validateSession,example,examplePass,prepare,prediction,soundAt,allowance,G,step,rate,speeds,point,probes,supports}
+  return {pcm,readWave,inspectWave,resample,spectrum,powers,whiten,drift,bend,trace,nearby,coordinates,rank,combine,atOffset,validateSession,example,examplePass,prepare,prediction,soundAt,allowance,G,step,rate,speeds,point,probes,supports}
 })()
 
 ;
@@ -2323,7 +2356,9 @@ const SkyResults=(()=>{
     $("range").textContent=lo.slice(11)+(hi===lo?"":" – "+(hi.slice(0,10)===lo.slice(0,10)?hi.slice(11):hi))
     $("anchor").textContent=fmt(base)+" UTC"
     $("timing").textContent="Start date "+lo.slice(0,10)+". "+(stat.hi-stat.lo>=48?
-      "Most of the time window remains plausible.":"The bars show relative weight. Multiple peaks can fit.")
+      "Most of the time window remains plausible.":stat.lo===stat.hi?
+      "Model weight concentrates on one second. Real clock error could be larger.":
+      "The bars show relative weight. Multiple peaks can fit.")
   }
   function project(stat){
     const side=M.G
@@ -2366,11 +2401,12 @@ const SkyResults=(()=>{
     const px=map.x,py=map.y,highest=peak(stat.mass)
     c.fillStyle="#0e1a22";c.fillRect(0,0,w,h)
     for(let k=0;k<stat.mass.length;k++){
+      if(!stat.region[k])continue
       const v=Math.sqrt(stat.mass[k]/highest)
-      if(v<.007)continue
       const x=k%M.G,y=Math.floor(k/M.G)
       c.fillStyle=colour(v)
-      c.fillRect(Math.round((x-bounds.x)*s),Math.round(h-(y+1-bounds.y)*s),Math.ceil(s),Math.ceil(s))
+      const left=Math.round((x-bounds.x)*s),top=Math.round(h-(y+1-bounds.y)*s)
+      c.fillRect(left,top,Math.round((x+1-bounds.x)*s)-left,Math.round(h-(y-bounds.y)*s)-top)
     }
     const unit=span>=10000?2000:span>=5000?1000:500
     for(let t=-10000;t<=10000;t+=unit){
@@ -2410,8 +2446,9 @@ const SkyResults=(()=>{
     $("zoom").textContent=zoom?"Full 20 km":"Zoom to fit"
     $("zoom").setAttribute("aria-pressed",String(zoom))
     $("zoom").disabled=false
-    const hint=clock===null?"Peak cells and their start intervals. ":"Assumed second only. "
-    $("hint").textContent=hint+(items.length>1?"Each dashed line shows one pass at this common position and clock.":"Dashes show the path at this position and clock.")
+    const hint=clock!==null?"Assumed second only. ":stat.area<.1?
+      "One grid cell. Accuracy within it is unknown. ":"Model estimates only. "
+    $("hint").textContent=hint+"Shading marks the 90% model area. "+(items.length>1?"Each dashed line shows one pass at this common position and clock.":"Dashes show the path at this position and clock.")
   }
   function motion(t){
     seconds=t
@@ -2420,10 +2457,18 @@ const SkyResults=(()=>{
     if(!current||!map)return
     const p=M.soundAt(current.track,current,t)
     const o=view.item.trace.path.find(a=>Math.abs(a.t-t)<=.125)
-    $("frequency").textContent=o?"Measured "+Math.round(o.hz)+" Hz":"No pitch at cursor"
+    const first=view.item.trace.path[0]
+    $("frequency").textContent=o?"Measured "+Math.round(o.hz)+" Hz":
+      t<first.t?"First pitch sample at "+first.t.toFixed(1)+" s":"No pitch near this time"
     $("travel").textContent=p?"Model "+Math.round(p.hz)+" Hz · "+p.delay.toFixed(1)+" s travel":"No flight support at cursor"
+    const change=p?Math.round(100*(p.ratio-1)):0
+    $("direction").textContent=!p?"":!change?"Little pitch shift":
+      (change>0?"Approaching · +":"Receding · ")+change+"%"
     if(!p)return
-    const x=map.x(p.x),y=map.y(p.y)
+    const x=map.x(p.x),y=map.y(p.y),rx=map.x(current.x),ry=map.y(current.y)
+    line(c,[[rx,ry],[x,y]],"#a0dce0b0",2,[6,6])
+    c.beginPath();c.arc(rx,ry,6,0,Math.PI*2)
+    c.fillStyle="#13212a";c.fill();c.strokeStyle="#fbf5ce";c.lineWidth=2;c.stroke()
     if(x<0||x>w||y<0||y>h)return
     const a=Math.atan2(-p.v,p.u)
     const pts=[[27,0],[19,5],[5,6],[-7,23],[-13,23],[-6,5],[-18,4],[-22,11],[-26,11],[-24,0],[-26,-11],[-22,-11],[-18,-4],[-6,-5],[-13,-23],[-7,-23],[5,-6],[19,-5]]
@@ -2446,18 +2491,39 @@ const SkyResults=(()=>{
     const p=stat.parts[i],offset=p.offset
     view.fits=(view.joined?view.items:[view.item]).map(item=>fitHere(item,p,offset))
     current=view.fits[view.joined?view.items.indexOf(view.item):0]
+    if(i>=4)moreRegions(true)
     for(const [j,b] of [...$("regions").children].entries())b.setAttribute("aria-pressed",String(j===i))
     listenMode(current)
     drawMap(stat);spectrum(view.item,current);motion(seconds)
     const individual=view.single?"The area and time now use only this path. ":""
-    const who=current?"Path "+(current.id+1)+" · "+Math.round(current.hz)+" Hz source · "+current.c+" m/s sound speed. ":"The selected pass does not bracket this time. "
+    let who="The selected pass does not bracket this time. "
+    if(current){
+      const t=current.track
+      const gap=t.slice(1).reduce((g,p,i)=>Math.max(g,p[0]-t[i][0]),0)
+      who="Path "+(current.id+1)+" · "+Math.round(current.hz)+" Hz source · "+current.c+" m/s sound speed · "+
+        t.length+" positions · "+gap.toFixed(1)+" s largest gap. "
+    }
     const describe="Region "+(i+1)+" at "+signed(offset)+". "+who+
-      "The plane marks emission time. This is one possible explanation."
+      "The plane marks emission time, with interpolation between reports."
     $("detail").textContent=individual+describe
+  }
+  function moreRegions(open){
+    const list=$("regions").children
+    for(let i=4;i<list.length;i++)list[i].hidden=!open
+    const button=$("more-regions")
+    button.hidden=list.length<=4
+    button.setAttribute("aria-expanded",String(open))
+    button.textContent=open?"Show first four":"Show all "+list.length+" regions"
+  }
+  $("more-regions").onclick=()=>{
+    const expanding=$("more-regions").getAttribute("aria-expanded")!=="true"
+    if(!expanding&&focused>=4)illustrate(view.shown,0)
+    moreRegions(expanding)
   }
   function estimate(){
     const stat=view.single||view.result.all,base=view.utc
     times(stat)
+    $("histogram").className=view.single?"":"interactive"
     $("reveal").hidden=!view.demo
     $("reveal").textContent=checkExample?"Hide answer":"Check example"
     $("reveal").setAttribute("aria-pressed",String(checkExample))
@@ -2466,10 +2532,11 @@ const SkyResults=(()=>{
     $("time-heading").textContent=view.continuous?"Recording start":view.joined?"First clip start":"Possible start time"
     $("place-heading").className=$("conditional").className=clock===null?"":"pinned"
     $("place-heading").textContent=clock===null?"Possible recording area":"If this time is correct"
-    $("conditional").textContent=clock===null?"Move the slider to test a particular second.":"Assuming "+fmt(base+clock)+" UTC · "+signed(clock)
+    $("conditional").textContent=clock===null?"Tap a bar or move the slider to test a start time.":"Assuming "+fmt(base+clock)+" UTC · "+signed(clock)
     $("offset").setAttribute("aria-valuetext",clock===null?"Showing all times":fmt(base+clock)+" UTC")
     const shown=clock===null?stat:M.atOffset(view.result,clock)
     view.shown=shown;$("regions").replaceChildren()
+    $("more-regions").hidden=true
     if(view.demo&&checkExample){
       const k=Math.floor((example.x+10000)/M.step)+M.G*Math.floor((example.y+10000)/M.step)
       const inside=shown?.region[k],time=stat.lo<=example.offset&&example.offset<=stat.hi
@@ -2501,14 +2568,23 @@ const SkyResults=(()=>{
         point=loc.lat.toFixed(3)+"°, "+loc.lon.toFixed(3)+"°"
       }
       const b=document.createElement("button"),percent=document.createElement("b")
-      percent.textContent=pct(p.weight)
+      const number=document.createElement("span")
+      number.className="ordinal";number.textContent=String(j+1)
+      if(shown.parts.length===1){
+        const count=Math.round(shown.area/(M.step/1000)**2)
+        percent.textContent=count+(count===1?" cell":" cells")
+      }else{
+        const unit=document.createElement("small")
+        unit.textContent="weight";percent.textContent=pct(p.weight);percent.append(unit)
+      }
       const label=document.createElement("span"),when=document.createElement("small")
       const a=fmt(base+p.lo),z=fmt(base+p.hi)
       when.textContent=(a.slice(0,10)===fmt(base).slice(0,10)?a.slice(11):a)+(a===z?"":" – "+(a.slice(0,10)===z.slice(0,10)?z.slice(11):z))+" UTC"
-      label.textContent=(j+1)+".  "+point;label.append(when)
-      b.append(label,percent);b.onclick=()=>illustrate(shown,j)
+      label.textContent=point;label.append(when)
+      b.append(number,label,percent);b.onclick=()=>illustrate(shown,j)
       $("regions").append(b)
     }
+    moreRegions(false)
     illustrate(shown,Math.min(focused,shown.parts.length-1))
   }
   function checks(items){
@@ -2519,9 +2595,13 @@ const SkyResults=(()=>{
       const {reason,reject,limit,matches}=item.result
       const count=item.tracks?.length||0
       let detail=reason||matches.length+" of "+count+" paths qualified."
-      if(reject)detail+=" "+reject.coverage+" lacked time coverage and "+reject.shape+" failed the pitch check."
-      if(matches)detail+=" Best error "+(100*Math.min(...matches.map(m=>m.best.check))).toFixed(2)+"% vs "+(100*item.result.simple).toFixed(2)+"% for a simple sweep."
-      if(limit)detail+=" Fit limit "+(100*limit).toFixed(2)+"% in log frequency."
+      if(reject?.coverage)detail+=" "+reject.coverage+" could not cover the start and end of the measured tone."
+      if(reject?.shape)detail+=" "+reject.shape+" lacked a full pitch fit over the available reports."
+      if(matches)detail+=" Best flight error "+(100*Math.min(...matches.map(m=>m.best.check))).toFixed(2)+"%."
+      if(limit){
+        const alt=Math.min(item.result.smooth,item.result.simple)
+        detail+=" A smooth curve without flights gives "+(100*alt).toFixed(2)+"% error. Required error at most "+(100*limit).toFixed(2)+"% in log frequency."
+      }
       el.textContent="Pass "+(i+1)+" · "+detail
       list.append(el)
     }
@@ -2531,8 +2611,9 @@ const SkyResults=(()=>{
     listenMode(null)
     $("answer").textContent="";$("reveal").hidden=$("answer").hidden=true
     $("results").hidden=true;$("checks").open=false
+    $("more-regions").hidden=true;$("more-regions").textContent=""
     for(const id of ["histogram","spectrum","surface","marker"])clearCanvas(id)
-    for(const id of ["anchor","timing","regions","area","quality","range","reason","hint","detail","forecast","middle","end","conditional","checks-list","frequency","travel"])$(id).textContent=""
+    for(const id of ["anchor","timing","regions","area","quality","range","reason","hint","detail","forecast","middle","end","conditional","checks-list","frequency","direction","travel"])$(id).textContent=""
     $("offset").value="0";$("offset").removeAttribute("aria-valuetext")
   }
   function show(config){
@@ -2556,6 +2637,12 @@ const SkyResults=(()=>{
   $("reveal").onclick=()=>{
     if(!view?.demo||view.result.reason)return
     checkExample=!checkExample;estimate()
+  }
+  $("histogram").onclick=e=>{
+    if(!view||view.single||view.result.reason)return
+    const box=$("histogram").getBoundingClientRect()
+    const b=Math.floor((e.clientX-box.left)/box.width*61)
+    if(b>=0&&b<61){$("offset").value=String(b-30);$("offset").oninput()}
   }
   $("offset").oninput=()=>{if(view&&!view.result.reason){clock=Number($("offset").value);focused=0;estimate()}}
   $("restore").onclick=()=>{clock=null;$("offset").value="0";focused=0;estimate()}
@@ -2599,6 +2686,7 @@ const SkyResults=(()=>{
   function busy(value){
     $("cancel").hidden=!value;$("progress").hidden=!value
     $("setup").setAttribute("aria-busy",String(value))
+    $("editor").inert=value
     for(const name of ["scan","analyze","add","remove"])$(name).disabled=value
     if(value)$("progress").value=0
   }
@@ -2703,7 +2791,7 @@ const SkyResults=(()=>{
     $("continuous").hidden=sample
     $("source").hidden=!clip&&!open
     $("source").textContent=clip?"Local recording":open?"Simulated recording":""
-    $("reset").hidden=!clip&&!sample
+    $("reset").hidden=!clip||open
     if(!open)$("form-note").textContent=""
   }
   function reset(){
@@ -2725,7 +2813,12 @@ const SkyResults=(()=>{
     const single=!joint()&&i>=0?result.matches?.[i]:null
     const utc=recording?recording.utc:joint()?items[0].utc:active.utc
     V.show({result,item:active,items,joined:joint(),single,utc,continuous:!!recording,demo:!clip})
-    status(result.reason?"No match":result.all.parts.length>1?"Multiple possible regions":"Candidate region",!!result.reason)
+    if(result.reason)status("No match",true)
+    else{
+      const stat=single||result.all
+      const place=stat.parts.length>1?"Multiple possible regions":V.areaText(stat.area)+" in one region"
+      status(place+" · "+$("range").textContent+" UTC")
+    }
   }
   function show(index){
     stop();focus=index
@@ -2879,6 +2972,12 @@ const SkyResults=(()=>{
   $("continuous").onclick=()=>{$("mode").value="recording";demo()}
   $("candidate").onchange=()=>{render();seek(Number($("seek").value))}
   $("seek").oninput=()=>{if(active){stop();seek(Number($("seek").value))}}
+  $("spectrum").onclick=e=>{
+    if(!active)return
+    const box=$("spectrum").getBoundingClientRect()
+    const fraction=Math.max(0,Math.min(1,(e.clientX-box.left)/box.width))
+    stop();seek(fraction*active.y.length/M.rate)
+  }
   $("listen").onchange=()=>show(-1)
   $("extend").onclick=()=>execute("short",true)
   $("add").onclick=()=>extras(Math.min(extra+1,2))

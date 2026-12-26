@@ -242,7 +242,7 @@
     "tools/recording_check.cjs": "7347a659ece7d1fe5fd34630fbbf7317d74f80b44804cefb94b99d4f4289fd19",
     "tools/recording_check.py": "e76e69cb3aea2618ec88f6b64cdcb3581d3b3e099c68c1a58908f9c08dbe1c74",
     "tools/ridge_v13.js": "43a9ce1b06c7baa44b0ab3650d85e4777ed79db9d2fd69ebe14f6d2cf3ba15de",
-    "web/inference.js": "bd2c2611aa15f2386f0c17855202e59a1b8194f1a908e12cad1dc08d60e058d5",
+    "web/inference.js": "d4d8959fa49ed6e8dcb3fecccb5410ecb784ac82ea24e6361ddfd99c3c98c254",
     "web/scan.js": "b13125850c0196bcdb13f577cf659144def7d3e2fca03e88bf59b383fd24f473"
   },
   "trials": [

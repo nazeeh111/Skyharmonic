@@ -19,6 +19,7 @@
   function busy(value){
     $("cancel").hidden=!value;$("progress").hidden=!value
     $("setup").setAttribute("aria-busy",String(value))
+    $("editor").inert=value
     for(const name of ["scan","analyze","add","remove"])$(name).disabled=value
     if(value)$("progress").value=0
   }
@@ -123,7 +124,7 @@
     $("continuous").hidden=sample
     $("source").hidden=!clip&&!open
     $("source").textContent=clip?"Local recording":open?"Simulated recording":""
-    $("reset").hidden=!clip&&!sample
+    $("reset").hidden=!clip||open
     if(!open)$("form-note").textContent=""
   }
   function reset(){
@@ -145,7 +146,12 @@
     const single=!joint()&&i>=0?result.matches?.[i]:null
     const utc=recording?recording.utc:joint()?items[0].utc:active.utc
     V.show({result,item:active,items,joined:joint(),single,utc,continuous:!!recording,demo:!clip})
-    status(result.reason?"No match":result.all.parts.length>1?"Multiple possible regions":"Candidate region",!!result.reason)
+    if(result.reason)status("No match",true)
+    else{
+      const stat=single||result.all
+      const place=stat.parts.length>1?"Multiple possible regions":V.areaText(stat.area)+" in one region"
+      status(place+" · "+$("range").textContent+" UTC")
+    }
   }
   function show(index){
     stop();focus=index
@@ -299,6 +305,12 @@
   $("continuous").onclick=()=>{$("mode").value="recording";demo()}
   $("candidate").onchange=()=>{render();seek(Number($("seek").value))}
   $("seek").oninput=()=>{if(active){stop();seek(Number($("seek").value))}}
+  $("spectrum").onclick=e=>{
+    if(!active)return
+    const box=$("spectrum").getBoundingClientRect()
+    const fraction=Math.max(0,Math.min(1,(e.clientX-box.left)/box.width))
+    stop();seek(fraction*active.y.length/M.rate)
+  }
   $("listen").onchange=()=>show(-1)
   $("extend").onclick=()=>execute("short",true)
   $("add").onclick=()=>extras(Math.min(extra+1,2))

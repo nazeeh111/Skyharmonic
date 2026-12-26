@@ -1,0 +1,403 @@
+{
+  "source": "v2026.12.15-planes-readsb-prod-0",
+  "fixed": [
+    {
+      "id": "V01",
+      "primary": "signal",
+      "missing": "signal",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V02",
+      "primary": "signal",
+      "missing": "signal",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V03",
+      "primary": "signal",
+      "missing": "inapplicable",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V04",
+      "primary": "signal",
+      "missing": "signal",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V05",
+      "primary": "signal",
+      "missing": "signal",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V06",
+      "primary": "signal",
+      "missing": "inapplicable",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V07",
+      "primary": "signal",
+      "missing": "inapplicable",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V08",
+      "primary": "signal",
+      "missing": "signal",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V09",
+      "primary": "signal",
+      "missing": "inapplicable",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V10",
+      "primary": "signal",
+      "missing": "signal",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V11",
+      "primary": "compared",
+      "missing": "compared",
+      "wrong": "compared",
+      "swap": "compared"
+    },
+    {
+      "id": "V12",
+      "primary": "signal",
+      "missing": "signal",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V13",
+      "primary": "signal",
+      "missing": "signal",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V14",
+      "primary": "signal",
+      "missing": "inapplicable",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V15",
+      "primary": "signal",
+      "missing": "signal",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V16",
+      "primary": "signal",
+      "missing": "inapplicable",
+      "wrong": "signal",
+      "swap": "signal"
+    }
+  ],
+  "centred": [
+    {
+      "id": "V01",
+      "primary": "compared",
+      "missing": "compared",
+      "wrong": "compared",
+      "swap": "compared"
+    },
+    {
+      "id": "V02",
+      "primary": "signal",
+      "missing": "signal",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V03",
+      "primary": "signal",
+      "missing": "inapplicable",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V04",
+      "primary": "compared",
+      "missing": "compared",
+      "wrong": "compared",
+      "swap": "compared"
+    },
+    {
+      "id": "V05",
+      "primary": "signal",
+      "missing": "signal",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V06",
+      "primary": "signal",
+      "missing": "inapplicable",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V07",
+      "primary": "signal",
+      "missing": "inapplicable",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V08",
+      "primary": "signal",
+      "missing": "signal",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V09",
+      "primary": "signal",
+      "missing": "inapplicable",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V10",
+      "primary": "compared",
+      "missing": "compared",
+      "wrong": "compared",
+      "swap": "compared"
+    },
+    {
+      "id": "V11",
+      "primary": "compared",
+      "missing": "compared",
+      "wrong": "compared",
+      "swap": "compared"
+    },
+    {
+      "id": "V12",
+      "primary": "signal",
+      "missing": "signal",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V13",
+      "primary": "signal",
+      "missing": "signal",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V14",
+      "primary": "signal",
+      "missing": "inapplicable",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V15",
+      "primary": "signal",
+      "missing": "signal",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V16",
+      "primary": "signal",
+      "missing": "inapplicable",
+      "wrong": "signal",
+      "swap": "signal"
+    }
+  ],
+  "automatic": [
+    {
+      "id": "V01",
+      "primary": "compared",
+      "missing": "compared",
+      "wrong": "compared",
+      "swap": "compared"
+    },
+    {
+      "id": "V02",
+      "primary": "signal",
+      "missing": "signal",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V03",
+      "primary": "signal",
+      "missing": "inapplicable",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V04",
+      "primary": "compared",
+      "missing": "compared",
+      "wrong": "compared",
+      "swap": "compared"
+    },
+    {
+      "id": "V05",
+      "primary": "compared",
+      "missing": "compared",
+      "wrong": "compared",
+      "swap": "compared"
+    },
+    {
+      "id": "V06",
+      "primary": "signal",
+      "missing": "inapplicable",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V07",
+      "primary": "signal",
+      "missing": "inapplicable",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V08",
+      "primary": "signal",
+      "missing": "signal",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V09",
+      "primary": "signal",
+      "missing": "inapplicable",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V10",
+      "primary": "signal",
+      "missing": "signal",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V11",
+      "primary": "compared",
+      "missing": "compared",
+      "wrong": "compared",
+      "swap": "compared"
+    },
+    {
+      "id": "V12",
+      "primary": "compared",
+      "missing": "compared",
+      "wrong": "compared",
+      "swap": "compared"
+    },
+    {
+      "id": "V13",
+      "primary": "signal",
+      "missing": "signal",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V14",
+      "primary": "signal",
+      "missing": "inapplicable",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V15",
+      "primary": "signal",
+      "missing": "signal",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "V16",
+      "primary": "signal",
+      "missing": "inapplicable",
+      "wrong": "signal",
+      "swap": "signal"
+    }
+  ],
+  "transfer": [
+    {
+      "id": "T01",
+      "primary": "compared",
+      "missing": "compared",
+      "wrong": "compared",
+      "swap": "compared"
+    },
+    {
+      "id": "T02",
+      "primary": "compared",
+      "missing": "compared",
+      "wrong": "compared",
+      "swap": "compared"
+    },
+    {
+      "id": "T03",
+      "primary": "signal",
+      "missing": "inapplicable",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "T04",
+      "primary": "compared",
+      "missing": "compared",
+      "wrong": "compared",
+      "swap": "empty"
+    },
+    {
+      "id": "T05",
+      "primary": "signal",
+      "missing": "inapplicable",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "T06",
+      "primary": "compared",
+      "missing": "compared",
+      "wrong": "compared",
+      "swap": "compared"
+    },
+    {
+      "id": "T07",
+      "primary": "signal",
+      "missing": "inapplicable",
+      "wrong": "signal",
+      "swap": "signal"
+    },
+    {
+      "id": "T08",
+      "primary": "compared",
+      "missing": "compared",
+      "wrong": "compared",
+      "swap": "compared"
+    }
+  ]
+}

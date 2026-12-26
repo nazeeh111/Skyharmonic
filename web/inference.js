@@ -404,6 +404,27 @@ const SkyMatch=(()=>{
     }
     return Math.min(error(true),error(false))
   }
+  // A smooth pitch bend can fit many unrelated trajectories. Fit a cubic
+  // in log pitch using an orthogonal basis on the actual observed times.
+  // Keep this test outside the audio-only proposal generator.
+  function bend(path){
+    const n=path.length,t0=path[0].t,span=path[n-1].t-t0
+    const t=path.map(p=>2*(p.t-t0)/span-1)
+    const residual=path.map(p=>Math.log(p.hz))
+    function remove(y,v){
+      let a=0,b=0
+      for(let i=0;i<n;i++){a+=y[i]*v[i];b+=v[i]*v[i]}
+      for(let i=0;i<n;i++)y[i]-=a/b*v[i]
+    }
+    const basis=[]
+    for(let k=0;k<=3;k++){
+      const col=t.map(x=>x**k)
+      for(const v of basis)remove(col,v)
+      basis.push(col)
+      remove(residual,col)
+    }
+    return Math.sqrt(sum(residual.map(sq))/n)
+  }
   // Test endpoints, then the middle of each remaining interval. Partial
   // squared deviations about their own fitted mean cannot decrease when
   // more frames are added. This makes early rejection exact.
@@ -488,8 +509,9 @@ const SkyMatch=(()=>{
         const mid=(tile-1)/2
         envelope(segments,center(edge+mid),center(top+mid),c,radius,low,high)
         const possible=eligible(obs,bound,low,high)
-        if(possible)supported=true
-        if(possible<2)continue
+        // An envelope is only a bound. If pitch already rules the tile
+        // out, test its clock coverage until one actual sample qualifies.
+        if(!possible||possible===1&&supported)continue
         for(let row=top;row<top+tile;row++)for(let col=edge;col<edge+tile;col++){
           const x=center(col),y=center(row),cell=Math.floor(row/sub)*G+Math.floor(col/sub)
           const k=cell*probes+row%sub*sub+col%sub
@@ -500,6 +522,8 @@ const SkyMatch=(()=>{
           const lo=Math.max(0,Math.ceil(first.t+start/c-left-1e-8))
           const hi=Math.min(H-1,Math.floor(last.end+end/c-right+1e-8))
           if(hi<lo)continue
+          supported=true
+          if(possible===1)continue
           prediction(segments,x,y,c,curve,4,.375)
           for(let b=lo;b<=hi;b++){
             const shift=4*b
@@ -528,9 +552,9 @@ const SkyMatch=(()=>{
     const {path,reason}=trace
     if(reason)return {reason}
     if(!tracks.length)return {reason:"No continuous airborne tracks cover the window. Check the archive date and coverage."}
-    const simple=drift(path)
+    const simple=drift(path),smooth=bend(path)
     if(simple<.003)return {reason:"A simple pitch sweep fits this sound. There is too little evidence of aircraft motion."}
-    const obs=arranged(path),limit=Math.min(allowance(path),.75*simple,Math.sqrt(.35*obs.variance))
+    const obs=arranged(path),limit=Math.min(allowance(path),.75*simple,.75*smooth,Math.sqrt(.35*obs.variance))
     const joint=new Float32Array(size),cells=new Float32Array(size),matches=[]
     const reject={coverage:0,shape:0}
     for(const [id,raw] of tracks.entries()){
@@ -545,12 +569,12 @@ const SkyMatch=(()=>{
       matches.push({id,best,...stats})
     }
     matches.sort((a,b)=>b.total-a.total)
-    if(!matches.length)return {reject,limit,reason:reject.shape?
-      "No path follows the full pitch trace closely enough. The aircraft may be missing or the engine speed may have changed.":
+    if(!matches.length)return {reject,limit,simple,smooth,reason:reject.shape?
+      "No path fit the whole trace well enough to distinguish it from a smooth pitch change. Check the time and flight coverage.":
       "None of the available paths span the measured tone. Check the time and archive coverage."}
     const all=project(joint)
     for(const a of matches)a.weight=a.total/all.total
-    return {matches,all,joint,simple,reject,limit,flat:Math.sqrt(obs.variance)}
+    return {matches,all,joint,simple,smooth,reject,limit,flat:Math.sqrt(obs.variance)}
   }
   function project(joint){
     const space=new Float64Array(G*G),time=new Float64Array(H)
@@ -659,5 +683,5 @@ const SkyMatch=(()=>{
     if(mode==="missing")tracks.shift()
     return {y,tracks,utc:Date.UTC(2026,0,1,16,15)/1000}
   }
-  return {pcm,readWave,inspectWave,resample,spectrum,powers,whiten,drift,trace,nearby,coordinates,rank,combine,atOffset,validateSession,example,examplePass,prepare,prediction,soundAt,allowance,G,step,rate,speeds,point,probes,supports}
+  return {pcm,readWave,inspectWave,resample,spectrum,powers,whiten,drift,bend,trace,nearby,coordinates,rank,combine,atOffset,validateSession,example,examplePass,prepare,prediction,soundAt,allowance,G,step,rate,speeds,point,probes,supports}
 })()

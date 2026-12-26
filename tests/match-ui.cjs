@@ -12,8 +12,20 @@ const doc=win.document
 doc.write(html);doc.close()
 const $=id=>doc.getElementById(id)
 const canvases=new Map()
+let painted=0
 win.HTMLCanvasElement.prototype.getContext=function(){
- if(!canvases.has(this.id))canvases.set(this.id,createCanvas(this.width,this.height))
+ if(!canvases.has(this.id)){
+   const surface=createCanvas(this.width,this.height)
+   canvases.set(this.id,surface)
+   if(this.id==="surface"){
+     const ctx=surface.getContext("2d"),draw=ctx.fillRect.bind(ctx)
+     ctx.fillRect=(x,y,w,h)=>{
+       if(w===surface.width&&h===surface.height)painted=0
+       else painted++
+       draw(x,y,w,h)
+     }
+   }
+ }
  return canvases.get(this.id).getContext("2d")
 }
 const code=Array.from(doc.querySelectorAll("script"),node=>node.textContent).join(";\n")
@@ -42,8 +54,36 @@ async function wait(test){
    await new Promise(r=>setTimeout(r,65))
  }
 }
+async function realDay(path){
+ // Drive the application file controls with a virtual stationary receiver
+ // and a real multi-hundred-megabyte archive. Do not load it into RAM.
+ const {audio,area,tracks}=await require("./match.cjs").virtualReceiver(path)
+ const archive=await fs.openAsBlob(path)
+ for(const [index,signal] of [audio,M.example().y].entries()){
+   input("audio",[new Blob([bytes(signal)])]);$("audio").onchange()
+   input("archive",[archive])
+   await $("archive").onchange()
+   assert($("archive-note").textContent.includes("adsb.lol"))
+   input("receipt",[new Blob(["simulation run only"])])
+   $("permit").checked=true
+   $("latitude").value=String(area.lat);$("longitude").value=String(area.lon)
+   $("height").value=String(area.height)
+   $("utc").value=new Date(area.utc*1000).toISOString().slice(0,19)
+   $("setup").onsubmit({preventDefault(){}})
+   await wait(()=>!$("results").hidden&&$("cancel").hidden)
+   assert($("reveal").hidden)
+   if(!index){
+     assert($("no").hidden&&$("regions").children.length>0)
+     assert($("checks-list").textContent.includes("of "+tracks.length+" paths"))
+     $("offset").value="4";$("offset").oninput()
+     assert($("regions").children.length>0&&$("travel").textContent.includes("travel"))
+   }else assert(!$("no").hidden&&!$("regions").children.length)
+ }
+ console.log("PASS · full-day archive via file controls, virtual flyover supported, unrelated waveform withheld")
+}
 ;(async()=>{
  await wait(()=>!$("results").hidden&&!$("play").disabled&&$("cancel").hidden)
+ assert.equal(painted,Math.round(parseFloat($("area").textContent)/(M.step/1000)**2))
  assert($("regions").children.length>=2)
  assert($("regions").textContent.includes("km N")&&$("regions").textContent.includes("km S"))
  assert($("range").textContent.includes("16:15"))
@@ -61,13 +101,20 @@ async function wait(test){
  assert($("adjusted").hidden&&$("correct").getAttribute("aria-pressed")==="false")
  $("candidate").value="0";$("candidate").onchange()
  assert($("detail").textContent.includes("only this path"))
- console.log("PASS · self-contained demonstration renders both candidate regions and times")
+ console.log("PASS · self-contained demonstration renders the mirror regions, alternatives and times")
  $("candidate").value="-1";$("candidate").onchange()
  const first=$("area").textContent
  $("offset").value="-12";$("offset").oninput()
  assert($("area").textContent!==first&&$("conditional").textContent.includes("16:14:48"))
+ $("histogram").getBoundingClientRect=()=>({left:10,width:610})
+ $("histogram").onclick({clientX:385})
+ assert.equal($("offset").value,"7")
+ assert($("conditional").textContent.includes("16:15:07"))
  $("restore").click()
  assert.equal($("area").textContent,first)
+ $("spectrum").getBoundingClientRect=()=>({left:0,width:420})
+ $("spectrum").onclick({clientX:210})
+ assert($("frequency").textContent.includes("Measured")&&$("elapsed").textContent.includes("21.0"))
  $("seek").value="18";$("seek").oninput()
  assert($("elapsed").textContent.includes("18.0"))
  for(let i=2;i<=3;i++){
@@ -88,6 +135,15 @@ async function wait(test){
  $("continuous").click()
  await wait(()=>!$("results").hidden&&!$("play").disabled&&$("cancel").hidden)
  assert.equal($("bands").children.length,3)
+ assert($("regions").textContent.includes("cell")&&!$("regions").textContent.includes("100.0%"))
+ assert.equal(painted,Math.round(parseFloat($("area").textContent)/(M.step/1000)**2))
+ assert($("checks-list").textContent.includes("smooth curve without flights"))
+ assert($("state").textContent.includes("16:15")&&$("state").textContent.includes("UTC"))
+ assert($("frequency").textContent.includes("First pitch sample"))
+ assert($("direction").textContent.includes("Approaching"))
+ $("seek").value="34";$("seek").oninput()
+ assert($("direction").textContent.includes("Receding"))
+ $("seek").value="0";$("seek").oninput()
  assert($("range").textContent.includes("16:15"))
  assert(!$("overview").hidden)
  assert($("travel").textContent.includes("travel"))
@@ -200,5 +256,6 @@ print(p.with_suffix(".sky"))
  $("cancel").click()
  assert($("results").hidden)
  console.log("PASS · authorization gate, generated WAV and local .sky file, comparison, reset and cancellation")
+ if(process.env.SKY_DISK)await realDay(process.env.SKY_DISK)
  await win.happyDOM.abort()
 })().catch(e=>{console.error(e);process.exitCode=1;win.happyDOM.abort()})

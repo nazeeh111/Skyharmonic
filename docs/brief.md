@@ -28,3 +28,7 @@ Keep one recording sufficient for a comparison. Let the operator optionally comp
 ## From one uncut recording
 
 Keep a single-file offline experience. For a consented, reviewed WAV from one enrolled stationary recorder, allow up to 45 minutes and suggest at most three non-overlapping windows from the sound alone. Preserve the first sample as the time origin, including after a cut is edited. Let the operator inspect and correct each pass before the trajectory comparison. Keep the short-clip route. Distinguish a tonal suggestion, archive support, a conditional model fit and an actual validation result. Link the spectrum and moving aircraft to the selected region, clock and sound delay. A deliberately requested traffic day may be prepared separately from the audio app using only the date. Keep the official three-inspection field protocol unchanged.
+
+## Interpreting a fit
+
+The map and reported area must describe the same cells. Require shared support at the same sampled position and second, with no extrapolation past a flight fragment. Compare each complete pitch residual with a smooth trajectory-free curve before assigning weight. The 2.0 rule requires at least a 25% improvement over a cubic in log frequency as well as the simpler sweep controls. Preserve the earlier false matches. Report how many negative controls reached trajectory comparison separately from how many sessions were supplied. Corrected playback is a listening aid and supplies no additional evidence.
