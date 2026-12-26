@@ -76,8 +76,9 @@ canvas{width:100%;display:block}
 #elapsed{position:absolute;top:8px;left:6px;padding:2px 6px;font-size:12px;white-space:nowrap;background:#071820ed;border:1px solid #7697a2;border-radius:4px}
 #cursor.flip #elapsed{left:auto;right:6px}
 .mapbox{position:relative;max-width:448px;margin:16px auto 0}
-#surface{border:1px solid #39464e;border-radius:8px;cursor:pointer}
+#surface{outline:1px solid #39464e;outline-offset:-1px;border-radius:8px;cursor:pointer}
 #marker{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+#pair-mark{position:absolute;pointer-events:none;border:2px solid var(--warm);outline:1px solid #131a20;box-shadow:inset 0 0 0 1px #131a20}
 .axis,#readout{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px}
 .key{margin-top:12px;gap:24px}
 .key span{gap:8px}
@@ -98,6 +99,24 @@ canvas{width:100%;display:block}
 #regions [aria-pressed=true] .ordinal{color:#0b201f;background:#a9f0de}
 #more-regions{color:var(--a)}
 #regions small{margin-top:0}
+#pair-check{border-top:1px solid var(--line);margin-top:14px;padding:8px 0 4px}
+#pair-check .actions{margin:12px 0 0}
+#pair-check button{padding:6px 10px;font-size:13px}
+.pair-fields{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.pair-fields label{font-size:13px;color:var(--soft);flex:1 0 104px;min-width:0}
+.pair-fields label:first-child{flex:2 0 174px}
+.midnight .pair-fields label:last-child{flex-basis:153px}
+.pair-fields select{display:block;width:100%;font-size:13px;margin-top:4px;padding:6px}
+.pair-plot{display:grid;grid-template-columns:60px minmax(0,1fr);align-items:center}
+.pair-plot>div{display:grid;line-height:38px;color:var(--soft);font-size:12px}
+#pair-chart{height:76px;cursor:crosshair}
+#pair-check .axis{margin-left:60px;font-size:12px}
+.pair-answer{border-left:2px solid var(--a);padding-left:12px;margin:12px 0 8px}
+.pair-answer:has(.bad){border-color:var(--warm)}
+#pair-reading{margin:2px 0 0;color:var(--soft)}
+.pair-values{display:grid;grid-template-columns:repeat(3,1fr);margin:8px 0 0;gap:6px}
+.pair-values dt{font-size:12px;color:var(--muted)}
+.pair-values dd{margin:0;font-size:15px;font-weight:550}
 #reveal{padding:4px 0;min-height:36px;color:#efb0dc}
 #answer{border-left:2px solid #efb0dc;padding-left:12px;font-size:14px}
 .audio-mode{margin:12px 0 8px;gap:8px}
@@ -374,6 +393,7 @@ caption{text-align:left;margin-bottom:8px;color:var(--muted)}
 #scene .actions select{max-width:100%}
 #scene .actions :is(input,button,select){min-height:44px;font-size:15px}
 #scene-kind{width:100%}
+#scene-false{color:var(--warm);padding-inline:0}
 #scene-id{width:128px}
 #reveal-miss{color:#efb0dc;padding-left:0;margin-top:8px}
 #answer-miss{color:var(--soft)}
@@ -417,7 +437,7 @@ caption{text-align:left;margin-bottom:8px;color:var(--muted)}
 <div id="drop" hidden>Drop a recording from your enrolled site</div>
 <div class="line toolbar" id="workspace" tabindex="-1">
  <div id="examples">
-  <select id="mode" aria-label="Simulated example"><option value="crossing">Simulated flyover</option><option value="recording">Full recording · 4:24</option><option value="scene">New simulation</option><option value="missing">Missing aircraft</option><option value="steady">Steady tone</option></select>
+  <select id="mode" aria-label="Simulated example"><option value="crossing">Simulated flyover</option><option value="recording">Full recording · 4:24</option><option value="scene">New simulation</option><option value="mirror">Mirrored flights</option><option value="missing">Missing aircraft</option><option value="steady">Steady tone</option></select>
   <button id="continuous"><svg aria-hidden="true" class="icon"><use href="#wave-i"/></svg>Scan full example</button>
   <button id="rerun" class="plain" hidden>Recalculate</button>
  </div>
@@ -435,10 +455,11 @@ caption{text-align:left;margin-bottom:8px;color:var(--muted)}
  <div class="actions">
   <label>Case number<input type="number" min="1" max="999999" step="1" id="scene-id" required value="101"></label>
   <button type="button" id="scene-random">Randomize</button>
-  <label>Condition<select id="scene-kind"><option value="normal">Two paths per pass</option><option value="drift">Engine pitch varies</option><option value="absent">Second source missing</option></select></label>
+  <label>Condition<select id="scene-kind"><option value="normal">Two paths per pass</option><option value="drift">Engine pitch varies</option><option value="absent">Second source missing</option><option value="swapped">Swap the second sound</option></select></label>
   <button class="primary" id="scene-go">Run simulation</button>
  </div>
- <p class="muted">The same number recreates the same case. Synthetic sound only. No site data or microphone.</p>
+ <div class="line"><p class="muted">Each number recreates a pair. Synthetic sound only. No site data or microphone.</p>
+ <button class="plain" type="button" id="scene-false">Replay a false match</button></div>
 </form>
 <form id="setup" autocomplete="off" hidden>
  <div class="line"><h2 id="setup-title" tabindex="-1">Match your recording</h2><button type="button" class="plain" id="clear">Clear files</button></div>
@@ -554,6 +575,7 @@ caption{text-align:left;margin-bottom:8px;color:var(--muted)}
   <div class="mapbox">
    <canvas role="img" id="surface" width="820" height="820" aria-label="North-up likelihood grid with flight paths"></canvas>
    <canvas id="marker" width="820" height="820" aria-hidden="true"></canvas>
+   <div id="pair-mark" hidden aria-hidden="true"></div>
   </div>
   <div id="delay-legend">
    <label><input type="checkbox" id="delay" checked> Show sound delay</label>
@@ -564,6 +586,32 @@ caption{text-align:left;margin-bottom:8px;color:var(--muted)}
   <h3 id="area"></h3><div id="regions"></div>
   <button id="more-regions" type="button" class="plain" aria-controls="regions" hidden></button>
   <p id="hint"></p>
+  <details id="pair-check" hidden>
+   <summary>Check a place and time together</summary>
+   <p id="pair-overview"></p>
+   <div class="pair-fields">
+    <label>Shaded cell<select id="pair-location"></select></label>
+    <label>Start in UTC<select id="pair-second"></select></label>
+   </div>
+   <div class="pair-plot">
+    <div><span>All cells</span><span>This cell</span></div>
+    <canvas id="pair-chart" width="976" height="168" role="img" aria-label="Time weights across the map and in one cell"></canvas>
+   </div>
+   <div class="axis"><span>−30 s</span><span>Recorder offset</span><span>+30 s</span></div>
+   <div class="pair-answer" role="status" aria-atomic="true">
+    <strong id="pair-title"></strong><p id="pair-reading"></p>
+    <dl class="pair-values" aria-label="Shares of all model weight">
+     <div><dt>Cell alone</dt><dd id="pair-place-weight"></dd></div>
+     <div><dt>Time alone</dt><dd id="pair-time-weight"></dd></div>
+     <div><dt>Together</dt><dd id="pair-weight"></dd></div>
+    </dl>
+   </div>
+   <div class="actions">
+    <button id="pair-best" type="button">Best time here</button>
+    <button id="pair-miss" type="button">Try a mismatch</button>
+   </div>
+   <p>Tap a shaded cell or use the list. The outline marks your choice. Each row scales to its own peak. Checking a pair leaves the original estimate and flight unchanged.</p>
+  </details>
   <button class="plain" type="button" id="reveal" aria-pressed="false" hidden>Check example</button>
   <p id="answer" role="status" hidden></p>
  </section>
@@ -632,7 +680,9 @@ caption{text-align:left;margin-bottom:8px;color:var(--muted)}
  <div class="line"><h2 id="help-heading">Matching a recording</h2><button id="close">Close</button></div>
  <p>Try <b>Scan full example</b> for a simulated four-minute recording. Listen to the individual passes, compare them with <b>Combined</b> and inspect the timing. Try the missing-aircraft and steady-tone controls to see why the app can decline a match.</p>
  <p><a id="guide-study" href="Skyharmonic.html#prediction" target="_blank" rel="noreferrer">Explore the 40-recording results and failed controls</a></p>
- <p>Choose <b>New simulation</b> to generate a new pair of crossing flights. Run it with a steady source pitch, drifting pitch or a missing trajectory. Use <b>Check example</b> after the fit. Each case is reproducible, including the mistakes.</p>
+ <p>Open <b>Check a place and time together</b> below the map. Try a mismatch, then select <b>Best time here</b>. The original estimate stays fixed.</p>
+ <p>Choose <b>Mirrored flights</b> to compare two places with identical Doppler shifts. Select <b>Remove true flight</b> to drop the second pass’s source from the traffic. Check the example again with the same audio.</p>
+ <p>In <b>New simulation</b>, change the engine pitch, remove a flight or <b>Replay a false match</b>. The replay pairs two unrelated clips. Even a strong pitch prediction can come from the wrong flight.</p>
  <p id="explain-cache">The three short simulated passes open with precomputed results. <b>Recalculate</b> fits them again. All other recordings are computed locally.</p>
  <p>Use <b>Test prediction</b> to hide the centre of a pass, fit its outer sections and compare the unseen sound with flight and smooth-curve predictions. A smooth curve can do just as well. Try reversing the hidden sound.</p>
  <p>On the playback slider, Space plays or pauses. Arrows step 0.1 seconds, Shift with an arrow moves 5 seconds. The clock slider changes the map. Open <b>Read the charts as text</b> for numerical data.</p>
@@ -2475,7 +2525,18 @@ const SkyExamples=(()=>{
     const frames=M.spectrum(data.y),trace=M.trace(frames)
     return {...data,frames,trace,sampleCheck:check,result:{...rules,all,joint,matches:[{...leader,...all}]}}
   }
-  return {read}
+  // Two purpose-built teaching passes. Opposite flight paths have the
+  // same altitude, timestamps and speed. Keep the generated audio fixed.
+  function mirrored(omitSource=false){
+    return [1,2].map(index=>{
+      const item=M.examplePass(index)
+      const path=item.tracks[0]
+      const twin=path.map(([t,x,y,h])=>[t,-x,-y,h])
+      item.tracks=index===1?[path,twin]:omitSource?[twin]:[twin,path]
+      return item
+    })
+  }
+  return {read,mirrored}
 })()
 
 ;
@@ -2589,6 +2650,37 @@ const SkyEvidence=(()=>{
     }
     return {total,first,last,count}
   }
+  // A shaded map cell and a second inside the headline interval can each
+  // have weight without ever occurring together. Keep the sampled pairs.
+  function pairs(result){
+    const {joint,all}=result
+    if(!joint||!all)return null
+    const cells=new Map()
+    let both=0,supported=0
+    const first=all.lo+30,last=all.hi+30
+    let largest=0
+    for(const w of all.time)largest=Math.max(largest,w)
+    for(let k=0;k<all.region.length;k++){
+      if(!all.region[k])continue
+      const weights=new Float64Array(H)
+      for(let a=0;a<M.probes;a++){
+        const start=(k*M.probes+a)*H
+        for(let b=0;b<H;b++)weights[b]+=joint[start+b]
+      }
+      let best=0,miss=null
+      for(let b=0;b<H;b++){
+        if(weights[b]>weights[best])best=b
+        if(b<first||b>last)continue
+        both+=weights[b]
+        if(weights[b]>0)supported++
+        // Use a time that would also be available to the main time slider.
+        else if(all.time[b]>=.001*largest&&(miss===null||all.time[b]>all.time[miss]))miss=b
+      }
+      cells.set(k,{weights,best,miss})
+    }
+    const order=[...cells.keys()].sort((a,b)=>all.mass[b]-all.mass[a])
+    return {cells,order,share:both/all.total,supported,possible:cells.size*(last-first+1)}
+  }
   // Each re-fit removes the whole observation. Never change or replace a
   // failed combined result. Hold the session's original clock fixed.
   function influence(items){
@@ -2615,7 +2707,7 @@ const SkyEvidence=(()=>{
     }
     return null
   }
-  return {section,description,column,influence,atReception}
+  return {section,description,column,pairs,influence,atReception}
 })()
 
 ;
@@ -2980,13 +3072,23 @@ const SkyReadout=(()=>{
       explain=view.single?"This view uses only the selected path. Other paths may also fit.":
         "One pass fits this area. Missing traffic or a different source could change the estimate."
     }
+    if(view.swap){
+      title=shown?"False match in the swap test":"No area at this second"
+      explain="Pass 2 uses sound from case "+view.swap+" with the original tracks. "+
+        (joined?"The two clips have no shared recorder.":"The generating flight is absent.")
+    }else if(view.missing&&shown){
+      title="False match with a missing flight"
+      explain="Pass 2 lost its true flight. The same audio still fits another path. Check the example to see what the map missed."
+    }else if(view.mirrored&&joined&&clock===null){
+      explain="Each flight has a counterpart at the same speed and height. Opposite places give identical pitch changes."
+    }
     write("verdict-title",title)
     write("takeaway",explain)
     write("vtime",time);write("varea",area)
     write("tlabel",clock!==null?"Assumed start · UTC":"Start range · UTC")
     if(clock===null&&shown.lo===shown.hi)write("tlabel","Model start · UTC")
     write("vlabel",clock!==null?"Conditional area":"90% model area")
-    $("verdict").classList.toggle("assumption",clock!==null)
+    $("verdict").classList.toggle("assumption",clock!==null||!!view.swap||view.missing)
     $("verdict").setAttribute("aria-label",source+". "+title+". "+area+". "+time+" UTC. "+explain)
   }
   function tableRow(container,labels){
@@ -3112,6 +3214,138 @@ const SkyReadout=(()=>{
 })()
 
 ;
+/* A read-only question about the fitted grid. Neither selecting a pair
+   nor demonstrating a mismatch is allowed to re-fit or grade a pass. */
+const SkyPairs=(()=>{
+  "use strict"
+  const M=SkyMatch,$=id=>document.getElementById(id)
+  const box=$("pair-check"),cell=$("pair-location"),second=$("pair-second")
+  const mark=$("pair-mark"),canvas=$("pair-chart")
+  const pct=v=>v<=0?"0%":v<.001?"<0.1%":v>.999&&v<1-1e-10?">99.9%":(100*v).toFixed(1)+"%"
+  const counts=n=>n.toLocaleString("en-US")
+  let result=null,projection=null,epoch=0,grid=null,anchor=-1
+  const stamp=b=>new Date((epoch+b-30)*1000).toISOString()
+  const position=k=>M.point(k,Math.floor(M.probes/2))
+  function label(k){
+    const {x,y}=position(k)
+    const km=v=>(Math.abs(v)/1000).toFixed(2)+" km"
+    return km(x)+(x<0?" W":" E")+", "+km(y)+(y<0?" S":" N")
+  }
+  function clear(){
+    grid=null
+    mark.hidden=true
+    cell.replaceChildren();second.replaceChildren()
+    for(const id of ["title","reading","overview","place-weight","time-weight","weight"])$("pair-"+id).textContent=""
+    canvas.getContext("2d").clearRect(0,0,canvas.width,canvas.height)
+    canvas.setAttribute("aria-label","No cell selected")
+  }
+  function reset(){
+    result=projection=null;epoch=0;anchor=-1;box.open=false;box.hidden=true
+    clear()
+  }
+  function initialize(){
+    if(!result||!box.open)return
+    grid=SkyEvidence.pairs(result)
+    if(!grid?.cells.size){reset();return}
+    const count=grid.possible===1?"One combination fits. ":
+      counts(grid.supported)+" of "+counts(grid.possible)+" combinations of place and time fit. "
+    $("pair-overview").textContent=count+"The shaded area and start interval together hold "+
+      pct(grid.share)+" of the model weight."
+    for(const k of grid.order)cell.append(new Option(label(k),k))
+    const midnight=stamp(0).slice(0,10)!==stamp(60).slice(0,10)
+    box.classList.toggle("midnight",midnight)
+    for(let b=0;b<61;b++){
+      const s=stamp(b)
+      second.append(new Option((midnight?s.slice(5,10)+" ":"")+s.slice(11,19),b))
+    }
+    selectAnchor()
+  }
+  function selectAnchor(){
+    const k=grid.cells.has(anchor)?anchor:grid.order[0]
+    cell.value=String(k)
+    second.value=String(grid.cells.get(k).best)
+    update()
+  }
+  function bind(view,clock,index,map){
+    if(clock!==null||view.single||!view.result.joint){reset();return}
+    const active=view.shown.parts[index]
+    const k=Math.floor((active.x+10000)/M.step)+M.G*Math.floor((active.y+10000)/M.step)
+    const changed=view.result!==result||epoch!==view.utc,refocus=anchor!==k
+    result=view.result;epoch=view.utc;projection=map;anchor=k;box.hidden=false
+    if(changed)clear()
+    if(!box.open)return
+    if(!grid)initialize()
+    else if(refocus)selectAnchor()
+    else update()
+  }
+  function plot(weights,b,text){
+    const c=canvas.getContext("2d"),w=canvas.width,h=canvas.height,step=w/61
+    c.fillStyle="#0c151c";c.fillRect(0,0,w,h)
+    for(const [row,data] of [result.all.time,weights].entries()){
+      const high=Math.max(...data),base=(row+1)*h/2-4
+      c.fillStyle=row?"#83e7cc":"#aab7c1"
+      for(let j=0;j<data.length;j++)if(data[j]){
+        const y=Math.max(2,data[j]/high*(h/2-10))
+        c.fillRect(step*j+1,base-y,step-2,y)
+      }
+    }
+    c.strokeStyle="#ffd28a";c.lineWidth=4
+    c.strokeRect(b*step+2,2,step-4,h-4)
+    canvas.setAttribute("aria-label","Relative time weights across the map and for the chosen cell. "+text)
+  }
+  function update(){
+    if(!grid||!box.open)return
+    const k=Number(cell.value),b=Number(second.value),row=grid.cells.get(k)
+    const {x,y}=position(k),half=M.step/2,surface=$("surface")
+    const side=100*projection.cell/surface.width+"%"
+    Object.assign(mark.style,{left:100*projection.x(x-half)/surface.width+"%",
+      top:100*projection.y(y+half)/surface.height+"%",width:side,height:side})
+    mark.hidden=false
+    const w=row.weights[b],a=result.all,any=a.time[b]
+    const title=$("pair-title")
+    title.textContent=w?"This pair has support":any?"This pair has no support":"No cell supports this time"
+    title.className=w?"":"bad"
+    const reading="Within this cell, "+pct(w/a.mass[k])+" of the weight falls at "+
+      stamp(b).slice(0,19).replace("T"," ")+" UTC."
+    $("pair-reading").textContent=reading
+    $("pair-place-weight").textContent=pct(a.mass[k]/a.total)
+    $("pair-time-weight").textContent=pct(any/a.total)
+    $("pair-weight").textContent=pct(w/a.total)
+    $("pair-miss").hidden=row.miss===null
+    plot(row.weights,b,reading)
+  }
+  function pick(x,y){
+    if(!grid||!box.open)return false
+    const i=Math.floor((x-projection.x(-10000))/projection.cell)
+    const j=Math.floor((projection.y(-10000)-y)/projection.cell)
+    if(i<0||j<0||i>=M.G||j>=M.G||!grid.cells.has(i+j*M.G))return false
+    cell.value=String(i+j*M.G);update()
+    return true
+  }
+  function choose(b){
+    if(!grid||!Number.isInteger(b)||b<0||b>60)return
+    second.value=String(b);update()
+  }
+  box.ontoggle=()=>{if(!box.open)clear();else if(!grid)initialize()}
+  cell.onchange=second.onchange=update
+  $("pair-best").onclick=()=>choose(grid?.cells.get(Number(cell.value))?.best)
+  $("pair-miss").onclick=()=>choose(grid?.cells.get(Number(cell.value))?.miss)
+  canvas.onclick=e=>{
+    const r=canvas.getBoundingClientRect()
+    choose(Math.floor(61*(e.clientX-r.left)/r.width))
+  }
+  function example(){
+    if(!result||box.hidden)return
+    box.open=true
+    initialize()
+    if(!$("pair-miss").hidden)$("pair-miss").click()
+    box.querySelector("summary").focus()
+    box.scrollIntoView({block:"center"})
+  }
+  return {bind,pick,reset,example}
+})()
+
+;
 /* Chart state is disposable. Selecting a region or a clock second changes
    the illustrated trajectory, never the weights computed by the solver. */
 const SkyResults=(()=>{
@@ -3124,6 +3358,11 @@ const SkyResults=(()=>{
   const signed=x=>(x>0?"+":"")+x+" s"
   const preset={x:1240,y:1550,offset:7}
   let example=preset
+  function swapText(){
+    return "Pass 2 uses the second sound from case "+view.swap+" with a different set of flights. "+
+      (view.joined?"The two recordings come from different sites. ":"The true path is absent. ")+
+      (view.result.reason?"The comparison declined.":"The answer is a false match.")
+  }
   function answerText(){
     const direction=(v,a,b)=>(Math.abs(v)/1000).toFixed(2)+" km "+(v>=0?a:b)
     return "Simulated recorder · "+direction(example.x,"east","west")+", "+direction(example.y,"north","south")+" · "+
@@ -3215,7 +3454,7 @@ const SkyResults=(()=>{
       c.fillStyle=i-30>=stat.lo&&i-30<=stat.hi?"#78e8d0":"#4b5a66"
       c.fillRect(i*bar,h-height,bar-4,height)
     }
-    if(view.demo&&checkExample){
+    if(view.demo&&checkExample&&!view.swap){
       const x=(30.5+example.offset)*bar
       line(c,[[x,0],[x,h]],"#efb0dc",5,[12,5])
     }
@@ -3240,6 +3479,22 @@ const SkyResults=(()=>{
       const x=i%side,y=Math.floor(i/side)
       left=Math.min(left,x);right=Math.max(right,x+1)
       top=Math.max(top,y+1);bottom=Math.min(bottom,y)
+    }
+    // Fit both ends of the delay line around closest approach. Derive
+    // bounds from the fit once, never from the moving playback cursor.
+    function include(q){
+      if(!q||Math.abs(q.x)>10000||Math.abs(q.y)>10000)return
+      const x=(q.x+10000)/M.step,y=(q.y+10000)/M.step
+      left=Math.min(left,Math.floor(x));right=Math.max(right,Math.ceil(x))
+      top=Math.max(top,Math.ceil(y));bottom=Math.min(bottom,Math.floor(y))
+    }
+    const centre=nearest()
+    if(centre!==null)for(const t of [centre-5,centre,centre+5]){
+      if(t<0||t>view.item.y.length/M.rate)continue
+      const p=M.soundAt(current.track,current,t)
+      if(!p)continue
+      include(p)
+      include(SkyEvidence.atReception(current.track,current,t))
     }
     const n=Math.min(side,Math.max(10,Math.max(right-left,top-bottom)+6))
     const low=(a,b)=>Math.max(0,Math.min(side-n,Math.floor((a+b-n)/2)))
@@ -3268,7 +3523,7 @@ const SkyResults=(()=>{
   function drawMap(stat){
     const [c,w,h]=pen("surface"),bounds=project(stat)
     const s=w/bounds.side,span=M.step*bounds.side
-    map={x:v=>s*((v+10000)/M.step-bounds.x),y:v=>h-s*((v+10000)/M.step-bounds.y)}
+    map={cell:s,x:v=>s*((v+10000)/M.step-bounds.x),y:v=>h-s*((v+10000)/M.step-bounds.y)}
     const px=map.x,py=map.y,highest=peak(stat.mass)
     c.fillStyle="#0e1a22";c.fillRect(0,0,w,h)
     for(let k=0;k<stat.mass.length;k++){
@@ -3306,7 +3561,7 @@ const SkyResults=(()=>{
       c.beginPath();c.arc(x,y,21,0,Math.PI*2);c.fill();c.stroke()
       c.fillStyle=i===focused?"#0c2525":"#ddfaf6";c.textAlign="center";c.fillText(String(i+1),x,y+8);c.textAlign="left"
     }
-    if(view.demo&&checkExample){
+    if(view.demo&&checkExample&&!view.swap){
       const x=px(example.x),y=py(example.y)
       const draw=(stroke,size)=>{
         line(c,[[x-15,y],[x+15,y]],stroke,size)
@@ -3317,6 +3572,7 @@ const SkyResults=(()=>{
     $("zoom").textContent=zoom?"Full 20 km":"Zoom to fit"
     $("zoom").setAttribute("aria-pressed",String(zoom))
     $("zoom").disabled=false
+    SkyPairs.bind(view,clock,focused,map)
     const hint=clock!==null?"Assumed second only. ":stat.area<.1?
       "One grid cell. Accuracy within it is unknown. ":"Model estimates only. "
     $("hint").textContent=hint+"Shading marks the 90% model area. "+(items.length>1?"Each dashed line shows one pass at this common position and clock.":"Dashes show the path at this position and clock.")
@@ -3361,7 +3617,9 @@ const SkyResults=(()=>{
     line(c,[[rx,ry],[x,y]],"#a0dce0b0",2,[6,6])
     c.beginPath();c.arc(rx,ry,6,0,Math.PI*2)
     c.fillStyle="#13212a";c.fill();c.strokeStyle="#fbf5ce";c.lineWidth=2;c.stroke()
-    const inView=(px,py)=>px>=0&&px<=w&&py>=0&&py<=h
+    // The entire symbol, including its stroke, has to fit. Never move an
+    // out-of-frame plane onto the edge, which would imply a false position.
+    const inView=(px,py)=>px>=31&&px<=w-31&&py>=31&&py<=h-31
     const pts=[[27,0],[19,5],[5,6],[-7,23],[-13,23],[-6,5],[-18,4],[-22,11],[-26,11],[-24,0],[-26,-11],[-22,-11],[-18,-4],[-6,-5],[-13,-23],[-7,-23],[5,-6],[19,-5]]
     function plane(q,px,py,filled){
       if(!inView(px,py))return
@@ -3380,8 +3638,8 @@ const SkyResults=(()=>{
       const small=Math.hypot(px-x,py-y)<42
       line(c,[[x,y],[px,py]],"#ffcb83",2,[4,4])
       if(!small)plane(arrival,px,py,false)
-      $("lag-note").textContent=!inView(x,y)?"The emission point is outside this view.":
-        !inView(px,py)?"The plane was outside this view when the sound arrived.":
+      $("lag-note").textContent=!inView(x,y)?"The emission marker falls at or beyond the edge of this view.":
+        !inView(px,py)?"The arrival marker falls at or beyond the edge of this view.":
         small?"Positions overlap at this zoom.":"Solid at emission, outline when heard"
     }else if(!arrival)$("lag-note").textContent="The reception position is outside the track’s time span."
     plane(p,x,y,true)
@@ -3447,7 +3705,8 @@ const SkyResults=(()=>{
     const shown=clock===null?stat:M.atOffset(view.result,clock)
     view.shown=shown;$("regions").replaceChildren()
     $("more-regions").hidden=true
-    if(view.demo&&checkExample){
+    if(view.swap&&checkExample)$("answer").textContent=swapText()
+    else if(view.demo&&checkExample){
       const k=Math.floor((example.x+10000)/M.step)+M.G*Math.floor((example.y+10000)/M.step)
       const inside=shown?.region[k],time=stat.lo<=example.offset&&example.offset<=stat.hi
       const paired=clock===null&&!view.single&&M.supports(view.result,k,example.offset)
@@ -3458,6 +3717,7 @@ const SkyResults=(()=>{
         (time?"includes":"excludes")+" its start. "+status+" "+omissions()
     }
     if(!shown){
+      SkyPairs.reset()
       const [c,w,h]=pen("surface")
       c.fillStyle="#0e1a22";c.fillRect(0,0,w,h)
       c.fillStyle="#ffcf84";c.font="28px sans-serif";c.textAlign="center"
@@ -3518,7 +3778,7 @@ const SkyResults=(()=>{
   }
   function clear(){
     view=null;current=map=null;focused=seconds=0;clock=null;zoom=checkExample=false
-    SkyReadout.clear()
+    SkyReadout.clear();SkyPairs.reset()
     $("answer-miss").textContent=""
     $("reveal-miss").hidden=$("answer-miss").hidden=true
     example=preset
@@ -3548,6 +3808,7 @@ const SkyResults=(()=>{
       "A steady tone has no passing pitch change. Try a recording that includes the approach and departure.":result.reason||""
     checks(items)
     if(no){
+      SkyPairs.reset()
       current=map=null
       spectrum(item,null);motion(0)
       $("reveal-miss").hidden=!view.answer
@@ -3558,7 +3819,7 @@ const SkyResults=(()=>{
   }
   function showMiss(){
     $("answer-miss").hidden=!checkExample
-    $("answer-miss").textContent=checkExample?answerText()+omissions():""
+    $("answer-miss").textContent=checkExample?(view.swap?swapText():answerText()+omissions()):""
     $("reveal-miss").textContent=checkExample?"Hide answer":"Check example"
     $("reveal-miss").setAttribute("aria-pressed",String(checkExample))
   }
@@ -3580,6 +3841,7 @@ const SkyResults=(()=>{
     if(!map||!view?.shown)return
     const box=$("surface").getBoundingClientRect()
     const x=(e.clientX-box.left)*$("surface").width/box.width,y=(e.clientY-box.top)*$("surface").height/box.height
+    if(SkyPairs.pick(x,y))return
     let best=-1,d=60
     for(const [i,p] of view.shown.parts.entries()){
       const dist=Math.hypot(x-map.x(p.x),y-map.y(p.y)+35)
@@ -3606,7 +3868,7 @@ const SkyLab=(()=>{
   const describe=(v)=>v.hits+" / "+v.total
   const seconds=x=>Number(x.toFixed(2))+" s"
   let serial=0,model=null,original=null,other=null,locked=null,pending=false
-  let stop=()=>{},listen=()=>{},playing=false,reverse=false
+  let stop=()=>{},listen=()=>{},playing=false,reverse=false,swapped=false
   const selected=()=>reverse?other:original
   function draw(grade){
     const w=chart.width,h=chart.height,flight=model.flight,bend=model.bend
@@ -3669,11 +3931,15 @@ const SkyLab=(()=>{
     }
     const labels={range:"The prediction goes out of range",weak:"The sound gives little support",
       ahead:"The flight predicted more of the sound",ambiguous:"The flight has no clear advantage"}
-    text("test-title",labels[state])
+    text("test-title",swapped&&state==="ahead"?"The wrong flight beat the smooth curve":labels[state])
+    $("test-title").classList.toggle("bad",swapped)
     text("test-detail","Each count is a frame with a peak at least 6 dB above the mean of the two neighbouring peaks in dB. "+
       (state==="range"?"Too many frames were out of band.":state==="ahead"?
        "The flight led by at least 15 percentage points and covered half the frames or more. This does not prove location.":
        "The test cannot single out this flight from the alternatives."))
+    if(swapped){
+      text("test-detail","The second sound came from another simulation. Its flight is absent from the candidate paths. "+$("test-detail").textContent)
+    }
     const middle=T.inside(selected(),model.start)
     const score=T.reveal(locked?.flight,middle,model.ratios)
     const still=T.reveal(locked?.still,middle,locked?.flat)
@@ -3693,6 +3959,8 @@ const SkyLab=(()=>{
     stopped()
     chart.width=chart.width
     chart.setAttribute("aria-label","Prediction for the hidden section")
+    swapped=false
+    $("test-title").classList.remove("bad")
     for(const id of ["lab-info","lab-phase","cut-start","cut-end","prediction-text","test-title",
       "test-detail","flight-count","bend-count","multi-score"])text(id,"")
     for(const id of ["lab-panel","lab-progress","listen-test","reverse-test","test-summary","heard-key","multi"])show(id,false)
@@ -3701,7 +3969,7 @@ const SkyLab=(()=>{
     $("reverse-test").setAttribute("aria-pressed","false")
     show("uncover",true)
   }
-  async function open(item,i){
+  async function open(item,i,swappedExample=false){
     stop();clear()
     const rev=serial
     dlg.showModal()
@@ -3720,6 +3988,8 @@ const SkyLab=(()=>{
         (_,f)=>{if(rev===serial)$("lab-progress").value=f})
       if(rev!==serial)return
       if(trial.reason){text("lab-phase","No prediction. "+trial.reason);return}
+      // This presentation label is only used after the forecast is fixed.
+      swapped=swappedExample
       model=trial
       const edges=T.outside(outside),block={start:start*4,length:4*(end-start)-2}
       const flat=Float32Array.from(model.ratios,r=>r>.5&&r<1.55?1:0)
@@ -3783,7 +4053,7 @@ const SkyLab=(()=>{
     $("cancel").hidden=!value;$("progress").hidden=!value
     $("setup").setAttribute("aria-busy",String(value))
     $("editor").inert=value
-    $("scene-go").disabled=value
+    $("scene-go").disabled=$("scene-false").disabled=value
     for(const name of ["scan","analyze","add","remove"])$(name).disabled=value
     if(value){$("progress").value=0;progressKey=""}
     $("rerun").disabled=value
@@ -3936,7 +4206,10 @@ const SkyLab=(()=>{
     const i=Number($("candidate").value)
     const single=!joint()&&i>=0?result.matches?.[i]:null
     const utc=recording?recording.utc:joint()?items[0].utc:active.utc
-    V.show({result,item:active,items,joined:joint(),single,utc,continuous:!!recording,demo:!clip,answer:scene?.answer})
+    const swap=scene?.donor&&(joint()||active===items[1])?scene.donor:null
+    const mirrored=!!scene?.mirrored,missing=mirrored&&scene.omitted&&(joint()||active===items[1])
+    if(mirrored)$("extend").hidden=!joint()
+    V.show({result,item:active,items,joined:joint(),single,utc,continuous:!!recording,demo:!clip,answer:scene?.answer,swap,mirrored,missing})
     const length=active.y.length/M.rate
     $("test-invite").hidden=length<18||!active.tracks?.length
     $("invite-text").textContent="Hide the middle of "+(items.length===1?"this pass":"pass "+(items.indexOf(active)+1))+
@@ -3972,6 +4245,7 @@ const SkyLab=(()=>{
     $("edit").textContent=recording?"Review passes":"Edit inputs"
     $("extend").hidden=!!scene||!!clip||list.length>=3||$("mode").value!=="crossing"
     $("extend").textContent=list.length===1?"Add a crossing flight":"Add third flight"
+    if(scene?.mirrored)$("extend").textContent=scene.omitted?"Restore true flight":"Remove true flight"
     $("rerun").hidden=clip!==null||!!recording||!list.some(p=>p.sampleCheck)
     $("rerun").textContent=list.length===1?"Recalculate":"Recalculate all"
     $("play").disabled=false;$("session").hidden=list.length<2
@@ -3986,7 +4260,7 @@ const SkyLab=(()=>{
       list.forEach((c,i)=>{
         tab(i,"Pass "+(i+1));$("listen").add(new Option("Pass "+(i+1),i))
       })
-      $("listen").value="0"
+      $("listen").value=scene?.donor?"1":"0"
       $("gain").textContent=combined.reason?"Inspect each pass separately":
         "First pass "+V.areaText(items[0].result.all.area)+"  ·  Combined "+V.areaText(combined.all.area)
     }
@@ -4072,10 +4346,21 @@ const SkyLab=(()=>{
           const utc=region.utc+offset
           list.push({y,utc,area:{...region,utc}})
         }
+      }else if(action==="mirror"||action==="omit"){
+        const omitted=action==="omit"
+        list=SkyExamples.mirrored(omitted)
+        scene={mirrored:true,omitted,answer:{x:1240,y:1550,offset:7,sources:[0,omitted?null:1]}}
       }else if(action==="simulation"){
-        const generated=SkySimulation.generate($("scene-id").valueAsNumber,$("scene-kind").value)
+        const seed=$("scene-id").valueAsNumber,kind=$("scene-kind").value
+        const generated=SkySimulation.generate(seed,kind==="swapped"?"normal":kind)
         list=generated.items
         scene={answer:generated.answer}
+        if(kind==="swapped"){
+          // The two study groups wrap within twelve. All other numbers
+          // use the next simulation. Only samples cross into this case.
+          scene.donor=seed===112||seed===712?seed-11:seed%999999+1
+          list[1].y=SkySimulation.generate(scene.donor).items[1].y
+        }
       }else if(action==="refresh"){
         list=Array.from({length:more},(_,i)=>M.examplePass(i))
       }else if($("mode").value==="crossing"){
@@ -4092,7 +4377,7 @@ const SkyLab=(()=>{
       const index=clip?$("archive").files[0].slice():null
       const solved=await SkyJobs.start({type:"match",items:list,index},report)
       alive();display([...prior,...solved])
-      if(clip||more||action==="full"||action==="simulation")jump($("no").hidden?"verdict":"no")
+      if(clip||more||action==="full"||scene)jump($("no").hidden?"verdict":"no")
     }catch(e){
       if(id!==epoch)return
       clearResults()
@@ -4104,6 +4389,7 @@ const SkyLab=(()=>{
   }
   function demo(){
     reset()
+    if($("mode").value==="mirror")return execute("mirror")
     if($("mode").value==="scene"){
       $("scene").hidden=false
       $("continuous").hidden=true
@@ -4122,6 +4408,12 @@ const SkyLab=(()=>{
   $("scene-random").onclick=()=>{
     $("scene-id").value=String(1+Math.floor(Math.random()*999999))
     invalidateScene();jump("scene-id")
+  }
+  $("scene-false").onclick=()=>{
+    if($("scene").hidden||clip||$("mode").value!=="scene")return
+    $("scene-id").value="106";$("scene-kind").value="swapped"
+    invalidateScene()
+    return execute("simulation")
   }
   $("scene").onsubmit=e=>{
     e.preventDefault()
@@ -4147,7 +4439,9 @@ const SkyLab=(()=>{
     jump(stage==="editor"&&!recording?extra?"gap2":"scan":stage)
   }
   $("rerun").onclick=()=>{if(!clip&&!recording&&items.length)execute("refresh",items.length)}
-  $("predict").onclick=()=>{if(active&&!$("test-invite").hidden)SkyLab.open(active,items.indexOf(active))}
+  $("predict").onclick=()=>{
+    if(active&&!$("test-invite").hidden)SkyLab.open(active,items.indexOf(active),!!scene?.donor&&active===items[1])
+  }
   $("continuous").onclick=()=>{$("mode").value="recording";demo()}
   $("candidate").onchange=()=>{render();seek(Number($("seek").value))}
   $("seek").oninput=()=>{if(active){stop();seek(Number($("seek").value))}}
@@ -4173,7 +4467,7 @@ const SkyLab=(()=>{
     stop();seek(fraction*active.y.length/M.rate)
   }
   $("listen").onchange=()=>show(-1)
-  $("extend").onclick=()=>execute("short",true)
+  $("extend").onclick=()=>scene?.mirrored?execute(scene.omitted?"mirror":"omit"):execute("short",true)
   $("add").onclick=()=>extras(Math.min(extra+1,2))
   $("remove").onclick=()=>extras(Math.max(0,extra-1))
   $("edit").onclick=()=>{
@@ -4217,7 +4511,16 @@ const SkyLab=(()=>{
   document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()})
   window.addEventListener("pagehide",reset)
   window.addEventListener("pageshow",e=>{if(e.persisted)resetDemo()})
-  demo()
+  // Only fixed teaching examples can open via a link. No inputs, times,
+  // file names or location parameters are read from the URL.
+  if(location.hash==="#swap"){
+    $("mode").value="scene";demo();$("scene-false").click()
+  }else if(location.hash==="#mirror"){
+    $("mode").value="mirror";demo()
+  }else if(location.hash==="#pair-check"){
+    $("mode").value="crossing"
+    Promise.resolve(demo()).then(()=>{if(!clip&&!scene&&!recording&&items.length===1)SkyPairs.example()})
+  }else demo()
 })()
 </script>
 </body>
