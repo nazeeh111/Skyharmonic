@@ -647,6 +647,30 @@ def main():
         rows=covers()
         check(rows==read('study.json')['covers'],'different simulated cover errors in study display')
         facts['virtual_covers']=len(rows)
+    if args.require_day or (RESULTS/'tournament.json').exists():
+        if __package__:
+            from .check_tournament import verify as tournament
+            from .check_refinement import verify as refinement
+            from .check_turning import verify as turning
+            from .check_performance import verify as performance, display as timing_table
+        else:
+            from check_tournament import verify as tournament
+            from check_refinement import verify as refinement
+            from check_turning import verify as turning
+            from check_performance import verify as performance, display as timing_table
+        display=read('study.json')
+        t=tournament()
+        check(display['tournament']==t,'different exhaustive counts in study display')
+        facts['all_offsets']=t['sizes']['5']
+        timings=performance()
+        check(display['performance']==timing_table(timings),'different timing results in study display')
+        facts['lookup_runs']=[len(t['frames']) for t in timings]
+        adjusted=refinement()
+        check(display['refinement']==adjusted,'different refinement outcomes in the study')
+        facts['refinement']={k:q['answered'] for k,q in adjusted.items()}
+        turns=turning()
+        check(display['turning']==turns,'different turning experiment in study')
+        facts['turning']=turns['answered']
     if args.require_day or (RESULTS/'allocation.json').exists():
         if __package__:
             from .check_allocation import verify as allocation

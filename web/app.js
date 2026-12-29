@@ -199,7 +199,9 @@
   }
   function current(f){
     if(!f)return null
-    return SkyMap.atCursor(f,clock,live,frameTimes.get(clock))
+    const q=SkyMap.atCursor(f,clock,live,frameTimes.get(clock))
+    if(live&&q)q.reportAge=clock-q.p[0]
+    return q
   }
   function center(){
     if(!focus)return
@@ -276,7 +278,7 @@
       const paused=!!watchUntil
       stop();sound?.stop()
       if(paused)endWatch()
-      const source=live?(liveStats?.fresh&&!liveStats?.saved?"Live report":"Saved report"):
+      const source=live?(canHearNow({p:point})?"Live report":liveStats?.saved?"Saved report":"Last report"):
         index.source.kind==="demo"?"Simulated track":"Archived track"
       SkyArrival.open({modal,airports,hub:live?hub:null,flight:focus,point,source,paused})
     }
@@ -304,6 +306,20 @@
     setRange();seek(clock)
     if(pinnedSpan)center()
   }
+  function canHearNow(pos){
+    return !!(live&&liveStats?.fresh&&!liveStats.saved&&pos?.p&&!focus?.outOfOrder&&
+      Date.now()/1000-pos.p[0]<=60&&Date.now()/1000-pos.p[0]>=-5)
+  }
+  function pointTiming(point){
+    const p=point.p
+    let markup=line("Reported UTC",iso(p[0]).slice(11,23))+line("Age in snapshot",fixed(point.reportAge,1)+" s")
+    if(!live||liveStats?.saved)return markup
+    const elapsed=Date.now()/1000-p[0]
+    markup+=line("Age now",elapsed<0?"Check device clock":fixed(elapsed,1)+" s")
+    if(focus?.outOfOrder)markup+='<p class="gap-note">This report predates the previous position. The trail stops here. Live sound is paused.</p>'
+    else if(!canHearNow(point))markup+='<p class="gap-note">Position or feed is stale. Live sound is paused.</p>'
+    return markup
+  }
   function showPoint(){
     if(!focus||!$("support"))return
     const point=current(focus),p=point?.p
@@ -324,7 +340,7 @@
       '<p class="gap-note">'+esc(gap.reason)+' · '+fmt(gap.b[0]-gap.a[0])+' s. Position withheld.</p>':
       !point&&frameTimes.has(clock)?blank("This aircraft has no position in the selected provider response."):
       !point?'<p class="blank">Outside this flight’s reported times. Jump to a report to resume.</p>':
-      point.reportAge!=null?line("Reported UTC",iso(p[0]).slice(11,23))+line("Age in snapshot",fixed(point.reportAge,1)+" s"):
+      point.reportAge!=null?pointTiming(point):
       point.exact?line("Observed UTC",iso(p[0]).slice(11,23)):
         line("Bracketing reports",utc(point.prior[0])+" – "+utc(point.next[0]))
     $("extra").innerHTML=(p?line("Geometric altitude",p[7]==null?"—":fmt(p[7])+" ft"):"")+
@@ -334,7 +350,7 @@
   function draw(){
     if(active!=="explore"||!view||!index)return
     const pos=current(focus)
-    sound?.update(focus,pos?.p,live&&liveStats?.fresh&&watchUntil?hub:null)
+    sound?.update(focus,pos?.p,canHearNow(pos)&&watchUntil?hub:null)
     if(follow&&pos&&!view.visible(view.project(pos.p[2],pos.p[1]),-35)){
       view.go(pos.p[2],pos.p[1],view.width)
       if(!live)queueMicrotask(()=>loadBlock(false,true))
@@ -644,7 +660,11 @@
     $("live").setAttribute("aria-pressed",String(live));$("archive").setAttribute("aria-pressed",String(!live))
     $("transport").hidden=live;$("live-bar").hidden=!live
     if(live&&liveStats){
-      $("live-summary").textContent=hub[0]+" · "+(liveStats.fresh?"":stamp(liveStats.utc)+" ")+utc(liveStats.utc)+" UTC · "+(liveStats.saved?"Saved":liveStats.fresh?"Live":"Stale")+" · "+liveStats.eligible+" eligible of "+liveStats.reported
+      const ages=block.flights.map(f=>liveStats.utc-f.t1).sort((a,b)=>a-b)
+      const mid=(ages.length-1)/2
+      const median=ages.length?(ages[Math.floor(mid)]+ages[Math.ceil(mid)])/2:null
+      $("live-summary").textContent=hub[0]+" · "+(liveStats.fresh?"":stamp(liveStats.utc)+" ")+utc(liveStats.utc)+" UTC · "+(liveStats.saved?"Saved":liveStats.fresh?"Live":"Stale")+" · "+liveStats.eligible+" eligible of "+liveStats.reported+
+        (median===null?"":" · Median position age "+fixed(median,1)+" s at feed time")
     }
   }
   const refreshWait=()=>Math.max(0,Math.ceil(15-(Date.now()-lastAttempt)/1000))
@@ -673,15 +693,19 @@
       }
       if(id!==requestID||(automatic&&watchAtStart!==watchRevision))return false
       if(!live){storedClock=clock;storedView=[view.x,view.y,view.width,$("area").textContent]}
-      const old=live&&!saved&&!liveStats?.saved&&a[0]===hub?.[0]?block?.flights||[]:[]
-      if(old.length&&data.stats.utc<liveStats.utc)throw Error("Provider returned an older snapshot.")
+      const sameFeed=live&&!saved&&!liveStats?.saved&&a[0]===hub?.[0]
+      const old=sameFeed?block?.flights||[]:[]
+      if(sameFeed&&data.stats.utc<liveStats.utc)throw Error("Provider returned an older snapshot.")
       const previous=new Map(old.map(f=>[f.id,f]))
       for(const f of data.flights){
         const history=previous.get(f.id)
         if(!history)continue
-        if(f.t1===history.t1){Object.assign(f,history);continue}
-        if(f.t1<history.t1)continue
-        f.points=[...history.points,...f.points].slice(-100)
+        // An update may revise a report or carry an earlier position.
+        // Keep the provider's current values. Never copy later reports
+        // into a past trail or infer a path through a repeated timestamp.
+        f.latestPosition=Math.max(f.t1,history.latestPosition??history.t1)
+        f.outOfOrder=f.t1<f.latestPosition
+        f.points=[...history.points.filter(p=>p[0]<f.t1),...f.points].slice(-100)
         f.t0=f.points[0][0];f.n=f.points.length
         for(let i=1;i<f.n;i++){
           const p=f.points[i-1],q=f.points[i],dt=q[0]-p[0]
@@ -1023,6 +1047,10 @@
   }
   function studyPage(){
     const r=study.report
+    if(r&&study.rendered===r){
+      study.redraw?.()
+      return
+    }
     if(!r){$("research").innerHTML=blank("The offline study report is not installed. See the reproduction guide.");return}
     const path=r.pathak,align=path.alignment
     const W=r.witness.fresh
@@ -1051,7 +1079,7 @@
     attachPrediction(r.prediction)
     attachPairs(r.pairing)
     const sections=[
-      ["pitch-budget","Pitch limits"],["learn-day","Missing flights"],["spectrum-method","Spectrum"],["finite-setting","Grid limits"],["proof-set","Proof checks"],["choice-policy","Pass selection"],["assign-measure","Site and time"],
+      ["bench-size","Benchmarks"],["pitch-budget","Pitch limits"],["learn-day","Missing flights"],["spectrum-method","Spectrum"],["finite-setting","Grid limits"],["proof-set","Proof checks"],["choice-policy","Pass selection"],["assign-measure","Site and time"],
       ["predict-clock","Flight and clock"],["pairs-clock","Place and time"],["wave-clock","Recordings"],["event-clock","Timing"],["missing-evidence","Missing tracks"],
       ["spectro","Spectrogram"],["match-rate","Policy comparison"],["case-set","Sessions"],
       ["witness-heading","AircraftWitness"],["field-heading","Field protocol"]
@@ -1101,8 +1129,10 @@
         $("first-pass").disabled=k===0;$("combined").disabled=k===1
       }
       $("overlay").onchange=redraw;$("first-pass").onclick=()=>show(0);$("combined").onclick=()=>show(1)
-      redraw();show(study.passes??0)
+      study.redraw=()=>{redraw();show(study.passes??0)}
+      study.redraw()
     }
+    study.rendered=r
   }
   function refreshPicker(){
     $("day").innerHTML=catalog.map((r,i)=>'<option value="'+esc(r.key)+'">'+esc(r.source.kind==="demo"?"Offline example":(r.source.kind==="snapshot"?"Saved · ":"")+stamp(r.t0)+(r.key.startsWith("disk-")?" · local "+i:r.key.startsWith("saved-")?" · "+r.source.release.slice(0,3)+" #"+i:""))+'</option>').join("")
@@ -1207,13 +1237,19 @@
     document.addEventListener("visibilitychange",()=>{if(document.hidden){stop();endWatch()}})
     window.addEventListener("pagehide",endWatch)
     window.addEventListener("resize",()=>{
-      if(active==="study")studyPage()
+      if(active==="study")study.redraw?.()
       if(active==="explore"){setRange();draw();if(!live)loadBlock(false,true)}
     })
     setInterval(()=>{
-      if(liveStats&&liveStats.fresh&&Date.now()/1000-liveStats.utc>60){
+      if(!live||liveStats?.saved||!liveStats?.fresh)return
+      const age=Date.now()/1000-liveStats.utc
+      if(age>60||age< -5){
         endWatch();liveStats.fresh=false;status();draw()
-        if(live)tip("Last snapshot is over a minute old. Refresh to check for new data.",false,true)
+        tip(age>60?"Last snapshot is over a minute old. Refresh to check for new data.":"Feed time is ahead of the device clock. Check the clock and refresh.",false,true)
+      }else if(active==="explore"&&focus){
+        const row=current(focus)
+        if(row&&$("timing"))$("timing").innerHTML=pointTiming(row)
+        if(!canHearNow(row))sound?.update(focus,row?.p,null)
       }
     },5000)
   }
@@ -1233,6 +1269,22 @@
     $("day").value=info.key
     $("day").disabled=catalog.length===1
     status();detail();setRange();draw()
+    const disk=dynamicFiles.get(info.key)
+    if(disk?.find?.prepare){
+      // Yield between chunks and cancel stale warm-ups. A query before
+      // completion still scans the full segment list in the same order.
+      let until=0
+      const pause=()=>{
+        if(index!==info||live)return false
+        if(performance.now()<until)return true
+        return new Promise(resolve=>{
+          const next=()=>{until=performance.now()+6;resolve(index===info&&!live)}
+          if(window.requestIdleCallback)window.requestIdleCallback(next,{timeout:180})
+          else setTimeout(next,5)
+        })
+      }
+      disk.find.prepare(pause).catch(()=>{})
+    }
     if(frameTimes.size){
       booting=false
       await centerCapture()
@@ -1313,7 +1365,7 @@
       if(best)await selectTrack(best)
       if($("arrival-open")&&!$("arrival-open").hidden)$("arrival-open").click()
     }
-    const studies={"#prediction":"predict-clock","#pairs":"pairs-clock","#allowance":"pitch-budget",
+    const studies={"#benchmarks":"bench-size","#prediction":"predict-clock","#pairs":"pairs-clock","#allowance":"pitch-budget",
       "#learning":"learn-day","#spectrum":"spectrum-method","#finite":"finite-setting","#proofs":"proof-set","#choice":"choice-policy","#assignment":"assign-measure"}
     if(Object.hasOwn(studies,window.location.hash)){
       setView("study")

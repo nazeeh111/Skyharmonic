@@ -4,11 +4,25 @@
 
 Skyharmonic estimates **which parts of a declared 20 × 20 km square and which start seconds within ±30 s** fit a flyover. It needs the square, approximate UTC, approximate ground elevation and a local flight archive. Sound alone cannot determine an arbitrary date or locate a recording anywhere on Earth.
 
+## Try a match without a file
+
+[Hide a whole pass](https://nazeeh111.github.io/Skyharmonic/#unheard) or open the basic example and choose **Add a crossing flight**. Choose **Hold out a pass**. Before revealing the sound, switch between traffic alone, place alone, time alone and both. The band shows the middle 80% of the predicted pitch changes. The new calculation does not use the hidden pass’s measured pitch, path shortlist or combined answer.
+
+Choose **Compare with sound**. The dots show measured changes. A lower score means a closer forecast. Moving a model estimate can make a false match look more precise. The original decision stays in view when you close the comparison. Select **Hear interval** to play only that part of the unmodified sound with short fades at its ends. Use the slider to hear the previous or next comparison. The text table contains the same 17 intervals and shows gaps explicitly. Changing the withheld pass makes a new forecast.
+
+The clock chart combines weights at the exact same spatial sample under independent clocks. It tests differences from −60 to +60 s. An extra four seconds means the held pass would prefer a correction four seconds later than the others. The highest-weight differences may form separate groups. A missing zero flags a disagreement under the model. It cannot tell which device is wrong. The [four-second fault](https://nazeeh111.github.io/Skyharmonic/#clock-fault) even points in the opposite direction. The test never edits the clip or the clock. [How it works](unheard-design.md)
+
+### Look between grid points
+
+Select a region in a joint answer and choose **Refine this region**. The comparison tries to improve one point with the same flight paths and the original pitch tests. Clear **Use phase when clear** for the original frequency measurements. **Smooth flight paths** is optional when phase is enabled. A result must still fit the original segments. Change to another region to repeat the comparison. Return to all times if you pinned a single second. No refinement can turn a no-match outcome into a position.
+
+Try [a turning flight](https://nazeeh111.github.io/Skyharmonic/#turning). Choose **Check example**, then change the path model. The first example gets worse. Choose **New simulation** for other cases. Cases 8201–8203 give a quick comparison. Other numbers rerun the search using newly generated curves. The separate [error ledger](turning-check.md) counts every trial.
+
 ## A one-minute tour
 
 1. Select **Scan full example**. The app scans a simulated 4:24 recording, marks the three passes and compares them against simulated traffic.
 2. Pick **Pass 1**, then **Combined**. Select a numbered region to see its flight path and start interval. Tap a clock bar or drag the time slider to ask which places fit a particular second. Choose **All times** to return to the estimate.
-3. Tap the spectrogram to seek and press **Play**. The plane marks where the sound was emitted. A line connects it to the illustrated receiver. The signed percentage shows how much the model shifts the source pitch as the plane approaches or recedes. The measured pitch and predicted Doppler curve share a time axis. **Undo Doppler** plays the same samples on the selected model’s emission clock. The tone should sound steadier if that model explains it. This changes the timing of all sounds, including interference. It cannot independently confirm the result.
+3. Tap the spectrogram to seek and press **Play**. The plane marks where the sound was emitted. A line connects it to the illustrated receiver. The signed percentage shows how much the model shifts the source pitch as the plane approaches or recedes. The measured pitch and predicted Doppler curve share a time axis. Toggle **Pitch guides** to see the spectrum itself. The cursor marks the measured pitch at the selected time. On the built-in example choose **Hear key moments** for a short comparison. **Undo Doppler** plays the same samples on the selected model’s emission clock. The tone should sound steadier if that model explains it. This changes the timing of all sounds, including interference. It cannot independently confirm the result.
 4. **Check example** reveals the simulated recorder and known time. **Review passes** lets you listen, move or remove a cut. Try **Missing aircraft** and **Steady tone** to see how the app withholds a match.
 
 The separate, shorter **Simulated flyover** example adds more clips with **Add a crossing flight** and **Add third flight**. The clips start eight minutes apart. The first pass admits solutions on both sides of a straight flight. More than one group of cells can occur on the same side.

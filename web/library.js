@@ -49,6 +49,94 @@ const SkyLibrary=(()=>{
       [t0,t1,n,covered,gaps,max_gap,start,len].every(Number.isFinite)&&t1>=t0&&n>=1&&n<=300000&&len>0)
     return {id,hex,reg,model,name,call,t0,t1,n,covered,gaps,max_gap,start,len}
   }
+  // Each short prefix points to a list ordered by observation count,
+  // then ID. One 32-bit offset per field and prefix length. The matcher
+  // never builds this directory. The explorer warms it in idle slices.
+  function createSearch(lookup){
+    const rank=(a,b)=>b.n-a.n||a.id-b.id
+    const matches=(f,q)=>f.call.startsWith(q)||f.hex.startsWith(q)||f.reg.startsWith(q)||f.model.startsWith(q)
+    const capacity=128+16384+65536
+    let data=null,building=false
+    function key(s,size){
+      if(s.length<size)return -1
+      if(size===1)return s.charCodeAt(0)&127
+      const prefix=s.charCodeAt(0)*128+s.charCodeAt(1)
+      if(size===2)return 128+(prefix&16383)
+      // A collision only adds candidates. Verify each complete string.
+      return 16512+((prefix*257+s.charCodeAt(2))&65535)
+    }
+    function* compile(){
+      // Published files have ascending segment IDs and integral counts.
+      // Counting sort is then stable. Keep a total order for older files.
+      const rows=new Array(lookup.size)
+      let sorted=true,previous=-Infinity,max=0,i=0
+      for(const f of lookup.values()){
+        if(f.id<=previous||!Number.isInteger(f.n)||f.n<1||f.n>300000)sorted=false
+        previous=f.id
+        if(f.n>max)max=f.n
+        if(++i%4096===0)yield
+      }
+      if(sorted){
+        const start=new Uint32Array(max+1)
+        for(const f of lookup.values()){start[f.n]++;if(++i%4096===0)yield}
+        let pos=0
+        for(let j=max;j>0;j--){const n=start[j];start[j]=pos;pos+=n}
+        for(const f of lookup.values()){rows[start[f.n]++]=f;if(++i%4096===0)yield}
+      }else{
+        let j=0
+        for(const f of lookup.values())rows[j++]=f
+        rows.sort(rank)
+      }
+      const head=new Uint32Array(capacity),exact=new Uint32Array(capacity)
+      const links=new Uint32Array(rows.length*12)
+      for(let i=rows.length-1;i>=0;i--){
+        const f=rows[i]
+        for(let width=1;width<=3;width++){
+          const a=key(f.call,width),b=key(f.hex,width),c=key(f.reg,width),d=key(f.model,width)
+          let at=i*12+(width-1)*4
+          if(a>=0){exact[a]|=1<<f.call.length;links[at]=head[a];head[a]=at+1}
+          if(b>=0){
+            exact[b]|=1<<f.hex.length
+            if(b!==a){links[at+1]=head[b];head[b]=at+2}
+          }
+          if(c>=0&&c!==a&&c!==b){links[at+2]=head[c];head[c]=at+3}
+          if(d>=0&&d!==a&&d!==b&&d!==c){links[at+3]=head[d];head[d]=at+4}
+        }
+        if(i%2048===0)yield
+      }
+      // Only a complete directory is observable, even if a tab changes.
+      data={head,exact,links,rows}
+    }
+    function find(q){
+      const order=(a,b)=>Number(b.call===q)-Number(a.call===q)||Number(b.hex===q)-Number(a.hex===q)||rank(a,b)
+      if(!q.length||lookup.size<512||building){
+        const rows=[]
+        for(const f of lookup.values())if(matches(f,q))rows.push(f)
+        return rows.sort(order).slice(0,40)
+      }
+      if(!data)for(const _ of compile()){}
+      const {head,exact,links,rows}=data
+      const h=key(q,Math.min(q.length,3)),out=[]
+      // A later exact callsign or address can outrank the initial 40.
+      // Length bits wrap modulo 32, which only causes extra checks.
+      const possible=!!(exact[h]&(1<<q.length))
+      for(let i=head[h];i;i=links[i-1]){
+        const f=rows[Math.floor((i-1)/12)]
+        if(out.length>=40&&f.call!==q&&f.hex!==q)continue
+        if(matches(f,q))out.push(f)
+        if(!possible&&out.length===40)break
+      }
+      return possible?out.sort(order).slice(0,40):out
+    }
+    find.prepare=async yieldIfBusy=>{
+      if(data||building||lookup.size<512)return
+      building=true
+      try{
+        for(const _ of compile())if(!await yieldIfBusy())return
+      }finally{building=false}
+    }
+    return find
+  }
   async function open(file){
     need(file.size>56&&file.size<20000000000)
     const tail=await bytes(file,file.size-44,44)
@@ -179,12 +267,7 @@ const SkyLibrary=(()=>{
       rows.sort((a,b)=>a.id-b.id)
       return {start,end,capped,flights:rows}
     }
-    function find(q){
-      const out=[]
-      for(const f of lookup.values())if([f.call,f.hex,f.reg,f.model].some(x=>x.startsWith(q)))out.push(f)
-      out.sort((a,b)=>Number(b.call===q)-Number(a.call===q)||Number(b.hex===q)-Number(a.hex===q)||b.n-a.n||a.id-b.id)
-      return out.slice(0,40)
-    }
+    const find=createSearch(lookup)
     summary.key="disk-"+Array.from(hash.slice(0,12)).join("-")
     return {summary,track,windowAt,find}
   }
@@ -252,5 +335,5 @@ const SkyLibrary=(()=>{
     for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i)
     return JSON.parse(decoder.decode(await inflate(bytes,128*1024*1024)))
   }
-  return {open,series,unpack}
+  return {open,series,unpack,createSearch}
 })()

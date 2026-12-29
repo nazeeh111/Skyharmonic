@@ -10,15 +10,15 @@ WEB=ROOT/'web'
 
 def build():
     html=(WEB/'match.html').read_text()
-    style='\n'.join((WEB/file).read_text() for file in ('match.css','studio.css'))
+    style='\n'.join((WEB/file).read_text() for file in ('match.css','studio.css','unheard.css'))
     html=html.replace('<link rel="stylesheet" href="/match.css">','<style>'+style+'</style>')
     for path,mime in [('PublicSans.ttf','font/ttf'),('mark.svg','image/svg+xml')]:
         raw=(WEB/'assets'/path).read_bytes()
         html=html.replace('/assets/'+path,'data:'+mime+';base64,'+b64encode(raw).decode())
     # The exact same source runs in a short-lived worker or in the page
     # when the browser does not support blob workers. Never add a remote URL.
-    for group,names in (('compute',['map','library','inference','scan','forecast','transport','compute','limits','envelope','continuous','cover']),
-                        ('ui',['jobs','examples','simulation','evidence','recording','listening','region','readout','pairs','results','lab','twins','turn','phase','mesh-cache','studio-draw','disc','space-time','moments','studio','match'])):
+    for group,names in (('compute',['map','library','inference','scan','forecast','transport','compute','transfer','limits','envelope','continuous','cover']),
+                        ('ui',['jobs','examples','simulation','evidence','recording','listening','region','readout','pairs','results','lab','twins','turn','phase','refine','turning','adjustment','unheard','mesh-cache','studio-draw','disc','space-time','moments','studio','match'])):
         script='\n;\n'.join((WEB/(name+'.js')).read_text() for name in names)
         if group=='ui':
             seeds=json.loads((WEB/'assets/examples.json').read_bytes())
@@ -51,6 +51,24 @@ def build():
                 raise ValueError('Recompute synthetic recording case 111')
             script=script.replace('/* synthetic precision */{}',json.dumps(
                 {k:precision[k] for k in ('swapped','both')},separators=(',',':')))
+            turns=json.loads((WEB/'assets/turning.json').read_bytes())
+            bindings=(
+                ('tools/turning-scenes.cjs','const fsHz=4096','module.exports={generate,kinematics,sample}','/* generated arcs */'),
+                ('tools/turning-fit.cjs','function smooth(points)','module.exports={smooth,valid,proposal}','/* smoother comparison */'))
+            # Use the exact pure functions from the experiment. Node-specific
+            # imports and exports have no role in the self-contained HTML.
+            if set(turns['inputs'])!={row[0] for row in bindings}|{
+                    'web/refine.js','web/inference.js','web/phase.js','results/turning.json'}:
+                raise ValueError('Unexpected turning-flight provenance')
+            for key,wanted in turns['inputs'].items():
+                if hashlib.sha256((ROOT/key).read_bytes()).hexdigest()!=wanted:
+                    raise ValueError('Check generated turning flights')
+            for key,first,last,marker in bindings:
+                source=(ROOT/key).read_text()
+                if source.count(first)!=1 or source.count(last)!=1 or script.count(marker)!=1:
+                    raise ValueError('Unexpected simulation wrapper')
+                script=script.replace(marker,source[source.index(first):source.index(last)])
+            script=script.replace('/* simulated turns */[]',json.dumps(turns['cases'],separators=(',',':')))
             airports=json.loads((WEB/'assets/airports.json').read_bytes())
             script=script.replace('/* airport table */[]',json.dumps(airports,separators=(',',':')))
         if '</script' in script.lower():raise ValueError("Unexpected script terminator")

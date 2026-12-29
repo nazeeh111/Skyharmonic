@@ -29,7 +29,7 @@ header nav a:hover{color:var(--ink)}
 #study-link:hover{color:var(--a)}
 #help{margin-left:0}
 .lead{display:flex;gap:24px;justify-content:space-between;align-items:center;padding:22px 0}
-h1{font-size:clamp(26px,2.7vw,36px);font-weight:600;letter-spacing:-.04em;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(25px,2.4vw,33px);font-weight:600;letter-spacing:-.04em;line-height:1.2;text-wrap:balance}
 h2{font-size:19px;line-height:1.3;font-weight:550;letter-spacing:-.01em}
 h3{font-size:15px;font-weight:550}
 p{color:var(--muted);margin-top:8px}
@@ -335,7 +335,7 @@ caption{text-align:left;margin-bottom:8px;color:var(--muted)}
  #vtime{font-size:16px}
  #verdict .facts span:first-child{min-width:88px}
  #verdict small{font-size:12px}
- #examples #rerun{grid-column:1/-1;justify-self:start;min-height:32px}
+ #examples #rerun{grid-column:1;min-height:44px;justify-content:center}
  #test-invite{flex-wrap:wrap}
  #test-invite button,#extend{width:100%}
  .transport{display:grid;grid-template-columns:auto 1fr auto;gap:8px}
@@ -375,7 +375,6 @@ caption{text-align:left;margin-bottom:8px;color:var(--muted)}
  .support i,#bend-bar{background:Highlight}
 }
 
-@media(max-width:600px){#study-link{display:none}}
 
 #scene{border:1px solid var(--line);background:var(--sheet);padding:20px 24px;margin-bottom:16px;border-radius:12px}
 #scene h2{font-size:18px}

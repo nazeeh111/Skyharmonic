@@ -1,5 +1,6 @@
 """Skyharmonic research note. Builds solely from this edition's public data."""
 from layout import fmt,per,ACCENT,WARN
+from benchmark_note import flight_ranks,influence_page,timing_page,local_page,turns_page
 from note_figures import cover_diagram,velocity,orientation,recording_bands,gains,triangle,misleading,traffic_day,balanced,remaining_radii,proof_counts,cover_errors
 
 SITE='https://nazeeh111.github.io/Skyharmonic/'
@@ -433,6 +434,11 @@ def research_note(d,report):
     opportunities(d,report)
     policy_results(d,report)
     assignments(d,report)
+    flight_ranks(d,report)
+    influence_page(d,report)
+    local_page(d,report)
+    turns_page(d,report)
+    timing_page(d,report)
     interpretation(d)
     sources(d)
     d.begin_part('Archive analysis and virtual trials')

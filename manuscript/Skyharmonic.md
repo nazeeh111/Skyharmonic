@@ -542,6 +542,172 @@ Start with one empty schedule. Assign each window in turn to every site still be
 
 [Trade two time windows and inspect the exact counts](https://nazeeh111.github.io/Skyharmonic/explorer.html#assignment)
 
+## What if the clock had been different?
+
+Test every clock error and every four-rival set, holding the 40 recordings fixed.
+
+Use the same central 24 seconds and fixed receiver references as in the earlier spectral comparison. Perturb the supplied time by each whole second from –30 to +30. Each estimator can try all 61 corrections. Rank the paired flight against every selection of four other paths, aligned to their own event references. Count a joint hit only if the winning path is correct and the estimated start falls within two seconds.
+
+When the paired path beats w others, exactly w choose 4 sets put it first. Use a frozen order for ties. For gains and losses, count rivals beaten by both rules before taking subsets. This gives 82,251 choices per clock and 200,692,440 contests. The number of recordings stays at 40.
+
+| Ranking rule | Flight | Both | Joint hits | Known flight |
+| --- | --- | --- | --- | --- |
+| Time support | 21.70% | 1.78% | 3,578,205 | 7.17% |
+| Pitch only | 67.95% | 53.36% | 107,086,345 | 65.98% |
+| Spectrum | 68.65% | 50.51% | 101,365,193 | 63.36% |
+| Spectrum direction | 69.29% | 55.51% | 111,413,629 | 68.03% |
+| Combined peak | 69.32% | 54.65% | 109,680,920 | 65.78% |
+| Combined interval | 68.08% | 54.06% | 108,490,379 | 66.43% |
+
+Flight requires support on the paired path. Known flight supplies that path and evaluates only the clock. Uniform guessing gives 20% and 1.61% for flight and both before support checks. Counting unsupported guesses as failures gives 17.94% and 1.41%.
+
+**Figure 13.** Across the 61 injected errors, pitch ranges from 50.50% to 64.31%. Spectrum direction ranges from 52.99% to 66.44%. The central errors are among the hardest.
+
+Figure 13. Joint success versus the imposed timestamp error. Each point uses 40 clips and 3,290,040 rival sets. At the boundaries, fewer alternative placements can compete on one side of the target. Performance at a single offset can mislead.
+
+[Vary the candidate count and shift, then inspect one recording](https://nazeeh111.github.io/Skyharmonic/explorer.html#benchmarks)
+
+## A single sound reverses the comparison
+
+Dropping a day and dropping a single recording can lead to opposite conclusions.
+
+Combine the pitch score with the mean of the spectral and directional scores. The primary challenger sums the exponentiated combined score over supported seconds within two seconds of each proposed start. It gained 11,804,251 hits and lost 10,400,217 against pitch. The net gain of 0.70 percentage points disappears without the first recording day.
+
+**Figure 14.** Spectrum direction gains 4,771,224 hits on Z01 but loses 4,778,994 on Z23. The largest changes dominate the mean.
+
+Figure 14. The secondary direction score beats pitch on 12 recordings, ties on 16 and loses on 12. Z01 alone supplies more than the total gain of 4,327,284. Excluding Z01 puts direction 0.23 points behind. Z02 on the same day offsets some of this change.
+
+| Day | Clips | Pitch | Direction | Interval | Drop, dir. | Drop, int. |
+| --- | --- | --- | --- | --- | --- | --- |
+| B1 | 3 | 24.52% | 49.98% | 45.77% | +0.27 | -0.97 |
+| B2 | 2 | 73.01% | 72.09% | 70.12% | +2.32 | +0.89 |
+| B3 | 3 | 83.34% | 94.05% | 83.25% | +1.46 | +0.76 |
+| B4 | 3 | 49.18% | 47.22% | 46.57% | +2.49 | +0.97 |
+| B5 | 11 | 60.63% | 60.12% | 58.67% | +3.17 | +1.71 |
+| B6 | 18 | 47.23% | 46.74% | 47.22% | +4.32 | +1.28 |
+
+Last two columns show the change from pitch, in percentage points, after omitting that day’s sounds. Rival paths stay fixed. Every day deletion favours direction, even though only B1 and B3 improved. Equal day weights give 61.70% for direction and 56.32% for pitch.
+
+> **Even exact agreement can fail**
+>
+> Require pitch, direction and interval to select the same flight and second on a screened signal. They answered 56,046,653 times, with 38,571,152 joint hits. After removing the correct flight they still answered 36,857,337 times. Five unrelated paths drew 267,188,276 answers in 1,404,847,080 tests.
+
+[All clips, clock errors, removed flights, swaps and wrong-time controls](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/tournament-check.md)
+
+## Between grid positions and seconds
+
+Try a finer estimate for one supported region while keeping the original decision.
+
+Take the first region’s displayed position and clock sample. Choose the lowest residual path and speed there for each pass. Keep the paths. Optimize the position, common clock and a separate effective sound speed for each pass. At every step subtract the mean corrected log frequency on each pass. The loss averages the two resulting mean squared residuals.
+
+Use damped least squares with numerical derivatives and up to 24 updates. Allow one grid spacing per axis (312.5 m), two seconds and speeds of 333–347 m/s. The second estimator uses the phase derivative on isolated tonal peaks when the measurement screen passes. Check the new point against every original observation using both arrival implementations. Retain the grid point on failure.
+
+### First locate the recorder, then reveal the key
+
+Each of 24 new geometries has two 36-second passes eight minutes apart. Simulate the sound by bisecting the emission time. Offer one rival at the same height per pass. Repeat with varying source pitch, position and altitude errors and a timestamp bias on each pass. The local prediction seal precedes scoring. These are generated signals from a known family.
+
+| Estimate | Answers | Med. m | P90 m | Med. s | P90 s | Joint |
+| --- | --- | --- | --- | --- | --- | --- |
+| Perturbed / grid | 20 | 66.88 | 147.85 | 0.390 | 0.791 | 20 |
+| Perturbed / pitch | 20 | 31.97 | 90.09 | 0.177 | 0.438 | 20 |
+| Perturbed / phase | 20 | 34.37 | 88.41 | 0.175 | 0.425 | 20 |
+| Stable / grid | 22 | 60.23 | 161.28 | 0.291 | 0.791 | 21 |
+| Stable / pitch | 22 | 5.74 | 13.61 | 0.032 | 0.092 | 22 |
+| Stable / phase | 22 | 1.30 | 3.33 | 0.007 | 0.020 | 22 |
+
+All estimates use the same answers within a condition. Distances are horizontal. Seconds give absolute clock errors. Joint counts results within both 250 m and two seconds. P90 is the observed 90th percentile by rank. Cells and clock intervals stay unchanged.
+
+The perturbed phase estimate moved closer in 15 of 20 answers and farther away in five. It improved 14 of 20 positions over the pitch-only adjustment, yet its median error was larger. Three estimates touched a search boundary. Four pairs were declined. A smaller median did not rescue any additional joint misses in this group.
+
+> **A finer point can still be a false match**
+>
+> Across the two conditions, ten of 48 swapped pairs returned an answer. Nine of these false matches also passed the phase adjustment. Removing the source or displacing a path by two hours yielded no combined answers.
+
+[Inspect the starting probe and vary the speed or clock](https://nazeeh111.github.io/Skyharmonic/#refine)
+
+## When the flight turns and climbs
+
+The waveform follows a continuous curve. The estimator receives only sparse, imperfect reports.
+
+Solve the acoustic arrival equation by Newton iteration along a horizontal arc with constant turn rate and nonzero vertical speed. Check regularly spaced samples by bisection. The two tones drift and oscillate. Reports arrive at 3–7 s intervals with timing, position and height errors. Each rival shares the generating path’s observation times and heights.
+
+Use the existing grid and local estimates. As a separate experiment, join positions by a cubic Hermite curve with tangents estimated from neighbouring slopes. Sample it at intervals of at most half a second. Keep gaps open. An adjusted point must still pass on the original straight segments.
+
+| Estimate | Answers | Med. m | P90 m | Med. s | P90 s | Joint |
+| --- | --- | --- | --- | --- | --- | --- |
+| Original grid | 16 | 103.78 | 476.46 | 0.390 | 2.774 | 13 |
+| Local pitch | 16 | 78.01 | 363.27 | 0.340 | 2.122 | 14 |
+| Local phase | 16 | 76.61 | 389.89 | 0.360 | 2.285 | 14 |
+| Smoother path | 16 | 54.16 | 164.10 | 0.294 | 1.001 | 15 |
+
+**Figure 15.** Absolute position error in metres before and after smoothing, by case.
+
+| Case | Phase | Smooth |
+| --- | ---: | ---: |
+| 8201 | 30.61 | 45.95 |
+| 8202 | — | — |
+| 8203 | 97.00 | 58.18 |
+| 8204 | 136.00 | 86.45 |
+| 8205 | 73.89 | 93.49 |
+| 8206 | 79.32 | 42.36 |
+| 8207 | — | — |
+| 8208 | 389.89 | 359.34 |
+| 8209 | 30.27 | 16.80 |
+| 8210 | — | — |
+| 8211 | — | — |
+| 8212 | 141.68 | 141.67 |
+| 8213 | 37.70 | 26.64 |
+| 8214 | 391.80 | 163.11 |
+| 8215 | — | — |
+| 8216 | 136.69 | 164.10 |
+| 8217 | — | — |
+| 8218 | — | — |
+| 8219 | — | — |
+| 8220 | 30.22 | 50.13 |
+| 8221 | 27.71 | 22.57 |
+| 8222 | 79.81 | 65.09 |
+| 8223 | 15.65 | 16.92 |
+| 8224 | 30.74 | 31.96 |
+
+Figure 15. Each vertical pair compares two estimates on the same simulated pair of flyovers. Eight pairs had no shared estimate. The first case worsens with smoothing. The next two show a refusal and an improvement.
+
+Phase improved 12 of 16 positions over the grid. Smoothing improved ten over phase, but in clock error it gained eight and lost eight. The latter fails the stated criterion, which also requires more wins than losses. The original estimate can be best, as in case 8222.
+
+> **A clock fault that preserves motion**
+>
+> Swapping the second sound or removing its source produced no answers in these cases. Shifting just the second flight by four seconds left eight false answers. All eight also passed the smoothing check.
+
+[Inspect the first example with the four-second fault](https://nazeeh111.github.io/Skyharmonic/#clock-fault)
+
+## How fast can a local search be?
+
+Measure the same ordered results in a 935.6 MB day of civil flight reports.
+
+Use the 15 December 2026 UTC archive. The previous search tested every one of 105,551 flight segments. A prefix index now narrows the candidates before the same checks and ordering. Build the index in memory after the user searches. Opening a region alone does not require it.
+
+We compared 160 lookups and a reverse pass over the same inputs. Alternate which method runs first. Use prefixes drawn from callsigns, addresses, registrations and aircraft types, with 132 distinct queries. Check every returned identifier in order, up to the limit of 40 results. The two methods agreed throughout.
+
+| Run | Measure | Scan, s | Setup, s | Index, s | P90, ms | Ratio |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Elapsed | 68.16 | 0.98 | 3.20 | 14.80 | 16.34× |
+| 1 | Process CPU | 3.67 | 0.13 | 0.20 | 1.74 | 11.08× |
+| 2 | Elapsed | 80.99 | 3.35 | 4.04 | 9.92 | 10.96× |
+| 2 | Process CPU | 3.62 | 0.17 | 0.19 | 1.83 | 10.01× |
+
+Scan and Index give totals for 320 lookups. P90 is the 90th percentile per indexed query. Ratio divides the scan total by the indexed total plus the initial setup. The ratios exclude opening the archive. Index arrays required 5,722,832 bytes.
+
+### Playback is a different cost
+
+The directory used three reads totalling 4,411,807 bytes. Opening took 9.36 and 14.98 seconds. Four regional requests included one sampled window and one crossing the date line. The slowest initial request took 18.29 seconds. Every immediate repeat returned the same data with zero additional file reads. Each selected position agreed with its full track. Interpolation also withheld all six tested gaps.
+
+### What the ratio cannot predict
+
+We used Node 24.14.0 on a 10-core Apple M4 with 32 GiB of memory. The one-minute load average exceeded 340 at each start and end. Wall time here includes substantial scheduling delays. Two runs on one machine do not predict an individual user’s experience. Short sessions may spend most of their time building the index.
+
+Fitting sound is a separate workload. A first 42-second synthetic pass took median process times of 1.34 and 1.42 seconds to rank after extracting pitch. Wall times were 44.13 and 45.90 seconds. The teaching example can use previously checked weights. Recalculate runs the search again.
+
+[Per-operation timing, reader checks and the local benchmark commands](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/runtime-check.md)
+
 ## What can one recording establish?
 
 A compatible explanation may still have little weight, and a likely one can still be wrong.

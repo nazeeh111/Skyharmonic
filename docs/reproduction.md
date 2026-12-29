@@ -2,6 +2,34 @@
 
 The map and archive index use Python 3.12 standard library code. The numerical suite uses NumPy and SciPy. Vector reconstruction uses pypdf. The document build uses ReportLab. The working directory for all commands is the repository root.
 
+## Check the benchmark tables first
+
+[Open the public benchmarks](https://github.com/nazeeh111/Skyharmonic/blob/main/BENCHMARKS.md). For a quick numerical check use the scorer or the reproduction package. These commands need no raw recordings, coordinates, keys or network connection.
+
+```sh
+python3 -S tools/verify.py --require-day
+python3 -S tools/check_tournament.py
+python3 -S tools/check_performance.py
+python3 -S tools/check_refinement.py
+python3 -S tools/check_turning.py
+node tests/search.cjs
+node tests/refinement.cjs
+node tests/turning.cjs
+node tests/unheard.cjs
+```
+
+In a **reproduction ZIP or checkout**, `python3 -S tools/benchmark_report.py --check` reconstructs the Markdown and SVG and compares them with the shipped files in memory. The benchmark uses fixed public inputs. Use `--write` only when deliberately refreshing those reports. The [measured performance](runtime-check.md) separates archive search, opening the directory, reading a region, cached replay and numerical fitting. `node tools/benchmark.cjs` runs the synthetic workload. Append the full path to the checked December 15 .sky file for the archive workload. Never commit local inputs or replace a published timing observation with the current machine's result.
+
+For a full simulated replay, run the following in order. The first two commands synthesize, solve and score every case and control against the recorded prediction commitments. The third rebuilds the cached synthetic examples and verifies their exact values. The first script takes much longer than a public recount.
+
+```sh
+node tools/refinement.cjs
+node tools/turning.cjs
+node tools/turning-examples.cjs
+```
+
+Read the [two straight-flight conditions](refinement-check.md), the [independent curved-flight experiment](turning-check.md) and the [withheld-pass design](unheard-design.md). The recorded seals separate stages within a local deterministic experiment. A field study would require independent custody. The comparison application keeps no real user files in its example table.
+
 ## Reproduce the 4.0 experiments
 
 The [scorer](https://github.com/nazeeh111/Skyharmonic/releases/latest) and the complete source archive both include the anonymous ledgers and the programs to check them. Use `python3 -S tools/verify.py --require-day` from either package. Run `python3 -S -m unittest tests.test_new_reports` to exercise specific failure cases. Work in a fresh distribution so an old manifest or a modified simulation cannot silently replace an input. The smaller Live package is for using the apps.
@@ -47,9 +75,10 @@ python -m sky.study.prediction
 python -m sky.study.allowance
 python -m sky.study.learning
 python -m sky.study.spectrum
+python -m sky.study.tournament
 ```
 
-Each command compares a new calculation with the public record. The 40 reference positions remain fixed. All 512 partitions, time perturbations, no-match controls and days reuse the same signals. A held-out day is a split for fitting. It cannot turn previously examined recordings into a prospective test.
+Each command compares a new calculation with the public record. The [clock sweep](tournament-check.md) recomputes three sets of ranks from fixed reference recordings, checks previously sampled contests and counts every rival set. It holds receiver locations fixed. The 40 reference positions remain fixed. All 512 partitions, time perturbations, no-match controls and days reuse the same signals. A held-out day is a split for fitting. It cannot turn previously examined recordings into a prospective test.
 
 **Chronological replay** uses the separate December 15 traffic day. Run `python -m sky.study.background day-1 --index .local/data/2026-12-15.sqlite` as described below, once only, in a fresh study tree. From the same root, use the following commands. Choose a new label if an earlier calculation has already used yours.
 

@@ -10,7 +10,7 @@ const {parentPort}=require("node:worker_threads")
 const self={postMessage:(v,t)=>parentPort.postMessage(v,t)}
 `
 async function submit(task){
-  const entry=task.type==="continuous"?"SkyCover":task.type==="limits"?"SkyLimits":task.type==="envelope"?"SkyEnvelope":"SkyCompute"
+  const entry=task.type==="transfer"?"SkyTransfer":task.type==="continuous"?"SkyCover":task.type==="limits"?"SkyLimits":task.type==="envelope"?"SkyEnvelope":"SkyCompute"
   const worker=new Worker(shim+source+';'+entry+'.worker(self);parentPort.on("message",data=>self.onmessage({data}))',{eval:true})
   try{
     return await new Promise((resolve,reject)=>{
@@ -40,6 +40,16 @@ function wave(y){
   await assert.rejects(submit({type:"envelope",passes:[]}),/finer search/)
   const item=M.examplePass(1),points=M.trace(M.spectrum(item.y)).path.map(({i,hz})=>({i,hz}))
   const passes=[{points,tracks:item.tracks}]
+  const training=new Float32Array(64*64*9*61)
+  training[1234]=1
+  const task={type:"transfer",training,tracks:item.tracks,samples:item.y.length}
+  await assert.rejects(submit({...task,y:item.y}),/other passes/)
+  const blind=await submit(task)
+  assert(blind.models?.both?.kept>0&&training[1234]===1)
+  assert(blind.models.both.columns[0] instanceof Float64Array)
+  assert.equal(blind.models.both.columns.length,17)
+  console.log("PASS · worker accepts only other-pass grid, all new paths and length, transfers four frozen ensembles")
+  if(process.argv.includes("--unheard"))return
   await assert.rejects(submit({type:"continuous",passes,budget:600}),/continuous/)
   const bounds=await submit({type:"continuous",passes,budget:200})
   assert.equal(bounds.state,"apart")

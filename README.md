@@ -1,12 +1,37 @@
 # Skyharmonic
 
-**Where and when did this flyover reach the recorder?** Skyharmonic compares an aircraft’s changing pitch with archived civil flight paths. It shows which places and start times fit together, keeps competing explanations and can return no match.
+**Where and when did this flyover reach the recorder?** Play a passing aircraft, follow its changing pitch and compare it with civil flight paths. Skyharmonic shows which places and start times fit together. It can keep several possibilities or return no match.
 
-[Try Sound match](https://nazeeh111.github.io/Skyharmonic/) · [Download the apps](https://github.com/nazeeh111/Skyharmonic/releases/latest) · [Explore flights](https://nazeeh111.github.io/Skyharmonic/explorer.html) · [Read the paper](output/pdf/Skyharmonic.pdf) · [Reproduce the study](docs/reproduction.md)
+[**Try Sound match**](https://nazeeh111.github.io/Skyharmonic/) · [Live flight map](https://nazeeh111.github.io/Skyharmonic/explorer.html#live) · [Benchmarks](BENCHMARKS.md) · [Download](https://github.com/nazeeh111/Skyharmonic/releases/latest) · [Paper](output/pdf/Skyharmonic.pdf)
 
-<a href="https://nazeeh111.github.io/Skyharmonic/"><img src="docs/assets/sound-match.jpg" width="860" alt="Simulated recorder comparison with a changing pitch, moving aircraft, highlighted area and start time"></a>
+## Can one flyover predict another?
 
-## Listen to the same sound in two places
+[**Hold out a whole pass**](https://nazeeh111.github.io/Skyharmonic/#unheard). Two simulated flights crossed the same recorder. The app hides the second sound and forecasts how its pitch should change using the first flight and traffic reports. Choose **Compare with sound**. Scrub the forecast, hear each interval and check whether the passes agree on the clock.
+
+| Try next | What to look for |
+| --- | --- |
+| [Change the clock by four seconds](https://nazeeh111.github.io/Skyharmonic/#clock-fault) | A convincing match survives. The separate clock comparison flags a conflict, but its strongest offset has the wrong sign. |
+| [Look between grid points](https://nazeeh111.github.io/Skyharmonic/#refine) | Compare two estimates of place and time. Try phase measurement, then reveal the simulated answer. |
+| [Follow a turning flight](https://nazeeh111.github.io/Skyharmonic/#turning) | Smoothing the path makes the first result worse. Case 8202 declines. Try 8203 to see an improvement. |
+| [Explore all 61 clock errors](https://nazeeh111.github.io/Skyharmonic/explorer.html#benchmarks) | Change how many flights compete. Check which conclusions depend on a single recording. |
+
+All examples run without an account, microphone or upload. To analyze an enrolled recording, [start with the local app](#start-with-a-recording).
+
+## What the benchmarks show
+
+<a href="https://nazeeh111.github.io/Skyharmonic/explorer.html#benchmarks"><img src="docs/assets/benchmarks.png" width="960" alt="At known positions the spectrum direction recovered both the flight and clock in 55.51% of sets. Pitch scored 53.36%, time support 1.78% and uniform guessing 1.61%."></a>
+
+- **40 real recordings, fixed receiver positions.** In the five-flight test, pitch recovered the paired flight in 67.95% of sets and both flight and time in 53.36%. The 200,692,440 comparisons reuse those same clips. One clip reverses the small lead of the spectrum-direction method.
+- **24 simulated turning-flight pairs.** Sixteen got an answer. Median error on those same answers fell from 103.8 m on the grid to 54.2 m with smoother paths. Eight of 24 wrong clocks still produced a match. **No field accuracy has been measured.**
+- **46.7 million archived reports.** A batch of 320 prefix searches ran 10.96× and 16.34× faster in two measured runs, including index setup. The ordered results agreed exactly. These are search timings on one heavily loaded computer.
+
+[Read the complete benchmarks](BENCHMARKS.md) · [Reproduce the study](docs/reproduction.md) · [Run the checks](docs/development.md) · [Download the scorer](https://github.com/nazeeh111/Skyharmonic/releases/latest)
+
+## Check a result that looks too good
+
+<a href="https://nazeeh111.github.io/Skyharmonic/"><img src="docs/assets/sound-match.jpg" width="860" alt="A simulated pass in Sound match with measured pitch, predicted motion and possible recording regions"></a>
+
+### Listen to the same sound in two places
 
 [Open the experiment](https://nazeeh111.github.io/Skyharmonic/#twins). Three flight paths cross. The two possible recording sites are **3.98 km apart** and their start times differ by **36 seconds**. In this constructed case, the pressure waves agree at both sites.
 
@@ -17,7 +42,7 @@
 
 The [proof and assumptions](docs/geometry.md) explain why more crossing paths can preserve the same ambiguity. The [Lean files](proof/README.md) check the algebraic steps. These examples use simulated signals.
 
-## What else fits?
+### What else fits?
 
 | Try this | What to look for |
 | --- | --- |
@@ -49,7 +74,7 @@ The [offline matcher](docs/match.md) blocks network connections and holds files 
 
 ![Simulated traffic, flight detail and UTC playback in Skyharmonic](docs/assets/explorer.jpg)
 
-**Live** requests traffic around a public airport only after a deliberate action. **Hear live** synthesizes a tone from received motion reports. **Local mic** displays nearby sound with permission. Its optional headphone monitor has no recording or flight attribution. The two channels are separate. The [listening guide](docs/listen.md) explains sound arrival, refresh, browser restrictions and saved snapshots.
+**Live** requests traffic around a public airport only after a deliberate action. A fresh feed may contain an old position. The viewer reports both ages and pauses live sound for stale or out-of-order updates. **Hear live** synthesizes a tone from received motion reports. **Local mic** displays nearby sound with permission. Its optional headphone monitor has no recording or flight attribution. The two channels are separate. The [listening guide](docs/listen.md) explains sound arrival, refresh, browser restrictions and saved snapshots.
 
 ### Live on your computer
 
@@ -79,7 +104,7 @@ The [December 15, 2026 playback checks](results/traffic.json) covered all 64,426
 
 The local .sky file is about 936 MB. The viewer read 4.4 MB to open its directory. It reconstructed selected tracks in four regions, including a date-line crossing window, and rejected a corrupted directory. First reads can be slow in dense regions. Repeating the four windows gave identical observations without extra file reads. [Method and timings](docs/data.md#full-day-checks)
 
-## Research results
+## Earlier checks and negative results
 
 | Question | Result and scope |
 | --- | --- |

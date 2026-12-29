@@ -15,6 +15,10 @@ The quick path uses the Python standard library and Node built-ins. It checks th
 
 | Goal | Command |
 | --- | --- |
+| Check benchmark pages and core experiments | `python3 -S tools/workbench.py benchmarks` |
+| Run the generated-audio performance benchmark | `npm run bench` |
+| Add the complete local December 15 archive | `npm run bench:day` |
+| Check holdout, clock fault, two-pass and turning interactions | `npm run test:decisions` |
 | Edit the recording UI, then rebuild it | `python3 -S -m sky.matcher` |
 | Rebuild both self-contained apps | `python3 -S tools/workbench.py build` |
 | Recompute the synthetic starter grids | `node tools/examples.cjs --write` |
@@ -63,6 +67,9 @@ An existing installation can supply the absolute module directories through `SKY
 | --- | --- |
 | Sound match | `web/match.html`, `web/match.css`, `web/match.js`. Use `sky/matcher.py` to assemble the single file. It denies network connections. |
 | Audio and motion | `web/inference.js`, `web/scan.js`, `web/compute.js`. Units are seconds, metres, hertz and metres per second. Never feed filenames, timestamps from tags, receipt text or an answer key into the worker. |
+| Whole-pass forecast | `web/transfer.js` forecasts from other-pass weights, duration and candidate tracks. `web/unheard.js` reveals the measured change only after the four forecasts are fixed. |
+| Finer estimates | `web/refine.js`, `web/adjustment.js`, `web/turning.js`. Changes apply to one probe. A refused fit stays refused. The matcher builder imports only the numerical bodies of the pinned turning scripts. |
+| Benchmark pages | `tools/benchmark_report.py` generates the tables and SVG. `node tools/benchmark_card.cjs --write` renders the preview with the pinned canvas package. Review the image before a release. |
 | Prediction | `web/forecast.js`, `web/transport.js`, `web/lab.js`. Keep weather, site and clock assumptions explicit. The worker fits guard-separated sections with no middle samples or whole-pass solution. |
 | Charts | `web/results.js`, `web/evidence.js`, `web/readout.js`. Tables and graphics read the same weight grid. Keep a keyboard and text route whenever a pointer action changes the interpretation. |
 | Demonstrations | `web/examples.js` expands only precomputed synthetic cases. `web/simulation.js` creates the independent pair. Keep all answers on the presentation side. |
@@ -70,7 +77,7 @@ An existing installation can supply the absolute module directories through `SKY
 | Pitch and clock sensitivity | `web/limits.js` tests centres and `web/envelope.js` adds eight samples and an outer check. A sampled fit always needs one shared place and start. |
 | Continuous search | `web/continuous.js` splits the square and time interval, and `web/cover.js` encodes the last complete set of boxes. `web/space-time.js` inspects individual witnesses. Never promote a surviving box to a fit. |
 | Example controls | `web/twins.js`, `web/turn.js`, `web/phase.js`, `web/studio.js`, `web/studio-draw.js`. Only simulation seeds can read precomputed examples. The ordinary scorer is unchanged. |
-| Study panels | `web/research.js` and `web/choice.js` read verified aggregates from `results/study.json`. Add the recount to `sky/study/report.py` and `tools/verify.py` before publishing a new comparison. |
+| Study panels | `web/bench.js`, `web/research.js` and `web/choice.js` read verified aggregates from `results/study.json`. Add the recount to `sky/study/report.py` and `tools/verify.py` before publishing a new comparison. |
 | Flight map | `web/index.html`, `web/app.js`, `web/sound.js`, `web/arrival.js`, `web/style.css`. Use `python3 -S -m sky.portable` for the offline viewer. |
 | Research | `sky/study`, `tools/verify.py`, `results`. The original field custody workflow remains separate. Recalculate the study report before rebuilding the flight viewer if numerical results change. |
 
@@ -81,6 +88,12 @@ The simulator stores sparse model weights to avoid solving millions of empty sta
 Use the [reproduction guide](reproduction.md) for input checks and run labels. Build the report with `python -m sky.study.report`, then use `python -S tools/workbench.py build` followed by `python manuscript/paper.py`. Test the application with real flight data by setting `SKY_DISK` to an existing local day index for the interface suite. The test generates its own virtual sound. No private recording is needed. To check time navigation across saved snapshots, `SKY_SNAPSHOTS` must refer to a two-frame index made from the separately staged public provider replies.
 
 `web/assets/precision.json` and the other numerical examples are generated, hash-bound assets. If an input changes, build revised assets in a fresh scratch copy with the same source layout and no previous output file. Use `node tools/precision.cjs --write` for the swap case, after the new solver agrees with the study ledger. Inspect any changed measurements before replacing an earlier result.
+
+## Work on a new measurement
+
+Run the public recount before editing a numerical module. Each experiment checks the hashes of its actual inputs. Keep a versioned copy of an earlier estimator or build and compare a fresh result. Do not silence a mismatch by updating a checksum alone. An exploratory control cannot change a preregistered result. The serving code never needs the raw research clips.
+
+The matcher is a network-isolated document. The flight viewer can query an airport, with an explicit user action. Test these separately. The generated study begins at `explorer.html#benchmarks`. Sound match accepts fixed simulation anchors `#unheard`, `#turning`, `#clock-fault` and `#refine`. Location or recording parameters are never read from a shared link.
 
 ## Before publishing
 

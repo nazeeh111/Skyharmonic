@@ -54,7 +54,11 @@ const Option=function(title,value){
 const app=new Function("window","document","location","Option","cancelAnimationFrame",code+";return SkyMatch")
 const guided=process.argv.includes("--scenes")
 const lesson=process.argv.includes("--studio")
-const M=app(win,doc,{protocol:"file:",hash:lesson?"#twins":guided?"#pair-check":""},Option,()=>{})
+const refinement=process.argv.includes("--refine")
+const unheard=process.argv.includes("--unheard")
+const turns=process.argv.includes("--turning")
+const badClock=process.argv.includes("--clock-fault")
+const M=app(win,doc,{protocol:"file:",hash:badClock?"#clock-fault":turns?"#turning":unheard?"#unheard":refinement?"#refine":lesson?"#twins":guided?"#pair-check":""},Option,()=>{})
 function input(id,files){Object.defineProperty($(id),"files",{value:files,configurable:true})}
 function data(index=0){return bytes(M.examplePass(index).y)}
 function bytes(y){
@@ -101,9 +105,134 @@ async function realDay(path){
 }
 ;(async()=>{
  await wait(()=>!$("results").hidden&&!$("play").disabled&&$("cancel").hidden)
+ if(turns||badClock){
+   const trial=JSON.parse(fs.readFileSync("results/turning.json","utf8")).rows
+   assert.equal($("scene-id").value,"8201")
+   if(badClock){
+     await wait(()=>$("unheard").open&&$("unheard-progress").hidden)
+     assert($("unheard-limit").textContent.includes("four-second"))
+     assert($("verdict-title").textContent.includes("Clock fault"))
+     $("unheard-reveal").click()
+     assert($("unheard-limit").textContent.includes("different")||$("unheard-limit").textContent.includes("do not share"))
+     assert($("unheard-injected").textContent.includes("+4 s")&&$("unheard-injected").textContent.includes("wrong direction"))
+     const q=$("unheard-consistency").textContent
+     $("unheard-close").click()
+     $("reveal").click();assert($("answer").textContent.includes("no correct shared clock"))
+     $("refine-open").click();assert($("adjust-answer").hidden&&$("adjust-caution").textContent.includes("Clock fault"))
+     $("adjust-close").click()
+     console.log("PASS · clock error preserved in the fit, truth view and independent pass comparison",q)
+     await win.happyDOM.abort();return
+   }
+   for(const [j,r] of trial.slice(0,3).entries()){
+     if(j){
+       $("scene-id").value=String(r.seed)
+       $("scene").oninput()
+       await $("scene").onsubmit({preventDefault(){}})
+     }
+     assert.equal($("no").hidden,r.decision==="answer")
+     if(r.decision!=="answer"){
+       assert($("refine-open").hidden)
+       $("reveal-miss").click();assert($("answer-miss").textContent.includes("Simulated recorder"))
+       continue
+     }
+     if(j)$("refine-open").click()
+     else await wait(()=>$("adjust").open)
+     assert(!$("adjust-main").hidden&&!$("adjust-turn").checked)
+     const error=record=>Math.round(record.centimetres/100)+" m"
+     $("adjust-answer").click()
+     assert($("adjust-truth").textContent.includes("Local fit "+error(r.errors.phase)))
+     const first=$("fit-start").textContent
+     $("adjust-turn").checked=true;$("adjust-turn").onchange()
+     assert($("adjust-arc").textContent.includes("Smoothing moved"))
+     assert($("adjust-truth").textContent.includes("Smoothed "+error(r.errors.curve)))
+     $("adjust-phase").checked=false;$("adjust-phase").onchange()
+     assert($("adjust-turn").disabled&&!$("adjust-turn").checked)
+     assert(!$("adjust-truth").textContent.includes("Smoothed"))
+     $("adjust-phase").checked=true;$("adjust-phase").onchange()
+     assert.equal($("fit-start").textContent,first)
+     $("adjust-close").click()
+     $("reveal").click()
+     assert($("answer").textContent.includes("nearest whole second"))
+     assert.equal(parseFloat($("varea").textContent),Number(r.area.toFixed(2)))
+   }
+   console.log("PASS · three consecutive turning scenes, a refusal, two off-grid times, two estimators and curved-path comparison")
+   await win.happyDOM.abort();return
+ }
+ if(unheard){
+   await wait(()=>$("unheard").open&&$("unheard-progress").hidden)
+   assert(!$("unheard-reveal").hidden,$("unheard-state").textContent)
+   assert($("unheard-state").textContent.includes("locked"))
+   assert.equal($("unheard-pass").value,"1")
+   assert(!$("unheard-work").hidden&&$("unheard-clock").hidden&&$("unheard-hear").hidden)
+   const start=[$("varea").textContent,$("vtime").textContent]
+   $("unheard-table").open=true;$("unheard-table").ontoggle()
+   assert.equal($("unheard-values").querySelectorAll("tbody tr").length,17)
+   assert(!$("unheard-values").textContent.includes("Measured"))
+   assert.equal($("unheard-rows").children.length,0)
+   const frozen=$("unheard-point").textContent
+   const before=canvases.get("unheard-chart").toBuffer("image/png")
+   $("unheard-reveal").click()
+   assert($("unheard-reveal").hidden&&!$("unheard-clock").hidden&&!$("unheard-hear").hidden)
+   assert.equal($("unheard-rows").children.length,5)
+   assert.equal(frozen,$("unheard-point").textContent)
+   assert($("unheard-values").textContent.includes("Measured"))
+   assert(!before.equals(canvases.get("unheard-chart").toBuffer("image/png")))
+   assert($("unheard-consistency").textContent.includes("90%"))
+   for(const method of ["place","both","clock","traffic"]){
+     $("unheard-model").value=method;$("unheard-model").onchange()
+     for(const j of [0,1,8,15,16]){
+       $("unheard-seek").value=String(j);$("unheard-seek").oninput()
+       assert($("unheard-seek").getAttribute("aria-valuetext").includes("Predicted"))
+     }
+   }
+   assert($("unheard-ref").hidden)
+   for(let i=-60;i<=60;i++){
+     $("unheard-offset").value=String(i);$("unheard-offset").oninput()
+     assert($("unheard-offset").getAttribute("aria-valuetext").includes(Math.abs(i)+" s"))
+   }
+   $("unheard-peak").click()
+   assert($("unheard-offset-info").textContent.includes("In the 90% set"))
+   const description=$("unheard-state").textContent
+   $("unheard-pass").value="0"
+   await $("unheard-pass").onchange()
+   assert($("unheard-scores").hidden&&!$("unheard-reveal").hidden)
+   assert(!$("unheard-rows").textContent&&!$("unheard-values").textContent&&$("unheard-clock").hidden)
+   $("unheard-reveal").click()
+   assert($("unheard-origin").textContent.includes("pass 2 to predict pass 1"))
+   $("unheard").dispatchEvent(new win.Event("cancel",{cancelable:true}))
+   assert(!$("unheard").open&&!$("unheard-rows").textContent&&!$("unheard-offset-info").textContent)
+   assert.deepEqual([$("varea").textContent,$("vtime").textContent],start)
+   const old=$("unheard-open").onclick()
+   $("unheard-close").click()
+   await old
+   assert(!$("unheard").open&&!$("unheard-state").textContent&&$("unheard-work").hidden)
+   await $("extend").onclick()
+   await $("unheard-open").onclick()
+   assert.equal($("unheard-pass").value,"2")
+   assert(!$("unheard-reveal").hidden)
+   $("unheard-reveal").click()
+   assert($("unheard-origin").textContent.includes("pass 1 and 2 to predict pass 3"))
+   assert.equal($("unheard-rows").children.length,5)
+   $("unheard-close").click()
+   console.log("PASS · whole-pass forecasts, all four priors, 121 offsets, both directions, cancellation, three passes and no stale scores",description)
+   await win.happyDOM.abort();return
+ }
+ if(refinement){
+   await wait(()=>$("adjust").open)
+   assert($("adjust-source").textContent.includes("Simulation · Region 1 of 1 · 2 passes"))
+   assert.equal($("adjust-answer").getAttribute("aria-pressed"),"false")
+   assert($("adjust-truth").hidden&&!$("adjust-truth").textContent)
+   assert.equal($("adjust-checks").children.length,4)
+   $("adjust-close").click()
+   assert(!$("adjust").open&&!$("refine-open").hidden)
+   console.log("PASS · URL opens a fixed synthetic comparison without inputs or truth")
+   await win.happyDOM.abort();return
+ }
  assert.equal(painted,Math.round(parseFloat($("area").textContent)/(M.step/1000)**2))
  assert($("verdict-title").textContent.includes("2 possible regions"))
  assert.equal($("varea").textContent,$("area").textContent.split(" across")[0])
+ assert($("refine-open").hidden&&!$("adjust").open)
+ assert($("study-link").getAttribute("href").endsWith("#benchmarks"))
  assert($("vtime").textContent.includes("16:14:"))
  if(lesson){
    await wait(()=>$("why").open)
@@ -252,11 +381,44 @@ async function realDay(path){
  assert($("frequency").textContent.includes("Measured")&&$("elapsed").textContent.includes("21.0"))
  $("seek").value="18";$("seek").oninput()
  assert($("elapsed").textContent.includes("18.0"))
+ const rendered=canvases.get("spectrum").toBuffer("image/png")
+ assert(!$("cursor-pitch").hidden)
+ $("show-pitch").checked=false;$("show-pitch").onchange()
+ assert($("measured-label").hidden&&$("forecast").hidden&&$("cursor-pitch").hidden)
+ assert(!rendered.equals(canvases.get("spectrum").toBuffer("image/png")))
+ $("show-pitch").checked=true;$("show-pitch").onchange()
+ assert(!$("measured-label").hidden&&!$("forecast").hidden&&!$("cursor-pitch").hidden)
+ assert(rendered.equals(canvases.get("spectrum").toBuffer("image/png")))
+ assert(!$("hear-moments").hidden)
+ console.log("PASS · original spectrum, measured cursor, predicted pitch and keyboard seek")
  for(let i=2;i<=3;i++){
    $("extend").click()
    await wait(()=>!$("results").hidden&&!$("play").disabled&&$("cancel").hidden)
    assert($("gain").textContent.includes("Combined "+$("area").textContent.split(" km²")[0]))
    assert(parseFloat($("area").textContent)<parseFloat(first))
+   assert(!$("refine-open").hidden)
+   const initial=[$("varea").textContent,$("vtime").textContent,$("area").textContent,$("regions").textContent]
+   $("refine-open").click()
+   assert($("adjust").open&&!$("adjust-main").hidden)
+   assert.equal($("adjust-checks").children.length,4)
+   assert(!$("adjust-answer").hidden&&$("adjust-truth").hidden&&!$("adjust-truth").textContent)
+   assert($("adjust-source").textContent.includes(i+" passes"))
+   assert($("adjust-status").textContent.match(/fit moves|Keep the grid/))
+   assert($("adjust-explain").textContent.includes("Phase used"))
+   assert($("adjust-chart").getAttribute("aria-label").includes("North up"))
+   assert($("grid-start").textContent.includes("16:15:")&&$("fit-start").textContent.includes("16:15:"))
+   const proposed=$("fit-start").textContent
+   $("adjust-answer").click()
+   assert(!$("adjust-truth").hidden&&$("adjust-truth").textContent.includes("Known simulation errors"))
+   $("adjust-phase").checked=false;$("adjust-phase").onchange()
+   assert($("adjust-explain").textContent.includes("Original pitch only"))
+   assert($("adjust-truth").textContent.includes("Local fit"))
+   $("adjust-phase").checked=true;$("adjust-phase").onchange()
+   assert.equal($("fit-start").textContent,proposed)
+   $("adjust-close").click()
+   assert(!$("adjust").open)
+   assert.deepEqual([$("varea").textContent,$("vtime").textContent,$("area").textContent,$("regions").textContent],initial)
+   console.log("PASS ·",i,"pass local fit, raw pitch comparison, sensitivity, optional truth, unchanged decision")
    if(i===2){
      const estimate=[$("varea").textContent,$("vtime").textContent]
      $("nearest").click();$("zoom").click()
@@ -276,9 +438,12 @@ async function realDay(path){
      assert.equal($("pair-title").textContent,"No cell supports this time")
      $("offset").value="-30";$("offset").oninput()
      assert($("pair-check").hidden&&$("pair-mark").hidden&&!$("pair-reading").textContent)
+     assert($("refine-open").hidden&&!$("adjust-truth").textContent&&!$("fit-start").textContent)
+     $("refine-open").click();assert(!$("adjust").open)
      $("restore").click();assert(!$("pair-check").hidden&&!$("pair-check").open)
    }
    $("views").children[1].click()
+   assert($("refine-open").hidden)
    assert.equal($("area").textContent,first)
    $("views").children[0].click()
    $("listen").value="1";$("listen").onchange()
@@ -309,6 +474,7 @@ async function realDay(path){
    assert($("results").hidden&&!$("answer").textContent)
    await $("scene").onsubmit({preventDefault(){}})
    assert(!$("no").hidden&&!$("reveal-miss").hidden&&$("answer-miss").hidden)
+   assert($("refine-open").hidden&&!$("adjust-truth").textContent)
    $("reveal-miss").click()
    assert($("answer-miss").textContent.includes("missing its real source"))
    $("views").children[1].click()
@@ -318,6 +484,16 @@ async function realDay(path){
    assert.equal($("scene-kind").value,"swapped")
    assert($("no").hidden&&$("verdict-title").textContent.includes("False match"))
    assert($("takeaway").textContent.includes("case 107"))
+   assert(!$("refine-open").hidden)
+   $("refine-open").click()
+   assert($("adjust-caution").textContent.includes("Swapped audio")&&$("adjust-answer").hidden)
+   $("adjust-answer").click();assert(!$("adjust-truth").textContent)
+   $("adjust-close").click()
+   await $("unheard-open").onclick()
+   assert($("unheard-limit").textContent.includes("swapped audio"))
+   $("unheard-reveal").click()
+   assert($("unheard-limit").textContent.includes("different places"))
+   $("unheard-close").click()
    const estimate=$("varea").textContent+" · "+$("vtime").textContent
    assert.equal($("listen").value,"1")
    $("predict").click()
@@ -358,6 +534,12 @@ async function realDay(path){
    assert.equal($("varea").textContent,"0.98 km²")
    assert.equal($("extend").textContent,"Remove true flight")
    assert(!$("extend").hidden&&$("takeaway").textContent.includes("identical pitch"))
+   for(const [j,b] of [...$("regions").children].entries()){
+     b.click();$("refine-open").click()
+     assert($("adjust-source").textContent.includes("Region "+(j+1)+" of 4"))
+     $("adjust-close").click()
+   }
+   $("regions").children[0].click()
    $("reveal").click()
    assert($("answer").textContent.includes("known pair has joint support"))
    await $("extend").onclick()

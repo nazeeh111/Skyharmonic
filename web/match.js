@@ -8,6 +8,7 @@
   let epoch=0,clip=null,recording=null,scene=null,items=[],combined=null,active=null,focus=0,extra=0
   let ctx=null,raf=0,previewEnd=null
   V.onChange(stop)
+  SkyAdjustment.init(stop)
   const editor=R.createEditor({stop,listen:(y,done)=>playAudio(y,0,null,done)})
   SkyRegion.setTiming(()=>{
     if(!clip)return null
@@ -16,6 +17,7 @@
     return Number.isFinite(gap)?{start:0,end:gap+12,exact:false}:null
   })
   SkyLab.init({stop,listen:(y,done)=>playAudio(y,0,null,done)})
+  SkyUnheard.init({stop,listen:(y,done)=>playAudio(y,0,null,done)})
   const sampleIds=new WeakMap()
   SkyStudio.init({stop,listen:(y,done)=>playAudio(y,0,null,done)})
   const joint=()=>focus===-1
@@ -34,7 +36,7 @@
     $("cancel").hidden=!value;$("progress").hidden=!value
     $("setup").setAttribute("aria-busy",String(value))
     $("editor").inert=value
-    $("scene-go").disabled=$("scene-false").disabled=value
+    $("scene-go").disabled=$("scene-false").disabled=$("scene-turn").disabled=value
     for(const name of ["scan","analyze","add","remove"])$(name).disabled=value
     if(value){$("progress").value=0;progressKey=""}
     $("rerun").disabled=value
@@ -105,10 +107,10 @@
     }
   }
   function clearResults(){
-    SkyStudio.clear();epoch++;SkyJobs.cancel();stop();busy(false)
+    SkyUnheard.clear();SkyStudio.clear();epoch++;SkyJobs.cancel();stop();busy(false)
     active=null;items=[];combined=null;focus=0
     SkyLab.clear();V.clear();V.compare([],null);R.display(null)
-    $("test-invite").hidden=$("limit-open").hidden=$("limit-miss").hidden=true
+    $("hear-moments").hidden=$("test-invite").hidden=$("limit-open").hidden=$("limit-miss").hidden=true
     $("rerun").hidden=true;$("rerun").textContent="Recalculate"
     for(const id of ["edit","extend","session","cursor"])$(id).hidden=true
     for(const id of ["listen","views","candidate"])$(id).replaceChildren()
@@ -234,10 +236,12 @@
     const swap=scene?.donor&&(joint()||active===items[1])?scene.donor:null
     const mirrored=!!scene?.mirrored,missing=mirrored&&scene.omitted&&(joint()||active===items[1])
     if(mirrored)$("extend").hidden=!joint()
-    V.show({result,item:active,items,joined:joint(),single,utc,continuous:!!recording,demo:!clip,answer:scene?.answer,swap,mirrored,missing})
+    const slip=scene?.slip&&(joint()||active===items[1])?scene.slip:0
+    V.show({slip,result,item:active,items,joined:joint(),single,utc,continuous:!!recording,demo:!clip,answer:scene?.answer,swap,mirrored,missing})
     const ready=(joint()?items:[active]).every(d=>!!SkyLimits.extract(d))
     $("limit-open").hidden=!ready||!!result.reason
     $("limit-miss").hidden=!ready||!result.reason
+    $("hear-moments").hidden=!sampleIds.has(active)||$("limit-open").hidden
     const length=active.y.length/M.rate
     $("test-invite").hidden=length<18||!active.tracks?.length
     $("invite-text").textContent="Hide the middle of "+(items.length===1?"this pass":"pass "+(items.indexOf(active)+1))+
@@ -274,7 +278,7 @@
     $("extend").hidden=!!scene||!!clip||list.length>=3||$("mode").value!=="crossing"
     $("extend").textContent=list.length===1?"Add a crossing flight":"Add third flight"
     if(scene?.mirrored)$("extend").textContent=scene.omitted?"Restore true flight":"Remove true flight"
-    $("rerun").hidden=clip!==null||!!recording||!list.some(p=>p.sampleCheck)
+    $("rerun").hidden=clip!==null||!!recording||!(list.some(p=>p.sampleCheck)||scene?.cached)
     $("rerun").textContent=list.length===1?"Recalculate":"Recalculate all"
     $("play").disabled=false;$("session").hidden=list.length<2
     $("listen").replaceChildren();$("views").replaceChildren()
@@ -380,9 +384,19 @@
         scene={mirrored:true,omitted,answer:{x:1240,y:1550,offset:7,sources:[0,omitted?null:1]}}
       }else if(action==="simulation"){
         const seed=$("scene-id").valueAsNumber,kind=$("scene-kind").value
-        const generated=SkySimulation.generate(seed,kind==="swapped"?"normal":kind)
-        list=generated.items
-        scene={answer:generated.answer}
+        if(kind==="turn"||kind==="turn-slip"){
+          const generated=SkyTurning.example(seed,kind==="turn-slip",more==="rebuild")
+          list=generated.items
+          scene={answer:generated.answer,slip:generated.slip,cached:generated.cached,turn:true}
+          if(scene.cached){
+            alive();display(list);jump($("no").hidden?"verdict":"no")
+            return
+          }
+        }else{
+          const generated=SkySimulation.generate(seed,kind==="swapped"?"normal":kind)
+          list=generated.items
+          scene={answer:generated.answer}
+        }
         if(kind==="swapped"){
           // The two study groups wrap within twelve. All other numbers
           // use the next simulation. Only samples cross into this case.
@@ -447,6 +461,11 @@
     $("scene-id").value=String(1+Math.floor(Math.random()*999999))
     invalidateScene();jump("scene-id")
   }
+  $("scene-turn").onclick=()=>{
+    if($("scene").hidden||clip||$("mode").value!=="scene")return
+    $("scene-id").value="8201";$("scene-kind").value="turn";invalidateScene()
+    return execute("simulation")
+  }
   $("scene-false").onclick=()=>{
     if($("scene").hidden||clip||$("mode").value!=="scene")return
     $("scene-id").value="106";$("scene-kind").value="swapped"
@@ -476,7 +495,9 @@
     const stage=step.dataset.stage
     jump(stage==="editor"&&!recording?extra?"gap2":"scan":stage)
   }
-  $("rerun").onclick=()=>{if(!clip&&!recording&&items.length)execute("refresh",items.length)}
+  $("rerun").onclick=()=>{
+    if(!clip&&!recording&&items.length)return scene?.turn?execute("simulation","rebuild"):execute("refresh",items.length)
+  }
   $("twins-open").onclick=()=>{
     if(!clip&&$("cancel").hidden)SkyStudio.open({geometry:true,trigger:$("twins-open")})
   }
@@ -488,6 +509,7 @@
     const caption=clip?"Local recording":scene?.donor?"Simulation · swapped sound":
       scene?.omitted?"Simulation · missing path":"Simulated sound"
     const warning=!$("no").hidden?"No match. A sensitivity check cannot change that decision.":
+      scene?.slip&&(joint()||active===items[1])?"The second flight has a four-second clock error.":
       scene?.donor&&(joint()||active===items[1])?"Swapped audio. A fit can still be wrong.":
       scene?.omitted&&(joint()||active===items[1])?"The true path is missing.":""
     SkyStudio.open({items:list,examples,utc,caption,warning,trigger})
@@ -559,20 +581,30 @@
       $("limit-plot").scrollIntoView({block:"start"})
     }
   }
+  $("hear-moments").onclick=moments
+  $("unheard-open").onclick=()=>{
+    if(items.length<2||!$("cancel").hidden)return
+    const caution=scene?.slip?"Simulation with a four-second error in the second flight’s clock. These two passes do not share one correction.":scene?.donor?"Simulation with swapped audio. The two sounds came from different places.":
+      scene?.omitted?"Simulation with a missing flight. Any common answer is false.":
+      combined?.reason?"No shared fit. This test cannot turn a refusal into a match.":""
+    return SkyUnheard.open(items,clip?"Local recording":"Simulation",caution,scene?.slip||0)
+  }
   $("help").onclick=()=>{
     stop()
+    $("guide-holdout").hidden=items.length<2||!$("cancel").hidden
     $("guide-twins").hidden=$("twins-open").hidden||!!clip||!!recording||!$("cancel").hidden
     $("guide-moments").hidden=$("limit-open").hidden||!active||!sampleIds.has(active)||!$("cancel").hidden
     $("guide").showModal()
     $("guide").scrollTop=0
   }
+  $("guide-holdout").onclick=()=>{$("guide").close();$("unheard-open").click()}
   $("guide-twins").onclick=()=>{$("guide").close();$("twins-open").click()}
   $("guide-moments").onclick=()=>{$("guide").close();moments()}
   $("close").onclick=()=>$("guide").close()
   if(location.protocol!=="file:"){
     $("map-link").href="./explorer.html"
     $("guide-study").href="./explorer.html#prediction"
-    $("study-link").href="./explorer.html#allowance"
+    $("study-link").href="./explorer.html#benchmarks"
     $("guide-arrival").href="./explorer.html#arrival"
     $("guide-live").href="./explorer.html#live"
   }
@@ -594,8 +626,29 @@
       if(location.hash==="#moments")moments()
       else $(location.hash==="#twins"?"twins-open":"limit-open").click()
     })
+  }else if(location.hash==="#refine"||location.hash==="#unheard"){
+    $("mode").value="crossing"
+    Promise.resolve(demo()).then(async()=>{
+      if(clip||scene||recording||items.length!==1||!sampleIds.has(items[0]))return
+      await execute("short",true)
+      const trigger=$(location.hash==="#unheard"?"unheard-open":"refine-open")
+      if(!clip&&!scene&&!recording&&items.length===2&&items.every(d=>sampleIds.has(d))&&!trigger.hidden){
+        trigger.focus()
+        trigger.click()
+      }
+    })
   }else if(location.hash==="#precision"){
     $("mode").value="precision";demo()
+  }else if(location.hash==="#turning"||location.hash==="#clock-fault"){
+    $("mode").value="scene";demo()
+    $("scene-id").value="8201";$("scene-kind").value=location.hash==="#turning"?"turn":"turn-slip"
+    const ready=execute("simulation")
+    const token=epoch
+    ready.then(()=>{
+      if(epoch!==token||!scene?.turn||clip||items.length!==2)return
+      const b=$(scene.slip?"unheard-open":"refine-open")
+      if(!b.hidden){b.focus();b.click()}
+    })
   }else if(location.hash==="#swap"){
     $("mode").value="scene";demo();$("scene-false").click()
   }else if(location.hash==="#mirror"){

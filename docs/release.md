@@ -18,6 +18,13 @@ The builder writes a new `dist/VERSION` folder. The ZIP comment identifies the c
 
 The GitHub Pages branch is `codex/pages`. It contains `.nojekyll`, two copies of the offline matcher (`index.html` and `Skyharmonic-Match.html`), the map (`explorer.html`) and `output/pdf/Skyharmonic.pdf`. The release builder performs no GitHub writes. The verified download links in each GitHub release point to a specific commit on `codex/downloads`. Confirm deployment against the reviewed files and check the simulation, mobile view, PDF and saved-snapshot fallback after publishing.
 
+## Benchmark and interface checks
+
+- Use the [reproduction guide](reproduction.md) for an offline recount. Compare each displayed five-flight result with the 40-by-61 rank matrix. Check the accessible clock ledger, all five candidate counts and both endpoints. Rotating the display must keep the selected recording and clock.
+- Test both clean and corrupted [turning cases](turning-check.md), including a no-match case, the shift controls and the simulated answer reveal. A pose inspection leaves the original support unchanged. A whole-pass forecast worker rejects waveform or result fields.
+- Verify the live pointer using two distinct airport responses and the provider selector in both directions. The captions must identify saved data. Exercise a corrected timestamp, an older position in a newer feed and a stale position under an otherwise current feed. Use the [provider notes](data.md#live-response-and-replay) to distinguish measured behavior from access limitations.
+- The search speed ratio is specific to 320 prefix searches over the benchmark day. No end-to-end timing or field accuracy follows from it.
+
 ## Space, clock and evidence in 4.0
 
 - Use the [quick checks](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/development.md) in the source package, then the full interface, extended and limits commands. Use [reproduction](reproduction.md) for fresh numerical replays. A public recount, an input replay and a deployed browser check answer different questions.

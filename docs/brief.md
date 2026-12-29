@@ -50,3 +50,9 @@ The [held-day comparisons](learning-check.md) and [spectrum alignment](spectrum-
 The [integer projection checker](projection-check.md) can establish decisions for the fixed synthetic inputs. It must check candidate positions and clocks against every measured pitch and start from the entire domain for exclusions. Track the original open cases separately. In the interactive matcher the two extreme corrected samples explain a fixed candidate. Listening to them and considering a tighter allowance never changes an answer. Keep simulated containment, model fit and field accuracy distinct.
 
 The public flight viewer may generate illustrative sound from indexed or live data relative to a public airport. Keep that illustration separate from the microphone and from recorded evidence. Never infer that a requested flight was audible or that the listener occupied a recovered position.
+
+## What an extra pass contributes
+
+Run the [whole-pass test](unheard-design.md) on fixed clips separately from the original position fit. The forecast worker accepts only the other passes’ combined weights, all candidate paths for the held pass and its duration. Measure the change in frequency so that an unknown constant source tone cancels. Freeze the predictive distribution before grading. Compare traffic, position, clock and both together. Preserve missing measurements and each plausible clock separation. Never use a clock difference as an automatic correction.
+
+Treat the [local phase adjustment](refinement-check.md) and [smoother path](turning-check.md) as optional inspections. A movement in a point estimate cannot increase the accepted count, shrink the original region, authenticate a flight or establish field accuracy. Publish the [clock and competitor benchmark](tournament-check.md) with recording-level and day-level sensitivity and a [separate search benchmark](runtime-check.md). Keep every negative result beside its comparison.

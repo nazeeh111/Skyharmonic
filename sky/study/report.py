@@ -125,6 +125,15 @@ def summarize():
         from tools.check_covers import verify as covers
         report['projection']=projection()
         report['covers']=covers()
+    if (RESULTS/'tournament.json').exists():
+        from tools.check_tournament import verify as tournament
+        from tools.check_performance import verify as performance, display as timing_table
+        report['tournament']=tournament()
+        report['performance']=timing_table(performance())
+        from tools.check_refinement import verify as refinement
+        report['refinement']=refinement()
+        from tools.check_turning import verify as turning
+        report['turning']=turning()
     if (RESULTS/'enclosure.json').exists():
         from tools.check_enclosure import verify as enclosure
         report['enclosure']=enclosure()

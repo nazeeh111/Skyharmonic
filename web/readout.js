@@ -29,7 +29,11 @@ const SkyReadout=(()=>{
       explain=view.single?"This view uses only the selected path. Other paths may also fit.":
         "One pass fits this area. Missing traffic or a different source could change the estimate."
     }
-    if(view.swap){
+    if(view.slip){
+      title=shown?"Clock fault in simulation":"No area at this second"
+      explain="The second flight's reports are four seconds "+(view.slip>0?"late":"early")+
+        ". "+(joined?"The passes cannot share a correct clock.":"The simulated flight time has been changed.")
+    }else if(view.swap){
       title=shown?"False match in the swap test":"No area at this second"
       explain="Pass 2 uses sound from case "+view.swap+" with the original tracks. "+
         (joined?"The two clips have no shared recorder.":"The generating flight is absent.")
@@ -45,7 +49,7 @@ const SkyReadout=(()=>{
     write("tlabel",clock!==null?"Assumed start · UTC":"Start range · UTC")
     if(clock===null&&shown.lo===shown.hi)write("tlabel","Model start · UTC")
     write("vlabel",clock!==null?"Conditional area":"90% model area")
-    $("verdict").classList.toggle("assumption",clock!==null||!!view.swap||view.missing)
+    $("verdict").classList.toggle("assumption",clock!==null||!!view.slip||!!view.swap||view.missing)
     $("verdict").setAttribute("aria-label",source+". "+title+". "+area+". "+time+" UTC. "+explain)
   }
   function tableRow(container,labels){

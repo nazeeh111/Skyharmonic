@@ -10,6 +10,10 @@ const SkyResults=(()=>{
   const signed=x=>(x>0?"+":"")+x+" s"
   const preset={x:1240,y:1550,offset:7}
   let example=preset
+  function slipText(){
+    return "The second flight's timestamps are shifted by "+signed(view.slip)+
+      ". "+(view.result.reason?"The comparison declined.":view.joined?"There is no correct shared clock.":"This path uses a shifted clock.")
+  }
   function swapText(){
     return "Pass 2 uses the second sound from case "+view.swap+" with a different set of flights. "+
       (view.joined?"The two recordings come from different sites. ":"The true path is absent. ")+
@@ -18,7 +22,7 @@ const SkyResults=(()=>{
   function answerText(){
     const direction=(v,a,b)=>(Math.abs(v)/1000).toFixed(2)+" km "+(v>=0?a:b)
     return "Simulated recorder · "+direction(example.x,"east","west")+", "+direction(example.y,"north","south")+" · "+
-      fmt(view.utc+example.offset).slice(11)+" UTC ("+signed(example.offset)+"). "
+      (Number.isInteger(example.offset)?fmt(view.utc+example.offset).slice(11):new Date((view.utc+example.offset)*1000).toISOString().slice(11,23))+" UTC ("+signed(Number(example.offset.toFixed(3)))+"). "
   }
   function omissions(){
     const indices=view.joined?view.items.map((_,j)=>j):[view.items.indexOf(view.item)]
@@ -32,6 +36,7 @@ const SkyResults=(()=>{
   }
   let checkExample=false,audition=null,stop=()=>{}
   const colors=["#ffcb7d","#96b6ff","#f0aed6"]
+  let topHz=0
   let view=null,clock=null,focused=0,zoom=false,current=null,map=null,seconds=0
   const pen=id=>{const a=$(id);return [a.getContext("2d"),a.width,a.height]}
   function clearCanvas(id){
@@ -55,6 +60,8 @@ const SkyResults=(()=>{
     const {frames,trace,y}=data,[c,w,h]=pen("spectrum")
     const duration=y.length/M.rate
     const top=Math.min(frames[0].length,Math.max(450,Math.ceil(peak(trace.path.map(p=>p.hz))*1.25/100)*100))
+    topHz=top
+    const guides=$("show-pitch").checked
     // Centre each column at the true STFT window midpoint. The leading
     // and trailing unsampled portions of the signal have no inferred pitch.
     const image=c.createImageData(w,h)
@@ -74,7 +81,7 @@ const SkyResults=(()=>{
       c.fillText(k+" Hz",14,yy-8)
     }
     const t=trace.path
-    if(model){
+    if(model&&guides){
       let run=[]
       function stroke(){
         if(run.length>1){
@@ -90,12 +97,14 @@ const SkyResults=(()=>{
       stroke()
     }
     c.fillStyle="#ffe2a4"
-    for(const p of t)c.fillRect(p.t/duration*w-2.5,h-p.hz*h/top-2.5,5,5)
+    if(guides)for(const p of t)c.fillRect(p.t/duration*w-2.5,h-p.hz*h/top-2.5,5,5)
     $("middle").textContent=(duration/2).toFixed(1)+" s";$("end").textContent=duration.toFixed(1)+" s"
     $("quality").textContent=(t.length?Math.round(t[0].hz)+" → "+Math.round(t.at(-1).hz)+" Hz · ":"")+
       "Pitch tracked in "+Math.round(t.length/frames.length*100)+"% of frames"+
       (model?" · Fit error "+(100*model.rms).toFixed(2)+"%":"")
-    $("forecast").hidden=!model
+    $("forecast").hidden=!model||!guides
+    $("measured-label").hidden=!guides||!t.length
+    $("guide-toggle").hidden=!t.length
     $("forecast").textContent=model?"Path "+(model.id+1)+" prediction":""
   }
   function times(stat){
@@ -106,7 +115,7 @@ const SkyResults=(()=>{
       c.fillStyle=i-30>=stat.lo&&i-30<=stat.hi?"#78e8d0":"#4b5a66"
       c.fillRect(i*bar,h-height,bar-4,height)
     }
-    if(view.demo&&checkExample&&!view.swap){
+    if(view.demo&&checkExample&&!view.swap&&!view.slip){
       const x=(30.5+example.offset)*bar
       line(c,[[x,0],[x,h]],"#efb0dc",5,[12,5])
     }
@@ -213,7 +222,7 @@ const SkyResults=(()=>{
       c.beginPath();c.arc(x,y,21,0,Math.PI*2);c.fill();c.stroke()
       c.fillStyle=i===focused?"#0c2525":"#ddfaf6";c.textAlign="center";c.fillText(String(i+1),x,y+8);c.textAlign="left"
     }
-    if(view.demo&&checkExample&&!view.swap){
+    if(view.demo&&checkExample&&!view.swap&&!view.slip){
       const x=px(example.x),y=py(example.y)
       const draw=(stroke,size)=>{
         line(c,[[x-15,y],[x+15,y]],stroke,size)
@@ -246,13 +255,16 @@ const SkyResults=(()=>{
   }
   function motion(t){
     seconds=t
+    const o=view?.item.trace.path.find(a=>Math.abs(a.t-t)<=.125)
+    const pointer=$("cursor-pitch")
+    pointer.hidden=!o||!topHz||!$("show-pitch").checked
+    if(!pointer.hidden)pointer.style.top=100*(1-o.hz/topHz)+"%"
     const [c,w,h]=pen("marker");c.clearRect(0,0,w,h)
     $("readout").hidden=!current||!map
     $("delay-legend").hidden=!current||!map
     $("lag-note").hidden=!current||!map||!$("delay").checked
     if(!current||!map){$("flight-displacement").textContent="";return}
     const p=M.soundAt(current.track,current,t)
-    const o=view.item.trace.path.find(a=>Math.abs(a.t-t)<=.125)
     const first=view.item.trace.path[0]
     $("frequency").textContent=o?"Measured "+Math.round(o.hz)+" Hz":
       t<first.t?"First pitch sample at "+first.t.toFixed(1)+" s":"No pitch near this time"
@@ -325,6 +337,7 @@ const SkyResults=(()=>{
     $("detail").textContent=individual+describe
     $("nearest").disabled=nearest()===null
     SkyReadout.describe(view,current,clock,focused)
+    SkyAdjustment.prepare(view,p,clock,i,example)
   }
   function moreRegions(open){
     const list=$("regions").children
@@ -357,19 +370,21 @@ const SkyResults=(()=>{
     const shown=clock===null?stat:M.atOffset(view.result,clock)
     view.shown=shown;$("regions").replaceChildren()
     $("more-regions").hidden=true
-    if(view.swap&&checkExample)$("answer").textContent=swapText()
+    if(view.slip&&checkExample)$("answer").textContent=slipText()
+    else if(view.swap&&checkExample)$("answer").textContent=swapText()
     else if(view.demo&&checkExample){
       const k=Math.floor((example.x+10000)/M.step)+M.G*Math.floor((example.y+10000)/M.step)
       const inside=shown?.region[k],time=stat.lo<=example.offset&&example.offset<=stat.hi
-      const paired=clock===null&&!view.single&&M.supports(view.result,k,example.offset)
+      const paired=clock===null&&!view.single&&M.supports(view.result,k,Math.round(example.offset))
+      const align=Number.isInteger(example.offset)?"":"Pair checks use the nearest whole second. "
       const status=clock!==null?"Testing a single assumed time.":
         paired?"The known pair has joint support.":view.single?"Viewing one path only.":"The cell and second have no joint support."
       $("answer").textContent=answerText()+
         "The map "+(inside?"includes":"excludes")+" its cell. The interval "+
-        (time?"includes":"excludes")+" its start. "+status+" "+omissions()
+        (time?"includes":"excludes")+" its start. "+align+status+" "+omissions()
     }
     if(!shown){
-      SkyPairs.reset()
+      SkyPairs.reset();SkyAdjustment.reset()
       const [c,w,h]=pen("surface")
       c.fillStyle="#0e1a22";c.fillRect(0,0,w,h)
       c.fillStyle="#ffcf84";c.font="28px sans-serif";c.textAlign="center"
@@ -430,10 +445,12 @@ const SkyResults=(()=>{
   }
   function clear(){
     view=null;current=map=null;focused=seconds=0;clock=null;zoom=checkExample=false
-    SkyReadout.clear();SkyPairs.reset()
+    SkyReadout.clear();SkyPairs.reset();SkyAdjustment.reset()
     $("answer-miss").textContent=""
     $("reveal-miss").hidden=$("answer-miss").hidden=true
-    example=preset
+    example=preset;topHz=0
+    $("show-pitch").checked=true
+    $("cursor-pitch").hidden=true
     $("nearest").disabled=true
     listenMode(null)
     $("answer").textContent="";$("reveal").hidden=$("answer").hidden=true
@@ -460,7 +477,7 @@ const SkyResults=(()=>{
       "A steady tone has no passing pitch change. Try a recording that includes the approach and departure.":result.reason||""
     checks(items)
     if(no){
-      SkyPairs.reset()
+      SkyPairs.reset();SkyAdjustment.reset()
       current=map=null
       spectrum(item,null);motion(0)
       $("reveal-miss").hidden=!view.answer
@@ -471,7 +488,7 @@ const SkyResults=(()=>{
   }
   function showMiss(){
     $("answer-miss").hidden=!checkExample
-    $("answer-miss").textContent=checkExample?(view.swap?swapText():answerText()+omissions()):""
+    $("answer-miss").textContent=checkExample?(view.slip?slipText():view.swap?swapText():answerText()+omissions()):""
     $("reveal-miss").textContent=checkExample?"Hide answer":"Check example"
     $("reveal-miss").setAttribute("aria-pressed",String(checkExample))
   }
@@ -502,6 +519,11 @@ const SkyResults=(()=>{
     if(best>=0)illustrate(view.shown,best)
   }
   $("delay").onchange=()=>motion(seconds)
+  $("show-pitch").onchange=()=>{
+    if(!view)return
+    spectrum(view.item,current)
+    motion(seconds)
+  }
   return {show,clear,motion,areaText,pct,nearest,compare:SkyReadout.influence,
     onChange(fn){stop=fn},
     correction(){return $("correct").getAttribute("aria-pressed")==="true"?audition:null}

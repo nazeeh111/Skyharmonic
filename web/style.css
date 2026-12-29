@@ -687,3 +687,78 @@ dialog:has(#arrival-panel){width:min(670px,95vw);max-height:94dvh;overscroll-beh
  #proof-scenes button[aria-checked=true]{outline:3px double Highlight}
 }
 #proof-truth{color:var(--accent);line-height:1.45}
+/* In a 1,120px study area the native heatmap is 746px, followed by
+   a 24px gap and a 350px reader. At tablet widths the reader follows. */
+#study-bench{font-variant-numeric:tabular-nums}
+#new-study .bench-head p{margin-top:4px}
+#new-study .bench-pick{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-start}
+#new-study .bench-pick label{display:grid;gap:6px;margin:0;font-size:13px;color:var(--muted)}
+#new-study .bench-pick select{min-width:142px;max-width:100%;font-size:14px}
+#new-study .bench-comparison{display:flex;align-items:center;gap:16px 40px;flex-wrap:wrap;border-block:1px solid var(--control);padding:16px 0}
+#new-study .bench-result{display:flex;align-items:center;gap:18px;flex:1 1 320px}
+#new-study .bench-result strong{font-size:clamp(28px,3.4vw,38px);line-height:1.1;font-weight:600;letter-spacing:-.025em}
+#new-study .bench-result p{font-size:14px;max-width:37ch;line-height:1.4}
+#new-study .bench-comparison dl{display:flex;flex-wrap:wrap;gap:20px;margin:0}
+#new-study .bench-comparison :is(dt,dd){margin:0}
+#new-study .bench-comparison dt{font-size:13px;color:var(--muted);margin-bottom:6px}
+#new-study .bench-comparison dd{font-size:20px;font-weight:540}
+#new-study .bench-two{display:grid;grid-template-columns:minmax(0,2.13fr) minmax(260px,1fr);gap:24px;margin-block:6px}
+#new-study .bench-two :is(.bench-reader,.bench-map){background:none;border:0;min-width:0;padding:0}
+#new-study .bench-two h3{font-size:17px}
+#new-study .bench-two p{margin-top:8px}
+#new-study .bench-field{margin-top:14px}
+#new-study .bench-axis{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px}
+#bench-pixels{display:block;width:100%;height:auto;aspect-ratio:61/32;cursor:crosshair;touch-action:pan-y}
+#new-study #bench-offset{display:block;width:100%;min-height:36px;padding:0;margin:4px 0 0;accent-color:var(--accent);cursor:pointer}
+.bench-legend,.bench-step,.bench-legend .shades{display:flex;align-items:center}
+.bench-legend{gap:9px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.bench-legend .shades{gap:1px}
+.bench-legend .shades i{height:11px;width:18px}
+.bench-legend .unavailable{margin-left:auto}
+.bench-step{gap:8px;margin:16px 0}
+#new-study .bench-step button{width:44px;height:44px;font-size:20px;line-height:1}
+#new-study .bench-step select{min-width:0;flex:1;height:44px}
+#new-study .bench-selected{border-left:2px solid var(--accent);padding-left:14px;margin:16px 0}
+.bench-impact{border-top:1px solid var(--border);padding-top:14px}
+#new-study .bench-impact h4{font-size:15px;font-weight:600;color:var(--accent);margin:0}
+#new-study .bench-impact p,#new-study #bench-variation{font-size:14px;line-height:1.5}
+#new-study #bench-variation{color:var(--text);margin-bottom:14px}
+#new-study .bench-selected strong{display:block;font-size:18px;font-weight:550}
+#new-study .bench-selected p{font-size:14px;line-height:1.45}
+#bench-why{color:var(--muted)}
+#study-bench .tablebox{max-width:740px;overflow:auto;max-height:360px;margin:16px 0}
+#study-bench .tablebox table{width:100%}
+#study-bench :is(td,th):not(:first-child){text-align:right}
+#new-study>section[hidden]{display:none}
+#new-study .new-tabs{position:relative;padding:2px 0 8px;gap:2px 18px}
+#new-study .new-tabs button{position:relative;border:0;background:none;border-radius:0;padding:0;font-size:14px;color:var(--muted)}
+#new-study .new-tabs button[aria-pressed=true],#new-study .new-tabs button:hover{color:var(--text);background:none}
+#new-study .new-tabs button[aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--accent)}
+@media(max-width:1000px){
+ #new-study .bench-two{grid-template-columns:minmax(0,1fr) minmax(215px,.65fr);gap:18px}
+ #new-study .new-tabs{flex-wrap:nowrap;overflow-x:auto;padding:5px 4px 7px;scrollbar-width:thin;max-width:100%}
+ #new-study .new-tabs button{flex-shrink:0;min-height:44px}
+}
+@media(max-width:760px){
+ #new-study .bench-two{grid-template-columns:minmax(0,1fr)}
+ #new-study .bench-pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #new-study .bench-pick label:last-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+ #new-study .bench-pick select{min-width:0;width:100%;font-size:16px;height:44px}
+ #new-study .bench-pick label:last-child select{width:auto;max-width:61%}
+ #new-study #bench-offset{min-height:44px}
+ #new-study .bench-comparison dl{justify-content:space-between;gap:8px;width:100%}
+ #new-study .bench-comparison dt{font-size:12px}
+ #new-study .bench-comparison dd{font-size:17px}
+ #new-study .bench-step{margin:10px 0}
+ #new-study .bench-result p{font-size:13px}
+ #new-study .bench-comparison{padding:12px 0}
+}
+@media(max-width:425px){
+ #new-study .bench-pick{grid-template-columns:minmax(0,1fr);gap:9px}
+ #new-study .bench-pick label,#new-study .bench-pick label:last-child{display:grid;grid-template-columns:minmax(84px,1fr) minmax(140px,1.6fr);align-items:center}
+ #new-study .bench-pick label:last-child select{width:100%;max-width:100%}
+}
+@media(forced-colors:active){
+ #bench-pixels,.bench-legend .shades i{forced-color-adjust:none}
+ #new-study .new-tabs [aria-pressed=true]{text-decoration:underline}
+}

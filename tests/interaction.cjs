@@ -15,7 +15,7 @@ const $=id=>doc.getElementById(id)
 doc.write(html)
 doc.close()
 const scripts=[...doc.querySelectorAll("script")]
-assert.equal(scripts.length,8)
+assert.equal(scripts.length,9)
 assert(!doc.querySelector('script[src]'))
 const packed=JSON.parse(scripts[0].textContent.slice('window.SKY_START='.length))
 const source=JSON.parse(require("node:zlib").inflateSync(Buffer.from(packed,"base64")))
@@ -49,11 +49,11 @@ win.SKY_START=packed
 const errors=[]
 let ready
 const done=new Promise((res,rej)=>{ready=res;win.SKY_TEST_READY=res;setTimeout(()=>rej(Error("boot timeout")),90000).unref()})
-const frameQueue=[]
+const frameQueue=[],heartbeat=[]
 function advance(ts){for(const cb of frameQueue.splice(0))cb(ts)}
 const context=vm.createContext({window:win,document:doc,console:{...console,error:e=>{errors.push(e);console.error(e)}},
   innerWidth:width,URLSearchParams,AbortSignal,TextDecoder,atob,crypto:globalThis.crypto,Blob,DecompressionStream,setTimeout,clearTimeout,queueMicrotask,
-  requestAnimationFrame:f=>frameQueue.push(f),setInterval:()=>{},
+  requestAnimationFrame:f=>frameQueue.push(f),setInterval:(fn,ms)=>{if(ms===5000)heartbeat.push(fn)},
   fetch:async()=>{throw Error("Offline check")}})
 for(const script of scripts.slice(1))new vm.Script(script.textContent).runInContext(context)
 const wait=ms=>new Promise(r=>setTimeout(r,ms))
@@ -214,6 +214,73 @@ async function replayArrival(s,real=false){
   if(source.report){
     assert($("research").textContent.includes("AircraftWitness"))
     assert($("study-jump").textContent.includes("Sessions"))
+    if(source.report.tournament){
+      const d=source.report.tournament
+      $("show-bench").click()
+      assert(!$("study-bench").hidden&&$("study-pitch").hidden)
+      assert.equal($("bench-score").textContent,"55.51%")
+      assert.equal($("bench-base").textContent,"53.36%")
+      assert($("bench-variation").textContent.includes("Omit Z01")&&$("bench-variation").textContent.includes("12 recordings"))
+      assert($("bench-impact").textContent.includes("Pitch leads"))
+      assert.equal($("bench-omit").textContent,"Without Z01")
+      assert.equal($("bench-null").textContent,"1.61%")
+      assert($("bench-caption").textContent.includes("200,692,440"))
+      assert($("bench-risk").textContent.includes("60.68%"))
+      assert($("bench-strict").textContent.includes("18.37%"))
+      assert($("bench-time").textContent.includes("16.3×")&&$("bench-time").textContent.includes("11.0×"))
+      assert.equal($("bench-ranks").querySelectorAll("tbody tr").length,6)
+      assert($("bench-fit-body").textContent.includes("54.2 / 164.1"))
+      assert($("bench-fit-body").textContent.includes("34.4 / 88.4")&&$("bench-fit-body").textContent.includes("20 / 24"))
+      assert.equal($("bench-days").querySelectorAll("tbody tr").length,6)
+      let combinations=0
+      for(const [count,cases] of Object.entries(d.sizes)){
+        $("bench-size").value=count
+        for(const [method,summary] of Object.entries(cases.scores)){
+          $("bench-method").value=method
+          for(const metric of ["flight","joint"]){
+            $("bench-metric").value=metric
+            $("bench-metric").onchange()
+            const correct=summary[metric==="joint"?2:1]
+            assert.equal($("bench-score").textContent,(100*correct/cases.tests).toFixed(2)+"%")
+            combinations++
+          }
+        }
+      }
+      assert.equal(combinations,60)
+      $("bench-size").value="5";$("bench-method").value="direction";$("bench-size").onchange()
+      $("bench-pixels").onclick({clientX:480,clientY:210})
+      assert.equal($("bench-signal").value,"39")
+      assert.equal($("bench-offset").value,"30")
+      assert($("bench-next").disabled)
+      $("bench-prev").click();assert.equal($("bench-signal").value,"38")
+      $("bench-next").click();assert.equal($("bench-signal").value,"39")
+      $("bench-pixels").onclick({clientX:0,clientY:0})
+      assert.equal($("bench-offset").value,"-30")
+      assert($("bench-prev").disabled)
+      for(let i=-30;i<=30;i++){
+        $("bench-offset").value=String(i);$("bench-offset").oninput()
+        assert($("bench-offset").getAttribute("aria-valuetext").endsWith(Math.abs(i)+" seconds"))
+        assert($("bench-why").textContent.includes("%"))
+      }
+      const unsupported=d.matrix.direction.findIndex(row=>row.includes(-1))
+      assert(unsupported>=0)
+      $("bench-signal").value=String(unsupported)
+      $("bench-offset").value=String(d.matrix.direction[unsupported].indexOf(-1)-30)
+      $("bench-signal").onchange()
+      assert($("bench-detail").textContent.includes("Unsupported"))
+      const ledger=$("bench-ledger").parentElement
+      ledger.open=true;ledger.ontoggle()
+      assert.equal($("bench-ledger").querySelectorAll("tbody tr").length,40)
+      const last=$("bench-detail").textContent
+      win.dispatchEvent(new win.Event("resize"))
+      assert(!$("study-bench").hidden&&ledger.open)
+      assert.equal($("bench-detail").textContent,last)
+      assert($("bench-pixels").getAttribute("aria-label").includes("Unsupported"))
+      ledger.open=false;ledger.ontoggle()
+      assert(!$("bench-ledger").children.length)
+      $("show-pitch").click()
+      console.log("PASS · 60 ranking views, 61 clock settings, 40-row text table, supported and unsupported cases, selection on resize")
+    }
     if(source.report.allowance){
       assert.equal($("pitch-strips").querySelectorAll("i").length,120)
       assert($("pitch-conclusion").textContent.includes("23 of the 35"))
@@ -305,6 +372,8 @@ async function replayArrival(s,real=false){
               assert.equal(count,480)
               $("proof-705").click()
               assert.equal(buttons().length,12)
+              win.dispatchEvent(new win.Event("resize"))
+              assert(!$("study-cases").hidden&&$("proof-condition").textContent.includes("705"))
               $("show-finite").click()
               console.log("PASS · every simulation, projection outcomes, false precision and keyboard navigation")
             }
@@ -512,6 +581,56 @@ async function replayArrival(s,real=false){
     lat:40.7,lon:-74,alt_baro:32000,seen_pos:.25,gs:400,track:359}
   const reply=(now,ac=[sample])=>JSON.stringify({now,ac})
   const epoch=1750032000
+  // Simulate replies on the application’s actual live control path. Delay
+  // position time independently of provider time. No real request is made.
+  {
+    const originalFetch=context.fetch,originalTimeout=context.setTimeout
+    let now=Math.ceil(Date.now()/1000)+60,raw,requests=0
+    const post=(seen,extra={})=>{raw={now,ac:[{...sample,seen_pos:seen,...extra}]}}
+    const refresh=async(seen,extra={})=>{now+=20;post(seen,extra);await $("refresh").onclick()}
+    context.Date=class extends Date{static now(){return now*1000}}
+    context.setTimeout=(fn,d,...args)=>d===20000?0:originalTimeout(fn,d,...args)
+    context.fetch=async (url,options)=>{
+      assert(url.startsWith("https://api.adsb.lol/v2/point/")&&url.endsWith("/80"))
+      assert.equal(options.credentials,"omit");assert.equal(options.referrerPolicy,"no-referrer")
+      requests++
+      return {ok:true,json:async()=>raw}
+    }
+    post(.5)
+    $("live").click();input($("hub-code"),"JFK")
+    $("auto-check").checked=true;await $("connect").onclick()
+    assert.equal(requests,1)
+    assert($("live-summary").textContent.includes("Median position age 0.5 s at feed time"))
+    assert($("timing").textContent.includes("Age now")&&$("timing").textContent.includes("Age in snapshot"))
+    assert.equal($("hear-name").textContent,"Hear live")
+    await refresh(.5,{lat:40.71})
+    assert.equal(s.focus().points.length,2)
+    await refresh(20.5,{lat:40.711})
+    assert.equal(s.focus().points.length,2)
+    assert.equal(s.focus().points.at(-1)[1],40.711)
+    await refresh(43)
+    assert.equal(s.focus().points.length,2)
+    assert(s.focus().points.every(p=>p[0]<=now-43))
+    assert($("timing").textContent.includes("predates")&&$("hear-name").textContent==="Hear flight")
+    await refresh(63)
+    assert(s.focus().outOfOrder)
+    await refresh(1)
+    assert($("hear-name").textContent==="Hear live"&&!s.focus().outOfOrder)
+    await refresh(49)
+    assert($("timing").textContent.includes("predates"))
+    await refresh(35)
+    assert.equal($("hear-name").textContent,"Hear live")
+    now+=26;assert(heartbeat.length>0);heartbeat.forEach(fn=>fn())
+    assert.equal($("hear-name").textContent,"Hear flight")
+    assert($("timing").textContent.includes("stale")&&$("live-summary").textContent.includes("Live"))
+    now+=36;heartbeat.forEach(fn=>fn())
+    assert($("live-summary").textContent.includes("Stale"))
+    assert($("auto").getAttribute("aria-pressed")==="false")
+    assert.equal(requests,8)
+    $("archive").click();await wait(120)
+    context.fetch=originalFetch;context.setTimeout=originalTimeout;delete context.Date
+    console.log("PASS · live refresh events, corrected position, late reports, stale position before stale feed and live sound cutoff")
+  }
   async function multiple(values){
     const field=$("snapshot-file")
     const files=values.map(v=>({size:v.length,text:async()=>v}))
