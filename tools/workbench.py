@@ -12,7 +12,7 @@ ROOT=Path(__file__).resolve().parents[1]
 VERSION=(3,12)
 NODE_MINIMUM=22
 OPTIONAL=('numpy','scipy','pypdf','reportlab')
-TEST_JS=('tests/listening.cjs','tests/search.cjs','tests/moments.cjs','tests/refinement.cjs','tests/turning.cjs','tests/unheard.cjs','tests/forecast.cjs','tests/sound.cjs','tests/arrival.cjs',
+TEST_JS=('tests/listening.cjs','tests/search.cjs','tests/moments.cjs','tests/refinement.cjs','tests/turning.cjs','tests/unheard.cjs','tests/specificity.cjs','tests/interval.cjs','tests/forecast.cjs','tests/sound.cjs','tests/arrival.cjs',
          'tests/geometry.cjs','tests/turn.cjs','tests/envelope.cjs','tests/continuous.cjs','tests/disc.cjs')
 INTERACTION=('tests/match-ui.cjs','tests/interaction.cjs')
 
@@ -66,7 +66,7 @@ def check_build():
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=('doctor','quick','ui','check','build','extended','limits','benchmarks'),
+    parser.add_argument('action',choices=('doctor','quick','ui','check','build','extended','limits','benchmarks','replay'),
                         default='quick',nargs='?',help='Default quick test requires no package installation.')
     a=parser.parse_args().action
     py=sys.executable
@@ -83,9 +83,16 @@ def main():
         if not base or not ui or (a=='check' and not num):
             parser.exit(2,'Missing optional test packages. See docs/development.md or use quick.\n')
     if not shutil.which('node'):parser.exit(2,'Install Node 22 or later for numerical tests.\n')
+    if a=='replay':
+        # The first program regenerates and checks the original straight
+        # and turning-pair commitments as part of each held-pass replay.
+        for tool in ('tools/unheard.cjs','tools/specificity.cjs'):
+            run('node',tool)
+        run(py,'-S','tools/benchmark_report.py','--check')
+        return
     if a=='benchmarks':
         run(py,'-S','tools/benchmark_report.py','--check')
-        for test in ('tests/search.cjs','tests/refinement.cjs','tests/turning.cjs','tests/unheard.cjs'):
+        for test in ('tests/search.cjs','tests/refinement.cjs','tests/turning.cjs','tests/unheard.cjs','tests/specificity.cjs','tests/interval.cjs'):
             run('node',test)
         return
     if a=='limits':

@@ -6,10 +6,11 @@
 
 ## Can one flyover predict another?
 
-[**Hold out a whole pass**](https://nazeeh111.github.io/Skyharmonic/#unheard). Two simulated flights crossed the same recorder. The app hides the second sound and forecasts how its pitch should change using the first flight and traffic reports. Choose **Compare with sound**. Scrub the forecast, hear each interval and check whether the passes agree on the clock.
+[**Hold out a whole pass**](https://nazeeh111.github.io/Skyharmonic/#unheard). Two simulated flights crossed the same recorder. The app hides the second sound and forecasts how its pitch should change using the first flight and traffic reports. Choose **Hear prediction**, then **Compare with sound**. Scrub the forecast, compare tones and try the strongest rival timing.
 
 | Try next | What to look for |
 | --- | --- |
+| [Swap two sounds](https://nazeeh111.github.io/Skyharmonic/explorer.html#exchange) | Compare predictions for two recorders. Find an exchange that beats the correct assignment. |
 | [Change the clock by four seconds](https://nazeeh111.github.io/Skyharmonic/#clock-fault) | A convincing match survives. The separate clock comparison flags a conflict, but its strongest offset has the wrong sign. |
 | [Look between grid points](https://nazeeh111.github.io/Skyharmonic/#refine) | Compare two estimates of place and time. Try phase measurement, then reveal the simulated answer. |
 | [Follow a turning flight](https://nazeeh111.github.io/Skyharmonic/#turning) | Smoothing the path makes the first result worse. Case 8202 declines. Try 8203 to see an improvement. |
@@ -22,10 +23,12 @@ All examples run without an account, microphone or upload. To analyze an enrolle
 <a href="https://nazeeh111.github.io/Skyharmonic/explorer.html#benchmarks"><img src="docs/assets/benchmarks.png" width="960" alt="At known positions the spectrum direction recovered both the flight and clock in 55.51% of sets. Pitch scored 53.36%, time support 1.78% and uniform guessing 1.61%."></a>
 
 - **40 real recordings, fixed receiver positions.** In the five-flight test, pitch recovered the paired flight in 67.95% of sets and both flight and time in 53.36%. The 200,692,440 comparisons reuse those same clips. One clip reverses the small lead of the spectrum-direction method.
+- **A better forecast can fool you.** The first pass improved 21 of 23 forecasts for the held-out sound in a turning-flight simulation. It also improved 21 of 23 after swapping in unrelated sounds. The [assignment test](docs/specificity-check.md) compares both pairings directly.
+- **A stricter test.** On 18 scorable cases from 24 new simulations, the whole-curve method chose the correct pairing 135 times out of 153. Separate intervals got 112. Both got 5 of 6 non-overlapping pairs. With all sounds competing at once, the whole-curve gain ranked the correct sound first only twice.
 - **24 simulated turning-flight pairs.** Sixteen got an answer. Median error on those same answers fell from 103.8 m on the grid to 54.2 m with smoother paths. Eight of 24 wrong clocks still produced a match. **No field accuracy has been measured.**
 - **46.7 million archived reports.** A batch of 320 prefix searches ran 10.96× and 16.34× faster in two measured runs, including index setup. The ordered results agreed exactly. These are search timings on one heavily loaded computer.
 
-[Read the complete benchmarks](BENCHMARKS.md) · [Reproduce the study](docs/reproduction.md) · [Run the checks](docs/development.md) · [Download the scorer](https://github.com/nazeeh111/Skyharmonic/releases/latest)
+[Read the complete benchmarks](BENCHMARKS.md) · [Reproduce the study](docs/reproduction.md) · [Run the checks](docs/development.md) · [Keyboard and screen guide](docs/interface-check.md) · [Download the scorer](https://github.com/nazeeh111/Skyharmonic/releases/latest)
 
 ## Check a result that looks too good
 

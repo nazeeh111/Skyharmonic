@@ -430,7 +430,26 @@
       if(clip)jump("form-note")
     }finally{if(id===epoch)busy(false)}
   }
+  async function guided(kind){
+    const turn=kind==="turning"||kind==="fault"
+    $("mode").value=turn?"scene":"crossing"
+    if(turn){
+      reset();$("scene").hidden=false
+      $("scene-id").value="8201";$("scene-kind").value=kind==="turning"?"turn":"turn-slip"
+      const ready=execute("simulation"),token=epoch
+      await ready
+      if(epoch!==token||!scene?.turn||clip||items.length!==2)return
+    }else{
+      await demo()
+      if(clip||scene||recording||items.length!==1||!sampleIds.has(items[0]))return
+      await execute("short",true)
+      if(clip||scene||recording||items.length!==2||!items.every(d=>sampleIds.has(d)))return
+    }
+    const trigger=$(kind==="turning"||kind==="refine"?"refine-open":"unheard-open")
+    if(!trigger.hidden){trigger.focus();await trigger.click()}
+  }
   function demo(){
+    if(["hold","turning","fault"].includes($("mode").value))return guided($("mode").value)
     reset()
     if($("mode").value==="precision"){
       $("mode").value="crossing"
@@ -627,28 +646,11 @@
       else $(location.hash==="#twins"?"twins-open":"limit-open").click()
     })
   }else if(location.hash==="#refine"||location.hash==="#unheard"){
-    $("mode").value="crossing"
-    Promise.resolve(demo()).then(async()=>{
-      if(clip||scene||recording||items.length!==1||!sampleIds.has(items[0]))return
-      await execute("short",true)
-      const trigger=$(location.hash==="#unheard"?"unheard-open":"refine-open")
-      if(!clip&&!scene&&!recording&&items.length===2&&items.every(d=>sampleIds.has(d))&&!trigger.hidden){
-        trigger.focus()
-        trigger.click()
-      }
-    })
+    guided(location.hash==="#unheard"?"hold":"refine")
   }else if(location.hash==="#precision"){
     $("mode").value="precision";demo()
   }else if(location.hash==="#turning"||location.hash==="#clock-fault"){
-    $("mode").value="scene";demo()
-    $("scene-id").value="8201";$("scene-kind").value=location.hash==="#turning"?"turn":"turn-slip"
-    const ready=execute("simulation")
-    const token=epoch
-    ready.then(()=>{
-      if(epoch!==token||!scene?.turn||clip||items.length!==2)return
-      const b=$(scene.slip?"unheard-open":"refine-open")
-      if(!b.hidden){b.focus();b.click()}
-    })
+    guided(location.hash==="#turning"?"turning":"fault")
   }else if(location.hash==="#swap"){
     $("mode").value="scene";demo();$("scene-false").click()
   }else if(location.hash==="#mirror"){

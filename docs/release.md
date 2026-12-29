@@ -20,6 +20,9 @@ The GitHub Pages branch is `codex/pages`. It contains `.nojekyll`, two copies of
 
 ## Benchmark and interface checks
 
+- Test [the sound exchange](specificity-check.md) in both cohorts and the [whole-pass forecast](unheard-check.md) under all controls. Confirm that stopping, changing a pass or opening another example discards the previous answer.
+- In the source package run `python3 -S tools/workbench.py benchmarks`. For a fresh calculation of the predictions and original seals, `python3 -S tools/workbench.py replay` takes substantially longer.
+
 - Use the [reproduction guide](reproduction.md) for an offline recount. Compare each displayed five-flight result with the 40-by-61 rank matrix. Check the accessible clock ledger, all five candidate counts and both endpoints. Rotating the display must keep the selected recording and clock.
 - Test both clean and corrupted [turning cases](turning-check.md), including a no-match case, the shift controls and the simulated answer reveal. A pose inspection leaves the original support unchanged. A whole-pass forecast worker rejects waveform or result fields.
 - Verify the live pointer using two distinct airport responses and the provider selector in both directions. The captions must identify saved data. Exercise a corrected timestamp, an older position in a newer feed and a stale position under an otherwise current feed. Use the [provider notes](data.md#live-response-and-replay) to distinguish measured behavior from access limitations.

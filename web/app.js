@@ -1079,7 +1079,7 @@
     attachPrediction(r.prediction)
     attachPairs(r.pairing)
     const sections=[
-      ["bench-size","Benchmarks"],["pitch-budget","Pitch limits"],["learn-day","Missing flights"],["spectrum-method","Spectrum"],["finite-setting","Grid limits"],["proof-set","Proof checks"],["choice-policy","Pass selection"],["assign-measure","Site and time"],
+      ["bench-size","Benchmarks"],["exchange-cohort","Swap sounds"],["pitch-budget","Pitch limits"],["learn-day","Missing flights"],["spectrum-method","Spectrum"],["finite-setting","Grid limits"],["proof-set","Proof checks"],["choice-policy","Pass selection"],["assign-measure","Site and time"],
       ["predict-clock","Flight and clock"],["pairs-clock","Place and time"],["wave-clock","Recordings"],["event-clock","Timing"],["missing-evidence","Missing tracks"],
       ["spectro","Spectrogram"],["match-rate","Policy comparison"],["case-set","Sessions"],
       ["witness-heading","AircraftWitness"],["field-heading","Field protocol"]
@@ -1365,7 +1365,7 @@
       if(best)await selectTrack(best)
       if($("arrival-open")&&!$("arrival-open").hidden)$("arrival-open").click()
     }
-    const studies={"#benchmarks":"bench-size","#prediction":"predict-clock","#pairs":"pairs-clock","#allowance":"pitch-budget",
+    const studies={"#benchmarks":"bench-size","#exchange":"exchange-cohort","#prediction":"predict-clock","#pairs":"pairs-clock","#allowance":"pitch-budget",
       "#learning":"learn-day","#spectrum":"spectrum-method","#finite":"finite-setting","#proofs":"proof-set","#choice":"choice-policy","#assignment":"assign-measure"}
     if(Object.hasOwn(studies,window.location.hash)){
       setView("study")

@@ -16,6 +16,7 @@ The quick path uses the Python standard library and Node built-ins. It checks th
 | Goal | Command |
 | --- | --- |
 | Check benchmark pages and core experiments | `python3 -S tools/workbench.py benchmarks` |
+| Repeat the complete held-pass and pair assignment experiment | `python3 -S tools/workbench.py replay` |
 | Run the generated-audio performance benchmark | `npm run bench` |
 | Add the complete local December 15 archive | `npm run bench:day` |
 | Check holdout, clock fault, two-pass and turning interactions | `npm run test:decisions` |
@@ -67,7 +68,7 @@ An existing installation can supply the absolute module directories through `SKY
 | --- | --- |
 | Sound match | `web/match.html`, `web/match.css`, `web/match.js`. Use `sky/matcher.py` to assemble the single file. It denies network connections. |
 | Audio and motion | `web/inference.js`, `web/scan.js`, `web/compute.js`. Units are seconds, metres, hertz and metres per second. Never feed filenames, timestamps from tags, receipt text or an answer key into the worker. |
-| Whole-pass forecast | `web/transfer.js` forecasts from other-pass weights, duration and candidate tracks. `web/unheard.js` reveals the measured change only after the four forecasts are fixed. |
+| Whole-pass forecast | `web/transfer.js` forecasts from other-pass weights, duration and candidate tracks. `web/signature.js` groups intervals on complete curves. `web/interval.js` renders accessible pitch comparisons. `web/unheard.js` reveals the measured change only after the four forecasts are fixed. |
 | Finer estimates | `web/refine.js`, `web/adjustment.js`, `web/turning.js`. Changes apply to one probe. A refused fit stays refused. The matcher builder imports only the numerical bodies of the pinned turning scripts. |
 | Benchmark pages | `tools/benchmark_report.py` generates the tables and SVG. `node tools/benchmark_card.cjs --write` renders the preview with the pinned canvas package. Review the image before a release. |
 | Prediction | `web/forecast.js`, `web/transport.js`, `web/lab.js`. Keep weather, site and clock assumptions explicit. The worker fits guard-separated sections with no middle samples or whole-pass solution. |
@@ -93,7 +94,7 @@ Use the [reproduction guide](reproduction.md) for input checks and run labels. B
 
 Run the public recount before editing a numerical module. Each experiment checks the hashes of its actual inputs. Keep a versioned copy of an earlier estimator or build and compare a fresh result. Do not silence a mismatch by updating a checksum alone. An exploratory control cannot change a preregistered result. The serving code never needs the raw research clips.
 
-The matcher is a network-isolated document. The flight viewer can query an airport, with an explicit user action. Test these separately. The generated study begins at `explorer.html#benchmarks`. Sound match accepts fixed simulation anchors `#unheard`, `#turning`, `#clock-fault` and `#refine`. Location or recording parameters are never read from a shared link.
+The matcher is a network-isolated document. The flight viewer can query an airport, with an explicit user action. Test these separately. The generated study begins at `explorer.html#benchmarks`. Sound match accepts fixed simulation anchors `#unheard`, `#turning`, `#clock-fault` and `#refine`. Explore sound assignments at `explorer.html#exchange`. Location or recording parameters are never read from a shared link.
 
 ## Before publishing
 

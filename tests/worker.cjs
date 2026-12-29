@@ -10,7 +10,7 @@ const {parentPort}=require("node:worker_threads")
 const self={postMessage:(v,t)=>parentPort.postMessage(v,t)}
 `
 async function submit(task){
-  const entry=task.type==="transfer"?"SkyTransfer":task.type==="continuous"?"SkyCover":task.type==="limits"?"SkyLimits":task.type==="envelope"?"SkyEnvelope":"SkyCompute"
+  const entry=task.type==="transfer"?"SkySignature":task.type==="continuous"?"SkyCover":task.type==="limits"?"SkyLimits":task.type==="envelope"?"SkyEnvelope":"SkyCompute"
   const worker=new Worker(shim+source+';'+entry+'.worker(self);parentPort.on("message",data=>self.onmessage({data}))',{eval:true})
   try{
     return await new Promise((resolve,reject)=>{
@@ -48,6 +48,8 @@ function wave(y){
   assert(blind.models?.both?.kept>0&&training[1234]===1)
   assert(blind.models.both.columns[0] instanceof Float64Array)
   assert.equal(blind.models.both.columns.length,17)
+  assert.equal(blind.curves.both.length,blind.models.both.kept*17)
+  assert(blind.curves.traffic instanceof Float64Array)
   console.log("PASS · worker accepts only other-pass grid, all new paths and length, transfers four frozen ensembles")
   if(process.argv.includes("--unheard"))return
   await assert.rejects(submit({type:"continuous",passes,budget:600}),/continuous/)

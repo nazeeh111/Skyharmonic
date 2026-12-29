@@ -10,11 +10,15 @@ if __package__:
     from .check_tournament import verify as tournament
     from .check_performance import verify as performance
     from .check_refinement import verify as refinement
+    from .check_unheard import verify as unheard
+    from .check_specificity import verify as specificity
     from .check_turning import verify as turning
 else:
     from check_tournament import verify as tournament
     from check_performance import verify as performance
     from check_refinement import verify as refinement
+    from check_unheard import verify as unheard
+    from check_specificity import verify as specificity
     from check_turning import verify as turning
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -447,7 +451,7 @@ The main comparison was phase versus grid. The median and nearest-rank P90 both 
 
 {win_table(q)}
 
-W, T and L count wins, ties and losses for the second method named in the underlying protocol, expressed as “new over reference” above. The clock errors are absolute. Joint hits require at most 250 m **and** two seconds of error. A refusal does not receive a distance.
+W, T and L count wins, ties and losses for the first named method in each comparison row. The clock errors are absolute. Joint hits require at most 250 m **and** two seconds of error. A refusal does not receive a distance.
 
 ## Why this is harder
 
@@ -488,8 +492,205 @@ The last command recreates every generated waveform, negative control and sealed
 """
 
 
-def overview(t,p,r):
+
+def unheard_page(report):
+    control_names={'intact':'Original','swapped':'Swap','removed':'Removal','slip':'4 s fault','late':'Two hours late'}
+    headings={'stable':'Stable','perturbed':'Perturbed','turning':'Turning'}
+    data={}
+    for key in ('turning','refinement'):
+        source=json.loads((ROOT/f'results/unheard-{key}.json').read_bytes())
+        if key=='turning':data['turning']=source['rows']
+        else:data.update(stable=source['rows'][::2],perturbed=source['rows'][1::2])
+    signals,controls,clocks=[],[],[]
+    def unit(x):return '—' if x is None else f'{x:.3f}'
+    for label,conditions in report.items():
+        v=conditions['intact']
+        signals.append([headings[label],v['observed']['graded'],*[unit(v['scores'][k]) for k in ('flat','traffic','place','clock','both')],
+                        str(v['band']['both'])+' / '+str(v['pairs']),pc(v['band']['both'],v['pairs'])])
+        for k in control_names:
+            if k not in conditions:continue
+            r=conditions[k]
+            p=r['observed']
+            counts=' / '.join(map(str,r['paired']))
+            controls.append([headings[label],control_names[k],p['graded'],p['anchor'],p['paths'],p['trace'],
+                             unit(r['mean_gain']),unit(r['median_gain']),counts,r['answered'],r['stronger_answers']])
+            clocks.append([headings[label],control_names[k],r['checks'],r['incompatible'],r['zero'],
+                           r['target'] if r['target'] is not None else '—',r['exact'] if r['exact'] is not None else '—',
+                           r['flagged_answers']])
+    accuracy=table(['Family','Scored','No change','Traffic','Place','Time','Both','Band hits','Inside'],signals)
+    cases=table(['Family','Test','Scored','Training','Paths','Pitch','Mean gain','Median gain','W / T / L','Answers','With gain'],controls)
+    clock_table=table(['Family','Test','Compared','Apart','Zero in set','True in set','Exact mode','Flagged answers'],clocks)
+    ledgers=[]
+    for group in ('turning','perturbed','stable'):
+        entries=[]
+        last='slip' if group=='turning' else 'late'
+        for r in data[group]:
+            q=r['grades']['intact']
+            def show(key):
+                row=r['grades'][key]
+                loss=row.get('scores')
+                return (unit((loss[0]-loss[3])/1e6) if loss else row['status'])+(' *' if row['decision']=='answer' else '')
+            c=q.get('clocks')
+            support='—' if not c else f"{c['count']} / "+('yes' if c['zero'] else 'no')
+            entries.append([r['seed'],q['decision'],q.get('pairs') if q.get('pairs') is not None else '—',support,
+                            *[show(k) for k in ('intact','removed','swapped',last)]])
+        tab=table(['Case','Decision','Pairs','Offsets / zero','Original','Removed','Swap',control_names[last]],entries)
+        ledgers.append(f'<details>\n<summary>{headings[group]} · all 24 scheduled cases</summary>\n\n{tab}\n\n</details>')
+    return f"""# Can one pass predict an unheard one?
+
+[Try the experiment]({HOME}#unheard) · [Design](unheard-design.md) · [Straight-flight ledger](../results/unheard-refinement.json) · [Turning-flight ledger](../results/unheard-turning.json)
+
+**A closer prediction was common even for the wrong sound.** In the turning simulations, the joint forecast beat traffic alone on 21 of 23 measured second passes. After replacing the second sound with the next scene’s audio, it still won on 21 of 23. All eight false answers under a four-second clock fault also had a better forecast. A score improvement cannot validate the shared recorder.
+
+## What the forecast knows
+
+The estimator gets a grid from the first pass, the length of the second window and all its available paths. The held pitch, successful paths and combined solution stay outside the forecast worker. It predicts 17 changes over six seconds on these 36-second clips, using 256 samples, three sound speeds and each candidate path. Only curves that cover the window enter the ensemble. Every first-pass forecast and its swapped-audio counterpart had the same digest.
+
+An unknown constant source tone cancels in the frequency ratio between two instants. We turn that ratio into a percentage change and compare it with the held pitch measurements. The continuous ranked probability score rewards a distribution that is concentrated near the measurement. Lower is better. A single-valued forecast gets its absolute error. We average the scores of the available pairs, requiring at least nine, then give each case equal weight.
+
+{accuracy}
+
+The 80% band covers the middle of a distribution of predictions, conditional on model assumptions. Actual coverage was only {pc(166,391)} in the turning cases. The 391 observations belong to overlapping intervals in 23 sounds. They are not separate trials. The estimated place carried most of the reduction in mean score here. The second-window selection can itself reflect the audio in a field workflow.
+
+## Keep the failures in the denominator
+
+There are 24 attempts per row. Training, Paths and Pitch count unavailable tests due to a missing first fit, missing complete paths or insufficient observations, respectively. Gain is the traffic-only score minus the joint score in percentage points. W / T / L counts gains, ties and losses among graded windows. Answers is the count returned by the original joint location search. With gain counts those answers with a positive prediction gain.
+
+{cases}
+
+The original location search can abstain when this forecast test is still possible. The second-pass pitch can be observed without the location solver accepting the pass. Conversely, no grade is possible for a two-hour shift with no usable paths.
+
+## Time disagreement
+
+For each spatial probe, multiply its weights in the two passes for every combination of start seconds. Add these products by clock difference. This gives 121 possible differences from −60 through +60 seconds, including zero. Normalize only when the passes have spatial support in common. Keep enough high-weight differences to cover 90%, retaining ties and gaps.
+
+{clock_table}
+
+Compared counts cases with a shared spatial probe. Apart means both single-pass grids exist but have no common spatial support. The other cases lack at least one individual fit. True and Exact apply only where there is a defined clock target. The last column counts combined answers with zero outside the retained differences.
+
+On the four-second fault, 15 of 16 comparable sets included the required correction. Only five had that exact mode, and three modes pointed the wrong way. Among the eight accepted bad clocks the warning flagged two. It also flagged one of the 16 accepted intact turning pairs. The app never applies a correction automatically.
+
+## Every case
+
+Numbers in the final columns give forecast gain. An asterisk marks a combined location answer. Offsets lists the number of retained differences and whether zero was retained on the intact pair. The stable and perturbed rows share simulated geometry.
+
+{chr(10).join(ledgers)}
+
+## Reproduce
+
+```sh
+python3 -S tools/check_unheard.py
+node tests/unheard.cjs
+node tools/unheard.cjs refinement
+node tools/unheard.cjs turning
+```
+
+The last two commands regenerate all 72 pairs and their 216 controls, recompute the original prediction manifests and check the separately fixed distributions. They require no original recording or live data. [The assignment test](specificity-check.md) asks whether either score can distinguish the correct sound from one that happens to be easy to predict.
+"""
+
+
+def share_counts(x):
+    return pc(x[0]+x[1]/2,sum(x))
+
+
+def specific_page(report):
+    panels=[]
+    for k,q in report.items():
+        methods=q['methods']
+        def row(key,label):
+            m=methods[key]
+            v=m['all']
+            per=m['permutation']
+            rates=[(r[0]+r[1]/2)/sum(r) for r in m['omit']]
+            return [label,*v,share_counts(v),share_counts(m['disjoint']),
+                    pc(min(rates),1)+'–'+pc(max(rates),1),
+                    sum(z==[1,1] for z in m['row_ranks']),sum(z==[1,1] for z in m['col_ranks'])]
+        values=table(['Score','Correct','Tie','Wrong','All','Disjoint','Drop one case','Sound first','Forecast first'],[
+            row('marginal','Interval gain'),row('coherent','Whole-curve gain'),
+            row('absolute','Interval score'),row('log','Curve score')])
+        alternative=table(['Score','Paired mean minus random','SD of random mean'],[
+            [key,f"{m['permutation']['difference']:.4f}",f"{m['permutation']['sd_mean']:.4f}"] for key,m in methods.items()])
+        record=json.loads((ROOT/f'results/specificity-{k}.json').read_bytes())
+        per_case=[]
+        for r in record['rows']:
+            if r['status']!='graded':
+                per_case.append([r['seed'],r['status'],'—','—','—','—','—'])
+                continue
+            ix=q['seeds'].index(r['seed'])
+            sm,sc=[methods[name]['per_case'][ix] for name in ('marginal','coherent')]
+            per_case.append([r['seed'],r['status'],share_counts(sm),share_counts(sc),r['count'],r['peak'],
+                             methods['coherent']['row_ranks'][ix][0]])
+        details=table(['Case','Outcome','Intervals','Whole curves','Rotations ≥ original','Top rotation','Rank of sound'],per_case)
+        title='New cases' if k=='new' else 'Discovery cases'
+        inequality='passes' if q['consistent'] else 'does not pass'
+        sign=f"{q['gains']:+g}"
+        panels.append(f"""## {title}
+
+{q['n']} of 24 cases supplied both a usable first grid and 17 measured changes. That yields {q['pairs']} different pairs, including {q['fixed']} disjoint pairs from the original consecutive roster. Whole-curve gain had {sign} correct assignments relative to interval gain. It {inequality} the planned check of a positive change overall and after removing each individual case. The net changes after exclusion ranged from {q['drop_range'][0]:+g} to {q['drop_range'][1]:+g} pairs.
+
+{values}
+
+The last two columns count strict first-place retrievals out of {q['n']} eligible cases. One ranks the correct sound within a row of candidate sounds. The other ranks the correct forecast for one fixed sound. They are harder than deciding between two assignments. Even a good pairwise result need not identify a unique source.
+
+{alternative}
+
+The second table uses the exact mean and standard deviation of the average for random bijections. Units vary by row. Marginal and absolute are in pitch-change percentage points, coherent and log in natural logarithms of model support. These are diagnostics against relabelling. No population uncertainty is inferred.
+
+<details>
+<summary>All 24 scheduled cases and the timing control</summary>
+
+{details}
+
+Only {q['strict']} cases put their true timing strictly ahead of all 16 nonzero rotations of that same sequence. Each row percentage uses all other eligible cases once. A rotation can disrupt the measured sequence in a physically impossible way. It cannot measure the probability that two clips have a common recorder.
+
+</details>
+
+[Every crossed score](../results/specificity-{k}.json) · Forecast seal `{record['seal']}`""")
+    fresh=report['new']
+    a,b=[share_counts(fresh['methods'][k]['all']) for k in ('marginal','coherent')]
+    return f"""# Can the forecast recognize its own sound?
+
+[Swap two simulated sounds]({HOME}explorer.html#exchange) · [Fixed comparison](specificity-design.md) · [Earlier forecast results](unheard-check.md)
+
+On the new cohort the whole-curve gain chose the correct assignment in **{b}** of scorable pairs. The separate-interval gain chose correctly in **{a}**. A fair coin gets 50% in expectation. Scores are conditional on the usable forecasts. Six first passes had no fit. With no reuse of sounds, both gain scores chose five of the six pairs correctly. The direct log-support score was stronger on this cohort. It was a secondary comparison. These are simulated associations, with no measured location accuracy on physical recording sites.
+
+## A test that cancels generic advantages
+
+Some sounds are easier to predict even with unrelated traffic. Choose two cases A and B and make forecasts without using either second sound. Score each forecast against both sounds. Add the two correct scores, then subtract the sum under the swapped assignment. A positive margin selects the original assignment. A tie gets half a point.
+
+For example, giving sound A an extra point everywhere adds one point to each total. The same holds for any fixed forecast advantage. Both cancel. The remaining comparison asks which forecast prefers which sound. This step uses a labelled simulation to measure discrimination. It does not identify an individual or a recording site.
+
+A small example shows what separate distributions can miss. One model offers a pitch drop of 5% followed by 20%, or the reverse, with equal weight. Another offers two 5% drops or two 20% drops, again with equal weight. Both intervals have identical individual distributions. Only the first model offers a 5% drop followed by a 20% drop.
+
+The earlier forecast scores each of 17 intervals separately. The new calculation requires the same flight, place, clock and sound speed to generate all changes on a curve. A curve receives the exponential of minus twice its mean squared log-ratio error divided by 0.022². We average these weights over all complete curves before taking a logarithm. This preserves dependence across the curve. The scale is a heuristic. Neighbouring pitch changes overlap.
+
+**Interval gain** subtracts the joint interval loss from traffic-only loss. **Whole-curve gain** subtracts traffic log support from joint log support. The two additional comparisons use the negative joint interval loss and the joint log support directly. Higher is better for every row. Scores are stored to six decimal places, then compared as integers. The primary comparison was set before generating the new cohort.
+
+{panels[1]}
+
+{panels[0]}
+
+## How the comparison was checked
+
+The discovery cohort reused the earlier [turning trajectories](turning-check.md). Every eligible original score and cyclic swap was checked against the earlier result. The second cohort uses the same generator family with 24 new seeds. All forecasts in a group were fixed before grading any of its second sounds. Material is deterministic and local, with no external preregistration or independent custodian.
+
+The random-assignment calculation subtracts each row and column average from a score and adds the grand average once. For n cases, summing the squared residuals and dividing by n − 1 gives the exact variance of a randomly assigned total. Divide by n² for the variance of its mean. The test enumerates all permutations through seven rows on small fixtures. This avoids treating every overlapping pair as independent.
+
+```sh
+python3 -S tools/check_specificity.py
+python3 -S -m unittest tests.test_specificity
+node tests/specificity.cjs
+node tools/specificity.cjs
+```
+
+The browser's original estimate, alternative regions and no-match decisions remain unchanged. Review the [field requirements](protocol/field.md) before applying any experimental result.
+"""
+
+
+def overview(t,p,r,comparison):
     q=t['sizes']['5']
+    cross=comparison['new']
+    contrast=cross['methods']
     v=r['perturbed']
     assert q['tests']==200692440 and v['answered']==20
     candidates=table(['Rule','Paired flight','Also within two seconds'],[
@@ -534,6 +735,14 @@ An independent generator adds turns, climb or descent, pitch drift and noisy rep
 
 [Every turning case and negative control](docs/turning-check.md) · [Try the first case]({HOME}#turning) · [Change only the clock]({HOME}#clock-fault)
 
+### Can one recording really predict the other?
+
+Use only the first pass, the available flight paths and the duration of pass two. Freeze every predicted pitch change, then reveal the measurement. On simulated turns, the local model beat the traffic-only forecast on **21 of 23** graded cases. It also won on **21 of 23** unrelated sounds. Only 166 of 391 observed changes fell inside its central 80% band.
+
+A stricter test exchanges two sounds between two forecasts. The totals cancel any fixed advantage for an easier sound or a broadly useful forecast. On {cross['n']} scorable cases from 24 new simulations the whole-curve gain chose the correct assignment in **{share_counts(contrast['coherent']['all'])}** of {cross['pairs']} pairs. The interval-by-interval gain achieved **{share_counts(contrast['marginal']['all'])}**. Among {cross['fixed']} disjoint pairs the rates were {share_counts(contrast['coherent']['disjoint'])} and {share_counts(contrast['marginal']['disjoint'])}. The large set reuses each sound. Guessing between two assignments gives 50% in expectation. Six first passes had no fit. When all {cross['n']} eligible sounds competed for each forecast, whole-curve gain placed the correct one strictly first only {sum(v==[1,1] for v in contrast['coherent']['row_ranks'])} times.
+
+[Try every swap]({HOME}explorer.html#exchange) · [Forecast and clock ledger](docs/unheard-check.md) · [Scoring and case exclusions](docs/specificity-check.md)
+
 ### When could a single answer cover every possibility?
 
 An independent integer check resolved all 480 calls on a separate set of 24 generated scenes. In 348 there was no fit. In 115 the alternatives were too far apart. In 17, a common position radius of 250 m and time radius of two seconds could cover every remaining fit. Fourteen genuine covers contained their virtual recorders. **Three mismatched pairs passed the same geometry check.**
@@ -576,9 +785,10 @@ node tests/search.cjs
 node tests/refinement.cjs
 node tests/turning.cjs
 node tests/unheard.cjs
+node tests/specificity.cjs
 ```
 
-The first two commands validate the public ledgers and regenerate these tables in memory. To rerun the actual search timings, use `node tools/benchmark.cjs .local/data/2026-12-15.sky` with the [verified archive](docs/reproduction.md). To rebuild the point estimates and their original seal, run `node tools/refinement.cjs`. The [full guide](docs/reproduction.md) separates quick checks, numerical replay and access to the original licensed data.
+Use `python3 -S tools/workbench.py replay` to regenerate the withheld-pass and sound-assignment commitments, including every original position prediction. This CPU-intensive replay can take hours. The first two commands above validate the public ledgers and regenerate these tables in memory. To rerun the actual search timings, use `node tools/benchmark.cjs .local/data/2026-12-15.sky` with the [verified archive](docs/reproduction.md). To rebuild the point estimates and their original seal, run `node tools/refinement.cjs`. The [full guide](docs/reproduction.md) separates quick checks, numerical replay and access to the original licensed data.
 
 **Field work remains open.** Zero of 12 development sessions and zero of 20 preregistered blind trials have been run. The targets of 12 accepted trials, median ≤250 m and P90 ≤1 km among accepted answers are aspirations. No recording, site coordinate, aircraft identity or private archive extract is part of this benchmark package.
 """
@@ -586,9 +796,11 @@ The first two commands validate the public ledgers and regenerate these tables i
 
 def pages():
     t,p,r=tournament(),performance(),refinement()
+    comparison=specificity()
     return {'docs/tournament-check.md':tournament_page(t),'docs/runtime-check.md':runtime_page(p),
             'docs/refinement-check.md':refinement_page(r),'docs/turning-check.md':turning_page(turning()),'docs/assets/benchmarks.svg':chart(t),
-            'BENCHMARKS.md':overview(t,p,r)}
+            'docs/unheard-check.md':unheard_page(unheard()),'docs/specificity-check.md':specific_page(comparison),
+            'BENCHMARKS.md':overview(t,p,r,comparison)}
 
 
 def main():

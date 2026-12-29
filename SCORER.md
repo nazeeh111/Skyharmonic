@@ -8,6 +8,8 @@ Start with `python3 -S tools/verify.py --require-day` for a full public recount.
 | What does the local fit change? | [All 48 straight pairs](docs/refinement-check.md) | `python3 -S tools/check_refinement.py` |
 | Do the adjustments survive turns and altitude changes? | [24 new pairs](docs/turning-check.md) | `python3 -S tools/check_turning.py` |
 | How fast is the indexed search? | [Two timed runs](docs/runtime-check.md) | `python3 -S tools/check_performance.py` |
+| Does a withheld pass favour the correct sound? | [Pitch change and clock disagreement](docs/unheard-check.md) | `python3 -S tools/check_unheard.py` |
+| Can two forecasts be paired with their sounds? | [All assignments](docs/specificity-check.md) | `python3 -S tools/check_specificity.py` |
 | How much variation permits a second start? | [40 supplied references](docs/allowance-check.md) | `python3 -S tools/check_allowance.py` |
 | Do the learned rules recognize missing paths? | [Held-out days](docs/learning-check.md) | `python3 -S tools/check_evidence.py` |
 | Does the spectrum beyond one tone help? | [Paired gains and losses](docs/spectrum-check.md) | `python3 -S tools/check_spectrum.py` |

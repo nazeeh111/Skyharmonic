@@ -10,7 +10,7 @@ Figure 1. Three straight paths cross the same point at different times. A and B 
 
 Two crossing aircraft can leave exactly the same pitch history at different places and times. We characterize when this happens for known straight paths, a stationary receiver, unknown steady tones and a shared clock offset. Four exact samples per path suffice for the argument. Our example retains both explanations after a third crossing flight.
 
-On 35 public paths, 23 admit a constructed tone at two starts under a 1% allowance. Measured pitch fits both in five cases. A model trained on other days ranks flights above chance and declines all selective queries. An integer check verifies 480 tests on 24 simulations. Three false associations still admit small covers.
+On 35 public paths, 23 admit a constructed tone at two starts under a 1% allowance. Measured pitch fits both in five cases. An integer check verifies 480 tests on 24 simulations. Three false associations admit small covers. Withheld-pass forecasts can improve on unrelated sounds. We test recognition by exchanging two sounds.
 
 > **What this means for a listener**
 >
@@ -678,6 +678,64 @@ Phase improved 12 of 16 positions over the grid. Smoothing improved ten over pha
 > Swapping the second sound or removing its source produced no answers in these cases. Shifting just the second flight by four seconds left eight false answers. All eight also passed the smoothing check.
 
 [Inspect the first example with the four-second fault](https://nazeeh111.github.io/Skyharmonic/#clock-fault)
+
+## The wrong sound can also improve
+
+Withhold the second waveform. Can a place and clock estimated from pass one predict the second?
+
+Freeze a forecast from the first grid, the length of the second window and all available second-pass paths. Predict 17 changes over six seconds, spaced across each 36-second recording. Dividing the later frequency by the earlier one cancels a constant source tone. Use all three candidate sound speeds and 256 samples from the joint grid. Retain only curves with uninterrupted coverage.
+
+Use a second design spread across the declared position and time window for the traffic baseline. Replace just its positions or just its clocks for two more comparisons. Freeze every ensemble before grading any pitch on that pass. A swap must keep the forecast identical. The original location estimator can decline a pass for which this forecast can still be tested.
+
+### Mean loss in pitch-change percentage points
+
+| Family | Sound | N | Traffic | Place | Clock | Both | Wins | Inside |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Stable | Original | 24 | 6.85 | 5.03 | 6.87 | 4.91 | 23 | 50.5% |
+| Stable | Swapped | 24 | 6.87 | 5.12 | 6.90 | 5.04 | 22 | 50.2% |
+| Perturbed | Original | 23 | 6.88 | 5.10 | 6.91 | 4.94 | 22 | 49.6% |
+| Perturbed | Swapped | 23 | 6.84 | 5.14 | 6.87 | 5.01 | 21 | 49.1% |
+| Turning | Original | 23 | 6.73 | 5.47 | 6.69 | 5.03 | 21 | 42.5% |
+| Turning | Swapped | 23 | 6.99 | 5.80 | 6.94 | 5.51 | 21 | 47.8% |
+
+N counts graded forecasts out of 24. Wins compares Both against Traffic, holding the sound fixed. Inside is the fraction of measured changes within the central 80% band of the joint forecast. Stable and perturbed share geometry. Intervals within a pass overlap.
+
+For a change y, average its absolute difference from each prediction. Subtract half the average absolute difference between ordered pairs of predictions. This is the loss form of the continuous ranked probability score. Lower is better. Use the same measured times for every method. Average over time, then across cases.
+
+> **A good forecast need not identify its own sound**
+>
+> The turning cohort gained on 21 of 23 original sounds and 21 of 23 unrelated sounds. Only 166 of 391 changes fell in its central 80% band. This band concerns pitch change. It cannot establish location coverage.
+
+A separate check pairs the two grids only at identical spatial probes, allowing independent clocks. With a four-second fault, 15 of 16 comparable sets included the planted offset. Only five modes hit it and three pointed the wrong way. Zero was outside the 90% set in only two of eight false answers.
+
+[Inspect all measurements and clock comparisons](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/unheard-check.md)
+
+## Which forecast belongs to which sound?
+
+A two-way exchange cancels any fixed advantage for an easy sound or an easy forecast.
+
+Given two forecasts and two sounds, add the two correct scores. Subtract the sum after exchanging the sounds. Each total contains both forecasts and both sounds once. Any additive contribution from a row or column of the score matrix cancels. A positive margin selects the original pairing. Ties get half credit.
+
+The first rule uses the loss reduction over traffic for each interval separately. The second keeps all changes from a single path, position, speed and clock together. For each curve, exponentiate minus twice its mean squared log-ratio error divided by 0.022 squared. Take the logarithm after averaging over complete curves. Compare that log support with traffic alone. The scale is a model convention.
+
+**Figure 16.** Original and swapped assignments above and below the diagonal use the same pairs. The table gives counts. The published score matrix permits exact reconstruction.
+
+Figure 16. A new set of turning flights. The earlier 24 cases motivated the comparison. The second group used new generator seeds and a fixed rule. Every forecast within a group was locked before grading second-pass measurements.
+
+| Group | Used | Interval | Curve | Disjoint, I | Disjoint, C |
+| --- | --- | --- | --- | --- | --- |
+| Earlier | 23 | 202 / 253 | 220 / 253 | 9 / 11 | 9 / 11 |
+| New | 18 | 112 / 153 | 135 / 153 | 5 / 6 | 5 / 6 |
+
+Correct assignments / total. Used counts scorable cases out of 24. The last columns pair adjacent cases in the original roster without reuse. All other pairs overlap, so the number of pairs cannot stand in for sample size.
+
+> **Discriminating a pair is easier than finding the source**
+>
+> The new comparison passed the requirement of a positive change overall and after excluding any one case. Whole-curve gain placed the correct sound strictly first for 2 of 18 forecasts when every usable sound competed. This experiment supplies no field accuracy estimate.
+
+Without subtracting traffic-only support, the secondary curve score chose 148 of 153 new pairs correctly, including 6 of 6 disjoint pairs. The gain comparison above was the planned test.
+
+[Choose two cases and inspect the exchange](https://nazeeh111.github.io/Skyharmonic/explorer.html#exchange)
 
 ## How fast can a local search be?
 

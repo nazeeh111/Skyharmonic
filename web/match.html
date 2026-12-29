@@ -46,7 +46,7 @@
 <main class="wrap">
 <section class="lead">
  <div><h1>Where and when was this recorded?</h1>
- <p>Play the simulated flyover or compare your own recording with archived flights.</p></div>
+ <p>Compare a flyover’s changing pitch with archived flight paths.</p></div>
  <div><button id="choose" class="primary" aria-describedby="drop-note"><svg aria-hidden="true" class="icon"><use href="#open-i"/></svg><span id="choose-text">Open recording</span></button>
  <input hidden type="file" id="audio" multiple accept=".wav,audio/wav,.mp3,.m4a,.flac,.ogg,.sky,.txt">
  <small id="drop-note"><svg aria-hidden="true" class="icon"><use href="#lock-i"/></svg>Local only<span> · </span>up to 45 min</small></div>
@@ -55,7 +55,7 @@
 <div id="drop" hidden>Drop one enrolled recording. You can include its .txt receipt and .sky archive.</div>
 <div class="line toolbar" id="workspace" tabindex="-1">
  <div id="examples">
-  <select id="mode" aria-label="Simulated example"><option value="crossing">Simulated flyover</option><option value="recording">Full recording · 4:24</option><option value="scene">New simulation</option><option value="precision">A misleading fit</option><option value="mirror">Mirrored flights</option><option value="missing">Missing aircraft</option><option value="steady">Steady tone</option></select>
+  <select id="mode" aria-label="Simulated example"><option value="crossing">Simulated flyover</option><option value="hold">Hold out a pass</option><option value="turning">A turning flight</option><option value="fault">A clock fault</option><option value="recording">Full recording · 4:24</option><option value="scene">New simulation</option><option value="precision">A misleading fit</option><option value="mirror">Mirrored flights</option><option value="missing">Missing aircraft</option><option value="steady">Steady tone</option></select>
   <button id="continuous"><svg aria-hidden="true" class="icon"><use href="#wave-i"/></svg>Scan full example</button>
   <button id="rerun" class="plain" hidden>Recalculate</button>
   <button type="button" id="twins-open" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#twin-i"/></svg>Two places, one sound</button>
@@ -536,20 +536,23 @@
   </select></label>
   <button id="unheard-reveal" type="button" class="primary" hidden>Compare with sound</button>
  </div>
- <p id="unheard-brief">The earlier fit might already include this pass. Here its pitch stays hidden while the other passes and all available paths predict how much it should change.</p>
+ <p id="unheard-brief">The original comparison used every pass. This time, the highlighted pass contributes only its length and available flight paths.</p>
  <div id="unheard-live" role="status" aria-atomic="true"><p id="unheard-state"></p><p id="unheard-limit"></p></div>
  <progress id="unheard-progress" max="1" value="0" aria-label="Building the predictions" hidden></progress>
  <div id="unheard-work" hidden>
   <div class="unheard-pair">
    <section aria-labelledby="unheard-shift">
     <h3 id="unheard-shift">Pitch change</h3>
-    <div class="unheard-key"><span id="unheard-band">Middle 80%</span><span id="unheard-ref">Traffic median</span><span id="unheard-observed" hidden>Measured</span></div>
+    <div class="unheard-key"><span id="unheard-band">Middle 80%</span><span id="unheard-ref">Traffic median</span><span id="unheard-observed" hidden>Measured</span><span id="unheard-rotated" hidden>Shifted</span></div>
     <canvas id="unheard-chart" role="img" width="1040" height="510" aria-label="Predicted pitch change"></canvas>
     <input id="unheard-seek" type="range" min="0" max="16" step="1" value="8" aria-label="Pitch comparison interval" aria-describedby="unheard-point">
     <div class="line unheard-sample">
      <div><h4 id="unheard-at"></h4><p id="unheard-point"></p></div>
-     <button id="unheard-hear" type="button" hidden>Hear interval</button>
+     <div class="unheard-audio"><button id="unheard-tone" type="button" aria-describedby="unheard-tone-note">Hear prediction</button>
+      <button id="unheard-hear" type="button" hidden>Hear interval</button>
+     </div>
     </div>
+    <p id="unheard-tone-note"></p>
    </section>
    <section id="unheard-result" aria-labelledby="unheard-results-title">
     <h3 id="unheard-results-title">What this tests</h3>
@@ -565,6 +568,11 @@
       <tbody id="unheard-rows"></tbody>
      </table>
      <p id="unheard-compare"></p>
+     <div id="unheard-stress">
+      <h4>Does the timing matter?</h4>
+      <p id="unheard-stress-result" role="status"></p>
+      <button id="unheard-alternate" type="button" aria-pressed="false" aria-controls="unheard-chart" hidden>Show strongest rival</button>
+     </div>
     </div>
    </section>
   </div>
@@ -588,6 +596,7 @@
   <p>This is a new calculation on fixed windows. The choice of windows may already reflect the whole recording. A good prediction cannot prove the sounds share a recorder. Unrelated sounds can also improve the score.</p>
   <p>Each forecast uses all candidate paths and three sound speeds. Traffic alone samples the declared square and the 61 clock corrections. Other rows borrow the position, clock or both from the remaining passes. Paths need uninterrupted support. The bands describe predicted pitch change, not location accuracy.</p>
   <p id="unheard-retained"></p>
+  <p>Swapped sounds can improve too. A second test keeps each possible motion curve intact. It compares how much place and time improve the fit over traffic alone, then shifts the same measured changes through every other order obtained by moving the first change to the end. This preserves the set of changes but disrupts the timing. An altered pattern need not be a physically possible sound. This test does not set the clock or identify the source.</p>
   <p>The continuous ranked probability score compares each distribution with the measured percentage change. It penalizes both misplaced and unnecessarily broad forecasts. A prediction of a single number gets its absolute error. Scores average all available pairs, with at least nine required.</p>
   <p>For the separate clock check, we combine only weights at exactly the same sampled position. Every pair of seconds contributes to the difference between the two clocks. Even unrelated uniform clocks have more ways to agree near zero than at the edges. A narrow band cannot validate a flight.</p>
  </details>

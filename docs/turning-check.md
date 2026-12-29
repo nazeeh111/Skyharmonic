@@ -20,7 +20,7 @@ The main comparison was phase versus grid. The median and nearest-rank P90 both 
 | Phase over pitch | 8 / 0 / 8 | 6 / 3 / 7 |
 | Smoother paths over phase | 10 / 0 / 6 | 8 / 0 / 8 |
 
-W, T and L count wins, ties and losses for the second method named in the underlying protocol, expressed as “new over reference” above. The clock errors are absolute. Joint hits require at most 250 m **and** two seconds of error. A refusal does not receive a distance.
+W, T and L count wins, ties and losses for the first named method in each comparison row. The clock errors are absolute. Joint hits require at most 250 m **and** two seconds of error. A refusal does not receive a distance.
 
 ## Why this is harder
 

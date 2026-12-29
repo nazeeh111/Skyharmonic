@@ -16,11 +16,12 @@
     "examples": "node tools/examples.cjs --write",
     "test:physics": "node tests/thresholds.cjs && node tests/geometry.cjs --measured && node tests/envelope.cjs --full && node tests/continuous.cjs --search && node tests/disc.cjs",
     "test:studio": "node tests/match-ui.cjs --studio",
-    "test:benchmarks": "node tests/search.cjs && node tests/refinement.cjs && node tests/turning.cjs && node tests/unheard.cjs",
+    "test:benchmarks": "node tests/search.cjs && node tests/refinement.cjs && node tests/turning.cjs && node tests/unheard.cjs && node tests/specificity.cjs && node tests/interval.cjs",
     "bench": "node tools/benchmark.cjs",
     "bench:day": "node tools/benchmark.cjs .local/data/2026-12-15.sky",
     "test:decisions": "node tests/match-ui.cjs --refine && node tests/match-ui.cjs --turning && node tests/match-ui.cjs --clock-fault && node tests/match-ui.cjs --unheard",
-    "test:card": "node tools/benchmark_card.cjs --check"
+    "test:card": "node tools/benchmark_card.cjs --check",
+    "bench:replay": "node tools/unheard.cjs && node tools/specificity.cjs"
   },
   "devDependencies": {
     "@napi-rs/canvas": "0.1.100",

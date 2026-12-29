@@ -7,7 +7,10 @@ const SkyUnheard=(()=>{
   const dlg=$("unheard"),M=SkyMatch,X=SkyTransfer
   const names={traffic:"Traffic alone",place:"Place only",clock:"Time only",both:"Place and time"}
   let session=null,anchor=null,held=null,forecast=null,reading=null,comparison=null
-  let stop,listen,pending=false,playing=false,serial=0
+  let stop,listen,pending=false,playing=false,serial=0,rotation=null,overlay=false
+  function shifted(i){
+    return reading.values[(i+rotation.other.offset)%reading.values.length]
+  }
   const signed=(x,d=0)=>(x<0?"−":x>0?"+":"")+Math.abs(x).toFixed(d)
   const pct=x=>(Math.abs(x)<.05?"0.0":signed(x,1))+"%"
   const percent=x=>(x>0&&x<.0005?"<0.1":(100*x).toFixed(1))+"%"
@@ -61,13 +64,30 @@ const SkyUnheard=(()=>{
         c.fillStyle=amber;c.fill();c.lineWidth=3;c.strokeStyle=deep;c.stroke()
       }
     }
+    if(overlay){
+      for(let k=0;k<reading.values.length;k++){
+        const u=x(k),v=y(shifted(k)),a=8
+        stroke(c,[[u-a,v-a],[u+a,v+a]],"#e5b8fc",4)
+        stroke(c,[[u+a,v-a],[u-a,v+a]],"#e5b8fc",4)
+      }
+    }
     const [low,median,high]=bands[index],interval=pairLabel(reading.pairs[index])
     text("unheard-at",interval+(visible?" · "+(reading.values[index]===null?"No pitch pair":"Measured "+pct(reading.values[index])):""))
     text("unheard-point","Predicted "+pct(median)+" · Middle 80% from "+pct(low)+" to "+pct(high))
+    if(overlay)$("unheard-point").textContent+=" · Shifted "+pct(shifted(index))
+    $("unheard-rotated").hidden=!overlay
     const label=$("unheard-at").textContent+". "+$("unheard-point").textContent
     $("unheard-seek").setAttribute("aria-valuetext",label)
     canvas.setAttribute("aria-label",names[chosen]+", predicted change by interval start. "+label)
     $("unheard-observed").hidden=!visible
+    const observed=visible?reading.values[index]:null
+    const dual=observed!==null
+    const valid=SkyInterval.available(median,observed)
+    $("unheard-tone").disabled=!valid
+    text("unheard-tone",dual?"Compare tones":"Hear prediction")
+    text("unheard-tone-note",!valid?"Outside the listening range.":dual?
+      "Compare tones plays the prediction first, then the measured change. Both start at 240 Hz and last one second. Hear interval plays the recording.":
+      "Hear the predicted change on a one-second tone starting at 240 Hz. The original pitch stays unknown.")
     $("unheard-ref").hidden=chosen==="traffic"
     if($("unheard-table").open)rows()
   }
@@ -88,11 +108,12 @@ const SkyUnheard=(()=>{
     if(!reading?.scores||!$("unheard-table").open)return
     const table=document.createElement("table"),head=document.createElement("thead"),body=document.createElement("tbody")
     table.setAttribute("aria-label",names[key()]+" · change in pitch")
-    tr(head,["Interval","10th","Median","90th",...(reading.revealed?["Measured"]:[])])
+    tr(head,["Interval","10th","Median","90th",...(reading.revealed?["Measured"]:[]),...(overlay?["Shifted"]:[])])
     const data=reading.scores[key()].bands
     for(const [i,p] of reading.pairs.entries()){
       const row=[pairLabel(p),...data[i].map(pct)]
       if(reading.revealed)row.push(reading.values[i]===null?"—":pct(reading.values[i]))
+      if(overlay)row.push(pct(shifted(i)))
       tr(body,row)
     }
     table.append(head,body);target.append(table)
@@ -155,21 +176,26 @@ const SkyUnheard=(()=>{
   }
   function resetAudio(){
     playing=false;text("unheard-hear","Hear interval")
+    text("unheard-tone",reading?.revealed&&reading?.values?.[time()]!=null?"Compare tones":"Hear prediction")
+    $("unheard-tone").setAttribute("aria-pressed","false")
     $("unheard-hear").setAttribute("aria-pressed","false")
   }
   function reset(){
     serial++
     if(pending)SkyJobs.cancel()
-    pending=false;forecast=reading=comparison=anchor=held=null
+    pending=false;forecast=reading=comparison=anchor=held=rotation=null
+    overlay=false
+    text("unheard-alternate","Show strongest rival")
+    $("unheard-alternate").setAttribute("aria-pressed","false")
     resetAudio()
-    for(const k of ["progress","work","reveal","clock","scores","observed","hear","injected"])$("unheard-"+k).hidden=true
+    for(const k of ["progress","work","reveal","clock","scores","observed","hear","injected","alternate","rotated"])$("unheard-"+k).hidden=true
     $("unheard-model").disabled=true;$("unheard-model").value="both"
     $("unheard-seek").value="8";$("unheard-offset").value="0"
     $("unheard-seek").removeAttribute("aria-valuetext")
     $("unheard-offset").removeAttribute("aria-valuetext")
     $("unheard-table").open=$("unheard-info").open=false
     $("unheard-intro").hidden=false
-    for(const k of ["state","limit","point","compare","at","rows","values","consistency","offset-info","alternatives","injected","support","retained","origin","shift"])
+    for(const k of ["state","limit","point","compare","at","rows","values","consistency","offset-info","alternatives","injected","stress-result","support","retained","origin","shift","tone-note"])
       text("unheard-"+k,"")
     for(const k of ["chart","bars"]){
       const canvas=$("unheard-"+k)
@@ -185,6 +211,7 @@ const SkyUnheard=(()=>{
   }
   function reveal(){
     if(!forecast||!held||$("unheard-reveal").hidden)return
+    if(playing)stop()
     $("unheard-reveal").hidden=true
     const q=X.grade(forecast,held.trace)
     reading={...q,revealed:true}
@@ -192,7 +219,7 @@ const SkyUnheard=(()=>{
     const valid=!!reading.scores
     $("unheard-hear").hidden=!valid
     if(valid){graph();rows()}
-    const note=session.caution||"Even a closer forecast cannot establish the recording location."
+    const note=session.caution||"A different sound can score better too. The forecast cannot confirm a location."
     const clockWarning=comparison?.mass?(!comparison.zero?"Clock conflict. ":
       comparison.count>1?comparison.count+" clock differences remain in the 90% set. ":""):"No shared clock check. "
     text("unheard-limit",clockWarning+note)
@@ -200,6 +227,11 @@ const SkyUnheard=(()=>{
       text("unheard-state","Unresolved. "+q.reason)
       if(valid)text("unheard-results-title","No score for this pass")
     }else{
+      rotation=SkySignature.score(forecast,q.values)
+      $("unheard-alternate").hidden=!rotation
+      text("unheard-stress-result",rotation?
+        rotation.ahead+" of 16 shifted patterns scored at least as well on the whole-curve test.":
+        "Unresolved. This timing test needs all 17 measured pairs.")
       const {traffic,both}=q.scores
       const diff=traffic.score-both.score
       const summary=Math.abs(diff)<.005?"The two scores are nearly equal.":diff>0?
@@ -287,8 +319,18 @@ const SkyUnheard=(()=>{
     if(!$("session").hidden)$("unheard-open").focus({preventScroll:true})
   }
   $("unheard-pass").onchange=choose
-  $("unheard-model").onchange=graph
+  $("unheard-model").onchange=()=>{if(playing)stop();graph()}
   $("unheard-reveal").onclick=reveal
+  $("unheard-alternate").onclick=()=>{
+    if(!rotation||!reading?.revealed)return
+    if(playing)stop()
+    overlay=!overlay
+    $("unheard-alternate").setAttribute("aria-pressed",String(overlay))
+    text("unheard-alternate",overlay?"Hide shifted pattern":"Show strongest rival")
+    text("unheard-stress-result",rotation.ahead+" of 16 shifted patterns scored at least as well on the whole-curve test."+
+      (overlay?" Crosses shift the measurements by "+rotation.other.offset+" of the 17 slots. Playback stays on the original sound.":""))
+    graph()
+  }
   $("unheard-seek").oninput=()=>{if(playing)stop();graph()}
   $("unheard-offset").oninput=clocks
   $("unheard-peak").onclick=()=>{
@@ -311,15 +353,25 @@ const SkyUnheard=(()=>{
       point.oninput()
     }
   }
+  $("unheard-tone").onclick=()=>{
+    if(!reading?.scores||!held)return
+    if(playing){const same=playing==="tone";stop();if(same)return}
+    const i=time()
+    const y=SkyInterval.render(reading.scores[key()].bands[i][1],reading.revealed?reading.values[i]:null)
+    if(!y)return
+    playing="tone";text("unheard-tone","Stop tones")
+    $("unheard-tone").setAttribute("aria-pressed","true")
+    listen(y,resetAudio)
+  }
   $("unheard-hear").onclick=()=>{
     if(!reading?.revealed||!held||!reading.pairs)return
-    if(playing){stop();return}
+    if(playing){const same=playing==="interval";stop();if(same)return}
     const [a,b]=reading.pairs[time()]
     const start=Math.round(M.rate*(.375+a/4)),end=Math.round(M.rate*(.375+b/4))
     const clip=held.y.slice(start,end)
     // Quiet both ends of the copy. This never changes measured samples.
     for(let i=0;i<82;i++){clip[i]*=i/82;clip[clip.length-1-i]*=i/82}
-    playing=true;text("unheard-hear","Stop interval")
+    playing="interval";text("unheard-hear","Stop interval")
     $("unheard-hear").setAttribute("aria-pressed","true")
     listen(clip,resetAudio)
   }

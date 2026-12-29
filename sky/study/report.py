@@ -134,6 +134,10 @@ def summarize():
         report['refinement']=refinement()
         from tools.check_turning import verify as turning
         report['turning']=turning()
+        from tools.check_unheard import verify as unheard
+        from tools.check_specificity import verify as specificity
+        report['unheard']=unheard()
+        report['specificity']=specificity()
     if (RESULTS/'enclosure.json').exists():
         from tools.check_enclosure import verify as enclosure
         report['enclosure']=enclosure()

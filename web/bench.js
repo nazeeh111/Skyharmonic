@@ -70,6 +70,7 @@ const SkyBench=(()=>{
       </div>
       <p class="experiment-note" id="bench-scope"></p>
       <p id="bench-variation"></p>
+      ${report.specificity?'<button id="bench-swap" type="button" class="plain">Try swapping two simulated sounds →</button>':""}
       <details><summary>Compare methods and recording days</summary>
         <div id="bench-ranks" class="tablebox" tabindex="0" role="region" aria-label="Six ranking rules"></div>
         <div id="bench-days" class="tablebox" tabindex="0" role="region" aria-label="Day-by-day ranking"></div>
@@ -97,8 +98,13 @@ const SkyBench=(()=>{
       '</tr></thead><tbody>'+rows.map(([k,...v])=>'<tr><th scope="row">'+k+'</th>'+v.map(x=>'<td>'+x+'</td>').join("")+'</tr>').join("")+'</tbody></table>'
   }
   function attach(report){
+    attachExchange(report)
     const d=report.tournament
     if(!d||!$("bench-pixels"))return
+    if($("bench-swap"))$("bench-swap").onclick=()=>{
+      $("show-exchange").click()
+      $("show-exchange").focus();$("exchange-cohort").focus()
+    }
     const method=$("bench-method"),size=$("bench-size"),metric=$("bench-metric")
     const samples=$("bench-signal"),offset=$("bench-offset"),map=$("bench-pixels")
     method.value="direction";size.value="5";metric.value="joint";samples.value="0";offset.value="0"
@@ -243,5 +249,174 @@ const SkyBench=(()=>{
     }
     refresh()
   }
-  return {html,attach,choose}
+  function exchange(report){
+    if(!report.specificity)return ""
+    return `<section id="study-exchange" hidden>
+      <h2>Which sound belongs to which flight?</h2>
+      <p>Two simulated recorders, two forecasts. Each forecast uses a first pass to predict the next. Compare the original pairings with the same sounds exchanged.</p>
+      <p class="experiment-note" id="exchange-caveat"></p>
+      <div class="bench-pick">
+       <label>Simulation group<select id="exchange-cohort"><option value="new">24 new cases</option><option value="discovery">24 earlier cases</option></select></label>
+       <label>Prediction test<select id="exchange-rule"><option value="1">Whole curves</option><option value="0">Separate intervals</option><option value="2">Interval score alone</option><option value="3">Curve score alone</option></select></label>
+      </div>
+      <div class="bench-comparison">
+       <div class="bench-result" role="status" aria-atomic="true">
+        <strong id="exchange-rate"></strong><p id="exchange-summary"></p>
+       </div>
+       <dl><div><dt>Coin flip</dt><dd>50%</dd></div><div><dt>Disjoint pairs</dt><dd id="exchange-subset"></dd></div>
+       <div><dt>Cases used</dt><dd id="exchange-n"></dd></div></dl>
+      </div>
+      <p id="exchange-retrieval"></p>
+      <div class="exchange-lab">
+       <section>
+        <h3>Choose a pair</h3>
+        <p id="exchange-instructions">Choose a square or use the case selectors. Both axes follow the same case order. Each pair appears twice.</p>
+        <canvas id="exchange-cells" width="768" height="768" role="img" aria-label="Which assignment the test favours" aria-describedby="exchange-instructions"></canvas>
+        <p class="exchange-key"><span>● Original</span><span>× Exchanged</span><span>– Tie</span></p>
+       </section>
+       <section>
+        <div class="exchange-selectors">
+         <label>Case A<select id="exchange-a"></select></label>
+         <label>Case B<select id="exchange-b"></select></label>
+        </div>
+        <div class="exchange-controls">
+         <button id="exchange-fail" type="button">Find a wrong pairing</button>
+         <button id="exchange-change" type="button">Find a disagreement</button>
+        </div>
+        <div id="exchange-verdict" aria-live="polite" aria-atomic="true"><h3 id="exchange-heading"></h3><p id="exchange-reading"></p></div>
+        <div id="exchange-matches"></div>
+        <p id="exchange-model"></p>
+        <p id="exchange-compare"></p>
+       </section>
+      </div>
+      <details><summary>Why make the comparison twice?</summary>
+       <p>Some sounds are easy to predict even with the wrong traffic. Some forecasts give a good score to almost any sound. Each of the two possible assignments uses both sounds and both forecasts once. Adding any fixed advantage to one sound or forecast cancels.</p>
+       <p>Imagine two forecasts. The first predicts falls of 5% then 20%, or 20% then 5%. The second predicts 5% twice or 20% twice. At each instant they offer identical choices. Only the first offers a fall of 5% followed by a fall of 20%.</p>
+       <p>Separate intervals score the predicted pitch change at each time. Whole curves require each candidate flight, position, time and speed to stay together through all 17 changes. Both compare the score with traffic alone. The last two menu options use the prediction scores directly.</p>
+       <p id="exchange-limits"></p>
+      </details>
+      <details><summary>All pairings as a table</summary><div class="tablebox" role="region" tabindex="0" aria-label="All simulated exchanges" id="exchange-ledger"></div></details>
+      <p class="study-links"><a href="Skyharmonic-Match.html#unheard">Hold out a whole pass</a>
+        <a href="Skyharmonic-Match.html#clock-fault">Try a clock error</a>
+        <a href="https://github.com/nazeeh111/Skyharmonic/blob/main/docs/specificity-check.md" rel="noreferrer" target="_blank">Design and results</a></p>
+     </section>`
+  }
+  function attachExchange(report){
+    if(!report.specificity||!$("exchange-cohort"))return
+    const group=$("exchange-cohort"),rule=$("exchange-rule"),a=$("exchange-a"),b=$("exchange-b")
+    const chart=$("exchange-cells")
+    const labels=["marginal","coherent","absolute","log"]
+    let data,key,method
+    const correct=t=>rate(t[0]+t[1]/2,t[0]+t[1]+t[2])
+    const describe=x=>x>0?"Original":x<0?"Exchanged":"Tie"
+    const number=x=>(x/1e6).toFixed(3)
+    const active=()=>[Number(a.value),Number(b.value)]
+    const margin=(i,j,k=key)=>data.matrix[i][i][k]+data.matrix[j][j][k]-data.matrix[i][j][k]-data.matrix[j][i][k]
+    function draw(i,j){
+      const c=chart.getContext("2d"),w=chart.width,step=w/data.n
+      c.fillStyle="#0a151e";c.fillRect(0,0,w,w)
+      for(let row=0;row<data.n;row++)for(let col=0;col<data.n;col++){
+        if(col===row)continue
+        const x=col*step,y=row*step,m=margin(row,col)
+        c.fillStyle=m>0?"#234945":m<0?"#553b2b":"#293544"
+        c.fillRect(x+1,y+1,step-2,step-2)
+        if(m>0){
+          c.fillStyle="#89e9d2";c.beginPath();c.arc(x+step/2,y+step/2,step*.17,0,Math.PI*2);c.fill()
+        }else{
+          const r=step*.32,h=step-r
+          c.lineWidth=3.6;c.beginPath();c.strokeStyle=m<0?"#ffd091":"#c7dce5"
+          if(m===0){c.moveTo(x+r,y+step/2);c.lineTo(x+h,y+step/2)}
+          else{
+            c.moveTo(x+r,y+r);c.lineTo(x+h,y+h);c.moveTo(x+h,y+r);c.lineTo(x+r,y+h)
+          }
+          c.stroke()
+        }
+      }
+      c.lineWidth=4;c.strokeStyle="#f5f7f9";c.strokeRect(step*j+2,step*i+2,step-4,step-4)
+      chart.setAttribute("aria-label","Cases "+data.seeds[i]+" and "+data.seeds[j]+". "+describe(margin(i,j))+
+        ". Choose the first and second case from the lists or read the full table below.")
+    }
+    function select(i,j){
+      if(i===j)j=(i+1)%data.n
+      a.value=String(i);b.value=String(j)
+      const m=margin(i,j),row=data.matrix
+      const original=row[i][i][key]+row[j][j][key],swapped=row[i][j][key]+row[j][i][key]
+      const badge=$("exchange-verdict")
+      badge.classList.toggle("wrong",m<0)
+      put("exchange-heading",m>0?"The original pairing wins":m<0?"The exchanged sounds win":"The pairings tie")
+      put("exchange-reading","Cases "+data.seeds[i]+" and "+data.seeds[j]+". "+(m===0?"The test cannot choose.":
+        "The winning total is higher by "+(Math.abs(m)<1000?"less than 0.001":number(Math.abs(m)))+"."))
+      const label=k=>"Sound "+data.seeds[k]
+      $("exchange-matches").innerHTML=table("Score by forecast and sound · higher is better",
+        ["Forecast",label(i),label(j)],[i,j].map(q=>[data.seeds[q],number(row[q][i][key]),number(row[q][j][key])]))
+      put("exchange-model","Original total "+number(original)+" · Exchanged total "+number(swapped)+". "+
+        (key%2?"Values use natural log support.":"Values use pitch-change percentage points.")+
+        " Rounded for display.")
+      const m0=margin(i,j,0),m1=margin(i,j,1)
+      put("exchange-compare","Separate intervals · "+describe(m0)+". Whole curves · "+describe(m1)+
+        ". The same measured changes enter both comparisons.")
+      draw(i,j)
+    }
+    const failures=([i,j])=>margin(i,j)<0
+    const disagreements=([i,j])=>Math.sign(margin(i,j,0))!==Math.sign(margin(i,j,1))
+    function step(test){
+      const [x,y]=active(),index=data.margins.findIndex(([i,j])=>Math.min(x,y)===i&&Math.max(x,y)===j)
+      for(let t=1;t<=data.pairs;t++){
+        const item=data.margins[(index+t)%data.pairs]
+        if(test(item)){select(item[0],item[1]);return}
+      }
+    }
+    function ledger(){
+      const box=$("exchange-ledger")
+      box.innerHTML=box.parentElement.open?table("All usable pairs · original minus exchanged score",
+        ["A","B","Separate intervals","Whole curves","Selected test"],
+        data.margins.map(([i,j,v])=>[data.seeds[i],data.seeds[j],number(v[0]),number(v[1]),describe(v[key])])):""
+    }
+    function refresh(){
+      key=Number(rule.value);method=data.methods[labels[key]]
+      const [win,tie,loss]=method.all
+      put("exchange-rate",correct(method.all))
+      put("exchange-summary",win+" original, "+loss+" exchanged, "+tie+" tied in "+data.pairs+" pairs. Ties count half.")
+      put("exchange-subset",correct(method.disjoint))
+      put("exchange-n",data.n+" of "+data.attempts)
+      const qualified=method.row_ranks.filter(([place,tie])=>place===1&&tie===1).length
+      put("exchange-limits","Repeated pairs share cases. The disjoint check uses "+data.fixed+
+        " preassigned pairs with no reuse. "+(data.attempts-data.n)+" cases could not be scored. "+
+        "These calculated scores cannot certify a recorder or measure field accuracy.")
+      put("exchange-retrieval","With all "+data.n+" sounds competing at once, this test ranked the correct sound strictly first for "+
+        qualified+" of "+data.n+" forecasts. "+data.reasons.anchor+" first passes had no fit.")
+      $("exchange-fail").disabled=!data.margins.some(failures)
+      $("exchange-change").disabled=!data.margins.some(disagreements)
+      select(...active());ledger()
+    }
+    function load(){
+      data=report.specificity[group.value]
+      a.innerHTML=b.innerHTML=data.seeds.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join("")
+      a.value="0";b.value="1"
+      refresh()
+    }
+    const t=report.unheard.turning
+    put("exchange-caveat","In the earlier cases, borrowing the first pass improved "+t.intact.paired[0]+" of "+t.intact.observed.graded+
+      " forecasts. After a sound swap it still improved "+t.swapped.paired[0]+" of "+t.swapped.observed.graded+
+      ". Here both sounds have to fit the right forecast.")
+    group.value="new";rule.value="1"
+    group.onchange=load;rule.onchange=refresh
+    a.onchange=()=>select(...active())
+    b.onchange=()=>{
+      const [i,j]=active()
+      select(i===j?(i+1)%data.n:i,j)
+    }
+    $("exchange-fail").onclick=()=>step(failures)
+    $("exchange-change").onclick=()=>step(disagreements)
+    $("exchange-ledger").parentElement.ontoggle=ledger
+    chart.onclick=e=>{
+      const r=chart.getBoundingClientRect()
+      if(!(r.width>0&&r.height>0))return
+      const idx=t=>Math.min(data.n-1,Math.max(0,Math.floor(t*data.n)))
+      const i=idx((e.clientY-r.top)/r.height),j=idx((e.clientX-r.left)/r.width)
+      if(i!==j)select(i,j)
+    }
+    load()
+  }
+  return {html,attach,choose,exchange}
 })()

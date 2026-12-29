@@ -38,7 +38,9 @@ LIVE_FILES={'Skyharmonic-Match.html','Skyharmonic.html','Skyharmonic.command','S
             'proof/Radius.lean','proof/CheckRadius.lean','docs/radius-design.md','docs/radius-check.md',
             'results/radius.json','docs/tournament-design.md','docs/tournament-check.md','docs/runtime-design.md','docs/runtime-check.md',
             'results/performance.json','results/tournament.json','results/refinement.json','results/turning.json',
-            'docs/turning-design.md','docs/turning-check.md','docs/unheard-design.md',
+            'docs/turning-design.md','docs/turning-check.md','docs/unheard-design.md','docs/unheard-check.md',
+            'docs/specificity-design.md','docs/specificity-check.md','results/unheard-turning.json',
+            'results/unheard-refinement.json','results/specificity-new.json','results/specificity-discovery.json',
             'docs/refinement-design.md','docs/refinement-check.md','docs/projection-design.md','docs/projection-replay.md','docs/projection-math.md',
             'docs/projection-check.md','results/projection.json','docs/cover-truth-design.md','results/cover-truth.json',
             'docs/waveform-design.md','docs/waveform-sources.json','docs/figure-design.md','docs/event-design.md',
@@ -53,6 +55,7 @@ LIVE_FILES={'Skyharmonic-Match.html','Skyharmonic.html','Skyharmonic.command','S
 PAPER='output/pdf/Skyharmonic.pdf'
 REQUIRED={'Skyharmonic-Match.html','Skyharmonic.html',PAPER,'manuscript/Skyharmonic.md','manuscript/paper.py',
           'manuscript/layout.py','manuscript/benchmark_note.py','manuscript/research_note.py','manuscript/note_figures.py',
+          'BENCHMARKS.md','tools/benchmark_report.py','tools/benchmark_card.cjs','docs/assets/benchmarks.png',
           'tools/verify.py','sky/study/field.py','results/trials.json','results/profiles.json'}
 SCORER_FILES={'NOTICE.md','.gitignore','requirements.txt','tools/verify.py','tools/prepare.py',
               'tests/__init__.py','tests/test_match_reports.py','tests/test_study.py','tests/test_field.py','tests/test_figures.py','tests/test_waveforms.py',
@@ -72,7 +75,8 @@ SCORER_FILES={'NOTICE.md','.gitignore','requirements.txt','tools/verify.py','too
               'tools/turning-examples.cjs','web/assets/turning.json','tools/check_turning.py','tests/test_turning.py',
               'tools/turning-scenes.cjs','tools/turning-fit.cjs','tools/turning.cjs','tests/turning.cjs',
               'web/refine.js','tools/precision-scenes.cjs','tools/refinement.cjs','tests/refinement.cjs',
-              'web/transfer.js','tests/unheard.cjs','tools/unheard.cjs',
+              'web/transfer.js','tests/unheard.cjs','tools/unheard.cjs','tools/check_unheard.py','tests/test_unheard.py',
+              'web/interval.js','tests/interval.cjs','web/signature.js','tests/specificity.cjs','tools/specificity.cjs','tools/check_specificity.py','tests/test_specificity.py',
               'tests/search.cjs','tests/test_performance.py','tools/projection.cjs','tools/check_projection.py','tests/test_projection.py','tools/check_covers.py','tools/cover-truth.cjs',
               'tools/check_evidence.py','tools/check_enclosure.py','tests/test_allowance.py','tests/test_evidence.py',
               'tests/test_learning.py','tests/test_choice.py','tests/test_new_reports.py',
@@ -151,6 +155,7 @@ def produce(label,preview=False):
                             'results/enclosure.json','results/choice.json','results/spectrum.json','results/continuous.json',
                             'results/choice-profiles.json','results/allocation.json','results/radius.json','results/projection.json',
                             'results/tournament.json','results/performance.json','results/refinement.json','results/turning.json',
+                            'results/unheard-refinement.json','results/unheard-turning.json','results/specificity-new.json','results/specificity-discovery.json',
                             'results/projection-proofs.json','results/cover-truth.json'}<=names:
         raise ValueError('Use --preview for a partial archive report')
     live={path for path in LIVE_FILES if not (preview and path.startswith('results/') and path not in names)}

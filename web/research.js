@@ -5,8 +5,8 @@ const SkyResearch=(()=>{
   const write=(id,t)=>{$(id).textContent=t}
   const fmt=n=>n.toLocaleString("en-US")
   const percent=n=>(100*n).toFixed(1)+"%"
-  const labels={bench:"Benchmarks",pitch:"Pitch limits",learn:"Missing flights",spectrum:"Spectrum",finite:"Simulated sites",cases:"Proof checks",choice:"Pass selection",allocation:"Site & time"}
-  const routes={bench:"bench-size",pitch:"pitch-budget",learn:"learn-day",spectrum:"spectrum-method",finite:"finite-setting",cases:"proof-set",choice:"choice-policy",allocation:"assign-measure"}
+  const labels={bench:"Benchmarks",exchange:"Swap sounds",pitch:"Pitch limits",learn:"Missing flights",spectrum:"Spectrum",finite:"Simulated sites",cases:"Proof checks",choice:"Pass selection",allocation:"Site & time"}
+  const routes={bench:"bench-size",exchange:"exchange-cohort",pitch:"pitch-budget",learn:"learn-day",spectrum:"spectrum-method",finite:"finite-setting",cases:"proof-set",choice:"choice-policy",allocation:"assign-measure"}
   const methods={support:"Track support",ridge:"Original pitch",phase:"Reassigned pitch",shape:"Pitch features",
     full:"All features",positive:"No omission training"}
   function choices(selected){
@@ -206,9 +206,10 @@ const SkyResearch=(()=>{
     if(!report.allowance||!report.learning||!report.limits)return ""
     return `<section class="group" id="new-study">
       <div class="new-tabs" role="group" aria-label="Study comparison">
-       ${Object.entries(labels).filter(([id])=>(id!=="bench"||report.tournament)&&(id!=="choice"||report.choice)&&(id!=="spectrum"||report.spectrum)&&(id!=="allocation"||report.allocation)&&(id!=="cases"||report.projection)).map(([id,name])=>'<button id="show-'+id+'" aria-controls="study-'+id+'">'+name+'</button>').join("")}
+       ${Object.entries(labels).filter(([id])=>(id!=="bench"||report.tournament)&&(id!=="exchange"||report.specificity)&&(id!=="choice"||report.choice)&&(id!=="spectrum"||report.spectrum)&&(id!=="allocation"||report.allocation)&&(id!=="cases"||report.projection)).map(([id,name])=>'<button id="show-'+id+'" aria-controls="study-'+id+'">'+name+'</button>').join("")}
       </div>
       ${SkyBench.html(report)}
+      ${SkyBench.exchange(report)}
       <section id="study-pitch">
        <div class="switcher"><h2>Can two starts sound the same?</h2>
         <label>Pitch allowance<select id="pitch-budget">${choices(100)}</select></label>

@@ -278,6 +278,54 @@ async function replayArrival(s,real=false){
       assert($("bench-pixels").getAttribute("aria-label").includes("Unsupported"))
       ledger.open=false;ledger.ontoggle()
       assert(!$("bench-ledger").children.length)
+      $("bench-swap").click()
+      assert(!$("study-exchange").hidden&&$("study-bench").hidden)
+      assert.equal($("exchange-rate").textContent,"88.24%")
+      assert($("exchange-retrieval").textContent.includes("2 of 18"))
+      const display=v=>(100*(v[0]+v[1]/2)/(v[0]+v[1]+v[2])).toFixed(2)+"%"
+      let countPairs=0
+      for(const group of ["new","discovery"]){
+        const q=source.report.specificity[group]
+        $("exchange-cohort").value=group;$("exchange-cohort").onchange()
+        for(const [k,method] of ["marginal","coherent","absolute","log"].entries()){
+          $("exchange-rule").value=String(k);$("exchange-rule").onchange()
+          assert.equal($("exchange-rate").textContent,display(q.methods[method].all))
+          assert.equal($("exchange-subset").textContent,display(q.methods[method].disjoint))
+          assert.equal($("exchange-fail").disabled,q.methods[method].all[2]===0)
+          if(!$("exchange-fail").disabled){
+            $("exchange-fail").click()
+            assert($("exchange-verdict").classList.contains("wrong"))
+          }
+          if(!$("exchange-change").disabled){
+            $("exchange-change").click()
+            const i=Number($("exchange-a").value),j=Number($("exchange-b").value)
+            const v=q.margins.find(([a,b])=>a===Math.min(i,j)&&b===Math.max(i,j))[2]
+            assert.notEqual(Math.sign(v[0]),Math.sign(v[1]))
+          }
+        }
+        const ledger=$("exchange-ledger").parentElement
+        ledger.open=true;ledger.ontoggle()
+        const rows=$("exchange-ledger").querySelectorAll("tbody tr")
+        assert.equal(rows.length,q.pairs)
+        countPairs+=rows.length
+        for(const [index,[i,j,v]] of q.margins.entries()){
+          const row=rows[index]
+          assert.equal(row.children[0].textContent,String(q.seeds[i]))
+          assert.equal(row.children[1].textContent,String(q.seeds[j]))
+          assert.equal(row.children[4].textContent,v[3]>0?"Original":v[3]<0?"Exchanged":"Tie")
+        }
+        ledger.open=false;ledger.ontoggle()
+        $("exchange-cells").onclick({clientX:480,clientY:0})
+        assert.equal($("exchange-a").value,"0")
+        assert.equal($("exchange-b").value,String(q.n-1))
+        $("exchange-b").value="0";$("exchange-b").onchange()
+        assert.notEqual($("exchange-a").value,$("exchange-b").value)
+        const reading=$("exchange-reading").textContent
+        win.dispatchEvent(new win.Event("resize"))
+        assert(!$("study-exchange").hidden&&$("exchange-reading").textContent===reading)
+      }
+      assert.equal(countPairs,406)
+      console.log("PASS ·",countPairs,"distinct pair comparisons across two cohorts, both directions, all rules and failure shortcuts")
       $("show-pitch").click()
       console.log("PASS · 60 ranking views, 61 clock settings, 40-row text table, supported and unsupported cases, selection on resize")
     }

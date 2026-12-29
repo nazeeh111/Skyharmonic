@@ -12,6 +12,10 @@ python3 -S tools/check_tournament.py
 python3 -S tools/check_performance.py
 python3 -S tools/check_refinement.py
 python3 -S tools/check_turning.py
+python3 -S tools/check_unheard.py
+python3 -S tools/check_specificity.py
+node tests/interval.cjs
+node tests/specificity.cjs
 node tests/search.cjs
 node tests/refinement.cjs
 node tests/turning.cjs
@@ -26,7 +30,11 @@ For a full simulated replay, run the following in order. The first two commands 
 node tools/refinement.cjs
 node tools/turning.cjs
 node tools/turning-examples.cjs
+node tools/unheard.cjs
+node tools/specificity.cjs
 ```
+
+The fourth command also reconstructs the original position and clock commitments while fixing every held-pass forecast without the second waveform. The last command locks all complete curves in each group before scoring the crossed assignments. These runs can take hours. Use [the forecast ledger](unheard-check.md) and [all assignments](specificity-check.md) for the stored evidence.
 
 Read the [two straight-flight conditions](refinement-check.md), the [independent curved-flight experiment](turning-check.md) and the [withheld-pass design](unheard-design.md). The recorded seals separate stages within a local deterministic experiment. A field study would require independent custody. The comparison application keeps no real user files in its example table.
 

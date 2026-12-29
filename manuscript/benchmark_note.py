@@ -205,3 +205,90 @@ def turns_page(d,report):
     d.callout('A clock fault that preserves motion',
        'Swapping the second sound or removing its source produced no answers in these cases. Shifting just the second flight by four seconds left eight false answers. All eight also passed the smoothing check.',warn=True)
     d.link('Inspect the first example with the four-second fault',SITE+'#clock-fault')
+
+
+def held_page(d,report):
+    g=report['unheard']
+    d.page('Forecast   /   Withhold a whole pass','The wrong sound can also improve',
+        'Withhold the second waveform. Can a place and clock estimated from pass one predict the second?')
+    d.para('Freeze a forecast from the first grid, the length of the second window and all available second-pass paths. Predict 17 changes over six seconds, spaced across each 36-second recording. Dividing the later frequency by the earlier one cancels a constant source tone. Use all three candidate sound speeds and 256 samples from the joint grid. Retain only curves with uninterrupted coverage.')
+    d.para('Use a second design spread across the declared position and time window for the traffic baseline. Replace just its positions or just its clocks for two more comparisons. Freeze every ensemble before grading any pitch on that pass. A swap must keep the forecast identical. The original location estimator can decline a pass for which this forecast can still be tested.')
+    d.sub('Mean loss in pitch-change percentage points')
+    labels=[('stable','Stable'),('perturbed','Perturbed'),('turning','Turning')]
+    rows=[]
+    for key,label in labels:
+        for case,name in [('intact','Original'),('swapped','Swapped')]:
+            q=g[key][case]
+            s=q['scores']
+            rows.append([label,name,q['observed']['graded'],*[fmt(s[m],2) for m in ('traffic','place','clock','both')],
+                         q['paired'][0],per(q['band']['both']/q['pairs'])])
+    d.table(['Family','Sound','N','Traffic','Place','Clock','Both','Wins','Inside'],rows,
+             [80,78,30,57,54,57,52,55,60],step=17,size=9.1,left=(0,1),highlight=(4,5))
+    d.note('N counts graded forecasts out of 24. Wins compares Both against Traffic, holding the sound fixed. Inside is the fraction of measured changes within the central 80% band of the joint forecast. Stable and perturbed share geometry. Intervals within a pass overlap.')
+    d.para('For a change y, average its absolute difference from each prediction. Subtract half the average absolute difference between ordered pairs of predictions. This is the loss form of the continuous ranked probability score. Lower is better. Use the same measured times for every method. Average over time, then across cases.')
+    d.callout('A good forecast need not identify its own sound',
+        'The turning cohort gained on 21 of 23 original sounds and 21 of 23 unrelated sounds. Only 166 of 391 changes fell in its central 80% band. This band concerns pitch change. It cannot establish location coverage.',warn=True)
+    d.para('A separate check pairs the two grids only at identical spatial probes, allowing independent clocks. With a four-second fault, 15 of 16 comparable sets included the planted offset. Only five modes hit it and three pointed the wrong way. Zero was outside the 90% set in only two of eight false answers.')
+    d.link('Inspect all measurements and clock comparisons',DOC+'unheard-check.md')
+
+
+def pairing_chart(d,q):
+    y=d.y
+    d.rectangle(L,y,SPAN,177,ALT)
+    n=q['n']
+    start=L+16
+    step=135/n
+    for i,j,v in q['margins']:
+        for a,b,k in ((i,j,0),(j,i,1)):
+            colour=ACCENT if v[k]>0 else WARN if v[k]<0 else MUTED
+            d.rectangle(start+b*step,y+14+a*step,step-.62,step-.62,colour)
+    for k in range(n):d.rectangle(start+k*step,y+14+k*step,step-.62,step-.62,LINE)
+    x=start+154
+    d.text(x,y+14,'Two scores on the same case pairs',11,BOLD,INK)
+    for i,(key,name) in enumerate([('marginal','Above diagonal    /    Separate intervals'),
+                                   ('coherent','Below diagonal    /    Whole curves')]):
+        v=q['methods'][key]['all']
+        share=(v[0]+.5*v[1])/sum(v)
+        top=y+40+i*42
+        d.text(x,top,name,9.1,BOLD,MUTED)
+        d.rectangle(x,top+15,210,9,LINE)
+        d.rectangle(x,top+15,210*share,9,ACCENT)
+        d.rule(x+105,top+12,x+105,top+27,INK,1)
+        d.text(R-23,top+9,per(share,2),15,BOLD,ACCENT,'right')
+    d.rectangle(x,y+132,8,8,ACCENT)
+    d.text(x+14,y+132,'Original wins',8.6,BOLD,INK)
+    d.rectangle(x+93,y+132,8,8,WARN)
+    d.text(x+107,y+132,'Swap wins',8.6,BOLD,INK)
+    d.text(x+190,y+132,'Tick = chance (50%)',8.5,BOLD,MUTED)
+    d.text(start,y+157,'Axes follow the same case order. Read two mirrored squares to compare one pair.',9,BOLD,MUTED)
+    d.y+=184
+    d.md+=['**Figure 16.** Original and swapped assignments above and below the diagonal use the same pairs. The table gives counts. The published score matrix permits exact reconstruction.','']
+
+
+def assignment_page(d,report):
+    groups=report['specificity']
+    q=groups['new']
+    d.page('Recognition   /   Exchange the sounds','Which forecast belongs to which sound?',
+           'A two-way exchange cancels any fixed advantage for an easy sound or an easy forecast.')
+    d.para('Given two forecasts and two sounds, add the two correct scores. Subtract the sum after exchanging the sounds. Each total contains both forecasts and both sounds once. Any additive contribution from a row or column of the score matrix cancels. A positive margin selects the original pairing. Ties get half credit.')
+    d.para('The first rule uses the loss reduction over traffic for each interval separately. The second keeps all changes from a single path, position, speed and clock together. For each curve, exponentiate minus twice its mean squared log-ratio error divided by 0.022 squared. Take the logarithm after averaging over complete curves. Compare that log support with traffic alone. The scale is a model convention.')
+    pairing_chart(d,q)
+    d.note('Figure 16. A new set of turning flights. The earlier 24 cases motivated the comparison. The second group used new generator seeds and a fixed rule. Every forecast within a group was locked before grading second-pass measurements.')
+    def line(key,name):
+        v=groups[key]
+        def matches(m,kind):
+            a,b,c=v['methods'][m][kind]
+            return fmt(a+b*.5)+' / '+fmt(a+b+c)
+        return [name,v['n'],matches('marginal','all'),matches('coherent','all'),
+                matches('marginal','disjoint'),matches('coherent','disjoint')]
+    d.table(['Group','Used','Interval','Curve','Disjoint, I','Disjoint, C'],
+            [line('discovery','Earlier'),line('new','New')],[100,66,90,85,90,90],step=18,highlight=(1,))
+    d.note('Correct assignments / total. Used counts scorable cases out of 24. The last columns pair adjacent cases in the original roster without reuse. All other pairs overlap, so the number of pairs cannot stand in for sample size.')
+    m=q['methods']['coherent']
+    first=sum(v==[1,1] for v in m['row_ranks'])
+    ok='passed' if q['consistent'] else 'did not pass'
+    d.callout('Discriminating a pair is easier than finding the source',
+        f"The new comparison {ok} the requirement of a positive change overall and after excluding any one case. Whole-curve gain placed the correct sound strictly first for {first} of {q['n']} forecasts when every usable sound competed. This experiment supplies no field accuracy estimate.",warn=True)
+    direct=q['methods']['log']
+    d.note(f"Without subtracting traffic-only support, the secondary curve score chose {direct['all'][0]} of {q['pairs']} new pairs correctly, including {direct['disjoint'][0]} of {q['fixed']} disjoint pairs. The gain comparison above was the planned test.")
+    d.link('Choose two cases and inspect the exchange',SITE+'explorer.html#exchange')

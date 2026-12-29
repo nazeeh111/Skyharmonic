@@ -652,11 +652,15 @@ def main():
             from .check_tournament import verify as tournament
             from .check_refinement import verify as refinement
             from .check_turning import verify as turning
+            from .check_unheard import verify as unheard
+            from .check_specificity import verify as specificity
             from .check_performance import verify as performance, display as timing_table
         else:
             from check_tournament import verify as tournament
             from check_refinement import verify as refinement
             from check_turning import verify as turning
+            from check_unheard import verify as unheard
+            from check_specificity import verify as specificity
             from check_performance import verify as performance, display as timing_table
         display=read('study.json')
         t=tournament()
@@ -671,6 +675,12 @@ def main():
         turns=turning()
         check(display['turning']==turns,'different turning experiment in study')
         facts['turning']=turns['answered']
+        predictions=unheard()
+        check(display['unheard']==predictions,'different held-pass forecast scores')
+        comparison=specificity()
+        check(display['specificity']==comparison,'different crossed sound scores')
+        facts['unheard']={k:q['intact']['observed']['graded'] for k,q in predictions.items()}
+        facts['exchanges']={k:q['pairs'] for k,q in comparison.items()}
     if args.require_day or (RESULTS/'allocation.json').exists():
         if __package__:
             from .check_allocation import verify as allocation

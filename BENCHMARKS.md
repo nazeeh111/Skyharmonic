@@ -46,6 +46,14 @@ An independent generator adds turns, climb or descent, pitch drift and noisy rep
 
 [Every turning case and negative control](docs/turning-check.md) · [Try the first case](https://nazeeh111.github.io/Skyharmonic/#turning) · [Change only the clock](https://nazeeh111.github.io/Skyharmonic/#clock-fault)
 
+### Can one recording really predict the other?
+
+Use only the first pass, the available flight paths and the duration of pass two. Freeze every predicted pitch change, then reveal the measurement. On simulated turns, the local model beat the traffic-only forecast on **21 of 23** graded cases. It also won on **21 of 23** unrelated sounds. Only 166 of 391 observed changes fell inside its central 80% band.
+
+A stricter test exchanges two sounds between two forecasts. The totals cancel any fixed advantage for an easier sound or a broadly useful forecast. On 18 scorable cases from 24 new simulations the whole-curve gain chose the correct assignment in **88.24%** of 153 pairs. The interval-by-interval gain achieved **73.20%**. Among 6 disjoint pairs the rates were 83.33% and 83.33%. The large set reuses each sound. Guessing between two assignments gives 50% in expectation. Six first passes had no fit. When all 18 eligible sounds competed for each forecast, whole-curve gain placed the correct one strictly first only 2 times.
+
+[Try every swap](https://nazeeh111.github.io/Skyharmonic/explorer.html#exchange) · [Forecast and clock ledger](docs/unheard-check.md) · [Scoring and case exclusions](docs/specificity-check.md)
+
 ### When could a single answer cover every possibility?
 
 An independent integer check resolved all 480 calls on a separate set of 24 generated scenes. In 348 there was no fit. In 115 the alternatives were too far apart. In 17, a common position radius of 250 m and time radius of two seconds could cover every remaining fit. Fourteen genuine covers contained their virtual recorders. **Three mismatched pairs passed the same geometry check.**
@@ -91,8 +99,9 @@ node tests/search.cjs
 node tests/refinement.cjs
 node tests/turning.cjs
 node tests/unheard.cjs
+node tests/specificity.cjs
 ```
 
-The first two commands validate the public ledgers and regenerate these tables in memory. To rerun the actual search timings, use `node tools/benchmark.cjs .local/data/2026-12-15.sky` with the [verified archive](docs/reproduction.md). To rebuild the point estimates and their original seal, run `node tools/refinement.cjs`. The [full guide](docs/reproduction.md) separates quick checks, numerical replay and access to the original licensed data.
+Use `python3 -S tools/workbench.py replay` to regenerate the withheld-pass and sound-assignment commitments, including every original position prediction. This CPU-intensive replay can take hours. The first two commands above validate the public ledgers and regenerate these tables in memory. To rerun the actual search timings, use `node tools/benchmark.cjs .local/data/2026-12-15.sky` with the [verified archive](docs/reproduction.md). To rebuild the point estimates and their original seal, run `node tools/refinement.cjs`. The [full guide](docs/reproduction.md) separates quick checks, numerical replay and access to the original licensed data.
 
 **Field work remains open.** Zero of 12 development sessions and zero of 20 preregistered blind trials have been run. The targets of 12 accepted trials, median ≤250 m and P90 ≤1 km among accepted answers are aspirations. No recording, site coordinate, aircraft identity or private archive extract is part of this benchmark package.
