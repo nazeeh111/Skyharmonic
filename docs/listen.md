@@ -16,9 +16,23 @@ The public demo and the standalone file may be unable to read an airport feed di
 
 - On macOS, open **Skyharmonic.command**. On Windows, open **Skyharmonic.cmd**. The launcher starts a local server and opens the airport chooser. No query runs until you choose to start it.
 - On Linux or from a terminal in that folder, run `python3 -m sky --port 0 --open --live`. Leave the terminal open while using the viewer. Control-C stops the server.
-- With only a browser, expand **Open saved traffic**. Use the airport link and paste the JSON into the viewer or open a file. Multiple files from the same airport form a timeline. Saved responses always show their original timestamp.
+- With only a browser, expand **Open saved traffic** and choose **Open the airport feed**. Copy the entire JSON response. Paste it back into the viewer and check the UTC time and report count. Choose **Open pasted data** for one snapshot. It is always labeled as saved.
 
-## Two ways to listen
+### Build a replay from the browser
+
+Choose **Keep for replay** after pasting the first response. Return to the airport feed and reload it after a short wait. Paste a second response from the same airport. Choose **Open replay**, or keep adding responses. Use the time picker to step through the actual captures. An empty response can be part of a timeline. Saved files can also be opened together with **Choose snapshot files**.
+
+Choose up to 60 responses within a single 24-hour window. Each response can occupy up to 12 MiB, with a total limit of 48 MiB. The application reads only text you paste or files you select. It retains filtered points in memory. Closing the dialog discards the pending list. **Clear all** lets you start again. A timestamp already in the pending list is rejected. If the public airport link itself fails, leave the archive selected and try another time.
+
+## Sound arrival
+
+[Try a generated pass](https://nazeeh111.github.io/Skyharmonic/explorer.html#arrival) or select an airborne position with known altitude and choose **Sound arrival**. Select a public airport in the list. The two clocks show the estimated time the sound left the aircraft and when it reached a virtual listener at the airport.
+
+Choose **Play track**, or move the received-time slider with the arrow keys. **Selected instant** returns to the sound from your chosen position. The app uses up to 24 seconds of continuous trajectory, respecting time gaps, altitude changes and the track's actual elapsed time. A single supported position can show a delay without providing enough history for playback.
+
+The tone is generated at 219 Hz and shifted with radial motion. Stereo places east on the right. The model uses a local flat plane, a sea-level listener and a constant sound speed of 340 m/s. It does not infer audibility, measure actual sound, or use a device's location. A real airport at higher elevation can have a different delay. A slow traffic report is a further source of error.
+
+## Quick sound and live updates
 
 **Hear flight** plays a ten-second stereo illustration. It uses the selected report’s ground speed, heading and geometric or pressure altitude as inputs to a straight, constant-speed flyby. A virtual listener is 460 metres to one side of the path. The model solves for sound travel time at 340 m/s, compresses elapsed time and changes pitch with radial velocity. The engine harmonics, turbulence and loudness are synthetic. Height is a scale for the illustration and the listener is imaginary.
 

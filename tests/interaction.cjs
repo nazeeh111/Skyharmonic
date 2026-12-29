@@ -15,7 +15,7 @@ const $=id=>doc.getElementById(id)
 doc.write(html)
 doc.close()
 const scripts=[...doc.querySelectorAll("script")]
-assert.equal(scripts.length,5)
+assert.equal(scripts.length,8)
 assert(!doc.querySelector('script[src]'))
 const packed=JSON.parse(scripts[0].textContent.slice('window.SKY_START='.length))
 const source=JSON.parse(require("node:zlib").inflateSync(Buffer.from(packed,"base64")))
@@ -63,6 +63,79 @@ const save=(id,suffix="")=>{
  mkdirSync(".local/verify",{recursive:true})
  writeFileSync(".local/verify/"+id+suffix+".png",canvases.get($(id)).toBuffer("image/png"))
 }
+// Exercise the shipped travel-time dialog. Real aircraft data, when
+// provided, stay in memory. Output contains only functional checks.
+async function replayArrival(s,real=false){
+  const f=s.focus(),engine=vm.runInContext("SkyArrival",context)
+  const original=s.clock()
+  let selected=null
+  const pool=[...f.points].sort((a,b)=>Math.abs(a[0]-original)-Math.abs(b[0]-original))
+  for(const p of pool){
+    if(!engine.usable(p))continue
+    const [airport]=engine.choices(p,source.airports)
+    if(!airport)continue
+    const d=engine.prepare(f.points,p,airport)
+    if(d?.duration>=2){selected=p;break}
+  }
+  assert(selected,"expected a tested virtual airport")
+  s.seek(selected[0])
+  assert(!$("arrival-open").hidden)
+  $("arrival-open").click()
+  assert($("modal").open&&!$("arrival-player").hidden)
+  assert($("arrival-summary").textContent.includes(real?"Archived":"Simulated"))
+  const first=$("arrival-from").textContent
+  const dt=parseFloat($("arrival-delay").textContent)
+  assert(Number.isFinite(dt)&&dt>0)
+  assert($("arrival-plot").getAttribute("aria-label").includes("219 Hz"))
+  $("arrival-cursor").value="0";$("arrival-cursor").oninput()
+  const lo=$("arrival-from").textContent
+  $("arrival-cursor").value=$("arrival-cursor").max;$("arrival-cursor").oninput()
+  assert.notEqual($("arrival-from").textContent,lo)
+  $("arrival-mark").click();assert.equal($("arrival-from").textContent,first)
+  const old=win.AudioContext,cancel=context.cancelAnimationFrame
+  let buffers=0,ended=0,stopped=0
+  context.cancelAnimationFrame=()=>{}
+  win.AudioContext=class {
+    constructor(){this.currentTime=0;this.destination={}}
+    async resume(){}
+    async close(){ended++}
+    createGain(){return {gain:{value:0,setTargetAtTime(){}},connect(){}}}
+    createBuffer(c,n,r){
+      assert.equal(r,12000);assert.equal(c,2);assert(n>=2*r&&n<=24*r)
+      const channels=[new Float32Array(n),new Float32Array(n)]
+      return {getChannelData:i=>channels[i]}
+    }
+    createBufferSource(){
+      return {connect(){},disconnect(){},stop(){stopped++},start(){
+        assert([0,1].some(i=>this.buffer.getChannelData(i).some(k=>Math.abs(k)>.01)))
+        buffers++
+      }}
+    }
+  }
+  try{
+    assert.equal(buffers,0)
+    await $("arrival-play").onclick()
+    assert.equal(buffers,1)
+    assert.equal($("arrival-play").textContent,"Pause")
+    $("arrival-volume").value="17";$("arrival-volume").oninput()
+    $("arrival-cursor").value="1";$("arrival-cursor").oninput()
+    assert.equal(stopped,1)
+    if($("arrival-airport").children.length>1){
+      $("arrival-airport").value="1";$("arrival-airport").onchange()
+      assert($("arrival-support").textContent.includes("slant range"))
+      $("arrival-airport").value="0";$("arrival-airport").onchange()
+    }
+    await $("arrival-play").onclick();assert.equal(buffers,2)
+    $("dismiss").click();await wait(30)
+    assert.equal(ended,2)
+    assert.equal(stopped,2)
+    assert(!$("arrival-player"))
+  }finally{
+    win.AudioContext=old;context.cancelAnimationFrame=cancel
+  }
+  s.seek(original)
+  console.log("PASS · "+(real?"indexed":"generated")+" airport replay, two clock readings, audio buffers, scrubbing and disposal")
+}
 ;(async()=>{
   const s=await done
   assert.equal(win.SKY_START,undefined)
@@ -89,6 +162,7 @@ const save=(id,suffix="")=>{
   assert.equal(map.atCursor(record,82,false),null)
   assert.equal(map.atCursor(record,2.5,false).exact,false)
   assert($("capture-picker").hidden)
+  if(source.data.summary.source.kind==="demo")await replayArrival(s)
   const chosen=s.focus().call
   input($('query'),chosen)
   await wait(25)
@@ -103,6 +177,7 @@ const save=(id,suffix="")=>{
     assert($('gap'));$('gap').click()
     assert.equal(s.onscreen().length,0)
     assert($("timing").textContent.includes("110 s"))
+    assert($("arrival-open").hidden)
     assert($("count").textContent.includes("No position"))
     $("gap").click()
     assert.equal($("support").textContent,"Observed")
@@ -139,6 +214,159 @@ const save=(id,suffix="")=>{
   if(source.report){
     assert($("research").textContent.includes("AircraftWitness"))
     assert($("study-jump").textContent.includes("Sessions"))
+    if(source.report.allowance){
+      assert.equal($("pitch-strips").querySelectorAll("i").length,120)
+      assert($("pitch-conclusion").textContent.includes("23 of the 35"))
+      assert($("pitch-conclusion").textContent.includes("5 of 35"))
+      for(const value of [25,50,100,200,500]){
+        $("pitch-budget").value=String(value)
+        for(const seconds of [8,16,24]){
+          $("pitch-length").value=String(seconds)
+          $("pitch-length").onchange()
+          const x=source.report.allowance.total.settings[String(value*100)]
+          assert($("pitch-conclusion").textContent.includes(x[String(seconds)]+" of the 35"))
+          assert($("pitch-decision").textContent.includes(x.wrong.toLocaleString("en-US")))
+        }
+      }
+      $("pitch-id").value="2";$("pitch-id").onchange()
+      assert($("pitch-detail").textContent.includes("Z03")&&$("pitch-detail").textContent.includes("unavailable"))
+      $("show-learn").click()
+      assert($("study-pitch").hidden&&!$("study-learn").hidden)
+      assert.equal($("learn-rows").children.length,6)
+      assert($("learn-control").textContent.includes("1,196"))
+      for(const [key,day] of Object.entries(source.report.learning.days)){
+        $("learn-day").value=key;$("learn-day").onchange()
+        assert($("learn-overview").textContent.includes(day.queries.toLocaleString("en-US")))
+        assert($("learn-rows").textContent.includes(day.methods.full.conditional.toFixed(3)))
+      }
+      if(source.report.spectrum){
+        $("study-jump").value="spectrum-method";$("study-jump").onchange()
+        assert(!$("study-spectrum").hidden)
+        assert($("spectrum-summary").textContent.includes("11,725"))
+        const chart=$("spectrum-days")
+        assert.equal(chart.children.length,6)
+        chart.children[0].click();assert.equal($("spectrum-group").value,"B1")
+        assert($("spectrum-summary").textContent.includes("512 gained and 87 lost"))
+        chart.children[0].click();assert.equal($("spectrum-group").value,"total")
+        $("spectrum-method").value="combined";$("spectrum-method").onchange()
+        assert($("spectrum-summary").textContent.includes("0 gained and 0 lost"))
+        $("spectrum-group").value="below";$("spectrum-group").onchange()
+        assert($("spectrum-summary").textContent.includes("18,432"))
+        assert.equal($("spectrum-rows").children.length,7)
+      }
+      $("study-jump").value="finite-setting";$("study-jump").onchange()
+      assert(!$("study-finite").hidden&&$("study-learn").hidden)
+      assert($("finite-note").textContent.includes("701, 702"))
+      $("finite-setting").value="50";$("finite-setting").onchange()
+      assert($("finite-miss").textContent.includes("lost 6"))
+      if(source.report.enclosure){
+        assert($("finite-fine").textContent.includes("recovered 3 of the 6"))
+        assert($("finite-outer").textContent.includes("675"))
+        $("finite-setting").value="500";$("finite-setting").onchange()
+        assert($("finite-controls").textContent.includes("including 2 narrow"))
+        if(source.report.continuous){
+          $("finite-setting").value="50";$("finite-setting").onchange()
+          assert($("finite-meaning").textContent.includes("witness in 6"))
+          assert.equal($("finite-outcomes").querySelector("strong").textContent,"3")
+          $("finite-setting").value="200";$("finite-setting").onchange()
+          assert($("finite-warning").textContent.includes("104, 111, 705"))
+          if(source.report.radius){
+            assert(!$("finite-disc").hidden&&$("disc-result").textContent.includes("12 remained unresolved"))
+            assert.equal($("disc-rows").querySelectorAll("tbody tr").length,12)
+            assert($("disc-rows").textContent.includes("39.4 m"))
+            assert($("disc-rows").textContent.includes("280.5 m"))
+            if(source.report.projection){
+              $("study-jump").value="proof-set";$("study-jump").onchange()
+              const buttons=()=>$("proof-scenes").querySelectorAll("button")
+              assert(!$("study-cases").hidden&&buttons().length===12)
+              assert($("proof-condition").textContent.includes("705")&&$("proof-earlier").textContent.includes("39.4 m"))
+              assert.equal($("proof-title").textContent,"No compatible fit")
+              $("proof-111").click()
+              assert.equal(buttons().length,24)
+              assert($("proof-meaning").textContent.includes("different virtual recorders"))
+              assert.equal($("proof-set").value,"swapped-200")
+              buttons()[10].dispatchEvent(new win.KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true}))
+              assert($("proof-condition").textContent.includes("112"))
+              assert.equal(doc.activeElement,buttons()[11])
+              let count=0
+              for(const option of $("proof-set").querySelectorAll("option")){
+                if(option.value==="all-open")continue
+                $("proof-set").value=option.value;$("proof-set").onchange()
+                for(const button of buttons()){
+                  button.click()
+                  assert.equal(button.getAttribute("aria-checked"),"true")
+                  assert($("proof-meaning").textContent.length>30&&$("proof-work").textContent)
+                  const common=button.dataset.result==="bounded"&&!option.value.startsWith("swapped")
+                  assert.equal(!$("proof-truth").hidden,common)
+                  assert.equal($("proof-truth").textContent.includes("virtual recorder"),common)
+                  count++
+                }
+              }
+              assert.equal(count,480)
+              $("proof-705").click()
+              assert.equal(buttons().length,12)
+              $("show-finite").click()
+              console.log("PASS · every simulation, projection outcomes, false precision and keyboard navigation")
+            }
+          }
+        }
+      }
+      if(source.report.choice){
+        $("study-jump").value="choice-policy";$("study-jump").onchange()
+        assert(!$("study-choice").hidden&&$("study-finite").hidden)
+        assert.equal($("choice-policy").value,"separate")
+        for(const d of ["6","0","30"])for(const g of ["forecast","updated"]){
+          $("choice-delay").value=d;$("choice-model").value=g
+          const info=source.report.choice.total[d][g]
+          for(const p of Object.keys(info.policies)){
+            $("choice-policy").value=p;$("choice-policy").onchange()
+            assert.equal($("choice-rows").children.length,8)
+            assert.equal($("choice-counts").querySelector("strong").textContent,String(info.policies[p].answers))
+            assert($("choice-meaning").textContent.includes(info.bound.tested+" combinations"))
+          }
+          const buttons=$("choice-day").children
+          assert.equal(buttons.length,32)
+          buttons[31].click()
+          assert($("choice-inspected").textContent.includes("23:15–24:00 UTC"))
+          assert.equal($("choice-window").value,"31")
+          buttons[31].onkeydown({key:"Home",preventDefault(){}})
+          assert.equal($("choice-window").value,"0")
+          assert.equal(buttons[0].tabIndex,0)
+          $("choice-window").value="7";$("choice-window").onchange()
+          assert.equal(buttons[7].getAttribute("aria-pressed"),"true")
+        }
+        console.log("PASS · 32 chronological windows, 48 policy comparisons, hindsight counts and keyboard inspection")
+      }
+      if(source.report.allocation){
+        $("study-jump").value="assign-measure";$("study-jump").onchange()
+        const d=source.report.allocation.histograms,buttons=$("assign-day").children
+        assert.equal(buttons.length,32)
+        const summary=()=>$("assign-count").querySelector("strong").textContent
+        for(const [key,h] of Object.entries(d)){
+          $("assign-measure").value=key;$("assign-measure").onchange()
+          assert.equal(summary(),String(h.observed))
+          assert.equal($("assign-values").children.length,h.high-h.low+1)
+          assert($("assign-caption").textContent.includes(BigInt(h.n).toLocaleString("en-US")))
+          for(let j=0;j<31;j+=5){
+            buttons[j].click();buttons[j+1].click()
+            let count=h.observed
+            for(const k of [j,j+1])count+=Number(h.windows[k][(j+j+1-k)%4])-Number(h.windows[k][k%4])
+            assert.equal(summary(),String(count))
+            $("assign-reset").click()
+            assert.equal(summary(),String(h.observed))
+          }
+          buttons[0].onkeydown({key:"End",preventDefault(){}})
+          assert.equal($("inspect-window").value,"31")
+          assert.equal(doc.activeElement,buttons[31])
+          buttons[31].click();buttons[31].click()
+          assert($("assign-feedback").textContent.includes("cleared"))
+        }
+        console.log("PASS · four crossed outcomes, exact schedule counts, swap and keyboard")
+      }
+      $("show-pitch").click()
+      assert(!$("study-pitch").hidden)
+      console.log("PASS · measured and constructed pitch, held-out days, missing paths and narrow simulated errors")
+    }
     assert($("study-paper").getAttribute("href").endsWith("Skyharmonic.pdf"))
     $("study-jump").value="case-set";$("study-jump").onchange()
     assert.equal($("study-jump").value,"")
@@ -228,7 +456,10 @@ const save=(id,suffix="")=>{
   $("live").click();assert($("modal").open)
   input($("hub-code"),"x-x");assert($("connect").disabled)
   input($("hub-code"),"JFK");assert(!$("connect").disabled)
-  $("connect").click();await wait(40);assert($("notice").textContent.includes("unavailable"))
+  $("auto-check").checked=false
+  await $("connect").onclick()
+  assert($("notice").textContent.includes("unavailable"))
+  assert(!$("auto-check").checked)
   assert.equal($("archive").getAttribute("aria-pressed"),"true")
   assert($("modal").open);assert($("snapshot-link").getAttribute("href").startsWith("https://api.adsb.lol/v2/point/"))
   async function importJSON(data){
@@ -246,7 +477,13 @@ const save=(id,suffix="")=>{
   assert($("live-summary").textContent.includes("0 eligible of 0"))
   $("archive").click();await wait(100)
   $("live").click()
+  input($("snapshot-text"),"{}")
+  assert($("use-text").disabled&&$("snapshot-text").getAttribute("aria-invalid")==="true")
+  assert($("snapshot-open").disabled&&$("connect").disabled)
+  $("snapshot-clear").click()
+  assert(!$("snapshot-open").disabled&&!$("connect").disabled)
   input($("snapshot-text"),saved)
+  assert($("snapshot-preview").textContent.includes("0 reports"))
   assert(!$("use-text").disabled)
   await $("use-text").onclick()
   assert($("live-summary").textContent.includes("Saved"))
@@ -303,7 +540,47 @@ const save=(id,suffix="")=>{
   assert.equal($("support").textContent,"Interpolated")
   await choose(epoch-10)
   assert.equal(s.onscreen().length,1)
+  // Manual live fallback. Keep the original timestamp and reject the wrong airport.
+  $("live").click()
+  input($("snapshot-text"),reply(epoch+10))
+  await $("snapshot-stage").onclick()
+  assert(!$("snapshot-text").value&&$("snapshot-queue").textContent.includes("1 saved"))
+  input($("hub-code"),"LHR")
+  assert($("use-text").disabled&&$("snapshot-preview").textContent.includes("JFK"))
+  input($("hub-code"),"JFK")
+  input($("snapshot-text"),reply(epoch+10))
+  await $("use-text").onclick()
+  assert($("modal").open&&$("feed-error").textContent.includes("already saved"))
+  input($("snapshot-text"),reply(epoch-86400))
+  await $("snapshot-stage").onclick()
+  assert($("feed-error").textContent.includes("24-hour"))
+  input($("snapshot-text"),reply(epoch+5,[]))
+  await $("snapshot-stage").onclick()
+  input($("snapshot-text"),reply((epoch-10)*1000))
+  assert($("use-text").textContent==="Open replay")
+  await $("use-text").onclick()
+  assert(!$("modal").open&&$("day").value.startsWith("saved-"))
+  assert.deepEqual(Array.from(picker.querySelectorAll("option"),q=>q.value).filter(Boolean).map(Number).sort((a,b)=>a-b),[epoch-10,epoch+5,epoch+10])
+  assert.equal(s.clock(),epoch+10)
+  await choose(epoch+5)
+  assert.equal(s.onscreen().length,0)
+  await choose(epoch-10)
+  assert.equal(s.onscreen().length,1)
+  $("live").click()
+  input($("snapshot-text"),reply(epoch+10))
+  await $("snapshot-stage").onclick()
+  $("dismiss").click();$("live").click()
+  assert(!$("snapshot-queue").textContent&&$("use-text").disabled)
+  $("dismiss").click()
   if(existsSync(".local/sources/hub02.json")){
+    $("live").click()
+    input($("snapshot-text"),readFileSync(".local/sources/hub02.json","utf8"))
+    await $("snapshot-stage").onclick()
+    input($("snapshot-text"),readFileSync(".local/sources/hub01.json","utf8"))
+    await $("use-text").onclick()
+    assert.equal(s.onscreen().length,19)
+    await choose(picker.querySelectorAll("option")[1].value)
+    assert.equal(s.onscreen().length,18)
     $("live").click()
     await multiple(["hub02","hub01"].map(k=>readFileSync(".local/sources/"+k+".json","utf8")))
     assert.equal(s.onscreen().length,19)
@@ -352,6 +629,7 @@ const save=(id,suffix="")=>{
     const j=selected.points.findIndex((p,index)=>index&&map.canJoin(selected.points[index-1],p))
     assert(j>0)
     $("follow").click()
+    await replayArrival(s,true)
     const first=selected.points[j-1],second=selected.points[j]
     s.seek(first[0]);assert.equal($("support").textContent,"Observed")
     s.seek((first[0]+second[0])/2);assert.equal($("support").textContent,"Interpolated")

@@ -10,7 +10,8 @@ const {parentPort}=require("node:worker_threads")
 const self={postMessage:(v,t)=>parentPort.postMessage(v,t)}
 `
 async function submit(task){
-  const worker=new Worker(shim+source+';SkyCompute.worker(self);parentPort.on("message",data=>self.onmessage({data}))',{eval:true})
+  const entry=task.type==="continuous"?"SkyCover":task.type==="limits"?"SkyLimits":task.type==="envelope"?"SkyEnvelope":"SkyCompute"
+  const worker=new Worker(shim+source+';'+entry+'.worker(self);parentPort.on("message",data=>self.onmessage({data}))',{eval:true})
   try{
     return await new Promise((resolve,reject)=>{
       let prior=0
@@ -36,6 +37,28 @@ function wave(y){
 ;(async()=>{
   await assert.rejects(submit({type:"unknown"}),/Unknown operation/)
   await assert.rejects(submit({type:"scan",wave:new Blob(["malformed"])}),/WAV/)
+  await assert.rejects(submit({type:"envelope",passes:[]}),/finer search/)
+  const item=M.examplePass(1),points=M.trace(M.spectrum(item.y)).path.map(({i,hz})=>({i,hz}))
+  const passes=[{points,tracks:item.tracks}]
+  await assert.rejects(submit({type:"continuous",passes,budget:600}),/continuous/)
+  const bounds=await submit({type:"continuous",passes,budget:200})
+  assert.equal(bounds.state,"apart")
+  assert(bounds.boxes instanceof Uint16Array&&bounds.points instanceof Uint16Array)
+  assert.equal(bounds.points.length,bounds.witnesses*3)
+  assert.equal(bounds.boxes.length,bounds.retained*3)
+  assert(bounds.witnesses>0&&bounds.seen>1&&bounds.retained>0)
+  assert(bounds.space[0]>250||bounds.time[0]>2)
+  console.log("PASS · fractional times in the shipped worker and invalid budget")
+  const {grid}=await submit({type:"limits",passes})
+  const {samples,outer}=await submit({type:"envelope",passes})
+  assert(grid instanceof Uint16Array&&samples instanceof Uint16Array&&outer instanceof Uint16Array)
+  for(let j=0;j<grid.length;j++){
+    assert(outer[j]<=grid[j])
+    assert.equal(grid[j],samples[(Math.floor(j/61)*9+4)*61+j%61])
+  }
+  assert.equal(grid.filter(t=>t<=200).length,61)
+  assert.equal(outer.filter(t=>t<=200).length,1241)
+  console.log("PASS · centre and enclosure workers, aligned grid, transfer and malformed input")
   const d=S.demo()
   const {windows,y}=await submit({type:"scan",wave:wave(d.y)})
   assert.equal(windows.length,3)

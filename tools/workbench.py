@@ -12,7 +12,8 @@ ROOT=Path(__file__).resolve().parents[1]
 VERSION=(3,12)
 NODE_MINIMUM=22
 OPTIONAL=('numpy','scipy','pypdf','reportlab')
-TEST_JS=('tests/listening.cjs','tests/forecast.cjs','tests/sound.cjs')
+TEST_JS=('tests/listening.cjs','tests/moments.cjs','tests/forecast.cjs','tests/sound.cjs','tests/arrival.cjs',
+         'tests/geometry.cjs','tests/turn.cjs','tests/envelope.cjs','tests/continuous.cjs','tests/disc.cjs')
 INTERACTION=('tests/match-ui.cjs','tests/interaction.cjs')
 
 
@@ -54,7 +55,7 @@ def check_build():
     seed=viewer_payload(viewer_text)
     if seed['report']!=json.loads((ROOT/'results/study.json').read_bytes()):
         raise ValueError('Study report differs. Rebuild the offline viewer.')
-    for name in ('map.js','app.js','library.js','sound.js'):
+    for name in ('map.js','app.js','library.js','sound.js','choice.js','research.js','arrival.js'):
         if (ROOT/'web'/name).read_text() not in viewer_text:
             raise ValueError('Viewer is stale. Run python3 -S -m sky.portable')
     print('Both simulated apps match their numerical and interface sources.',flush=True)
@@ -62,7 +63,7 @@ def check_build():
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=('doctor','quick','ui','check','build','extended'),
+    parser.add_argument('action',choices=('doctor','quick','ui','check','build','extended','limits'),
                         default='quick',nargs='?',help='Default quick test requires no package installation.')
     a=parser.parse_args().action
     py=sys.executable
@@ -79,6 +80,14 @@ def main():
         if not base or not ui or (a=='check' and not num):
             parser.exit(2,'Missing optional test packages. See docs/development.md or use quick.\n')
     if not shutil.which('node'):parser.exit(2,'Install Node 22 or later for numerical tests.\n')
+    if a=='limits':
+        for args in [('tests/thresholds.cjs',),('tests/geometry.cjs','--measured'),
+                     ('tests/envelope.cjs','--full'),('tools/limits.cjs','--examples'),
+                     ('tools/twin-grids.cjs',),('tools/enclosure-examples.cjs',),
+                     ('tools/limits.cjs',),('tools/enclosure.cjs',),('tests/continuous.cjs','--search'),
+                     ('tools/precision.cjs',),('tools/continuous.cjs','--check-samples'),('tools/radius.cjs',)]:
+            run('node',*args)
+        return
     if a=='extended':
         for args in [('tools/examples.cjs',),('tests/forecast.cjs','--full'),
                      ('tests/grid.cjs',),('tests/session.cjs','--long'),('tools/scenes.cjs',),
@@ -93,7 +102,10 @@ def main():
         run(py,'-m','unittest','discover','-s','tests','-v')
         for test in ('tests/match.cjs','tests/session.cjs','tests/worker.cjs'):
             run('node',test)
+        run(py,'-S','tools/check_projection.py')
+        run('node','tools/cover-truth.cjs')
     os.environ['PYTHON']=py
+    run('node','tests/match-ui.cjs','--studio')
     for test in INTERACTION:run('node',test)
 
 

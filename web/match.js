@@ -16,6 +16,8 @@
     return Number.isFinite(gap)?{start:0,end:gap+12,exact:false}:null
   })
   SkyLab.init({stop,listen:(y,done)=>playAudio(y,0,null,done)})
+  const sampleIds=new WeakMap()
+  SkyStudio.init({stop,listen:(y,done)=>playAudio(y,0,null,done)})
   const joint=()=>focus===-1
   const speak=text=>{$("announce").textContent=text}
   const jump=id=>{const el=$(id);if(el&&!el.hidden)el.focus()}
@@ -36,6 +38,7 @@
     for(const name of ["scan","analyze","add","remove"])$(name).disabled=value
     if(value){$("progress").value=0;progressKey=""}
     $("rerun").disabled=value
+    $("twins-open").disabled=value
   }
   function progress(text,fraction){
     $("progress").value=Math.min(1,Math.max(0,fraction))
@@ -102,10 +105,10 @@
     }
   }
   function clearResults(){
-    epoch++;SkyJobs.cancel();stop();busy(false)
+    SkyStudio.clear();epoch++;SkyJobs.cancel();stop();busy(false)
     active=null;items=[];combined=null;focus=0
     SkyLab.clear();V.clear();V.compare([],null);R.display(null)
-    $("test-invite").hidden=true
+    $("test-invite").hidden=$("limit-open").hidden=$("limit-miss").hidden=true
     $("rerun").hidden=true;$("rerun").textContent="Recalculate"
     for(const id of ["edit","extend","session","cursor"])$(id).hidden=true
     for(const id of ["listen","views","candidate"])$(id).replaceChildren()
@@ -169,7 +172,12 @@
     clearResults()
     clip=recording=scene=null;editor.clear();SkyRegion.reset()
     $("scene").hidden=true
-    $("setup").reset();$("audio").value="";extras(0);form(false)
+    $("setup").reset()
+    // Some embedded file controls keep an assigned FileList on form
+    // reset. A new recording never inherits an archive or consent.
+    for(const id of ["audio","archive","receipt","clip2","clip3"])$(id).value=""
+    $("permit").checked=false
+    $("bundle-tip").hidden=false;extras(0);form(false)
     $("choose-text").textContent="Open recording"
     status("")
   }
@@ -180,6 +188,44 @@
     status("Confirm permission before opening the audio.")
     jump("setup-title")
   }
+  // Classify only by file suffix. Never look at descriptive chunks,
+  // modification times, device position or the text of the receipt here.
+  function prepareFiles(list){
+    if(!list?.length)return
+    const files=Array.from(list)
+    const kind=f=>{
+      const name=String(f.name||"")
+      if(/\.sky$/i.test(name))return "archive"
+      if(/\.txt$/i.test(name))return "receipt"
+      if(/\.(?:wav|mp3|m4a|flac|ogg)$/i.test(name)||!name&&files.length===1)return "audio"
+      return "other"
+    }
+    const keys=files.map(kind)
+    if(!keys.includes("audio")||keys.includes("other")||new Set(keys).size!==files.length){
+      $("audio").value=""
+      status("Choose one recording. Include at most one .txt receipt and one .sky archive. Add other clips in the form.",true)
+      return
+    }
+    choose(files[keys.indexOf("audio")])
+    if(files.length===1)return
+    let loaded=0
+    for(const id of ["receipt","archive"]){
+      const index=keys.indexOf(id)
+      if(index<0)continue
+      try{
+        const basket=new window.DataTransfer()
+        basket.items.add(files[index]);$(id).files=basket.files
+        if($(id).files?.[0]===files[index])loaded++
+      }catch{ /* Use the ordinary individual file controls instead. */ }
+    }
+    if($("archive").files?.[0])$("archive").onchange()
+    $("bundle-tip").hidden=loaded===files.length-1
+    progressSteps()
+    status(loaded===files.length-1?
+      files.length+" files selected. Confirm permission before opening the audio.":
+      "Recording selected. Choose any missing receipt or archive separately.")
+    if($("receipt").files?.[0])jump("permit")
+  }
   function render(){
     const result=joint()?combined:active.result
     const i=Number($("candidate").value)
@@ -189,6 +235,9 @@
     const mirrored=!!scene?.mirrored,missing=mirrored&&scene.omitted&&(joint()||active===items[1])
     if(mirrored)$("extend").hidden=!joint()
     V.show({result,item:active,items,joined:joint(),single,utc,continuous:!!recording,demo:!clip,answer:scene?.answer,swap,mirrored,missing})
+    const ready=(joint()?items:[active]).every(d=>!!SkyLimits.extract(d))
+    $("limit-open").hidden=!ready||!!result.reason
+    $("limit-miss").hidden=!ready||!result.reason
     const length=active.y.length/M.rate
     $("test-invite").hidden=length<18||!active.tracks?.length
     $("invite-text").textContent="Hide the middle of "+(items.length===1?"this pass":"pass "+(items.indexOf(active)+1))+
@@ -347,6 +396,7 @@
         // cancellation in this turn must not resurrect a previous selection.
         await Promise.resolve();alive()
         const generated=SkyExamples.read(prior.length)
+        sampleIds.set(generated,prior.length)
         alive();display([...prior,generated])
         if(more)jump("verdict")
         return
@@ -368,6 +418,15 @@
   }
   function demo(){
     reset()
+    if($("mode").value==="precision"){
+      $("mode").value="crossing"
+      const ready=execute("short")
+      const token=epoch
+      return Promise.resolve(ready).then(()=>{
+        if(epoch===token&&!clip&&!recording&&!scene&&$("cancel").hidden)
+          SkyStudio.open({precision:true,trigger:$("mode")})
+      })
+    }
     if($("mode").value==="mirror")return execute("mirror")
     if($("mode").value==="scene"){
       $("scene").hidden=false
@@ -401,7 +460,7 @@
   }
   $("scene-close").onclick=()=>{resetDemo();jump("mode")}
   $("choose").onclick=()=>$("audio").click()
-  $("audio").onchange=()=>choose($("audio").files[0])
+  $("audio").onchange=()=>prepareFiles($("audio").files)
   $("setup").oninput=e=>{
     if($("analyze").disabled){clearResults();status("Inputs changed. Run the comparison again.")}
     progressSteps();SkyRegion.preflight()
@@ -418,6 +477,22 @@
     jump(stage==="editor"&&!recording?extra?"gap2":"scan":stage)
   }
   $("rerun").onclick=()=>{if(!clip&&!recording&&items.length)execute("refresh",items.length)}
+  $("twins-open").onclick=()=>{
+    if(!clip&&$("cancel").hidden)SkyStudio.open({geometry:true,trigger:$("twins-open")})
+  }
+  function inspectLimits(trigger){
+    if(trigger.hidden||!active||!$("cancel").hidden)return
+    const list=joint()?items:[active]
+    const examples=list.every(d=>sampleIds.has(d))?list.map(d=>sampleIds.get(d)):null
+    const utc=recording?recording.utc:list[0].utc
+    const caption=clip?"Local recording":scene?.donor?"Simulation · swapped sound":
+      scene?.omitted?"Simulation · missing path":"Simulated sound"
+    const warning=!$("no").hidden?"No match. A sensitivity check cannot change that decision.":
+      scene?.donor&&(joint()||active===items[1])?"Swapped audio. A fit can still be wrong.":
+      scene?.omitted&&(joint()||active===items[1])?"The true path is missing.":""
+    SkyStudio.open({items:list,examples,utc,caption,warning,trigger})
+  }
+  for(const id of ["limit-open","limit-miss"])$(id).onclick=()=>inspectLimits($(id))
   $("predict").onclick=()=>{
     if(active&&!$("test-invite").hidden)SkyLab.open(active,items.indexOf(active),!!scene?.donor&&active===items[1])
   }
@@ -474,25 +549,54 @@
     speak(selected?"Doppler correction on. All sound is retimed.":"Playing at the original timing.")
     if(played)$("play").click()
   }
-  $("help").onclick=()=>$("guide").showModal()
+  function moments(){
+    if($("limit-open").hidden||!active||!$("cancel").hidden)return
+    $("limit-open").click()
+    if($("why").open&&!$("limit-ready").hidden&&!$("limit-plot").hidden){
+      const panel=$("moment-check")
+      panel.open=true;panel.ontoggle()
+      panel.querySelector("summary").focus({preventScroll:true})
+      $("limit-plot").scrollIntoView({block:"start"})
+    }
+  }
+  $("help").onclick=()=>{
+    stop()
+    $("guide-twins").hidden=$("twins-open").hidden||!!clip||!!recording||!$("cancel").hidden
+    $("guide-moments").hidden=$("limit-open").hidden||!active||!sampleIds.has(active)||!$("cancel").hidden
+    $("guide").showModal()
+    $("guide").scrollTop=0
+  }
+  $("guide-twins").onclick=()=>{$("guide").close();$("twins-open").click()}
+  $("guide-moments").onclick=()=>{$("guide").close();moments()}
   $("close").onclick=()=>$("guide").close()
   if(location.protocol!=="file:"){
     $("map-link").href="./explorer.html"
-    $("guide-study").href=$("study-link").href="./explorer.html#prediction"
+    $("guide-study").href="./explorer.html#prediction"
+    $("study-link").href="./explorer.html#allowance"
+    $("guide-arrival").href="./explorer.html#arrival"
+    $("guide-live").href="./explorer.html#live"
   }
   document.addEventListener("dragover",e=>{e.preventDefault();$("drop").hidden=false})
   document.addEventListener("dragleave",e=>{if(!e.relatedTarget)$("drop").hidden=true})
   document.addEventListener("drop",e=>{
     e.preventDefault();$("drop").hidden=true
-    if(e.dataTransfer.files.length===1)choose(e.dataTransfer.files[0])
-    else status("Drop the first audio file, then add any other clips in the form.",true)
+    prepareFiles(e.dataTransfer?.files)
   })
   document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()})
   window.addEventListener("pagehide",reset)
   window.addEventListener("pageshow",e=>{if(e.persisted)resetDemo()})
   // Only fixed teaching examples can open via a link. No inputs, times,
   // file names or location parameters are read from the URL.
-  if(location.hash==="#swap"){
+  if(location.hash==="#twins"||location.hash==="#limits"||location.hash==="#moments"){
+    $("mode").value="crossing"
+    Promise.resolve(demo()).then(()=>{
+      if(clip||scene||recording||items.length!==1)return
+      if(location.hash==="#moments")moments()
+      else $(location.hash==="#twins"?"twins-open":"limit-open").click()
+    })
+  }else if(location.hash==="#precision"){
+    $("mode").value="precision";demo()
+  }else if(location.hash==="#swap"){
     $("mode").value="scene";demo();$("scene-false").click()
   }else if(location.hash==="#mirror"){
     $("mode").value="mirror";demo()

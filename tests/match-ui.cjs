@@ -53,7 +53,8 @@ const Option=function(title,value){
 }
 const app=new Function("window","document","location","Option","cancelAnimationFrame",code+";return SkyMatch")
 const guided=process.argv.includes("--scenes")
-const M=app(win,doc,{protocol:"file:",hash:guided?"#pair-check":""},Option,()=>{})
+const lesson=process.argv.includes("--studio")
+const M=app(win,doc,{protocol:"file:",hash:lesson?"#twins":guided?"#pair-check":""},Option,()=>{})
 function input(id,files){Object.defineProperty($(id),"files",{value:files,configurable:true})}
 function data(index=0){return bytes(M.examplePass(index).y)}
 function bytes(y){
@@ -104,6 +105,42 @@ async function realDay(path){
  assert($("verdict-title").textContent.includes("2 possible regions"))
  assert.equal($("varea").textContent,$("area").textContent.split(" across")[0])
  assert($("vtime").textContent.includes("16:14:"))
+ if(lesson){
+   await wait(()=>$("why").open)
+   await require("./studio.cjs")({$,doc,wait,canvases,guided:true})
+   const sample=new win.File([data()],"test-station.WAV",{type:"audio/wav"})
+   const receipt=new win.File(["simulation only"],"a.TXT",{type:"text/plain"})
+   const archive=new win.File(["wrong format"],"archive.sky")
+   const select=items=>{
+     const transfer=new win.DataTransfer()
+     for(const f of items)transfer.items.add(f)
+     $("audio").files=transfer.files;$("audio").onchange()
+   }
+   let reads=0
+   sample.slice=()=>{reads++;throw Error("premature read")}
+   select([archive,sample,receipt])
+   assert($("archive").files[0]===archive&&$("receipt").files[0]===receipt)
+   assert(!$("permit").checked&&$("setup").hidden===false)
+   assert.equal(reads,0)
+   await $("scan").onclick()
+   assert.equal(reads,0)
+   assert($("state").textContent.includes("authorization"))
+   select([sample,sample])
+   assert.equal(reads,0)
+   assert($("state").textContent.includes("Choose one"))
+   assert($("receipt").files[0]===receipt)
+   $("permit").checked=true
+   const event=new win.Event("drop",{cancelable:true})
+   Object.defineProperty(event,"dataTransfer",{value:{files:[sample,receipt]}})
+   doc.dispatchEvent(event)
+   assert(event.defaultPrevented&&!$("permit").checked)
+   assert(!$("archive").files.length&&$("receipt").files[0]===receipt)
+   $("clear").click()
+   assert(!$("receipt").files.length&&!$("permit").checked)
+   assert.equal(reads,0)
+   console.log("PASS · grouped picker, drop, duplicates, reset and no audio read before permission")
+   await win.happyDOM.abort();return
+ }
  if(guided){
    await wait(()=>$("pair-check").open)
    assert.equal($("pair-title").textContent,"This pair has no support")
@@ -418,6 +455,21 @@ print(p.with_suffix(".sky"))
  assert($("reveal").hidden&&$("answer").hidden&&!$("answer").textContent)
  assert($("regions").textContent.includes("°"))
  assert($("state").textContent.includes("Multiple"))
+ const activeEstimate=$("verdict-title").textContent
+ $("limit-open").click()
+ await wait(()=>!$("limit-ready").hidden||$("limit-status").textContent.includes("finish"))
+ assert($("why").open&&!$("limit-ready").hidden,$("limit-status").textContent)
+ assert($("why-kind").textContent.includes("Local recording")&&$("limit-group").hidden)
+ $("mesh-check").click()
+ await wait(()=>!$("limit-ready").hidden||$("limit-status").textContent.includes("finish"))
+ assert($("mesh-status").textContent.includes("Nine"),$("limit-status").textContent)
+ $("resolve-now").click()
+ await wait(()=>$("resolve-meter").hidden)
+ assert(["apart","bounded","open","empty"].includes($("resolve-state").dataset.state),$("resolve-state").textContent)
+ $("why-close").click()
+ assert.equal(activeEstimate,$("verdict-title").textContent)
+ assert(!$("limit-table").textContent&&!$("resolve-facts").textContent)
+ console.log("PASS · local WAV and .sky through uncached grids, continuous search and disposal")
  // A fixed local WAV must be able to test the outer sections even when
  // changing only the middle makes the ordinary full-clip comparison fail.
  async function predicted(){

@@ -17,7 +17,8 @@ const SkyJobs=(()=>{
     cancelJob=cancelThis
     try{
       if(typeof Worker!=="undefined"&&typeof URL.createObjectURL==="function"){
-        const source=document.getElementById("compute").textContent+"\nSkyCompute.worker(self)"
+        const entry=task.type==="continuous"?"SkyCover":task.type==="limits"?"SkyLimits":task.type==="envelope"?"SkyEnvelope":"SkyCompute"
+        const source=document.getElementById("compute").textContent+"\n"+entry+".worker(self)"
         try{
           url=URL.createObjectURL(new Blob([source],{type:"text/javascript"}))
           worker=new Worker(url)
@@ -40,7 +41,8 @@ const SkyJobs=(()=>{
         worker.terminate();worker=null
       }
       let latest=-Infinity
-      return await SkyCompute.run(task,async(message,fraction)=>{
+      const engine=task.type==="continuous"?SkyCover:task.type==="limits"?SkyLimits:task.type==="envelope"?SkyEnvelope:SkyCompute
+      return await engine.run(task,async(message,fraction)=>{
         if(stale)throw Error("Cancelled")
         const now=performance.now()
         if(now-latest<20&&fraction<1)return

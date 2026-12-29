@@ -22,28 +22,33 @@
  <symbol id="replay-i" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6M12 7v5l4 2"/></symbol>
  <symbol id="test-i" viewBox="0 0 24 24"><path d="M2 7c2 0 3 0 5 1m10 8c2 1 3 1 5 1M10 9l1 .6m2 3 .8 1M8 3H6v18h2M16 3h2v18h-2"/></symbol>
  <symbol id="plus-i" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+ <symbol id="limits-i" viewBox="0 0 24 24"><circle cx="5.5" cy="18" r="3"/><circle cx="18.5" cy="6" r="3"/><path d="m8 16 8-8m-7-4H4v5m11 11h5v-5"/></symbol>
+ <symbol id="twin-i" viewBox="0 0 24 24"><path d="m3 19 16-16M3 7l14 14M3 13h18M14 3h5v5M5 2v5h5"/></symbol>
+ <symbol id="close-i" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+ <symbol id="approach-i" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
 </svg>
 <header><div class="wrap">
  <div class="logo"><img src="/assets/mark.svg" width="36" height="36" alt="">Skyharmonic</div>
  <nav aria-label="Tools"><b aria-current="page">Sound match</b><a id="map-link" href="Skyharmonic.html">Flight map ↗</a></nav>
- <a id="study-link" href="Skyharmonic.html#prediction" target="_blank" rel="noreferrer">Study</a>
+ <a id="study-link" href="Skyharmonic.html#allowance" target="_blank" rel="noreferrer">Study</a>
  <button class="plain" id="help"><svg aria-hidden="true" class="icon"><use href="#guide-i"/></svg>How it works</button>
 </div></header>
 <main class="wrap">
 <section class="lead">
  <div><h1>Where and when was this recorded?</h1>
- <p>Compare a flyover’s changing pitch with archived flight paths.</p></div>
- <div><button id="choose" class="primary"><svg aria-hidden="true" class="icon"><use href="#open-i"/></svg><span id="choose-text">Open recording</span></button>
- <input hidden type="file" id="audio" accept=".wav,audio/wav,.mp3,.m4a,.flac,.ogg">
- <small id="drop-note"><svg aria-hidden="true" class="icon"><use href="#lock-i"/></svg>On this device · up to 45 min</small></div>
+ <p>Listen to a flyover and compare its changing pitch with archived flights.</p></div>
+ <div><button id="choose" class="primary" aria-describedby="drop-note"><svg aria-hidden="true" class="icon"><use href="#open-i"/></svg><span id="choose-text">Open recording</span></button>
+ <input hidden type="file" id="audio" multiple accept=".wav,audio/wav,.mp3,.m4a,.flac,.ogg,.sky,.txt">
+ <small id="drop-note"><svg aria-hidden="true" class="icon"><use href="#lock-i"/></svg>Local only · up to 45 min</small></div>
 </section>
 <noscript>This offline comparison requires JavaScript. No network access is needed.</noscript>
-<div id="drop" hidden>Drop a recording from your enrolled site</div>
+<div id="drop" hidden>Drop one enrolled recording. You can include its .txt receipt and .sky archive.</div>
 <div class="line toolbar" id="workspace" tabindex="-1">
  <div id="examples">
-  <select id="mode" aria-label="Simulated example"><option value="crossing">Simulated flyover</option><option value="recording">Full recording · 4:24</option><option value="scene">New simulation</option><option value="mirror">Mirrored flights</option><option value="missing">Missing aircraft</option><option value="steady">Steady tone</option></select>
+  <select id="mode" aria-label="Simulated example"><option value="crossing">Simulated flyover</option><option value="recording">Full recording · 4:24</option><option value="scene">New simulation</option><option value="precision">A misleading fit</option><option value="mirror">Mirrored flights</option><option value="missing">Missing aircraft</option><option value="steady">Steady tone</option></select>
   <button id="continuous"><svg aria-hidden="true" class="icon"><use href="#wave-i"/></svg>Scan full example</button>
   <button id="rerun" class="plain" hidden>Recalculate</button>
+  <button type="button" id="twins-open" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#twin-i"/></svg>Two places, one sound</button>
  </div>
  <span id="source" hidden></span>
  <button id="edit" hidden>Edit inputs</button>
@@ -75,6 +80,7 @@
  <fieldset id="auth" tabindex="-1">
   <legend>Check permission</legend>
   <p>Use a reviewed recording from your enrolled stationary site. Keep third-party recordings and blind trials out. The receipt and audio stay on this device.</p>
+  <p id="bundle-tip" class="muted">You can also select the recording, .txt receipt and .sky archive together with Change recording.</p>
   <div class="consent">
    <label>Local consent receipt<input id="receipt" type="file" accept=".txt,text/plain" required></label>
    <label class="check"><input id="permit" type="checkbox" required>I own this audio, have everyone’s consent and verified the site receipt and recorder clock.</label>
@@ -141,12 +147,14 @@
  <div class="finding"><h2 id="verdict-title"></h2><p id="takeaway"></p></div>
  <div class="facts"><span><small id="vlabel">Model area</small><strong id="varea"></strong></span>
  <span><small id="tlabel">Estimated start · UTC</small><strong id="vtime"></strong></span></div>
- <button id="extend" hidden>Add a crossing flight</button>
+ <div class="next-move"><button id="extend" hidden>Add a crossing flight</button>
+  <button id="limit-open" type="button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#limits-i"/></svg>What else fits?</button></div>
 </div>
 <nav class="jumps" aria-label="Jump to results"><a href="#sound">Sound</a><a href="#place">Area</a><a href="#time">Time</a><a href="#compare">Evidence</a></nav>
 <section id="no" tabindex="-1" hidden><h2>No match</h2><p id="reason"></p>
  <button class="plain" id="reveal-miss" aria-pressed="false" hidden>Check example</button>
- <p id="answer-miss" role="status" hidden></p></section>
+ <p id="answer-miss" role="status" hidden></p>
+ <button id="limit-miss" aria-haspopup="dialog" type="button" hidden>Check pitch limits</button></section>
 <div class="grid">
  <section class="panel signal" id="sound" tabindex="-1" aria-label="Listen to the pass">
   <div class="line"><h2>Pitch over time</h2>
@@ -280,24 +288,262 @@
  </section>
  <p class="foot">The cut may already reflect the full recording. Only the outer audio enters this fit. This checks pitch prediction and never changes the estimated area or time.</p>
 </dialog>
+<dialog id="why" aria-labelledby="why-title">
+ <header class="studio-head">
+  <div><span class="studio-kicker" id="why-kind"></span><h2 id="why-title"></h2></div>
+  <button id="why-close" type="button" autofocus>Close <svg class="icon" aria-hidden="true"><use href="#close-i"/></svg></button>
+ </header>
+ <section id="precision-view" hidden aria-label="Same flights, a different second recording">
+  <div class="precision-side">
+   <div class="seg" role="group" aria-label="Second flyover">
+    <button id="precision-both" type="button">Original pair</button>
+    <button id="precision-swap" type="button">Swap second sound</button>
+   </div>
+   <div class="precision-result" role="status" aria-atomic="true">
+    <h3 id="precision-title"></h3>
+    <p id="precision-text"></p>
+   </div>
+   <div class="precision-plays">
+    <button id="precision-audio-0" type="button" aria-pressed="false">Hear pass 1</button>
+    <button id="precision-audio-1" type="button" aria-pressed="false">Hear pass 2</button>
+   </div>
+   <p>Keep both flight paths and the first recording. Replace only the second sound. The search allows ±2% pitch variation and a start within 30 seconds.</p>
+   <p class="precision-small" id="precision-small"></p>
+   <details id="precision-info">
+    <summary>Why can the wrong pair look better?</summary>
+    <p>The test checks whether motion could explain each pitch line. Different flights can produce similar shapes. Combining two unrelated sounds can leave a small overlap by chance.</p>
+    <p>The three-dimensional search divides the square and the range of start times into smaller boxes. Surviving boxes can include untested places. Blue points meet the model at specific positions and times. The search stops as soon as it can answer the coverage question, so the number of points is not a measure of confidence.</p>
+    <p>Both sounds are generated. This illustration uses stored calculations for scenes 111 and 112. Play buttons use six seconds of each generated waveform. No recording or traffic file is opened.</p>
+   </details>
+  </div>
+  <div id="precision-map"></div>
+ </section>
+ <section id="geo-view" hidden aria-label="Turn the third flight">
+  <div class="study-grid">
+   <div class="study-visual">
+    <canvas id="geo-map" width="960" height="960" role="img" aria-label="Three synthetic paths and two receiver positions"></canvas>
+    <div class="pair-captions">
+     <div><b class="tag-a">A</b><div><strong>16:14:42</strong><span>UTC · −18 s</span></div></div>
+     <div><b class="tag-b">B</b><div><strong>16:15:18</strong><span>UTC · +18 s</span></div></div>
+    </div>
+   </div>
+   <div class="study-desk">
+    <div class="instrument">
+     <div class="line"><label for="turn">Turn the third flight</label><output id="turn-label" for="turn">0°</output></div>
+     <input type="range" id="turn" min="0" max="180" step="1" value="0" aria-describedby="turn-hint">
+     <div class="axis"><span>0°</span><span>90°</span><span>180°</span></div>
+     <div class="seg"><button type="button" id="twin-reset">Reset to 0°</button>
+      <button type="button" id="twin-turn">Turn 90°</button><button type="button" id="turn-optimal" aria-controls="turn-more">Best turn</button></div>
+    </div>
+    <div class="finding-lines" role="status" aria-atomic="true"><h3 id="twin-state"></h3><p id="turn-hint"></p></div>
+    <div class="curve-box">
+     <div class="line"><h3>Pitch at each place</h3>
+      <select id="twin-pass" aria-label="Flight to hear"><option value="0">Flight 1</option><option value="1">Flight 2</option><option value="2" selected>Flight 3</option></select>
+     </div>
+     <canvas id="twin-line" width="1040" height="300" role="img" aria-label="Pitch curves over 56 seconds"></canvas>
+     <div class="key"><span class="series-a">A · solid</span><span class="series-b">B · dashed</span><small id="twin-gap"></small></div>
+     <div class="seg tone-keys">
+      <button type="button" id="sound-a" aria-pressed="false"><svg aria-hidden="true" class="icon"><use href="#play-i"/></svg><span>Hear A</span></button>
+      <button type="button" id="sound-b" aria-pressed="false"><svg aria-hidden="true" class="icon"><use href="#play-i"/></svg><span>Hear B</span></button>
+     </div>
+     <small id="sound-caption"></small>
+    </div>
+    <button class="primary" id="twin-measure" type="button">Test the generated sound <svg aria-hidden="true" class="icon"><use href="#approach-i"/></svg></button>
+   </div>
+  </div>
+  <details id="turn-more">
+   <summary>Which turn separates the two places best?</summary>
+   <div class="angle-layout">
+    <div>
+     <p id="turn-explain"></p>
+     <div class="angle-select">
+      <label>Pitch variation<select id="turn-tolerance"><option value="1">±1%</option><option value="2">±2%</option><option value="5" selected>±5%</option><option value="7">±7%</option></select></label>
+      <label><input type="checkbox" id="turn-flex">Vary sound speed</label>
+     </div>
+     <div class="seg"><button type="button" id="turn-best">Try the strongest turn</button><button type="button" id="turn-peak">Try the largest gap</button></div>
+    </div>
+    <div>
+     <canvas id="turn-chart" width="1040" height="300" role="img" aria-label="Pitch allowance needed for a tie at each turn"></canvas>
+     <div class="key"><span class="series-a">Needed for a tie</span><span class="series-b">Allowed</span></div>
+     <p id="turn-result" role="status"></p>
+     <p id="turn-window"></p>
+    </div>
+   </div>
+   <p>Each explanation can choose its own engine pitch at each sample within the allowance. The curves above the dashed line cannot share a tone under that assumption. The result is specific to these paths, the 56 s clip and 181 tested directions. The audio buttons still play the steady sources.</p>
+  </details>
+  <details id="geo-more"><summary>How can both places fit?</summary>
+   <p>A is 1.40625 km west and south of the crossing. B is the same distance east and north. Both are in the declared 20 km square. The map shows its central 10 km.</p>
+   <p>The first aircraft flies east and the second north, each at 78.125 m/s. In 36 seconds each moves 2,812.5 m. Shifting the clock by that amount gives B the same distance from each plane as A at every corresponding instant. Flight 3 starts northeast at about 110.5 m/s and also has that property.</p>
+   <p>For these straight paths, steady tones and constant sound speed, the two start times produce the same pitch on all three paths at zero turn. The position gap is about 3.98 km and the clock gap is 36 s. A single estimate must miss one case by at least 1,988 m. A single time must miss one by at least 18 s.</p>
+   <p id="geo-numbers"></p>
+   <p>The map shows flight directions. The symbols mark the routes and do not show simultaneous aircraft positions. Playback uses a direct-path tone in the same four-second window at A and B. Test the generated sound to see what changes when the app estimates pitch from samples.</p>
+  </details>
+ </section>
+ <section id="limit-view" hidden aria-label="Check pitch variation">
+  <div class="line limit-options">
+   <div id="limit-group" role="group" class="seg" aria-label="Number of simulated passes">
+    <button type="button" value="1">One pass</button><button type="button" value="2">Two passes</button><button type="button" value="3">Three passes</button>
+   </div>
+   <button type="button" class="plain" id="geometry-back" hidden><svg class="icon" aria-hidden="true"><use href="#back-i"/></svg>Back to the turn</button>
+   <div class="seg" id="phase-toggle" role="group" aria-label="Pitch measurement" hidden>
+    <button type="button" id="ridge-pick">Tracked pitch</button><button type="button" id="phase-pick">Phase refinement</button>
+   </div>
+   <span id="limit-note"></span>
+  </div>
+  <div id="limit-progress" hidden>
+   <p id="limit-status" role="status"></p>
+   <progress id="limit-meter" max="1" value="0" aria-label="Pitch check progress"></progress>
+  </div>
+  <div id="limit-ready" hidden>
+   <div class="study-grid">
+    <div class="study-visual">
+     <canvas id="limit-map" width="960" height="960" role="img" aria-label="Feasible locations and two examples"></canvas>
+     <canvas id="limit-seconds" width="960" height="64" role="img" aria-label="Possible clock corrections"></canvas>
+     <div class="axis"><span>−30 s</span><span>Clock correction</span><span>+30 s</span></div>
+     <div id="limit-witnesses" class="pair-captions"></div>
+     <div class="mesh-readout">
+      <div class="line"><h3 id="mesh-status"></h3><button id="mesh-check" type="button">Check between centres</button></div>
+      <p id="mesh-result" role="status" aria-atomic="true"></p>
+      <small id="mesh-key" hidden>Blue points fit. Amber outlines mark cells with unresolved times and no sampled fit.</small>
+     </div>
+    </div>
+    <div class="study-desk">
+     <div class="instrument">
+      <div class="line"><label for="budget">Pitch allowance</label><output id="budget-label" for="budget">±2.00%</output></div>
+      <input id="budget" type="range" min="0" max="500" step="1" value="200" aria-describedby="budget-help">
+      <div class="axis"><span>Steady · 0%</span><span>5%</span></div>
+      <p id="budget-help">Allow for changes in engine pitch, measurement error and imperfect flight data.</p>
+      <div class="seg presets" id="limit-settings" role="group" aria-label="Set the pitch allowance">
+       <button type="button" value="min">First fit</button><button type="button" value="25">0.25%</button>
+       <button type="button" value="100">1%</button><button type="button" value="200">2%</button><button type="button" value="500">5%</button>
+      </div>
+     </div>
+     <div class="finding-lines" role="status" aria-atomic="true"><h3 id="limit-state"></h3><p id="limit-bound"></p><p id="limit-count"></p></div>
+     <div class="seg" id="limit-axes" role="group" aria-label="Examples to display">
+      <button id="far-pair" type="button">Farthest places</button><button id="wide-pair" type="button">Earliest &amp; latest</button>
+     </div>
+     <div class="curve-box" id="limit-plot">
+      <div class="line"><h3>After Doppler correction</h3><select id="limit-pass" aria-label="Pass for corrected pitch"></select></div>
+      <canvas id="limit-line" width="1040" height="300" role="img" aria-label="Residual pitch variation"></canvas>
+      <div class="key"><span class="series-a" id="line-a"></span><span class="series-b" id="line-b"></span></div>
+      <details id="moment-check">
+       <summary>Hear the two moments that set the limit</summary>
+       <div class="line">
+        <label id="moment-options">Fit <select id="moment-pick"><option value="0">A</option><option value="1">B</option></select></label>
+        <label>Test at <select id="moment-goal">
+         <option value="0">Steady pitch</option><option value="10">±0.10%</option><option value="25" selected>±0.25%</option>
+         <option value="50">±0.50%</option><option value="100">±1%</option><option value="200">±2%</option>
+        </select></label>
+       </div>
+       <p id="moment-description"></p>
+       <table class="moments">
+        <caption class="sr">Time into the pass and pitch in hertz before and after correcting for motion</caption>
+        <thead><tr><th scope="col">Time in pass</th><th scope="col">Heard (Hz)</th><th scope="col">Corrected (Hz)</th></tr></thead>
+        <tbody id="moment-values"></tbody>
+       </table>
+       <div class="seg" role="group" aria-label="Listen to the marked moments">
+        <button type="button" id="moment-original" aria-pressed="false" disabled>Hear original</button>
+        <button type="button" id="moment-corrected" aria-pressed="false" disabled>Hear corrected</button>
+       </div>
+       <p id="moment-status"></p><p id="moment-effect" role="status"></p>
+       <p>The place, time and flight stay fixed. This sensitivity check leaves every measurement in the result.</p>
+      </details>
+     </div>
+    </div>
+   </div>
+   <div id="critical-steps">
+    <h3>When is one answer too precise?</h3>
+    <div class="actions"><button type="button" id="step-place"></button><button type="button" id="step-clock"></button></div>
+   </div>
+   <section id="resolution" aria-labelledby="resolve-label">
+    <div class="line">
+     <h3 id="resolve-label">Could one answer cover every fit?</h3>
+     <button id="resolve-now" type="button" aria-describedby="resolve-help">Check fractional times</button>
+    </div>
+    <p id="resolve-help">Test the space between samples too. Could one place and start be within 250 m and two seconds of every explanation?</p>
+    <progress id="resolve-meter" hidden max="1" value="0" aria-label="Continuous comparison progress"></progress>
+    <div id="resolve-detail" hidden>
+     <p id="resolve-state" role="status" aria-atomic="true"></p>
+     <p id="resolve-facts"></p>
+     <section id="fit-view" aria-label="Inspect individual fits" hidden>
+      <div class="fit-figure">
+       <canvas id="fit-where" width="720" height="720" role="img" aria-label="Remaining squares"></canvas>
+       <canvas id="fit-when" width="720" height="128" role="img" aria-label="Remaining start times"></canvas>
+      </div>
+      <div class="fit-readout">
+       <div class="fit-legend"><span>Possible square</span><span>Tested fit</span><span>Selected time</span></div>
+       <div id="fit-actions">
+        <div class="line"><label for="fit-select">Browse fits by time</label><output id="fit-index" for="fit-select"></output></div>
+        <div class="fit-nav">
+         <button id="fit-prev" aria-label="Previous fit" type="button">←</button>
+         <input id="fit-select" type="range" min="0" max="0" value="0" step="1" aria-describedby="fit-metrics">
+         <button id="fit-next" aria-label="Next fit" type="button">→</button>
+        </div>
+        <p class="sr" role="status" id="fit-point"></p>
+        <div aria-hidden="true" class="fit-position"><strong id="fit-clock"></strong><span id="fit-location"></span></div>
+       </div>
+       <p id="fit-metrics"></p>
+       <button type="button" id="fit-boundary" aria-expanded="false" aria-controls="fit-proof">Show covering circles</button>
+       <div id="fit-proof" hidden>
+        <p id="fit-proof-state" role="status"></p>
+        <p id="fit-proof-values"></p>
+        <p id="fit-proof-source"></p>
+       </div>
+       <p>Positions are distances from the declared centre. Mint outlines show squares still possible at the selected time. Gray areas can include untested places.</p>
+      </div>
+     </section>
+     <p id="resolve-caution">This uses the supplied paths, pitch measurements and three sound speeds. A missing flight or an incorrect tone can still mislead it. It leaves the match unchanged.</p>
+    </div>
+   </section>
+   <details id="limit-more"><summary>Read the numbers and assumptions</summary>
+    <p id="limit-grid"></p><p id="mesh-detail"></p><p id="limit-supported"></p><div id="limit-table"></div>
+    <p>For each place and second, divide each measured frequency by the predicted Doppler factor. A fit requires every corrected frequency to lie within the chosen percentage of one steady tone per pass. Any supplied track and any of 333, 340 or 347 m/s for the speed of sound can fit each pass. Unsupported track gaps fail the test.</p>
+    <p id="limit-measure"></p>
+    <p>Each cell is 312.5 m across. The check starts at its centre and tests all 61 whole seconds. Between centres, a range of possible Doppler shifts helps rule out cell and second pairs. The range deliberately leaves some unresolved. It keeps gaps between possible times. Viable points show alternatives under these assumptions. Empty cells can reflect missing data or the grid spacing. A small set gives no field accuracy guarantee.</p>
+    <p>The main match uses model weights at nine samples per cell. This separate test leaves that estimate and any no-match decision unchanged.</p>
+    <button type="button" id="limit-redo">Recheck all positions</button>
+   </details>
+  </div>
+ </section>
+</dialog>
 <dialog id="guide" aria-labelledby="help-heading">
  <div class="line"><h2 id="help-heading">Matching a recording</h2><button id="close">Close</button></div>
- <p>Try <b>Scan full example</b> for a simulated four-minute recording. Listen to the individual passes, compare them with <b>Combined</b> and inspect the timing. Try the missing-aircraft and steady-tone controls to see why the app can decline a match.</p>
- <p><a id="guide-study" href="Skyharmonic.html#prediction" target="_blank" rel="noreferrer">Explore the 40-recording results and failed controls</a></p>
- <p>Open <b>Check a place and time together</b> below the map. Try a mismatch, then select <b>Best time here</b>. The original estimate stays fixed.</p>
- <p>Choose <b>Mirrored flights</b> to compare two places with identical Doppler shifts. Select <b>Remove true flight</b> to drop the second pass’s source from the traffic. Check the example again with the same audio.</p>
- <p>In <b>New simulation</b>, change the engine pitch, remove a flight or <b>Replay a false match</b>. The replay pairs two unrelated clips. Even a strong pitch prediction can come from the wrong flight.</p>
- <p id="explain-cache">The three short simulated passes open with precomputed results. <b>Recalculate</b> fits them again. All other recordings are computed locally.</p>
- <p>Use <b>Test prediction</b> to hide the centre of a pass, fit its outer sections and compare the unseen sound with flight and smooth-curve predictions. A smooth curve can do just as well. Try reversing the hidden sound.</p>
- <p>On the playback slider, Space plays or pauses. Arrows step 0.1 seconds, Shift with an arrow moves 5 seconds. The clock slider changes the map. Open <b>Read the charts as text</b> for numerical data.</p>
- <p>For your own material, use a reviewed recording from an enrolled, consenting stationary site. Open the standalone app offline. Choose an original receipt and confirm permission. Keep conversations, third-party recordings and blind trials out.</p>
- <p>Scan a PCM WAV lasting 12 seconds to 45 minutes. Review the proposed times, play each window and edit the cuts. Or supply one to three separate 12–120 second clips with known time gaps. Short MP3, M4A, FLAC and Ogg files may work depending on your browser.</p>
- <p>Enter the original file’s approximate start UTC, a local .sky traffic index, approximate ground elevation and the centre of the declared 20 km square. The app tests every whole-second offset from −30 to +30 seconds. Moving the time slider tests a hypothesis without changing the estimate.</p>
- <p>The spectrogram shows a moving pitch. Predictions account for aircraft motion, travel time and three sound speeds. The plane marks the position when the sound left the aircraft. The dotted line leads to a supported receiver. The signed percentage compares the predicted pitch with the fitted source tone. It may differ from other possible explanations.</p>
- <p>Use <b>Undo Doppler</b> to hear the same audio retimed for the illustrated path and clock. A correctly modelled constant tone should sound steadier. It is a listening aid. It cannot confirm a location. This control requires trajectory support for the whole clip.</p>
- <p>A candidate must reduce the error by at least a quarter compared with a smooth pitch bend. A straight path can fit either side of a flight. Relative weights assume a compatible aircraft was observed. Missing tracks, engine changes, echoes and wind can defeat the model. These examples do not establish field accuracy.</p>
- <p>All comparisons stay in memory. This document blocks network connections. Reset clears the active session. The flight explorer and setup instructions open separately.</p>
- <a href="https://github.com/nazeeh111/Skyharmonic/blob/main/docs/match.md" target="_blank" rel="noreferrer">Archive setup and method ↗</a>
+ <p>Listen to a passing plane. Compare its pitch with the motion of nearby flights. A match can suggest a place and a start time inside the search window.</p>
+ <div class="guide-actions">
+  <button type="button" id="guide-twins">Hear two possible places</button>
+  <button type="button" id="guide-moments">Hear the key moments</button>
+ </div>
+ <details open><summary>Start with your own recording</summary>
+  <ol>
+   <li>Prepare the local <b>.sky</b> traffic archive for that UTC day. Open Sound match offline.</li>
+   <li>Choose <b>Open recording</b>. Select your reviewed audio, the .txt consent receipt and the .sky archive together. Confirm permission before analysis.</li>
+   <li>Scan the WAV or choose up to three passes. Enter the declared 20 km square, approximate elevation and first sample time within 30 seconds of UTC.</li>
+   <li>Play a pass. Scrub the spectrum and compare likely places and times together. Other explanations can fit the same audio.</li>
+  </ol>
+  <p>Use only your consenting, enrolled stationary site. Keep conversations, third-party recordings and blind trials out. Reset clears the active session. The matcher works in memory and blocks network requests.</p>
+  <a href="https://github.com/nazeeh111/Skyharmonic/blob/main/docs/match.md" target="_blank" rel="noreferrer">Prepare a local archive ↗</a>
+ </details>
+ <details><summary>Try an example without a file</summary>
+  <p>Start with <b>Two places, one sound</b>. Turn the third flight to hear how its direction can break the tie. Try <b>Test the generated sound</b> to see the effect of measuring actual samples.</p>
+  <p>Choose <b>Scan full example</b> to edit the passes in a simulated four-minute recording. Compare each pass with <b>Combined</b>.</p>
+  <p>Try <b>A misleading fit</b> to swap the second sound. <b>Mirrored flights</b> lets you remove a correct flight. Both can make a wrong answer look more precise.</p>
+  <p id="explain-cache">The three short examples and two preset turns can use precomputed results. Choose <b>Recalculate</b> for a fresh comparison. User recordings always run locally.</p>
+ </details>
+ <details><summary>Read the map, clock and sound</summary>
+  <p>The shading and the start interval each cover 90% of model weight. Open <b>Check a place and time together</b> below the map. Try a mismatch, then choose <b>Best time here</b>.</p>
+  <p>On the spectrum, the plane marks where the sound left the flight. The dotted line leads to a possible receiver. Choose <b>Undo Doppler</b> to hear the predicted time correction when a path covers the clip.</p>
+  <p><b>What else fits?</b> shows which points and seconds could agree with a chosen pitch allowance. Hear the two measurements setting the limit. Try <b>Check fractional times</b> to look between samples.</p>
+ </details>
+ <details><summary>Understand a weak result or no match</summary>
+  <p>A candidate must beat a smooth pitch bend by at least a quarter. <b>Test prediction</b> hides the middle of a pass and compares the flight with a smooth curve.</p>
+  <p>Gaps, other engines, wind, a changing source tone and missing tracks can defeat the model. A narrow fit can still be wrong. No blind field accuracy has been measured.</p>
+  <a id="guide-study" href="Skyharmonic.html#prediction" target="_blank" rel="noreferrer">Explore the 40 recording comparisons ↗</a>
+ </details>
+ <details><summary>File types and keyboard controls</summary>
+  <p>Scan a PCM WAV lasting 12 seconds to 45 minutes. Or select one to three separate 12–120 second clips with known gaps. Short MP3, M4A, FLAC and Ogg files depend on browser support.</p>
+  <p>Use Space to play or pause on the playback slider. Arrows step 0.1 seconds. Shift and an arrow skip five seconds. The clock slider changes the map. <b>Read the charts as text</b> lists numerical values.</p>
+ </details>
+ <p class="guide-links"><a id="guide-arrival" href="Skyharmonic.html#arrival" target="_blank" rel="noreferrer">Sound at an airport ↗</a><a id="guide-live" href="Skyharmonic.html#live" target="_blank" rel="noreferrer">Explore live traffic ↗</a></p>
 </dialog>
 <script id="compute"></script><script id="ui"></script>
 </body>

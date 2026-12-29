@@ -10,15 +10,15 @@ WEB=ROOT/'web'
 
 def build():
     html=(WEB/'match.html').read_text()
-    style=(WEB/'match.css').read_text()
+    style='\n'.join((WEB/file).read_text() for file in ('match.css','studio.css'))
     html=html.replace('<link rel="stylesheet" href="/match.css">','<style>'+style+'</style>')
     for path,mime in [('PublicSans.ttf','font/ttf'),('mark.svg','image/svg+xml')]:
         raw=(WEB/'assets'/path).read_bytes()
         html=html.replace('/assets/'+path,'data:'+mime+';base64,'+b64encode(raw).decode())
     # The exact same source runs in a short-lived worker or in the page
     # when the browser does not support blob workers. Never add a remote URL.
-    for group,names in (('compute',['map','library','inference','scan','forecast','transport','compute']),
-                        ('ui',['jobs','examples','simulation','evidence','recording','listening','region','readout','pairs','results','lab','match'])):
+    for group,names in (('compute',['map','library','inference','scan','forecast','transport','compute','limits','envelope','continuous','cover']),
+                        ('ui',['jobs','examples','simulation','evidence','recording','listening','region','readout','pairs','results','lab','twins','turn','phase','mesh-cache','studio-draw','disc','space-time','moments','studio','match'])):
         script='\n;\n'.join((WEB/(name+'.js')).read_text() for name in names)
         if group=='ui':
             seeds=json.loads((WEB/'assets/examples.json').read_bytes())
@@ -26,6 +26,31 @@ def build():
                 if seeds[field]!=hashlib.sha256((WEB/(name+'.js')).read_bytes()).hexdigest():
                     raise ValueError('Run node tools/examples.cjs --write to refresh the simulations')
             script=script.replace('/* simulated grids */[]',json.dumps(seeds['examples'],separators=(',',':')))
+            pitch=json.loads((WEB/'assets/limits.json').read_bytes())
+            twins=json.loads((WEB/'assets/twins.json').read_bytes())
+            files=('inference','limits','phase','twins')
+            hashes={key:hashlib.sha256((WEB/(key+'.js')).read_bytes()).hexdigest() for key in files}
+            if pitch['model']!=hashes['inference'] or pitch['limits']!=hashes['limits']:
+                raise ValueError('Regenerate the three synthetic pitch grids')
+            if twins['files']!=hashes:
+                raise ValueError('Regenerate the four generated waveform checks')
+            for marker,blob in (('/* synthetic turns */{}',twins['grids']),
+                                ('/* example tolerances */[]',pitch['examples'])):
+                if script.count(marker)!=1:raise ValueError('Missing simulation slot')
+                script=script.replace(marker,json.dumps(blob,separators=(',',':')))
+            fine=json.loads((WEB/'assets/enclosures.json').read_bytes())
+            for name in ('envelope','mesh-cache'):
+                hashes[name]=hashlib.sha256((WEB/(name+'.js')).read_bytes()).hexdigest()
+            if fine['files']!=hashes or script.count('/* synthetic enclosures */{}')!=1:
+                raise ValueError('Rebuild the synthetic enclosure examples')
+            script=script.replace('/* synthetic enclosures */{}',json.dumps(fine['examples'],separators=(',',':')))
+            precision=json.loads((WEB/'assets/precision.json').read_bytes())
+            deps=('inference','limits','continuous','cover','simulation')
+            checksums={name:hashlib.sha256((WEB/(name+'.js')).read_bytes()).hexdigest() for name in deps}
+            if precision['inputs']!=checksums or script.count('/* synthetic precision */{}')!=1:
+                raise ValueError('Recompute synthetic recording case 111')
+            script=script.replace('/* synthetic precision */{}',json.dumps(
+                {k:precision[k] for k in ('swapped','both')},separators=(',',':')))
             airports=json.loads((WEB/'assets/airports.json').read_bytes())
             script=script.replace('/* airport table */[]',json.dumps(airports,separators=(',',':')))
         if '</script' in script.lower():raise ValueError("Unexpected script terminator")

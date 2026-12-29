@@ -49,13 +49,39 @@ In **New simulation**, choose **Replay a false match**. This replays case 106 wi
 
 **Swap the second sound** uses the next case number. Cases 112 and 712 wrap to the beginning of their twelve-case group and 999999 wraps to 1. All three demonstration links use synthetic inputs only. [Check a pair](https://nazeeh111.github.io/Skyharmonic/#pair-check) · [Replay the failure](https://nazeeh111.github.io/Skyharmonic/#swap) · [Explore all 24 cases](https://nazeeh111.github.io/Skyharmonic/explorer.html#pairs)
 
+### Two places, one sound
+
+[Open the crossing flights](https://nazeeh111.github.io/Skyharmonic/#twins) or choose **Two places, one sound**. Use **Hear A** and **Hear B** to switch between two generated predictions. The initial signal can come from either point even after the third pass. The starts differ by 36 seconds. Rotate the third flight, try **Best turn** and compare the two curves. The largest instantaneous difference and the strongest change of shape occur at different turns.
+
+Try **Test the generated sound**. **Phase refinement** uses the local rate of phase change on sufficiently isolated tones. Switch back to **Tracked pitch** to see the effect of extraction errors. Most real recordings contain multiple sounds. None of the 40 archived reference clips passed the conservative single-tone display gate. See the [geometry and limitations](geometry.md).
+
+### A misleading fit
+
+[Try swapping the sound](https://nazeeh111.github.io/Skyharmonic/#precision). Choose **Original pair**, then **Swap second sound**. The two original recordings were generated at one position. The replacement came from a different simulated recorder. At ±2% pitch allowance, the false pair leaves a tighter set than the original. A small region cannot establish whether two sounds belong together.
+
+Use the arrow keys on **Browse fits by time**. Each step links a tested start to one actual position. Pale squares show all places the calculation could not exclude. Mint outlines keep only squares still possible at that start. The results use different amounts of subdivision, so sample counts cannot measure the relative likelihood of the two cases.
+
+### What else fits?
+
+[Open the pitch control](https://nazeeh111.github.io/Skyharmonic/#limits). Move **Pitch allowance** to vary how much the inferred source pitch may change after correcting for flight motion. The percentage includes imperfections in measurement and flight data. It has no calibration as an aircraft specification. A higher limit admits more explanations.
+
+- **Farthest places** and **Earliest & latest** show actual tested alternatives. The corrected lines can use different carrier frequencies. A gap between supported seconds remains a gap.
+- [Hear the two moments that set the limit](https://nazeeh111.github.io/Skyharmonic/#moments) marks the lowest and highest corrected frequencies for a single fit. Select A or B. Play the same excerpts in time order before and after retiming. Each uses a 0.75-second window with a short fade. The windows can overlap. Both must have path support for corrected playback. The table shows time into the pass, measured pitch and corrected pitch. Correction affects background sound too.
+- **Test at** asks how many samples would have to change to meet another allowance while holding the path, sound speed, place and clock fixed. Sort the corrected frequencies and find the largest contiguous group whose highest and lowest frequencies can share a carrier. All remaining samples would have to change. Checking the next extreme at each end also shows the best possible limit after leaving out one sample. A single measurement can matter a lot. These controls never edit the audio or remove evidence from the match.
+- **Check between centres** adds eight points per square. The test keeps location and clock coupled across the selected passes. An amber outline means the square has unresolved times and no positive sample. The [24 generated scenes](limits-check.md) include genuine fits missed by both grids.
+- **Check fractional times** also searches between seconds. It subdivides the whole region and time window while ruling out impossible boxes. One point and start must be able to cover every remaining fit within 250 m and two seconds for a bounded result. The centre of that covering region need not itself fit. A conflict, no compatible box and an unresolved calculation have different meanings. [Method and checks](continuous-check.md)
+- **Browse fits by time** links each accepted sample to a specific clock correction. **Show covering circles** draws the smallest disc containing the tested fits and the smallest disc enclosing every corner of every surviving box. The true minimum radius in the model lies between them. See the [geometry check](radius-check.md). The circle centres are mathematical aids and can fall outside all compatible regions.
+- **Cancel check**, switching inputs or changing the allowance discards partial results. The main probability map and its decision remain unchanged. A bounded set does not authenticate the flight, certify GPS accuracy or override a no-match decision.
+
+A [separate experiment](projection-check.md) checks each of the 480 simulated cases with integer bounds and explicit counterexamples. Those additional checks apply only to the generated trajectories.
+
 ### Keyboard and text
 
 Tab moves between controls. On the playback slider, Space plays or pauses, left and right move 0.1 seconds, and Shift with an arrow skips five seconds. Use the independent start-time slider to test seconds without changing the estimate. Select a numbered result beneath the map to inspect a region. **Read the charts as text** gives time, measured pitch, model pitch and travel time in a table. The numeric pass editor is an alternative to moving a cut on the waveform. Escape closes the guide or the prediction dialog. Closing the dialog discards its prediction and stops its audio.
 
 ## Your own stationary recorder
 
-The **Open recording** button accepts a local file. The app does not read its audio until you select your local receipt and confirm authorization. The three step buttons move focus between permission, passes and flight data. To compare a short file directly, skip scanning and complete the archive settings. When possible the app checks the time span against the selected archive before the comparison. A covered time window still may lack a flight path.
+The **Open recording** button and drag-and-drop accept one recording. You can also include one .txt receipt and one .sky file together, in any order. If your browser cannot fill the other controls, choose the files individually. Replacing the recording clears the preceding selection and authorization. The app reads the audio only after you provide the receipt, confirm permission and start a scan or comparison. The three step buttons move focus between permission, passes and flight data. To compare a short file directly, skip scanning and complete the archive settings. When possible the app checks the time span against the selected archive before the comparison. A covered time window still may lack a flight path.
 
 Use only a reviewed recording from your own enrolled, consenting site. Exclude third-party investigations and recordings containing bystanders or conversations. Keep blind trials under the [field protocol](protocol/field.md). This app can accept a local text receipt and an operator attestation. It cannot authenticate a receipt, independently verify consent or lock a field answer.
 

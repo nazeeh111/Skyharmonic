@@ -24,7 +24,8 @@ from .live import ROOT, AIRPORTS, LIMIT, live_url, fetch, snapshot
 
 WEB=ROOT/"web"
 DATA=ROOT/".local/data"
-STATIC={"/":"index.html","/explorer.html":"index.html","/app.js":"app.js","/sound.js":"sound.js","/library.js":"library.js","/map.js":"map.js","/style.css":"style.css",
+STATIC={"/":"index.html","/explorer.html":"index.html","/app.js":"app.js","/sound.js":"sound.js",
+        "/choice.js":"choice.js","/research.js":"research.js","/arrival.js":"arrival.js","/library.js":"library.js","/map.js":"map.js","/style.css":"style.css",
         "/assets/atlas.json":"assets/atlas.json","/assets/airports.json":"assets/airports.json",
         "/assets/PublicSans.ttf":"assets/PublicSans.ttf","/assets/mark.svg":"assets/mark.svg"}
 SAFE_REPORTS=("/results/study.json","/results/source-checks.json","/results/trials.json","/output/pdf/Skyharmonic.pdf")

@@ -579,6 +579,82 @@ def main():
         else:
             from check_pairs import verify as pairs
         facts['place_time']=pairs()
+    if args.require_day or (RESULTS/'allowance.json').exists():
+        if __package__:
+            from .check_allowance import verify as verify_allowance
+            from .check_evidence import learning,limits
+        else:
+            from check_allowance import verify as verify_allowance
+            from check_evidence import learning,limits
+        display=read('study.json')
+        for key,fn in [('allowance',verify_allowance),('learning',learning),('limits',limits)]:
+            block=fn()
+            check(block==display[key],'study display changed for '+key)
+            facts[key]=block['total']
+    if args.require_day or (RESULTS/'spectrum.json').exists():
+        if __package__:
+            from .check_spectrum import verify as spectrum
+        else:
+            from check_spectrum import verify as spectrum
+        summary=spectrum()
+        check(summary==read('study.json')['spectrum'],'different spectrum check in study display')
+        facts['spectrum']=summary['total']
+    if args.require_day or (RESULTS/'continuous.json').exists():
+        if __package__:
+            from .check_continuous import verify as continuous
+        else:
+            from check_continuous import verify as continuous
+        summary=continuous()
+        check(summary==read('study.json')['continuous'],'different continuous bounds in study display')
+        facts['continuous']=summary['total']['both']
+    if args.require_day or (RESULTS/'enclosure.json').exists():
+        if __package__:
+            from .check_enclosure import verify as enclosure
+        else:
+            from check_enclosure import verify as enclosure
+        summary=enclosure()
+        check(summary==read('study.json')['enclosure'],'different spatial check in study display')
+        facts['enclosure']=summary['total']['both']
+    if args.require_day or (RESULTS/'choice.json').exists():
+        if __package__:
+            from .check_choice import verify as choice
+        else:
+            from check_choice import verify as choice
+        summary=choice()
+        check(summary==read('study.json')['choice'],'different selection results in study display')
+        facts['selection_variants']=summary['n']
+        facts['selection_ceilings']={k:v['bound'] for k,v in summary['total']['6'].items()}
+    if args.require_day or (RESULTS/'radius.json').exists():
+        if __package__:
+            from .check_radius import verify as radius
+        else:
+            from check_radius import verify as radius
+        summary=radius()
+        check(summary==read('study.json')['radius'],'different finite radius results in study display')
+        facts['finite_radii']=summary['total']
+    if args.require_day or (RESULTS/'projection.json').exists():
+        if __package__:
+            from .check_projection import verify as projection
+        else:
+            from check_projection import verify as projection
+        summary=projection()
+        check(summary==read('study.json')['projection'],'different proof counts in study display')
+        facts['projection']={k:summary[k] for k in ('total','was_open','methods')}
+        if __package__:
+            from .check_covers import verify as covers
+        else:
+            from check_covers import verify as covers
+        rows=covers()
+        check(rows==read('study.json')['covers'],'different simulated cover errors in study display')
+        facts['virtual_covers']=len(rows)
+    if args.require_day or (RESULTS/'allocation.json').exists():
+        if __package__:
+            from .check_allocation import verify as allocation
+        else:
+            from check_allocation import verify as allocation
+        summary=allocation()
+        check(summary==read('study.json')['allocation'],'different allocation results in study display')
+        facts['crossed']=summary['total']
     if args.require_day or (RESULTS/'traffic.json').exists():facts.update(verify_traffic())
     facts['constructed_variants'],facts['matched_cells']=verify_replay()
     for name in ('background','background-long'):

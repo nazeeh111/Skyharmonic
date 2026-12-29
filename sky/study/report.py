@@ -105,6 +105,35 @@ def summarize():
     if (RESULTS/'pairing.json').exists():
         from tools.check_pairs import verify as verify_pairs, illustration as pair_example
         report['pairing']=dict(groups=verify_pairs(),example=pair_example())
+    if (RESULTS/'allowance.json').exists():
+        from tools.check_allowance import verify as verify_allowance
+        from tools.check_evidence import learning,limits
+        report['allowance']=verify_allowance()
+        report['learning']=learning()
+        report['limits']=limits()
+    if (RESULTS/'spectrum.json').exists():
+        from tools.check_spectrum import verify as spectrum
+        report['spectrum']=spectrum()
+    if (RESULTS/'continuous.json').exists():
+        from tools.check_continuous import verify as continuous
+        report['continuous']=continuous()
+    if (RESULTS/'radius.json').exists():
+        from tools.check_radius import verify as radius
+        report['radius']=radius()
+    if (RESULTS/'projection.json').exists():
+        from tools.check_projection import verify as projection
+        from tools.check_covers import verify as covers
+        report['projection']=projection()
+        report['covers']=covers()
+    if (RESULTS/'enclosure.json').exists():
+        from tools.check_enclosure import verify as enclosure
+        report['enclosure']=enclosure()
+    if (RESULTS/'choice.json').exists():
+        from tools.check_choice import verify as choice
+        report['choice']=choice()
+    if (RESULTS/'allocation.json').exists():
+        from tools.check_allocation import verify as allocation
+        report['allocation']=allocation()
     if (RESULTS/'traffic.json').exists():
         data=read(RESULTS/'traffic.json')
         require(data['source_complete'],'incomplete archive for display')

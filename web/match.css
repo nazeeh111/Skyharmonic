@@ -19,7 +19,7 @@ button.primary:enabled:hover{background:#aff5e4}
 .icon{height:18px;width:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
 header{border-bottom:1px solid var(--line)}
 header .wrap,.logo,nav,.line,#examples,.key,.key span,.actions,#views,#privacy{display:flex;align-items:center;gap:12px}
-header .wrap{min-height:64px;gap:48px}
+header .wrap{min-height:60px;gap:48px}
 .logo{font-size:20px;font-weight:600;letter-spacing:-.4px;gap:8px}
 nav{gap:24px;align-self:stretch;font-size:14px}
 header nav b,header nav a{display:flex;align-items:center;height:100%;color:var(--muted);text-decoration:none;font-weight:500}
@@ -28,7 +28,7 @@ header nav a:hover{color:var(--ink)}
 #study-link{margin-left:auto;color:var(--soft);font-size:14px;text-decoration:none}
 #study-link:hover{color:var(--a)}
 #help{margin-left:0}
-.lead{display:flex;gap:24px;justify-content:space-between;align-items:center;padding:24px 0}
+.lead{display:flex;gap:24px;justify-content:space-between;align-items:center;padding:22px 0}
 h1{font-size:clamp(26px,2.7vw,36px);font-weight:600;letter-spacing:-.04em;line-height:1.2;text-wrap:balance}
 h2{font-size:19px;line-height:1.3;font-weight:550;letter-spacing:-.01em}
 h3{font-size:15px;font-weight:550}
@@ -393,4 +393,33 @@ caption{text-align:left;margin-bottom:8px;color:var(--muted)}
  #scene .actions label{flex:auto}
  #scene .actions input,#scene .actions select{width:100%;font-size:16px}
  #scene label:last-of-type,#scene-go{flex-basis:100%}
+}
+#drop{text-align:center;padding:clamp(1rem,10vw,8rem);text-wrap:balance;line-height:1.4}
+#auth #bundle-tip{font-size:13px;margin-top:6px}
+body:has(#guide[open]){overflow:hidden}
+#guide{padding:0 22px 16px;max-height:90dvh;overscroll-behavior:contain}
+#guide .line{position:sticky;top:0;z-index:1;padding:14px 0;background:var(--sheet);border-bottom:1px solid var(--control)}
+#guide h2{line-height:1.2}
+#guide p,#guide li{line-height:1.5;font-size:15px;color:var(--soft)}
+#guide ol{padding-left:20px}
+#guide li{padding-left:4px;margin-block:10px}
+#guide li::marker{color:var(--a);font-weight:650}
+#guide details{border-top:1px solid var(--control)}
+#guide details[open]{padding-bottom:14px}
+#guide details p{margin:0 0 12px}
+#guide summary{line-height:1.4;padding:15px 2px;color:var(--ink)}
+#guide summary:hover,#guide details[open] summary{color:var(--a)}
+#guide .guide-actions,#guide .guide-links{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+#guide .guide-actions button{flex:1 1 180px;min-height:44px;font-size:14px;color:var(--a);white-space:normal;height:auto}
+#guide .guide-actions:not(:has(button:not([hidden]))){display:none}
+#guide .guide-links{justify-content:space-between;gap:4px 16px}
+#guide a{display:inline-flex;align-items:center;min-height:36px}
+#guide :is(summary,button,a){scroll-margin-top:86px}
+#limit-plot{scroll-margin-top:94px}
+@media(max-width:480px){
+ #guide{padding-inline:14px;max-height:94dvh}
+ #guide .line{padding:10px 0}
+ #guide h2{font-size:18px}
+ #guide .guide-actions{gap:6px}
+ #guide a{min-height:44px}
 }

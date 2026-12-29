@@ -843,6 +843,9 @@ def build(out,proof=False):
     out.parent.mkdir(exist_ok=True,parents=True)
     source=(out.parent/'Skyharmonic.md') if proof else ROOT/'manuscript/Skyharmonic.md'
     d=Paper(out,'Archive analysis and virtual trials' if full else 'Interim archive report')
+    if full and 'allowance' in study:
+        from research_note import research_note
+        research_note(d,study)
     for section in [title,evidence,benchmark,signatures,timing,alignment,refit,associations,forty,recorded,spectra,posterior,selection,results,rates,
                     clusters,background,*([background_results,failure] if full else []),traffic_data,field,references,appendix]:
         section(d)

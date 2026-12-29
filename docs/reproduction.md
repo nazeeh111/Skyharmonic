@@ -2,6 +2,65 @@
 
 The map and archive index use Python 3.12 standard library code. The numerical suite uses NumPy and SciPy. Vector reconstruction uses pypdf. The document build uses ReportLab. The working directory for all commands is the repository root.
 
+## Reproduce the 4.0 experiments
+
+The [scorer](https://github.com/nazeeh111/Skyharmonic/releases/latest) and the complete source archive both include the anonymous ledgers and the programs to check them. Use `python3 -S tools/verify.py --require-day` from either package. Run `python3 -S -m unittest tests.test_new_reports` to exercise specific failure cases. Work in a fresh distribution so an old manifest or a modified simulation cannot silently replace an input. The smaller Live package is for using the apps.
+
+**Fully generated checks** require only Node 24. The first three commands are quick. The exhaustive checks can take substantially longer. They do not require media or a network connection.
+
+```sh
+node tests/geometry.cjs
+node tests/thresholds.cjs
+node tests/continuous.cjs
+node tests/disc.cjs
+node tests/geometry.cjs --measured
+node tests/turn.cjs
+node tests/envelope.cjs --full
+node tools/limits.cjs --examples
+node tools/twin-grids.cjs
+node tools/enclosure-examples.cjs
+node tools/limits.cjs
+node tools/enclosure.cjs
+node tools/precision.cjs
+node tools/continuous.cjs --check-samples
+node tools/radius.cjs
+```
+
+The [analytic argument](geometry.md) specifies the physical assumptions. [Lean build instructions](../proof/README.md) cover the algebraic parts and the numerical counterexample. The continuous experiment has a distinct clock domain and tests every returned cover against the earlier grid. The [finite radius audit](radius-check.md) recomputes all surviving boxes and all compatible samples, checks the time-labeled set digests, then verifies the support geometry with integers. No private clip or station is an input. The full source distribution also provides `python3 -S tools/workbench.py limits`.
+
+**Independent generated proofs** use no external recordings. The [case-by-case report](projection-check.md) explains the difference between an initial unresolved search and a checked exclusion. Start with these offline commands. The arithmetic checker reads the compact simulation bundle included in the scorer. Both optional replays rebuild signals with Node and can be slow.
+
+```sh
+python3 -S tools/check_projection.py
+python3 -S -m unittest tests.test_projection
+python3 -S tools/check_covers.py
+node tools/cover-truth.cjs
+python3 -S tools/check_projection.py --inputs
+python3 -S tools/check_projection.py --solve
+```
+
+**Fixed-reference replay** needs the checked first-edition audio, the second-edition tables and figures, the AircraftWitness checksums, the pinned Python requirements and Node. Follow the staging steps below first. Run offline, with the local Python environment active.
+
+```sh
+python -m sky.study.waveforms --check
+python -m sky.study.prediction
+python -m sky.study.allowance
+python -m sky.study.learning
+python -m sky.study.spectrum
+```
+
+Each command compares a new calculation with the public record. The 40 reference positions remain fixed. All 512 partitions, time perturbations, no-match controls and days reuse the same signals. A held-out day is a split for fitting. It cannot turn previously examined recordings into a prospective test.
+
+**Chronological replay** uses the separate December 15 traffic day. Run `python -m sky.study.background day-1 --index .local/data/2026-12-15.sqlite` as described below, once only, in a fresh study tree. From the same root, use the following commands. Choose a new label if an earlier calculation has already used yours.
+
+```sh
+python -m sky.study.choice choices-1 --stream day-1
+python -m sky.study.choice_profiles choices-1 --pin ANSWER_SEAL
+python -m sky.study.allocation sites-1 --stream day-1
+```
+
+Substitute the 64-character answer seal from the first command. Keep it locally, separately from the run folder. The first command verifies all non-timing fields in 1,536 records and 96 hindsight comparisons. Its paired scores use the same inspections. The second reconstructs rank counts and the third repeats all 128 virtual combinations including the original 32. A separate integer calculation verifies the distribution across balanced schedules. Public rank counts alone suffice to recalculate matched areas. The replay commands have no field-data option. Never publish the private run folders, intermediate probability maps, sealed positions or forecasts.
+
 ## Sound match
 
 The [place and time experiment](pair-check.md) uses 24 generated pairs and three controls for each. From the source, reproduction or scorer folder, use `python3 -S tools/check_pairs.py` to check the saved rows. Run `node tools/pairing.cjs` to rebuild the signals, fit the tracks, compare both orderings, and verify every result in memory. The optional `--candidate` mode saves new files under `.local/pairs-v31`. Use `--resume` for an interrupted candidate run. Source hashes must still match. The program never replaces the distributed outcomes.
@@ -92,7 +151,7 @@ Compare [the ledger](../results/ledger.csv) against [all 1,083 policy and contro
 
 Run `python -m sky.study.failure day-1 --pin TRAFFIC_LOCK` with the lock from the preceding command. This post-score diagnostic reruns the all-pass answer in window G20 and checks its entire probability surface against a reconstruction using only the accepted observations. It then removes injected errors, replaces motion with the forecast model and tests both changes together. It never feeds a correction back into the evaluation. See [the diagnostic](../results/failure.json).
 
-The app’s report contains only redacted counts and simulations. A redacted interpretation preview is available through `python -m sky.interpret`. It has no network side effect. The optional `--approve` flag sends the exact previewed JSON to the OpenAI Responses API only when its digest matches. Use only with authorization, with the process environment configured. No keys are read from files. The request disables response storage. [Provider data controls](https://developers.openai.com/api/docs/guides/your-data) still apply. No model contributes to any measurement, answer or score.
+The app’s report contains only redacted counts and simulations. A redacted interpretation preview is available through `python -m sky.interpret`. It has no network side effect. The optional `--approve` flag sends the exact previewed JSON to the OpenAI Responses API only when its digest matches. Use only with authorization, with the process environment configured. No keys are read from files. The request disables response storage. [Provider data controls](https://developers.openai.com/api/docs/guides/your-data) still apply. No generative model contributes to the measurements, answers or scores. The experimental statistical fits run locally.
 
 For the prospective, separately custodied field workflow, see [the protocol](protocol/field.md). Do not place consent forms, GPS keys, voice recordings, raw flight logs or private analysis outputs in version control.
 

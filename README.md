@@ -1,70 +1,65 @@
 # Skyharmonic
 
-**Where and when did this flyover reach the recorder?** Skyharmonic compares the pitch in a sound file with archived civil flight paths. It tests which places and start times fit together, keeps competing explanations and can return no match.
+**Where and when did this flyover reach the recorder?** Skyharmonic compares an aircraft’s changing pitch with archived civil flight paths. It shows which places and start times fit together, keeps competing explanations and can return no match.
 
-[Open Sound match](https://nazeeh111.github.io/Skyharmonic/) · [Download the apps](https://github.com/nazeeh111/Skyharmonic/releases/latest) · [Flight map](https://nazeeh111.github.io/Skyharmonic/explorer.html) · [Study](https://nazeeh111.github.io/Skyharmonic/explorer.html#pairs) · [Developer guide](docs/development.md)
+[Try Sound match](https://nazeeh111.github.io/Skyharmonic/) · [Download the apps](https://github.com/nazeeh111/Skyharmonic/releases/latest) · [Explore flights](https://nazeeh111.github.io/Skyharmonic/explorer.html) · [Read the paper](output/pdf/Skyharmonic.pdf) · [Reproduce the study](docs/reproduction.md)
 
-## Try it without a recording
+<a href="https://nazeeh111.github.io/Skyharmonic/"><img src="docs/assets/sound-match.jpg" width="860" alt="Simulated recorder comparison with a changing pitch, moving aircraft, highlighted area and start time"></a>
 
-1. [Check a place and time](https://nazeeh111.github.io/Skyharmonic/#pair-check). In the opening simulation, only 238 of the 4,902 combinations of shaded cell and start second have weight. Choose **Best time here** to see a pair that fits.
-2. Choose **Add a crossing flight**. The displayed area falls from 8.40 to 0.39 km². Select **Closest approach** and **Zoom to fit** to see how far the plane moves while its sound travels. Press **Play**, then **Undo Doppler**.
-3. Select **Test prediction**, then **Reveal the sound**. Two methods can fit the same hidden audio. Try **Reverse section** to test their predictions again.
-4. [Replay a false match](https://nazeeh111.github.io/Skyharmonic/#swap). Two sounds from different simulated recorders still yield a small area and a one-second interval. [Inspect the failures](docs/pair-check.md).
-5. [Try equal-height flights](https://nazeeh111.github.io/Skyharmonic/#mirror). Select **Remove true flight** and **Check example**. With the audio unchanged, the area halves and the generated recorder disappears from it.
+## Listen to the same sound in two places
 
-<a href="https://nazeeh111.github.io/Skyharmonic/"><img src="docs/assets/sound-match.jpg" width="820" alt="Simulated recorder comparison with a changing pitch, moving aircraft, highlighted area and start time"></a>
+[Open the experiment](https://nazeeh111.github.io/Skyharmonic/#twins). Three flight paths cross. The two possible recording sites are **3.98 km apart** and their start times differ by **36 seconds**. In this constructed case, the pressure waves agree at both sites.
 
-*The first three short examples use saved synthetic fits. Recalculate runs them again. All other comparisons run locally from the waveform. Use **New simulation** for a new pair or **Scan full example** to find three passes in a 4:24 recording. Field accuracy is unknown.*
+1. Choose **Hear A** and **Hear B**. Both predictions have the same changing pitch.
+2. Choose **Turn 90°**. Listen again and watch the curves separate.
+3. Try **Best turn**. The largest pitch gap occurs at 180°. The turn that best distinguishes the shapes in this example is 97°. A different engine tone can absorb much of a large frequency gap.
+4. Choose **Test the generated sound**. Compare the structured example with what the pitch tracker actually recovered.
 
-## Start with your own sound
+The [proof and assumptions](docs/geometry.md) explain why more crossing paths can preserve the same ambiguity. The [Lean files](proof/README.md) check the algebraic steps. These examples use simulated signals.
 
-Use only a reviewed recording from your consenting, enrolled stationary site. The [offline workflow](docs/match.md) needs a declared **20 × 20 km** square, approximate elevation, a local **.sky** traffic archive and the first sample’s UTC time within **30 seconds**. Sound alone cannot establish an arbitrary date or location. Use the [separate custody procedure](docs/protocol/field.md) for blind trials.
+## What else fits?
 
-1. Unzip **Skyharmonic-Live.zip**. Run **Prepare Day** for the public UTC date. Disconnect and open **Skyharmonic-Match.html**.
-2. Choose the recording, supply your local receipt and confirm permission. Run **Find flyovers** on a WAV up to 45 minutes. Review, listen to and edit up to three suggestions. A short 12–120 second clip also works.
-3. Enter the search window, area, elevation and local archive. Compare the passes. The app can keep alternative regions or withhold an answer when paths, timing or audio disagree.
-
-The matcher reads files in memory and blocks network connections. It cannot authenticate a consent receipt. Keep third-party recordings and identifying material out. Keyboard controls and numerical chart alternatives are built in.
-
-## What sound added
-
-| Known-reference question | Result |
+| Try this | What to look for |
 | --- | --- |
-| Did pitch recover the injected clock shift within two seconds with the paired path supplied? | 27 of 40 files, compared with 4 before fitting |
-| Did the correct flight rank first among five with ±30 s uncertainty? | 68.3% in pitch order, 59.9% in the earlier spectrum search, 22.1% with the pitch order reversed |
-| Were both flight and clock right within two seconds? | 55.3% of repeated choices |
-| How often did the strict ordered rule answer? | 3 of 40 files. All correct accepted answers came from one recording |
+| [Check a place and time](https://nazeeh111.github.io/Skyharmonic/#pair-check) | Only 238 of 4,902 combinations in the two shaded summaries have joint weight. Choose **Best time here**. |
+| [Hear the key moments](https://nazeeh111.github.io/Skyharmonic/#moments) | Compare the same two samples before and after Doppler correction. See how much one measurement can move the result. |
+| [Check every simulation](https://nazeeh111.github.io/Skyharmonic/explorer.html#proofs) | A 39.4 m circle around all remaining possibilities can hide an empty set. Inspect all 480 decisions. |
+| [Change the pitch allowance](https://nazeeh111.github.io/Skyharmonic/#limits) | Add a crossing flight. Compare the measured pitch with flight motion. Check between cell centres, then **Check fractional times**. |
+| [Swap only the sound](https://nazeeh111.github.io/Skyharmonic/#precision) | Switch between two recordings from the same simulated site and a mismatched pair. The wrong pair looks more precise. |
+| [Replay a false match](https://nazeeh111.github.io/Skyharmonic/#swap) | Sounds from two different virtual recorders can yield a small area and a one-second interval. |
+| [Remove the correct flight](https://nazeeh111.github.io/Skyharmonic/#mirror) | The same audio can produce a smaller region that excludes its source. |
+| [Hear a moving flight](https://nazeeh111.github.io/Skyharmonic/explorer.html#arrival) | Scrub the timeline to compare when a tone left the aircraft with when it reached a virtual airport. |
 
-These are 512 groupings of the same 40 selected recordings at known references. The example locations are virtual. [Clock experiment](docs/clock-check.md) · [Hidden audio and controls](docs/prediction-check.md) · [Every timing decision](results/prediction.json) · [Simulation outcomes](docs/simulation-check.md)
+A model weight measures agreement under specific assumptions. The separate pitch check asks whether a **single** answer could cover all compatible explanations within 250 m and two seconds. Its possible outcomes include a conflict, an empty set and an unresolved search. No field accuracy claim follows.
 
-The first automatic cut captured the scale-adjusted contour on 39 of 40 recordings. Only nine matched absolute pitch. In 16 three-minute generated windows over real traffic the solver answered twice. In eight favourable additional windows it answered four times. [Signal test](docs/recording-check.md) · [Traffic and timing tests](docs/traffic-check.md)
+## Start with a recording
 
-## Explore flights
+Use only reviewed audio from your own consenting, enrolled stationary site. Start with a declared **20 × 20 km** square, approximate elevation, a local **.sky** traffic archive and the first sample’s UTC time within **30 seconds**. An arbitrary date and location cannot be recovered from sound alone.
 
-[Open the explorer](https://nazeeh111.github.io/Skyharmonic/explorer.html) · [Download the standalone HTML](https://github.com/nazeeh111/Skyharmonic/raw/refs/heads/main/Skyharmonic.html) · [Read the manuscript](output/pdf/Skyharmonic.pdf) · [See the study ledger](results/ledger.csv) · [Compare data sources](docs/data.md)
+1. Unzip [Skyharmonic Live](https://github.com/nazeeh111/Skyharmonic/releases/latest). Use **Prepare Day** for the public UTC date, then disconnect and open **Skyharmonic-Match.html**.
+2. Choose **Open recording**. You can select one sound, the local .txt consent receipt and the .sky archive together. Confirm permission before opening the audio.
+3. Use **Find flyovers** on a WAV up to 45 minutes. Listen to and edit up to three suggested passes. A short clip can go straight to comparison.
+4. Enter the declared area, elevation and approximate UTC. Compare the passes. Select a region, scrub the spectrogram or use **Undo Doppler** to hear a predicted correction. Use the keyboard or the numerical chart alternatives.
 
-![Simulated traffic, flight detail and UTC playback in the Skyharmonic viewer](docs/assets/explorer.jpg)
+The [offline matcher](docs/match.md) blocks network connections and holds files in memory. It cannot authenticate consent. Keep third-party recordings and identifying material out. Blind trials require the [separate custody protocol](docs/protocol/field.md).
 
-*The initial map is a simulation. No private recordings, receiver positions or actual movement database are bundled.*
+## Explore civil flights
 
-## Start listening
+[Open the map](https://nazeeh111.github.io/Skyharmonic/explorer.html) or [choose a live airport](https://nazeeh111.github.io/Skyharmonic/explorer.html#live). Search by callsign, registration, type, ICAO address, airport or city. Check source and age before relying on a position. Missing traffic, gaps and interpolated segments are labeled. A missing report cannot establish an empty sky. Do not use the viewer for navigation.
 
-1. [Open the viewer](https://nazeeh111.github.io/Skyharmonic/explorer.html) and press **Hear flight** for a synthesized ten-second pass. Pick another plane to change the speed, pitch and direction.
-2. For real traffic, choose **Live**, enter a city or airport and start updates. **Hear live** follows the selected aircraft’s reports relative to that airport. Updates stop after 15 minutes, when you hide the tab or when a request fails.
-3. **Local mic** shows the ambient spectrum on your device after permission. To hear the mic, put on headphones and opt into local monitoring before starting. Nothing is recorded or sent. It cannot identify an aircraft. The synthesized sound and mic display run separately.
+![Simulated traffic, flight detail and UTC playback in Skyharmonic](docs/assets/explorer.jpg)
 
-## Live on your computer
+**Live** requests traffic around a public airport only after a deliberate action. **Hear live** synthesizes a tone from received motion reports. **Local mic** displays nearby sound with permission. Its optional headphone monitor has no recording or flight attribution. The two channels are separate. The [listening guide](docs/listen.md) explains sound arrival, refresh, browser restrictions and saved snapshots.
 
-For automatic traffic on browsers that block the provider, [get Skyharmonic Live](https://github.com/nazeeh111/Skyharmonic/releases/latest) and unzip it. Open **Skyharmonic.command** on Mac or **Skyharmonic.cmd** on Windows. Python 3.12 is enough. From a terminal, use `python3 -m sky --port 0 --open --live`. No API key or account is needed. [Sound, privacy and setup](docs/listen.md)
+### Live on your computer
 
-## Try a flight
+If **Get live traffic** fails, follow **Open the airport feed**. Copy its full response back to the viewer and verify the UTC preview. Choose **Open pasted data** to view one snapshot. For a timeline choose **Keep for replay**, reload the feed later, paste again and choose **Open replay**. These observations keep their provider times and are always marked as saved.
 
-1. Open **Skyharmonic.html** in a current browser. Search for **SIM101** and choose the matching row. Select **Isolate track** and play. The time control accepts UTC. Use the bracket keys to move one minute at a time.
-2. Click **Inspect gap** to jump to the missing interval after **16:17 UTC**. Amber marks the break on the timeline. Select **Resume at next report** to return to an observed position. A hollow aircraft normally sits between two reports. Where the interval exceeds 45 seconds, the marker disappears. A dashed path indicates later archived history.
-3. Select **Live** and choose a public airport such as JFK, LHR or SIN. The local server requests a current 80-nautical-mile snapshot from adsb.lol. On GitHub Pages some responses lack cross-origin permission. Use **Open the airport feed**, paste the JSON or select **Choose snapshot files**. For instant replay, select two or more responses from the same airport together. Pick a time beneath the map title. A **Reported** position shows exactly what was in that response. The viewer reads all files locally. Direct refresh is on demand and preserves the previous view on error.
-4. To explore an entire day, use the folder control to open a private indexed **.sky** file from disk. Aircraft search accepts callsign, type, registration or ICAO address. City and airport search use a local map.
+For automatic updates, use the local Live package with Python 3.12. Run **Skyharmonic.command** on macOS, **Skyharmonic.cmd** on Windows or the following command from the package folder.
 
-Civil coverage is deliberately conservative. A missing report does not establish that an aircraft was absent. This is a research tool and is unsuitable for navigation or operational decisions.
+```sh
+python3 -m sky --port 0 --open --live
+```
 
 ## Index a real day locally
 
@@ -84,53 +79,25 @@ The [December 15, 2026 playback checks](results/traffic.json) covered all 64,426
 
 The local .sky file is about 936 MB. The viewer read 4.4 MB to open its directory. It reconstructed selected tracks in four regions, including a date-line crossing window, and rejected a corrupted directory. First reads can be slow in dense regions. Repeating the four windows gave identical observations without extra file reads. [Method and timings](docs/data.md#full-day-checks)
 
-## What can sound add?
+## Research results
 
-Open **Study** to toggle the Doppler overlay, compare one pass with two and inspect each virtual session. Try **V04** for an empty window or **V01** for an example of false confidence. [Manuscript source and text edition](manuscript/) · [Offline scorer](sky/study/field.py) · [How to reproduce the results](docs/reproduction.md)
+| Question | Result and scope |
+| --- | --- |
+| Can sound identify one of five candidate flights? | [Pitch order](docs/clock-check.md) ranked the paired path first 68.3% of the time, versus 20% chance. The earlier spectrum search gave 59.9%. |
+| Does the rest of the spectrum help with time? | [Directional alignment](https://nazeeh111.github.io/Skyharmonic/explorer.html#spectrum) alone gave 11,725 joint flight and clock hits versus 11,322 for pitch. Adding it to pitch changed none of the joint hits. |
+| Can a model recognize missing flights? | The [held-out-day model](https://nazeeh111.github.io/Skyharmonic/explorer.html#learning) declined every voluntary comparison. Dropping omission training led to 1,576 false answers on removals. |
+| Can a map hide a fit? | [Nine probes per cell](https://nazeeh111.github.io/Skyharmonic/explorer.html#finite) missed three of the six planted pairs known to fit at ±0.50%. Cell centres missed all six. |
+| Would better scheduling solve the problem? | At six seconds of delay, [testing all 526 combinations](https://nazeeh111.github.io/Skyharmonic/explorer.html#choice) of up to three usable passes yielded accepted answers in only four of 32 virtual windows. None were within 250 m. |
+| Could a different recording site change that? | [Swap time windows](https://nazeeh111.github.io/Skyharmonic/explorer.html#assignment) across four virtual sites. In 128 combinations, only one site produced any accepted subset. |
 
+The [integer checker](docs/projection-check.md) reproduced all 468 earlier definite decisions and resolved the remaining 12. In 480 simulation comparisons, 348 had no fit, 115 had alternatives too far apart and 17 admitted a single cover within 250 m and two seconds. The 14 genuine covers, from ten scenes, contained their virtual recorders. **Three mismatched pairs passed too.** These are repeated model checks on generated sound.
 
-### Starting with the sound itself
+Recording comparisons use 40 selected public flyovers at the publisher’s fixed reference points. The 20,480 grouping trials reuse those signals. Location tests use generated listeners. The day experiment uses archived traffic and simulated measurements. **Field work remains open**, with 0 of 12 development sessions and 0 of 20 blind trials. There is no external preregistration or measured blind accuracy.
 
-The [direct recording test](results/waveforms.json) used 40 original WAVs and 40 original tracks at the publisher’s known references. It compared the middle 24 seconds of each recording with five candidate tracks whose recording midpoints were aligned. With ±30 seconds of clock uncertainty, **the spectral comparison picked the right track 59.9% of the time**. Peak energy timing reached 20.4% and random choice was 20%. With exact clocks the spectrum reached 73.3%.
-
-These rankings reuse the same passages across 512 candidate groupings. When allowed to decline, the stricter rule answered for just two recordings from one day. Only 577 of its 1,024 answers were right. Removing the true track still yielded 888 false answers in 20,480 groupings. The score does not establish that a particular aircraft can be identified reliably.
-
-### Starting with a selected tone
-
-We recovered **14,349 frequency measurements across 40 flyovers** from [Pathak’s published plots](https://zenodo.org/records/24075029). The full-curve fit distinguished 75.0% of deliberately simultaneous five-way choices. Time alone got 19.2%, close to the 20% chance level. With the original separated clip windows, timing alone picked all 40. This comparison only asks which supplied track best matches the signal.
-
-Does the fitted curve help once the arrival time is known? In a [second five-way test](docs/event-design.md) with ±30 s clock uncertainty, event timing alone identified 26.5%. Adding fitted speed and distance raised that to **77.7%**. Swapping these values between groups while keeping event timing fixed brought it down to 24.2%. In **Study**, change **Clock uncertainty** to compare this with exact UTC. These are forced choices with the correct track present.
-
-The harder question is when to refuse a match. In a separate 40-profile comparison over a common 24-second interval, the initial rule made **17 correct first choices** and still answered **38 times when the true track was removed**. The stricter exploratory rule kept one correct answer and one false match. This failure prevents a reliability claim.
-
-- [40 measured curve refits](results/refit.json), [reconstructed profile controls](results/figure-tracks.json) and [figure validation](docs/figure-design.md)
-- [12 original track comparisons](results/pathak.json), [anonymous signal checks](results/anonymous.json) and [AircraftWitness rescoring](results/witness.json)
-- [Simulated session ledger](results/ledger.csv), [matched-rate comparison](results/replay.json) and [study design](docs/archive-design.md)
-- [How to score a study](docs/protocol/intake.md), [reproduction](docs/reproduction.md) and [component credits](docs/lineage.md)
-
-All 40 first-edition recording and track pairs passed the [archive checks](docs/waveform-design.md). Every track digest matched AircraftWitness and all 14,349 measured markers agreed with the second-edition plots. Version 2 supplied the published clock and reference table. The version 2 raw ZIP remained unavailable for a byte-level audio comparison. These analyses, the initial 12-pair subset and the anonymous diagnostic overlap.
-
-### What happened with continuous traffic?
-
-The first simulation used constructed flight opportunities. The uncertainty rule answered 14 of 20 times, with median error 360 m and P90 1,034 m among answers. The table compares exactly 12 accepted answers per policy at 90% retrospective coverage. All positions are virtual.
-
-| Policy | Mean area (km²) | Median wait (min) | Median CPU (ms) |
-| --- | ---: | ---: | ---: |
-| Next pass | 0.474 | 23.94 | 53.33 |
-| Geometry | 0.665 | 30.94 | 52.92 |
-| Uncertainty | 0.459 | 27.73 | 53.64 |
-| All passes | 0.126 | 45.00 | 88.48 |
-
-The first three policies can inspect three passes including discards. The all-pass comparator uses the full window without an inspection cap. Each policy selects its own accepted subset. Matching empirical coverage uses the revealed virtual answers and cannot set a future threshold. The development sample was too small for the requested calibration rank.
-
-In the [independent traffic run](results/background.json) we froze a day of real airline reports before assigning virtual listeners and generating sound. Under the short forecast and six-second delay all three budgeted rules abstained in all 32 windows. The all-pass rule answered once and missed by 8.42 km. Removing measurement errors alone left an 8.32 km miss. [See the failure analysis](results/failure.json) and the [longer forecast comparison](results/background-long.json). No positive answer rate was shared by all four policies. With longer forecasts all four abstained in every window. [Short-horizon ledger](results/background-ledger.csv) · [Long-horizon ledger](results/background-long-ledger.csv) · [All inspection decisions](results/)
-
-**Field study remains open.** Zero of 12 development sessions and zero of 20 blind trials have been collected. No external preregistration or field accuracy is claimed.
-
-Run `python3 tools/verify.py --require-day --show virtual` for an offline check of the published comparisons. [Download verification and package contents](docs/release.md)
+[Earlier archive results](docs/archive-results.md) · [Every choice and control](results/choice.json) · [Four sites](docs/allocation-check.md) · [Continuous search](docs/continuous-check.md) · [Exact circle checks](docs/radius-check.md) · [Acoustic methods](docs/spectrum-check.md) · [Scorer](SCORER.md) · [Manuscript source](manuscript/) · [Development](docs/development.md) · [Release verification](docs/release.md)
 
 ## Privacy and rights
 
-Use the offline study only with consenting, enrolled stationary sites in a declared region and window. The public viewer has no recording upload or location lookup for media. The scoring process needs no model or network. The optional interpretation command can send a reviewed count summary only after a separate, exact approval. Never submit recordings, precise locations, archive extracts or participant information in issues.
+The numerical comparisons run locally. No generative model scores a flight or a location. Optional interpretation through the OpenAI Responses API needs explicit approval for one exact redacted count summary. Never post recordings, precise locations, archive extracts or participant information in issues.
 
-Flight databases derived from [adsb.lol](https://www.adsb.lol/) contain information made available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Source recordings retain their own terms. [Data sources, attribution and reuse](docs/data.md)
+Derived flight databases contain information from [adsb.lol](https://www.adsb.lol/) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Source recordings retain their own terms. [Compare rights, pricing, coverage and latency](docs/data.md) · [Prior work](docs/lineage.md)

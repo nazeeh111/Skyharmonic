@@ -12,11 +12,24 @@ Use [the field protocol](protocol/field.md) for custody and enrollment. Run the 
 
 ## Build from a checkout
 
-Run the [reproduction checks](reproduction.md). After the numerical reports are available, rebuild the PDF, the application report and finally the viewer. Review the rendered product, run the unit tests and confirm the exact staged file inventory with `python3 tools/check_public.py`. Commit the reviewed files. Then run `python3 tools/release.py VERSION` with a new local label.
+Run the [reproduction checks](reproduction.md). With the checked outcomes available, first rebuild the application report, then the PDF and the two apps. Review the rendered product, run the unit tests and confirm the exact staged file inventory with `python3 tools/check_public.py`. Commit the reviewed files. Then run `python3 tools/release.py VERSION` with a new local label.
 
 The builder writes a new `dist/VERSION` folder. The ZIP comment identifies the commit. The builder checks local Markdown links against the files included in each package. All three ZIPs are reopened and each byte compared with the committed tree. All source paths are relative to their package. Use `--preview` only when checking an explicitly incomplete release. A preview cannot substantiate a full-day result.
 
 The GitHub Pages branch is `codex/pages`. It contains `.nojekyll`, two copies of the offline matcher (`index.html` and `Skyharmonic-Match.html`), the map (`explorer.html`) and `output/pdf/Skyharmonic.pdf`. The release builder performs no GitHub writes. The verified download links in each GitHub release point to a specific commit on `codex/downloads`. Confirm deployment against the reviewed files and check the simulation, mobile view, PDF and saved-snapshot fallback after publishing.
+
+## Space, clock and evidence in 4.0
+
+- Use the [quick checks](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/development.md) in the source package, then the full interface, extended and limits commands. Use [reproduction](reproduction.md) for fresh numerical replays. A public recount, an input replay and a deployed browser check answer different questions.
+- Recheck the exact synthetic tie, the orientation sweep, gaps in the time set, bounded and unresolved outcomes, and the three false-precision swaps. Inspect the stored case against independent arrival roots. Rebuild all seven nine-sample teaching grids. A changed allowance or recording must clear the old result.
+- The desktop package contains both offline apps, the public-airport launcher and the day importer. It includes reading copies of selected experiment sheets. Use the scorer or full source for verification. Neither distribution contains recordings, study station coordinates, raw traffic or a key.
+- Inspect the 32-window day, original and updated geometry and balanced-site comparison. Forced rankings must remain separate from voluntary decisions. Verify all 40 source checks, every inspection including discards, all inputs to the displayed counts and the sealed-profile ranks.
+- Confirm the one-step file selection, receipt gate, cancellation, microphone lifecycle with simulated devices and sound arrival from archived reports. Check a local day with `SKY_DISK` and public saved provider frames. This does not establish hardware microphone operation, Windows behavior or current delivery from a provider.
+
+- The exact [disc check](radius-check.md) uses all 480 continuous comparisons. It tightened finite radii and changed zero decisions. A search with no witnessed fit must remain unresolved even when its outer radius is under 40 m.
+- Recheck the [480 projection proofs](projection-check.md) and all 17 proposed covers. Eight previously open cases were empty and four admitted a verified cover. This expert check on generated signals is separate from the interactive general search. The proof bundle is included with the scorer and complete source.
+- Use the two marked audio excerpts to compare the lowest and highest corrected frequencies. Confirm the result is unchanged by listening. Timing gaps, cancellation and clearing the session must not leave playable excerpts.
+- The [airport check](data.md#live-response-and-replay) distinguishes a direct provider response, manual import, browser fetch and local automatic refresh. Check all saved times after a replay, including an empty response. The public demo makes no automatic request at startup.
 
 ## Place and time in 3.1
 

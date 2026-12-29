@@ -13,6 +13,27 @@ from sky.study.refit import predict
 
 
 class DirectEvidence(unittest.TestCase):
+    def test_read_only_reproduction_guard(self):
+        from unittest.mock import patch
+        from pathlib import Path
+        from sky.study import waveforms
+        from sky.study.common import filehash
+        shape={'n':40,'by_day':{},'cases':[]}
+        expected=dict(n=40,shape=shape,raw={},input_audit={},pins=filehash(waveforms.PINFILE),
+            design=filehash(Path(__file__).resolve().parents[1]/'docs/waveform-design.md'),
+            source='Zenodo 23424278, four original bundles, checked against 24075029 and AircraftWitness')
+        with (patch.object(waveforms,'load',return_value=([None]*40,{})),
+              patch.object(waveforms,'compare_original',return_value=shape),
+              patch.object(waveforms,'listen',return_value={}),
+              patch.object(waveforms,'store') as save,
+              patch.object(waveforms,'read',return_value=expected),
+              patch('builtins.print')):
+            waveforms.analyze(check=True)
+            expected['n']=39
+            with self.assertRaisesRegex(ValueError,'waveform comparison changed'):
+                waveforms.analyze(check=True)
+            save.assert_not_called()
+
     def test_wave_bounds_and_unique_triples(self):
         stream=io.BytesIO()
         with wave.open(stream,'wb') as w:

@@ -265,10 +265,21 @@
       '<dl class="facts">'+facts("Pressure altitude","alt")+facts("Ground speed","speed")+facts("True track","bearing")+facts("Position source","mode")+'</dl>'+
       (f.n>1?'<div class="line"><h3>Altitude</h3><small>ft · UTC</small></div><canvas id="profile" class="profile" aria-label="Observed and continuous altitude profile in feet"></canvas>':'')+
       '<div id="timing"></div>'+
+      '<button class="plain" id="arrival-open" type="button" aria-haspopup="dialog" hidden>'+icon("headset")+'Sound arrival<span id="arrival-label"></span></button>'+
       (f.n>1&&f.gaps&&!live?'<button class="gap-control" id="gap" title="Skip to an unsupported interval">Inspect gap</button>':"")+
       (f.n>1?line("Observed reports",fmt(f.n))+line("Time supported",coverage||"—")+line("Track breaks",fmt(f.gaps))+line("Longest interval",fmt(f.max_gap)+" s"):"")+
       '<details><summary>Where this came from</summary><p>'+esc(live?"adsb.lol · public airport snapshot":index.source.provider+" · "+index.source.release)+'</p><p>'+(live?"Age uses the last position, which may predate the latest message.":'Supported time counts intervals up to 45 seconds with plausible movement and unchanged ground status. The dashed line is later archived history, never a forecast.')+'</p><div id="extra"></div></details>'+
       '<div class="track-actions"><button class="plain" id="jump-track">'+(live?"Center on map":"Go to first report")+'</button>'+(f.n>1&&!live?'<button class="plain" id="follow">'+(pinnedSpan?"Show traffic":"Isolate track")+'</button>':'')+'</div>'
+    $("arrival-open").onclick=()=>{
+      const point=current(focus)?.p
+      if(!SkyArrival.usable(point))return
+      const paused=!!watchUntil
+      stop();sound?.stop()
+      if(paused)endWatch()
+      const source=live?(liveStats?.fresh&&!liveStats?.saved?"Live report":"Saved report"):
+        index.source.kind==="demo"?"Simulated track":"Archived track"
+      SkyArrival.open({modal,airports,hub:live?hub:null,flight:focus,point,source,paused})
+    }
     $("jump-track").onclick=()=>{if(!live)seek(f.t0);center()}
     if($("follow"))$("follow").onclick=()=>toggleRange()
     if($("gap"))$("gap").onclick=()=>{
@@ -303,6 +314,8 @@
     put("speed",p?.[4]!=null?fmt(p[4]):null,"kt")
     put("bearing",p?.[5]!=null?String(Math.round(p[5])%360).padStart(3,'0'):null,"°")
     $("mode").textContent=!p?"—":index.source.kind==="demo"&&!live?"Simulated":nameMode(p[6])
+    $("arrival-open").hidden=!SkyArrival.usable(p)
+    $("arrival-label").textContent=live&&hub?" at "+hub[0]:""
     if($("profile"))SkyMap.profile($("profile"),focus,clock)
     const gap=!point&&!frameTimes.has(clock)?SkyMap.breakAt(focus.points,clock):null
     if($("gap"))$("gap").textContent=gap?"Resume at next report":focus.gaps===1?"Inspect gap":"Inspect next gap"
@@ -448,18 +461,19 @@
     watchUntil=Date.now()+900000
     armWatch();draw()
   }
-  function openHub(code="JFK",failure=""){
+  function openHub(code="JFK",failure="",repeating=true){
     endWatch();sound?.stop()
     const route='<details class="file-option" '+(failure?'open':'')+'><summary>Open saved traffic</summary>'+
-      '<p><a id="snapshot-link" target="_blank" rel="noreferrer">Open the airport feed</a>, paste its JSON here or open saved files. Select several files to replay them in time order.</p>'+
-      '<textarea id="snapshot-text" autocapitalize="none" spellcheck="false" autocomplete="off" autocorrect="off" maxlength="12582912" aria-label="Paste an airport response" placeholder="Paste airport JSON"></textarea>'+
-      '<div class="import-actions"><button id="use-text" disabled>Open pasted data</button><button id="snapshot-open">Choose snapshot files</button></div>'+
-      '<input type="file" id="snapshot-file" hidden multiple accept=".json,application/json,.txt"><small class="muted">Up to 60 files · 12 MiB each · 48 MiB total</small></details>'
+      '<p><a id="snapshot-link" target="_blank" rel="noreferrer">Open the airport feed</a> and copy the whole response. Paste it here to open one time, or keep it and reload the feed to build a replay.</p>'+
+      '<textarea id="snapshot-text" autocapitalize="none" spellcheck="false" autocomplete="off" autocorrect="off" maxlength="12582912" aria-label="Paste an airport response" aria-describedby="snapshot-preview" placeholder="Paste airport JSON"></textarea>'+
+      '<div class="snapshot-status" role="status" aria-atomic="true"><small id="snapshot-queue"></small><small id="snapshot-preview"></small></div>'+
+      '<div class="import-actions"><button id="use-text" class="confirm" disabled>Open pasted data</button><button id="snapshot-stage" hidden>Keep for replay</button><button id="snapshot-clear" hidden>Clear all</button><button id="snapshot-open">Choose snapshot files</button></div>'+
+      '<input type="file" id="snapshot-file" hidden multiple accept=".json,application/json,.txt"><small class="muted">Up to 60 responses in 24 hours · 12 MiB each · 48 MiB total</small></details>'
     const localHelp=localseed?'<p class="local-help">Browser blocked the feed? <a href="https://github.com/nazeeh111/Skyharmonic#live-on-your-computer" target="_blank" rel="noreferrer">Run the local app</a> for direct updates.</p>':""
     modal("Live flights",'<label>City, airport or code<input id="hub-code" list="airport-list" maxlength="80" autocomplete="off" value="'+esc(code)+'" placeholder="London or LHR"></label><datalist id="airport-list"></datalist>'+
       '<div id="quick-hubs"></div><p id="hub-note" class="muted"></p>'+
-      '<label class="auto-check"><input id="auto-check" type="checkbox" checked> Update every 20 seconds for 15 minutes</label>'+
-      '<button id="connect" class="confirm">Get live traffic</button><p id="feed-error" role="alert" '+(failure?'':'hidden')+'>'+esc(failure)+'</p>'+
+      '<label class="auto-check"><input id="auto-check" type="checkbox" '+(repeating?'checked':'')+'> Update every 20 seconds for 15 minutes</label>'+
+      '<button id="connect" class="confirm">Get live traffic</button><p id="feed-error" role="alert" tabindex="-1" '+(failure?'':'hidden')+'>'+esc(failure)+'</p>'+
       '<small class="muted">adsb.lol · 80 nautical miles · one request per update. Only the public airport area is sent.</small>'+localHelp+route)
     const input=$("hub-code")
     const check=()=>{
@@ -470,9 +484,7 @@
       $("quick-hubs").innerHTML=options.map(r=>'<button title="'+esc(r[2])+'" aria-pressed="'+(a===r)+'">'+esc(r[0])+'</button>').join("")
       $("quick-hubs").querySelectorAll("button").forEach((btn,i)=>btn.onclick=()=>{input.value=options[i][0];check();$("connect").focus()})
       $("hub-note").textContent=a?a[2]+" · "+a[4]:matches.length?"Choose a code above. "+matches[0][0]+" is "+matches[0][2]+".":"Try a city or a three-letter code."
-      $("connect").disabled=!a
-      $("snapshot-open").disabled=!a
-      $("use-text").disabled=!a||!$("snapshot-text").value.trim()
+      refreshPaste()
       if(a)$("snapshot-link").href=feedURL(a)
       else $("snapshot-link").removeAttribute("href")
     }
@@ -484,45 +496,103 @@
     $("connect").onclick=async()=>{
       const a=airportByCode.get(input.value.trim().toUpperCase())
       if(!a)return
+      const wait=refreshWait()
+      if(wait>0){
+        $("feed-error").textContent="Wait "+wait+" s before refreshing, or open saved traffic."
+        $("feed-error").hidden=false;$("feed-error").focus()
+        return
+      }
       const auto=$("auto-check").checked,rev=watchRevision
       $("modal").close()
-      if(await loadLive(a)&&auto&&rev===watchRevision)beginWatch()
+      if(await loadLive(a,null,false,auto)&&auto&&rev===watchRevision)beginWatch()
     }
-    const fileInput=$("snapshot-file")
+    const fileInput=$("snapshot-file"),paste=$("snapshot-text"),stage=$("snapshot-stage"),open=$("use-text")
+    const preview=$("snapshot-preview"),queue=$("snapshot-queue"),clear=$("snapshot-clear")
+    const kept=[],limit=12*1024*1024
+    let total=0,reading=false,reply=null,pinned=""
+    const chosen=()=>airportByCode.get(input.value.trim().toUpperCase())
+    function refreshPaste(){
+      const a=chosen(),count=kept.length,typed=!!paste.value.trim(),locked=!!(pinned&&pinned!==a?.[0])
+      const busy=typed||count>0||reading
+      input.disabled=reading;paste.disabled=reading
+      $("quick-hubs").querySelectorAll("button").forEach(btn=>btn.disabled=reading)
+      $("snapshot-open").disabled=$("connect").disabled=!a||busy
+      clear.hidden=!typed&&!count;clear.disabled=reading
+      open.disabled=reading||!a||locked||(typed?!reply:!count)
+      stage.disabled=reading||!a||locked||!reply||count>=60
+      stage.hidden=!typed
+      open.textContent=count+(reply?1:0)>1?"Open replay":"Open pasted data"
+      queue.textContent=count?pinned+" · "+count+" saved here · "+utc(kept[count-1].stats.utc)+" UTC last added":""
+      if(locked)preview.textContent="Return to "+pinned+" or clear these responses before switching airports."
+      else if(typed&&!a)preview.textContent="Choose the matching airport above."
+      else if(!typed)preview.textContent=count?"Paste another response or open what you have.":"Responses open as saved traffic. They stay in this tab."
+      else if(reply)preview.textContent=stamp(reply.time)+" · "+utc(reply.time)+" UTC · "+fmt(reply.count)+" reports · saved traffic"
+      else preview.textContent="Paste the complete airport JSON, up to 12 MiB."
+      paste.setAttribute("aria-invalid",String(typed&&!reply))
+    }
+    function inspect(){
+      reply=null
+      if(paste.value.trim()){
+        try{
+          const bytes=new Blob([paste.value]).size
+          if(bytes<=limit){
+            const raw=JSON.parse(paste.value)
+            reply={time:providerTime(raw),count:raw.ac.length,bytes}
+          }
+        }catch{}
+      }
+      refreshPaste()
+    }
+    function discard(){
+      kept.length=0;total=0;pinned="";reply=null;paste.value=""
+    }
+    clear.onclick=()=>{discard();$("feed-error").hidden=true;refreshPaste();paste.focus()}
+    paste.oninput=inspect
+    $("modal").addEventListener("close",discard,{once:true})
     $("snapshot-open").onclick=()=>fileInput.click()
-    const paste=$("snapshot-text")
-    paste.oninput=()=>$("use-text").disabled=$("connect").disabled||!paste.value.trim()
-    $("modal").addEventListener("close",()=>{paste.value=""},{once:true})
-    $("use-text").onclick=async()=>{
+    function pasteFiles(keep){
       const raw=paste.value
-      paste.value="";$("use-text").disabled=true
-      await importSnapshots([{size:new Blob([raw]).size,text:async()=>raw}])
+      return importSnapshots(reply?[{size:reply.bytes,text:async()=>raw}]:[],keep)
     }
+    open.onclick=()=>pasteFiles(false)
+    stage.onclick=()=>pasteFiles(true)
     fileInput.onchange=()=>importSnapshots(Array.from(fileInput.files||[]))
-    async function importSnapshots(files){
-      const a=airportByCode.get(input.value.trim().toUpperCase())
-      if(!files.length||!a)return
+    async function importSnapshots(files,keep=false){
+      const a=chosen()
+      if(reading||(!files.length&&!kept.length)||!a||(pinned&&a[0]!==pinned))return
       const id=++requestID
-      const current=()=>id===requestID&&$("modal").open&&fileInput===$("snapshot-file")&&input.value.trim().toUpperCase()===a[0]
+      const current=()=>id===requestID&&$("modal").open&&fileInput===$("snapshot-file")&&chosen()===a
       const problem=message=>{
         if(!current())return
         $("feed-error").textContent=message;$("feed-error").hidden=false
+        $("feed-error").focus()
       }
+      reading=true;refreshPaste()
       try{
-        if(files.length>60||files.some(f=>!f.size||f.size>12*1024*1024)||files.reduce((n,f)=>n+f.size,0)>48*1024*1024){
-          return problem("Choose up to 60 JSON files, each at most 12 MiB, totaling at most 48 MiB.")
+        const bytes=files.reduce((n,f)=>n+f.size,0)
+        if(files.length+kept.length>60||files.some(f=>!f.size||f.size>limit)||total+bytes>4*limit){
+          return problem("Use up to 60 responses, each at most 12 MiB, totaling at most 48 MiB.")
         }
         const allowed=localseed?.eligibility||await get("/api/eligibility")
-        const replies=[]
+        const replies=[...kept]
         for(const file of files){
           const data=normalise(JSON.parse(await file.text()),allowed)
           if(!current())return
           if(data.flights.length&&!data.flights.some(f=>dist([f.points[0][2],f.points[0][1]],[a[5],a[6]])<=1.7))
             return problem("Saved traffic is outside this airport area. Select the matching airport.")
           data.stats.saved=true;data.stats.fresh=false
+          if(kept.some(q=>q.stats.utc===data.stats.utc))return problem("That response time is already saved. Reload the feed for another time.")
           replies.push(data)
         }
-        if(replies.length===1){
+        if(!current())return
+        if(keep){
+          if(replies.length>1){
+            const times=replies.map(q=>q.stats.utc)
+            if(Math.max(...times)-Math.min(...times)>86400)return problem("Choose responses from a single 24-hour window.")
+          }
+          kept.push(replies.at(-1));pinned=a[0];total+=bytes
+          paste.value="";reply=null;$("feed-error").hidden=true
+        }else if(replies.length===1){
           $("modal").close()
           await loadLive(a,replies[0])
         }else{
@@ -536,14 +606,21 @@
         }
       }catch{
         problem("Choose an adsb.lol point response in JSON format, up to 12 MiB.")
-      }finally{fileInput.value=""}
+      }finally{
+        reading=false;fileInput.value=""
+        if(current()){refreshPaste();if(keep&&$("feed-error").hidden)paste.focus()}
+      }
     }
-    check();input.select()
+    check()
+    if(failure)$("feed-error").focus();else input.select()
+  }
+  function providerTime(raw){
+    const now=Number(raw?.now)/(raw?.now>1e12?1000:1)
+    if(!Array.isArray(raw?.ac)||raw.ac.length>50000||typeof raw.now!=="number"||!Number.isFinite(now)||now<1e9||now>4102444800)throw Error("Unexpected snapshot.")
+    return now
   }
   function normalise(raw,info=localseed.eligibility){
-    const ac=raw?.ac
-    const now=Number(raw?.now)/(raw?.now>1e12?1000:1)
-    if(!Array.isArray(ac)||ac.length>50000||typeof raw.now!=="number"||!Number.isFinite(now)||now<1e9||now>4102444800)throw Error("Unexpected snapshot.")
+    const now=providerTime(raw),ac=raw.ac
     const received=Date.now()/1000,age=received-now,flights=[]
     const valid=(x,lo,hi)=>Number.isFinite(x)&&x>=lo&&x<=hi?x:null
     const modelPattern=new RegExp(info.pattern)
@@ -570,12 +647,13 @@
       $("live-summary").textContent=hub[0]+" · "+(liveStats.fresh?"":stamp(liveStats.utc)+" ")+utc(liveStats.utc)+" UTC · "+(liveStats.saved?"Saved":liveStats.fresh?"Live":"Stale")+" · "+liveStats.eligible+" eligible of "+liveStats.reported
     }
   }
-  async function loadLive(a,saved=null,automatic=false){
+  const refreshWait=()=>Math.max(0,Math.ceil(15-(Date.now()-lastAttempt)/1000))
+  async function loadLive(a,saved=null,automatic=false,repeating=automatic){
     if(!automatic){setView("explore");stop()}
     const watchAtStart=watchRevision
     if(saved)endWatch()
     clearTimeout(watchTimer)
-    const wait=15-(Date.now()-lastAttempt)/1000
+    const wait=refreshWait()
     if(!saved&&wait>0){armWatch();tip("Wait "+Math.ceil(wait)+" s before refreshing.",true);return false}
     if(!saved)lastAttempt=Date.now()
     const id=++requestID
@@ -637,7 +715,7 @@
         tip(message,true)
         if(!automatic&&!saved&&active==="explore"&&!$("modal").open){
           const reason=e.name==="TimeoutError"?"The request timed out.":e.name==="TypeError"?"The network or browser blocked the request.":e.message
-          openHub(a[0],message+" "+reason)
+          openHub(a[0],message+" "+reason,repeating)
         }else if(!saved)tip(message+" "+e.message,true)
       }
     }finally{$("refresh").disabled=false}
@@ -955,7 +1033,7 @@
     const gate=align.held_day_gate
     const signals=r.signals
     const manuscript=localseed&&window.location?.protocol==="file:"?"https://nazeeh111.github.io/Skyharmonic/output/pdf/Skyharmonic.pdf":(localseed?"output/pdf/Skyharmonic.pdf":"/output/pdf/Skyharmonic.pdf")
-    $("research").innerHTML=predictionPanel(r.prediction)+pairingPanel(r.pairing)+recordingsPanel(r.recordings)+'<div class="study-grid"><section><h2>When the clock is enough</h2><p><span class="metric">'+k.traffic_time.recorded_window_hits+' / 40</span> selected windows identified by time alone</p><p>These published clips were selected around separate passes. The timestamp test compares those windows only. It cannot tell us how well the method works in continuous traffic.</p></section>'+
+    $("research").innerHTML=SkyResearch.html(r)+predictionPanel(r.prediction)+pairingPanel(r.pairing)+recordingsPanel(r.recordings)+'<div class="study-grid"><section><h2>When the clock is enough</h2><p><span class="metric">'+k.traffic_time.recorded_window_hits+' / 40</span> selected windows identified by time alone</p><p>These published clips were selected around separate passes. The timestamp test compares those windows only. It cannot tell us how well the method works in continuous traffic.</p></section>'+
       '<section><h2>When five passes share a time</h2>'+
       line("Traffic and time",pct(k.traffic_time.tied_five_top1))+line("Endpoint Doppler",pct(k.MI.tied_five_top1))+line("Full-curve Doppler",pct(k.MII.tied_five_top1))+line("Full curve, swapped",pct(k.MII.tied_five_swapped_top1))+
       '<p>Correct pairings across 512 randomized groupings of published measurements. These overlapping times are simulated.</p></section></div>'+
@@ -969,9 +1047,11 @@
       (r.paper?'<a href="'+manuscript+'" target="_blank" rel="noreferrer">Open the manuscript</a>':"")+'</section>'
     attachSessions(r)
     attachRecordings(r.recordings)
+    SkyResearch.attach(r,line)
     attachPrediction(r.prediction)
     attachPairs(r.pairing)
     const sections=[
+      ["pitch-budget","Pitch limits"],["learn-day","Missing flights"],["spectrum-method","Spectrum"],["finite-setting","Grid limits"],["proof-set","Proof checks"],["choice-policy","Pass selection"],["assign-measure","Site and time"],
       ["predict-clock","Flight and clock"],["pairs-clock","Place and time"],["wave-clock","Recordings"],["event-clock","Timing"],["missing-evidence","Missing tracks"],
       ["spectro","Spectrogram"],["match-rate","Policy comparison"],["case-set","Sessions"],
       ["witness-heading","AircraftWitness"],["field-heading","Field protocol"]
@@ -980,6 +1060,7 @@
     jumps.innerHTML='<option disabled value="">Jump to a section</option>'+sections.map(([id,label])=>'<option value="'+id+'">'+label+'</option>').join("")
     jumps.value=""
     jumps.onchange=()=>{
+      SkyResearch.jumpTo(jumps.value)
       const el=$(jumps.value)
       if(!el)return
       const target=el.closest(".group")||el.closest(".study-grid")||el
@@ -1102,6 +1183,7 @@
     $("help").onclick=()=>modal("Explore the sky",
       '<p>Search for an airport like JFK or SIN, an aircraft type like A320, or the callsign shown on a flight. Select a row or aircraft to open the full track.</p>'+
       '<p><b>Hear flight</b> plays a 10-second stereo illustration based on speed, height and heading. With Auto on, <b>Hear live</b> instead follows each selected flight report relative to the public airport. The listening point is imaginary. Time is compressed and loudness normalized. <b>Local mic</b> shows ambient frequency levels with permission. It never identifies a plane.</p>'+
+      '<p><b>Sound arrival</b> in Track detail estimates travel time to a virtual public airport. A continuous segment lets you hear a fixed tone shift along the reported path. A single position gives timing only. The exercise uses no recording.</p>'+
       '<p>Use the folder to open an indexed .sky archive from disk. Isolate track hides other flights. Amber marks breaks on the isolated time strip. Inspect gap moves to a break, and Resume goes to its next report. A filled plane marks a report. A hollow plane is between two reports. Bright trails show earlier observations. Dashes show later archive history. Pan by dragging, or use two fingers to zoom.</p>'+
       line("Focus search","/")+line("Play or pause","Space")+line("Move one minute","[ or ]")+line("Pan the focused map","Arrow keys")+line("Zoom","− or +")+line("Close selection","Esc")+
       '<p>Live refreshes a public airport area every 20 seconds while Auto is on. Stop Auto or leave the tab to pause updates. No coverage or navigation guarantee.</p>')
@@ -1214,10 +1296,28 @@
     }})
     $("mic").disabled=false
     await openIndex(catalog[0])
-    if(!localseed&&window.location.hash==="#live")openHub()
-    if(window.location.hash==="#prediction"||window.location.hash==="#pairs"){
+    if(window.location.hash==="#live")openHub()
+    if(window.location.hash==="#arrival"&&index.source.kind==="demo"){
+      // Pick an audible example only in the simulated library. Opening
+      // this view never starts sound, a microphone or a feed request.
+      let best=null,change=-1
+      for(const {f,match} of visible){
+        if(!SkyArrival.usable(match.p))continue
+        const [a]=SkyArrival.choices(match.p,airports)
+        if(!a)continue
+        const v=SkyArrival.prepare(f.points,match.p,a)
+        if(!v?.duration)continue
+        const delta=Math.abs(SkyArrival.sample(v,0).pitch-SkyArrival.sample(v,v.duration).pitch)
+        if(delta>change){change=delta;best=f}
+      }
+      if(best)await selectTrack(best)
+      if($("arrival-open")&&!$("arrival-open").hidden)$("arrival-open").click()
+    }
+    const studies={"#prediction":"predict-clock","#pairs":"pairs-clock","#allowance":"pitch-budget",
+      "#learning":"learn-day","#spectrum":"spectrum-method","#finite":"finite-setting","#proofs":"proof-set","#choice":"choice-policy","#assignment":"assign-measure"}
+    if(Object.hasOwn(studies,window.location.hash)){
       setView("study")
-      const section=window.location.hash==="#pairs"?"pairs-clock":"predict-clock"
+      const section=studies[window.location.hash]
       if($(section)){$("study-jump").value=section;$("study-jump").onchange()}
     }
     if(document.fonts)document.fonts.ready.then(()=>{view.cacheKey="";draw()})

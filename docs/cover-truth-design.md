@@ -1,0 +1,9 @@
+# Does the proved cover contain the simulated recorder?
+
+The [complete check](projection-replay.md) has finished. The proof file has SHA-256 `fbc1805277946166dfa1d5dc803720f5886859bd0a4e7574de5604d62f40ed59`. Its result file has SHA-256 `1d6ee4146069285a7f40478f1cb7acaf04b083b86ab5d858d81b4a3fcd35da8b`. Freeze both before comparing the proposed centres with the simulation keys. The design is exploratory. We have seen the original numerical results, including which planted points satisfy the prescribed pitch test. We know that 17 cases have a small cover. Their source recordings are all generated.
+
+For each of those 17 read the **actual proposed spatial centre and clock centre** from the verified argument. Neither centre need itself fit. Do not move either centre after reading a key. All other cases lack an estimate under this criterion. Preserve the full ledger.
+
+For a genuine paired signal use the planted receiver and clock from the existing generator. Score Euclidean distance and absolute clock error separately against 250 m and two seconds, then score joint containment. Compare squared distances as integers before rounding. Record the earlier result for whether the exact planted point can fit its original paths. Check that every such point lies in the cover. Reproduce the containment arithmetic with rational numbers in a second language. If any check fails, investigate and retain the failed run.
+
+A swapped sound has no common planted origin. Count these outcomes and identify each one. Do not assign an error of zero, invent a common truth or pool the swaps with cases that have truth. Show all 17 rows, including repeats at different pitch allowances. Report the numbers of distinct scenes. The comparison is a diagnostic for generated examples, separate from the main probability map, and cannot estimate rates in the field.

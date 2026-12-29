@@ -14,3 +14,9 @@ Skyharmonic combines civil flight playback with a separate instrument for evalua
 The [publisher’s research archive](https://doi.org/10.5281/zenodo.24075029) provides the fixed benchmark, with the corresponding [first-edition ZIP manifest](waveform-sources.json). The earlier 12-case validation, 40 plotted comparisons and 40 direct recordings reuse this cohort. Keep all three analyses separate from live field validation.
 
 The license notices for adapted components accompany this file. Only source and redistributable material belong in the release. Raw research data, live snapshots and user files stay on the machine.
+
+## Reconstructing the question
+
+The saved project goal and the current brief put the listener's uncertainty at the centre of the experiment. The original conversation link required sign-in. There is no verified transcript of that earlier pitch in this release. The [working brief](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/brief.md) records the requirements used here. Skyharmonic is a standalone project.
+
+The experimental design workflow drew on the scientific brainstorming procedure in [Kassis et al., Scientific Agent Skills, 2026](https://arxiv.org/abs/2609.00065). Its role was to compare hypotheses, seek counterexamples and request adversarial checks before computations. These were design reviews within an AI-assisted project, not independent scholarly peer review. The mathematical statements, numerical procedures, failure cases and input hashes are available for inspection.

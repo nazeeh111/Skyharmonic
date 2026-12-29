@@ -1,3 +1,621 @@
+# One sound, two places, two clocks
+
+When can a passing aircraft distinguish where and when a recording began?
+
+**Figure 1.** Two paths cross at right angles. At the original third heading A and B have identical pitch curves. A 90 degree turn separates the two predictions. Both use 219 Hz and 340 m/s.
+
+Figure 1. Three straight paths cross the same point at different times. A and B are 3.98 km apart. The solid and dashed traces show the pitch of the third flight at A and B. The upper pair coincides. The lower pair separates after a change of heading. All signals in this figure are generated.
+
+### Abstract
+
+Two crossing aircraft can leave exactly the same pitch history at different places and times. We characterize when this happens for known straight paths, a stationary receiver, unknown steady tones and a shared clock offset. Four exact samples per path suffice for the argument. Our example retains both explanations after a third crossing flight.
+
+On 35 public paths, 23 admit a constructed tone at two starts under a 1% allowance. Measured pitch fits both in five cases. A model trained on other days ranks flights above chance and declines all selective queries. An integer check verifies 480 tests on 24 simulations. Three false associations still admit small covers.
+
+> **What this means for a listener**
+>
+> A small estimated area can coexist with a second explanation or with missing traffic. Skyharmonic now shows explicit competing positions and times, preserves gaps in support and can withhold an answer.
+
+This note leads the edition. The original 38-page archive report follows with its own numbering. The public recording tests use supplied reference positions. The location trials in this work use simulated listeners. No enrolled field sessions or blind trials have been scored.
+
+[Interactive figure 1  /  Turn the third flight and listen](https://nazeeh111.github.io/Skyharmonic/#twins)
+
+[Source, proof files, redacted outcomes and reproduction instructions](https://github.com/nazeeh111/Skyharmonic/)
+
+## What four exact samples determine
+
+One stationary microphone, one known straight path and one sustained tone. The time of the first sample is unknown.
+
+### The signals being compared
+
+Write the horizontal flight path as o + v s at emission time s, with speed V = |v| > 0 and fixed height h > 0. A receiver at p assigns elapsed time t to absolute time t + b. The unknown clock offset b is constant across passes. The sound speed c > V and the emitted frequency F > 0 are constant within a pass. Both may initially differ between proposed explanations.
+
+Closest approach occurs at s0 = v . (p - o) / V². Let r be the slant range there. Subtract s0 from emission and arrival times to get u and x. A dot denotes the ordinary inner product. With beta = V/c and k = 1 - beta², finite propagation gives
+
+```
+x = t + b - s0 = u + sqrt(r² + V² u²) / c
+u = [x - sqrt(beta² x² + k r² / c²)] / k
+```
+
+The first right-hand side increases strictly in u. The second line selects the causal root. A steady source advances phase by F cycles per emission second, so its received pitch is F times the derivative of u with respect to t. Put A = F/k, B = r sqrt(k)/V and tau = s0 - b.
+
+```
+Q(t) = (t - tau)² + B²
+y(t)  = A [1 - beta (t - tau) / sqrt(Q(t))]
+y'(t) = -K / Q(t)^(3/2),     K = A beta B² > 0
+```
+
+### Uniqueness of the curve parameters
+
+If the two curves agree at four distinct times, Rolle's theorem gives three distinct times at which their derivatives agree. At those times Q1 - (K1/K2)^(2/3) Q2 vanishes. A quadratic with three distinct roots is identically zero. Both Q polynomials have leading coefficient one. This forces equal K, tau and B. Equal K and B give equal A times beta. One original pitch then gives equal A. For the same known speed V, both explanations have the same F, c and r.
+
+> **Three samples can fail**
+>
+> Use equal A and tau = 0. Take beta = 1/3 and B² = 1 for one curve, and beta = 1/2 and B² = 7/2 for the other. Both give the same values at -1, 0 and 1 s but disagree at 2 s. A common height equal to one second of travel at speed V admits both slant ranges.
+
+This is identifiability in exact arithmetic with the same assigned path and harmonic. Numerical stability with noise, track changes, unknown associations or clock drift requires separate evidence.
+
+## Which positions remain indistinguishable?
+
+Let p and q be positions with proposed starts b and b + T. Their displacement is z = q - p.
+
+### Proposition
+
+For four or more shared times per path under the preceding assumptions, equal pitch is equivalent to equal F and c on that path and the conditions below, with e = T v - z.
+
+```
+v . e = 0                    (2o - p - q) . e = 0
+```
+
+Proof. The closest ranges and recording-relative times agree. The squared ranges are the same parabola after a time shift T. Subtract their values at s + T and s. Heights cancel.
+
+```
+|o + v(s + T) - q|² - |o + vs - p|²
+    = (2o - p - q) . e + (2s + T) v . e
+```
+
+Both coefficients must vanish. Conversely, the two conditions give equal propagation delays. Arrival times differ by T at corresponding emissions. Differentiation gives equal pitch on every pass.
+
+**Figure 2.** In velocity space east, north and their sum w lie on the same circle through zero. The third velocity turned by 90 degrees lies outside it.
+
+### The midpoint matters
+
+With T = 0, two nonparallel velocities force z = 0. Otherwise set w = z/T. The first condition is v . w = |v|², a circle with diameter from zero to w. When v differs from w, the nonzero vector e is perpendicular to both v and the vector from the midpoint to o. The line must contain the midpoint. A path with velocity exactly w can be displaced from it.
+
+Two nonparallel velocities determine w. At their intersection m, the pair m ± T w/2 works for every admissible T. A third velocity off the circle rules out every distinct pair. Any positive speed along a heading perpendicular or opposed to w suffices.
+
+[Proof and exact hypotheses, including the displaced-line exception](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/geometry.md)
+
+## How much pitch variation hides a difference?
+
+A steady source is a strong assumption. This test asks how far the inferred tone must depart from steadiness for the observations to fit.
+
+### An observed curve
+
+At time i let y_i be positive measured pitch and d_i the predicted ratio of received to emitted pitch. A candidate explanation requires an unknown carrier F with every corrected frequency y_i / d_i between F(1 - a) and F(1 + a). Here a is a fractional allowance for source variation, measurement and modelling error.
+
+```
+L = min(y_i / d_i)       U = max(y_i / d_i)
+a_min = (U - L) / (U + L)      F = (U + L) / 2
+```
+
+Any fit needs U/(1 + a) at most L/(1 - a). Equality gives both displayed values. Choose a separate carrier per pass. At a fixed position and clock, minimize each requirement over supplied tracks and sound speeds, then take the largest across passes. A shared position and time must survive every pass.
+
+### A curve that could exist
+
+For two positive motion profiles d and e, write H(d,e) for the maximum minus minimum of log(d_i / e_i) on common samples. This is the classical Hilbert projective distance on positive rays. Constant frequency scaling drops out. Ranges of sums are subadditive, so it obeys the triangle inequality.
+
+```
+H(d,e) = range[log(d_i / e_i)]
+Minimum shared allowance = tanh(H(d,e) / 4)
+A common received curve is y_i = sqrt(d_i e_i)
+```
+
+For an observed curve, the minimum above equals tanh(H(y,d) / 2). If two explanations fit y with allowance a, the triangle inequality gives H(d,e) at most four times the inverse hyperbolic tangent of a. The geometric mean attains equality because its log ratio to either profile has exactly half the original range.
+
+> **Existence and measurement answer different questions**
+>
+> The shared curve gives a sharp worst case. A recording can lie outside both permitted bands. The test uses only sampled pitch and permits arbitrary changes inside the band. It makes no assertion about a plausible engine, the rest of the waveform or the probability of either source.
+
+For two viable positions D metres apart, a single estimate misses one by at least D/2. The analogous clock bound is half the time span. These endpoints may come from different pairs. Neither bound is a confidence interval.
+
+[Try the place and clock witnesses](https://nazeeh111.github.io/Skyharmonic/#limits)
+
+## The largest pitch gap can be the wrong target
+
+A different emitted tone can explain a large pitch gap at a single instant.
+
+Let two aircraft fly east and north at 78.125 m/s through the same crossing. Put A at 1,406.25 m west and south of it, and B the same distances east and north. Shifting the start from -18 to +18 s moves each aircraft 2,812.5 m along its path. The velocity w is the sum of their two velocity vectors. A third aircraft flying at w also preserves this 36 s tie.
+
+Rotate the third path about the crossing in 181 integer steps from 0 to 180 degrees at fixed speed and 1,450 m height. Use 222 quarter-second observations in 56 s. Compute the maximum difference in hertz for a 219 Hz source at 340 m/s. Separately compute the minimum common allowance, which is invariant to the choice of carrier.
+
+**Figure 3.** Over 181 integer rotations the greatest instantaneous difference occurs at 180 degrees. The strongest shape distinction occurs at 97 degrees. The solid shape curve assumes 340 m/s and the dashed curve allows three sound speeds separately.
+
+Figure 3. Horizontal axes are rotation in degrees. The solid curve on the right assumes 340 m/s. The dashed curve takes the least separation over all nine pairs of speeds from 333, 340 and 347 m/s. A high required allowance makes a common explanation harder.
+
+| Turn | Peak gap | Tie at 340 m/s | Easiest tie over speeds |
+| --- | --- | --- | --- |
+| 0° | 0.0 Hz | 0.000% | 0.000% |
+| 45° | 46.4 Hz | 4.044% | 3.953% |
+| 90° | 103.4 Hz | 6.790% | 6.589% |
+| 97° | 110.4 Hz | 6.836% | 6.645% |
+| 180° | 150.4 Hz | 3.712% | 3.638% |
+
+A 97 degree turn maximizes the required allowance for each of the three fixed speeds and under the independent speed choices. At 5% the nominal curves cannot share a pitch sequence from 55 to 146 degrees inclusive. Allowing different speeds narrows this to 57 through 144 degrees. The largest instantaneous gap occurs at 180 degrees, which permits a shared sequence at 5%.
+
+This optimum depends on the two locations, timing, paths and clip length. The two criteria make different assumptions about emitted pitch. The exercise uses only generated flights.
+
+[Change the allowance and see which turns separate the pair](https://nazeeh111.github.io/Skyharmonic/#twins)
+
+## Could another start explain this pitch?
+
+The published Pathak recordings provide the observed tones. The known reference tracks also let us ask what a hypothetical tone could do.
+
+We used the same central 24 s of 40 mono signals and the same artificial clock offsets as the earlier report. On each paired trajectory compare the nominal start with alternatives at least five seconds away within the search. Two such starts cannot both be within two seconds of a single estimate. The recording position stays fixed.
+
+**Figure 4.** At ±1%, counts in row order are 33, 23, 15 and 5 of 35 supported comparisons. Each column is a recording. Five missing comparisons are retained.
+
+Figure 4. Each column is one recording. Blocks B1 to B6 are days. Dark marks satisfy the 1% allowance. Pale marks exceed it. Diagonals mark unavailable comparisons. The constructed rows use nested time spans with a common support mask. The measured rows use the original detected samples.
+
+| Allowance | 8 s | 16 s | 24 s | Measured nominal | Measured both |
+| --- | --- | --- | --- | --- | --- |
+| 0.25% | 20 | 13 | 9 | 0 | 0 |
+| 0.50% | 28 | 17 | 14 | 0 | 0 |
+| 1.00% | 33 | 27 | 23 | 15 | 5 |
+| 2.00% | 35 | 33 | 30 | 27 | 20 |
+| 5.00% | 35 | 35 | 35 | 33 | 31 |
+
+Thirty-five comparisons have support in each of the five columns. For 24 s the median minimum common allowance is 0.7102%. The measured median at the nominal start is 1.1776%. Allowing the measured tone at both starts requires a median 1.8259%. These quantities have different meanings. They do not measure an engine characteristic.
+
+Removing the single most helpful extreme reduces the nominal median to 1.1086% and increases inclusion at 1% from 15 to 17. All reported decisions use every detected sample, without that deletion. Thirty-six recordings passed the signal screen. Thirty-one also had nominal support.
+
+The first three columns use 32, 64 and 94 frame centres, respectively. Increasing the observed duration cannot lower the minimum for the same alternatives and samples. Stronger separation in these data is consistent with that nesting.
+
+[Inspect all 40 recordings by anonymous code and change the budget](https://nazeeh111.github.io/Skyharmonic/explorer.html#allowance)
+
+## When a narrow fit is wrong
+
+Choose one flight from five and recover an artificial start time within two seconds.
+
+Use 512 random partitions of the same 40 recordings. Each query has 61 integer clock corrections. A path and second require support at every measured sample. For a voluntary answer, require the original signal screen, exactly one surviving path and at most four seconds between its earliest and latest surviving offsets. Use their midpoint as the estimate.
+
+### Voluntary decisions under fixed and learned allowances
+
+| Rule | Answers | Correct | Wrong | Missing | Swap | +2 h | Reverse |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.25% | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 0.50% | 197 | 0 | 197 | 197 | 225 | 0 | 0 |
+| 1.00% | 2,846 | 2,346 | 500 | 2,041 | 2,128 | 0 | 0 |
+| 2.00% | 2,553 | 1,610 | 943 | 1,927 | 1,773 | 0 | 157 |
+| 5.00% | 49 | 0 | 49 | 364 | 336 | 104 | 741 |
+| Learned | 1,474 | 847 | 627 | 1,050 | 1,003 | 296 | 106 |
+
+Each column uses 20,480 repeated contests. The final four columns count answers after corruption. With a two-hour shift, 13,185 contests had any supported candidate. The other conditions all had at least one. Reversal tests order and preserves a possible association.
+
+At 1%, answers came from twelve recordings. Four of them contributed at least one error. Of 2,846 answers, 382 touched a search boundary and 415 had no tested point at the exact midpoint, which can lie between integer seconds or in a gap. The map preserves the actual supported seconds.
+
+The learned allowance uses the nearest-rank 90th percentile of screened, supported nominal fits on the other days. This yields 2.6191% or 3.2904%, depending on the fold. It includes 28 of 31 screened nominal cases but produces 627 wrong decisions and 1,050 answers after removal. No threshold was selected for deployment.
+
+### Does the maximum deviation improve ranking?
+
+| Condition | Rate |
+| --- | --- |
+| Support only | 20.4% |
+| Order reversed | 23.0% |
+| Minimum allowance | 65.9% |
+| Log RMS | 68.3% |
+
+First choices, chance at 20%. The root mean square (RMS) deviation of log corrected pitch about its fitted mean also won on the joint task, 11,322 versus 9,172. The contests reuse the same recordings.
+
+[Exact support masks, negative controls and day breakdown](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/allowance-check.md)
+
+## What the pitch tracker missed
+
+An algebraic ambiguity is useful as a test signal because we know which differences a sound processor should preserve.
+
+At zero turn the simulated sources emit 237, 184 and 219 Hz. The 36 s offset spans an integer number of cycles for each. With direct propagation, a fixed initial phase per source and pressure proportional to the sine of emission phase divided by range, both positions receive the same pressure. This special construction is stronger than the pitch result.
+
+We synthesized each pressure trace independently. The largest absolute difference over 688,128 pairs of floating-point samples was below 0.000000015 on this build. Separate bisection of travel time agreed with the analytic pitch within a billionth of a hertz at 10,860 test points. Those are numerical checks of generated signals.
+
+### Failure and correction
+
+The standard tracker follows a ridge of spectral contrast. Even a clean moving line can fall away from the local contrast maximum. We tested a derivative-window frequency reassignment around each tracked bin. With sampling rate R, local offset j in samples, anchor f and Gaussian width s in samples, form
+
+```
+z_j = signal_j exp[-j² / (2 s²)] exp[-2 pi i f j / R]
+f_new = f + R / (2 pi s²) Im[ sum(j z_j) / sum(z_j) ]
+```
+
+Here i is the imaginary unit and Im takes the imaginary part. Repeat with 14, 32 and 32 ms widths. A first local limit of 5% still missed the tail of the turned example. We widened the capture window on these same examples, limiting it to two initial Fourier standard deviations or 16% of the anchor, whichever is smaller.
+
+| Third flight | Tracked A | Tracked B | Reassigned A | Reassigned B |
+| --- | --- | --- | --- | --- |
+| Original heading | 3.37% | 3.37% | 0.01% | 0.01% |
+| Turned 90° | 4.63% | 13.08% | 0.01% | 13.31% |
+
+Minimum variation at the two exact positions and clocks, rounded up to a 0.01 percentage point step. Values above 5% were evaluated directly at the named test positions. The interactive grid truncates at 5%.
+
+> **The field relevance of this repair remains open**
+>
+> Only 25 of 2,961 archive samples met the isolated-tone test. The display option requires at least 90% of a pass to meet it. No archive pass qualified. The default matcher stays unchanged.
+
+[Play the pressure signals and compare both pitch estimators](https://nazeeh111.github.io/Skyharmonic/#twins)
+
+## Ranking well can coexist with abstention
+
+This is a controlled test of a no-match option. None of the fitted models changes the released location estimate.
+
+Hold out one source day. Exclude its observations and trajectories before fitting. Train on each other supported signal twice, once with its nominal assignment and once with the paired path removed. A competing path from a training day may reappear at test. The full model takes four pitch losses and two amplitude losses.
+
+```
+weight(path, second) = exp(intercept - weighted losses) / (61 K)
+weight(no match) = 1       K = number of offered paths
+```
+
+Unsupported states have zero weight. Normalize across all states. Fit nonnegative loss coefficients and a free intercept by mean log loss with a squared coefficient penalty of 0.005. A voluntary answer requires signal eligibility and over half the total weight on the winning path within two seconds of its highest-weight clock.
+
+| Model | Flight | Joint | Answers | Wrong | Removed | Loss |
+| --- | --- | --- | --- | --- | --- | --- |
+| Support only | 20.4% | 0.6% | 0 | 0 | 0 | 0.2476 |
+| Original RMS | 68.3% | 55.3% | 0 | 0 | 0 | 0.2840 |
+| Reassigned RMS | 68.0% | 45.6% | 0 | 0 | 0 | 0.2885 |
+| Four pitch losses | 68.1% | 55.4% | 0 | 0 | 0 | 0.2824 |
+| All six losses | 68.1% | 55.4% | 0 | 0 | 0 | 0.2824 |
+| No removal training | 68.1% | 55.4% | 3,914 | 326 | 1,576 | 0.4122 |
+
+Flight and Joint are forced first choices and joint hits within two seconds over 20,480 contests. Removed counts answers without the original flight. Loss is mean squared no-match probability error on balanced nominal and removal comparisons. All 35 eligible signals retained at least one competing track. A constant half probability scores 0.25.
+
+All six full fits put weight on the original RMS and mean absolute pitch deviation only. The extra 24 joint hits over RMS alone conceal a loss of 456 on the largest day. The support-only model had lower no-match loss. Neither the full rule nor the original RMS model crossed the voluntary answer threshold.
+
+> **Training without removals changed the decision**
+>
+> The positive-only rule answered 3,914 times, including 326 mistakes. It still answered on 1,576 removals and 1,196 swaps. One removal answer exceeded 90% model weight. Its 36 answers after a two-hour shift also count as failures.
+
+[Explore the daily breakdown and alternate training rules](https://nazeeh111.github.io/Skyharmonic/explorer.html#learning)
+
+## Can a pattern of tones beat a single line?
+
+Adding spectrum alignment to the pitch line changed none of the joint hits. Alignment alone helped on some days and hurt on others.
+
+A Doppler multiplier moves every spectral feature by the same distance on a logarithmic axis. For two frames, let d and e be the predicted multipliers. Write a and b for the normalized spectra, sampled at 256 bins per octave. Align their patterns in both directions, with zero outside the band.
+
+```
+s = 256 log2(e/d)      C(s) = sum over k of a(k) b(k+s)
+Directional score = mean of C(s) - C(-s) over frame pairs
+```
+
+Identical patterns have even autocorrelation and cancel. Use 81.25 to 1,300 Hz and keep the single-line detector’s original frame times. Compare retained rows 4, 8, 16, 32 and 64 apart. A separate fit uses frequencies from 650 Hz up. The shared frame mask and possible harmonics limit independence.
+
+| Inputs | First flight | Joint hits | Gained | Lost | Loss |
+| --- | --- | --- | --- | --- | --- |
+| Pitch RMS | 13,986 | 11,322 | 0 | 0 | 0.2840 |
+| Direct alignment | 14,402 | 11,253 | 1,233 | 1,302 | 0.2651 |
+| Directional alignment | 14,104 | 11,725 | 1,299 | 896 | 0.2539 |
+| Pitch and direction | 13,986 | 11,322 | 0 | 0 | 0.2841 |
+| Upper octave | 9,294 | 6,049 | 1,460 | 6,733 | 0.2747 |
+| Pitch and upper octave | 13,986 | 11,322 | 0 | 0 | 0.2842 |
+
+Same 20,480 contests and five-candidate masks as on R9. Gained and Lost count joint hits relative to pitch on those exact contests. Loss is the squared probability error for no match. All six omission-trained models declined every voluntary decision.
+
+**Figure 5.** B1 lost 87 and gained 512. B2 lost 44 and gained 52. B3 lost 0 and gained 146. B4 lost 23 and gained 0. B5 lost 137 and gained 48. B6 lost 605 and gained 541.
+
+Figure 5. Directional alignment alone versus pitch RMS. Each bar counts changes in joint hits on a held-out day. The net gain is 403. Removing B1 would give a net loss of 22. This comparison reuses the same 40 recordings.
+
+[Explore the day effects and timing controls](https://nazeeh111.github.io/Skyharmonic/explorer.html#spectrum)
+
+[Signal floor, leakage check, learning and all seven comparisons](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/spectrum-check.md)
+
+## A small region can be a sampling error
+
+Replay the same 24 generated pairs. In two scenes the planted position and second fit, yet none of the 2,248,704 sampled combinations fit at ±0.25%.
+
+The 20 km square has 4,096 cells of side 312.5 m. Check each centre at all 61 integer start offsets, then add eight points per cell. A witness must fit all measured samples at one position and one start across both passes. Each pass can use its own supplied path and sound speed. Only after the search, check the planted point and second on the generating paths.
+
+| Limit | Exact | Centre | Nine | Missed | Any | Open only | Empty |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.25% | 2 | 0 | 0 | 2 | 0 | 11 | 13 |
+| 0.50% | 6 | 0 | 3 | 3 | 5 | 6 | 13 |
+| 1.00% | 9 | 4 | 8 | 1 | 9 | 2 | 13 |
+| 2.00% | 10 | 9 | 10 | 0 | 10 | 2 | 12 |
+| 5.00% | 10 | 10 | 10 | 0 | 11 | 8 | 5 |
+
+The first four counts concern the planted pair. Exact uses the injected position. Centre and Nine use the containing cell at its true second. Missed counts exact fits lost even with nine probes. The final three columns partition the 24 scenes into witnessed somewhere, unresolved only and excluded everywhere at whole seconds.
+
+### How can an unsampled point survive?
+
+For a motion multiplier in [l, u] and pitch y, the corrected value is between y/u and y/l. Bound these intervals throughout each square. Let A be the greatest lower endpoint and B the smallest upper endpoint. The minimum pitch allowance is at least max(0, (A - B)/(A + B)). A path failing this relaxed check can be discarded. Passing leaves the box open until a point is tested.
+
+> **One centre fit, six missed pairs**
+>
+> At ±0.50%, the only centre fit missed the planted cell and second. Three of the six exact fits were recovered with nine probes. Across all scenes this gave nine witnessed cell and second pairs, with 675 more unresolved.
+
+At ±2%, four centre sets appeared to span at most 500 m and four seconds. None remained that narrow with nine points. At ±5%, two swapped sounds and one missing flight still gave narrow sampled sets. An apparent concentration alone cannot validate the source association.
+
+[Change the allowance on the paired simulations](https://nazeeh111.github.io/Skyharmonic/explorer.html#finite)
+
+[Every scene, the relaxation and all controls](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/limits-check.md)
+
+## One answer for every explanation
+
+Could one place and time be within 250 m and two seconds of every fit? The proposed centre need not itself be feasible.
+
+**Figure 6.** An equilateral triangle with side 450 m has enclosing radius 259.8 m. Every two vertices can be covered within 250 m. All three cannot.
+
+Figure 6. A single estimate can fail a worst-case target even when the most distant pair passes the diameter test. Geometry alone can establish a lower bound.
+
+Assign the tested fits p nonnegative weights w that sum to one. Let m be their weighted mean. Expanding the squares gives the identity below. The weighted variance L is a lower bound on the largest squared miss at any proposed point q.
+
+```
+sum w |p - q|² = L + |m - q|²          L = sum w |p - m|²
+L after shifting weight g toward p = (1 - g) (L + g |p - m|²)
+```
+
+At each step choose a farthest point. For its squared distance D from m, use g = (D - L)/(2D) if D is positive. This maximizes the new bound on that step. Separately, the greatest distance from a trial centre to any corner of any surviving square gives an upper bound. Each iteration is useful even if it stops short of the best centre.
+
+### A search that can stay undecided
+
+Start with the full square and ±30 seconds. Split each spatial square in four and its time interval in two. Apply the pitch relaxation to all eight boxes. Time uncertainty a adds at most aV to the projection along a straight segment of speed V. The perpendicular distance is unchanged. Include every segment that could reach the frame and reject unsupported gaps.
+
+Test the centre of each surviving box with the original motion equation. For time, use half the span of the witnesses and half the span of all remaining intervals. One excessive lower bound rules out a common answer. For a positive result require an actual witness and both upper bounds inside the targets. Otherwise continue until exclusion or a fixed computational limit.
+
+[Assumptions, numerical widening, stopping rule and finite limits](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/continuous-design.md)
+
+## A tighter result after swapping the sound
+
+A tight fit alone cannot establish whether two sounds came from the same place.
+
+**Figure 7.** Original pair has 15 tested fits. Second sound swapped has 380 tested fits. The swapped set is much narrower along the time and north axes.
+
+Figure 7. Scene 111 at ±2%. Each dot shows a tested fit projected onto start shift and distance north in km. Points can overlap. The search stops on a decision. Counts do not measure confidence.
+
+Both original signals were generated at one position. Every single spatial estimate misses some fit by at least 641 m. Any start misses some fit by at least 4.21 s. Keep the candidate tracks and first sound. Replace the second with the waveform from scene 112. The surviving set now fits inside 187 m and 1.56 s of a common estimate. No common recorder produced this pair.
+
+| Limit | Witness | Bounded | Apart | Empty | Unresolved |
+| --- | --- | --- | --- | --- | --- |
+| 0.25% | 6 | 5 | 0 | 17 | 2 |
+| 0.50% | 7 | 3 | 4 | 16 | 1 |
+| 1.00% | 10 | 1 | 8 | 14 | 1 |
+| 2.00% | 10 | 0 | 10 | 14 | 0 |
+| 5.00% | 11 | 0 | 11 | 13 | 0 |
+
+Unswapped two-pass simulations, 24 per row. Witness counts scenes with an actual fit. The final four columns partition all scenes. Bounded requires a witness and a covering radius at most 250 m in space and two seconds in time. Apart requires evidence ruling out such a cover.
+
+At ±0.50% the continuous search found a fit near the planted pair in all six cases with an exact fit. Three admitted a common cover and three ruled it out. At ±2%, no genuine pair admitted a common cover, yet three of 24 swaps did. The removed-flight and two-hour controls both yielded 24 exclusions at ±2%.
+
+The 480 comparisons reused familiar cases. Stop by 11 splits or 48,000 boxes, with a smaller cap for large inputs. Round spatial and clock bounds outward. Numerical safeguards were tested against separate roots. They have no formal floating-point guarantee.
+
+[Listen to both versions of scene 111 and inspect their fitted times](https://nazeeh111.github.io/Skyharmonic/#precision)
+
+[Continuous comparison, generator settings and unresolved cases](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/continuous-check.md)
+
+## When a tiny circle still says too little
+
+A circle just 39.4 m in radius covers the remaining boxes in scene 705 at ±0.25%. The search did not confirm a single compatible point there.
+
+### Separate the geometric question from the acoustic one
+
+Take the last completed level of each search. Find the smallest circle around the tested fits and a second one around every corner of each remaining square. The first radius bounds the required error from below. The second bounds it from above because a disc containing all four corners contains the whole square.
+
+Each circle carries a short proof. Check that every point lies inside or on the circle. Find up to three boundary points whose weighted mean is its centre, with nonnegative weights summing to one. The identity on R12 then rules out any smaller disc. All coordinates here are integer grid indices. We compare squared distances as fractions.
+
+**Figure 8.** Four remaining intervals straddle 250 m. Lower bounds use the tested fits, upper bounds use all remaining corners. 104 Pitch drift 2% from 232.7 to 280.5 m. 108 Two passes 1% from 162.3 to 264.4 m. 701 Pitch drift 2% from 166.6 to 260.6 m. 706 Two passes 0.25% from 19.5 to 260.4 m.
+
+Figure 8. Four unresolved searches had tested fits. A dot marks the lower bound and a square marks the upper one. All four intervals cross the 250 m line. The other eight unresolved searches had no confirmed fit.
+
+Of 480 searches, 340 ended empty. Of the remaining 140, a pair fixed the outer circle in 91 and a triple in 49. Seven inner circles needed a triple. In every spatial conflict a pair alone was enough to rule out the target. Time alone ruled it out in 91 cases.
+
+> **Sharper numbers, the same decisions**
+>
+> The largest changes were 19.4 m on the lower side and 72.2 m on the upper side, both in cases already separated by kilometres. The same 12 stayed open at this step. The three misleading swaps still fit inside the targets.
+
+Exact arithmetic applies to the finite geometry. The input comes from a numerical model of propagation and pitch. Its classifications and the completeness of its search have separate tests.
+
+[All remaining cases, support checks and replay commands](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/radius-check.md)
+
+## Two samples can rule out a region
+
+We returned to the twelve unresolved cases, then checked all 480 comparisons. Every argument starts at the full domain or supplies two incompatible fits.
+
+On a horizontal path, move the recorder by the distance and direction of one second of flight and shift its start forward one second. The pitch history is unchanged wherever supported. For velocity v, horizontal intercept A, recorder p, height h and clock b, write M for speed squared. Let X include sample time t and let Q be a signed perpendicular projection.
+
+```
+X = v . (A - p) + M (b + t)       Q = det(v, A - p)       k = 1 - M/c²
+D = (1 - X sqrt(M) / sqrt(c² X² + (c² - M) (Q² + M h²))) / k
+```
+
+The frequency factor D decreases with X. At fixed X its extrema occur at the limits of |Q|. Use rectangles in these two variables to bound each factor. For received frequency f and factor between l and u, the corrected pitch lies between f/u and f/l. With allowance a, two samples exclude the rectangle if
+
+```
+f_i l_j (1 - a) > f_j u_i (1 + a).
+```
+
+**Figure 9.** Counts per test, in order of exclusion, incompatible fits and a common cover. First pass 22, 50, 0. Both passes 76, 33, 11. Pitch drift 51, 18, 3. Track missing 70, 2, 0. Sound swap 57, 12, 3. Time shift 72, 0, 0. The bars show fractions within each test.
+
+Figure 9. Left to right, the bars show the shares with no fit, incompatible alternatives and one common cover. The numbers give counts. These 480 tests reuse 24 scenes. Every previously definite decision recurred. Of the twelve open cases, eight ended empty and four had covers.
+
+An integer checker verifies segment deviations from the nominal line, bounds each square root and checks every binary split. It allowed 263 exclusions using a single pass, 13 after testing the joint domain and 72 by timing alone. Other decisions required actual fits. A separate bisection check tested 65,404 arrivals at those points.
+
+[Error bounds, support tests and exact comparisons](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/projection-math.md)
+
+## How close were the proposed centres?
+
+Of 192 paired or drifting tests with a common origin, 14 admitted a small enough cover. They came from ten simulated scenes.
+
+We fixed the proof centres, then compared them with the generated positions and clock shifts. We knew earlier outcomes on these scenes. This is an exploratory diagnostic. The centres need only cover every compatible point within the two error targets. They need not themselves fit the pitch.
+
+**Figure 10.** Upper bounds on distance and clock error for each proposed centre with a common origin. 102 Pair 0.25% 19 m and 65 ms. Planted point incompatible. 102 Pair 0.5% 19 m and 65 ms. Planted fit. 104 Drift 2% 53 m and 106 ms. Planted fit. 108 Pair 1% 57 m and 32 ms. Planted fit. 108 Drift 2% 46 m and 17 ms. Planted point incompatible. 111 Pair 0.25% 12 m and 76 ms. Planted point incompatible. 112 Pair 0.25% 34 m and 50 ms. Planted fit. 701 Pair 1% 167 m and 610 ms. Planted point incompatible. 701 Drift 2% 133 m and 375 ms. Planted point incompatible. 702 Pair 0.25% 11 m and 3 ms. Planted fit. 705 Pair 0.5% 122 m and 653 ms. Planted fit. 706 Pair 0.25% 34 m and 181 ms. Planted point incompatible. 709 Pair 0.25% 6 m and 14 ms. Planted point incompatible. 709 Pair 0.5% 36 m and 250 ms. Planted fit.
+
+Figure 10. All 14 eligible covers. Segments start at zero. Errors round up to the next metre and millisecond after testing the unrounded targets. Dots mark a planted position and clock that fit the generating paths. Squares mark failure at that exact point.
+
+All 14 centres were within 167 m and 0.653 s of the virtual recorder. Seven of the exact planted pairs still failed the original path and pitch test. A close estimate and a compatible true position are distinct. At ±0.25% in scene 705 the last boxes fit inside 39.4 m, yet the independent search ruled out every point.
+
+> **Three covers had no common truth**
+>
+> The swapped pairs in 104, 111 and 705 at ±2% passed the same cover test. Assigning a location error would invent a shared origin. In the other 463 comparisons there was no centre to score.
+
+[Inspect any of the 480 comparisons](https://nazeeh111.github.io/Skyharmonic/explorer.html#proofs)
+
+[Every error, the proof bundle and offline verification](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/projection-check.md)
+
+## What could perfect scheduling rescue?
+
+Try every subset of up to three usable passes, holding the estimator and gate fixed.
+
+The sealed civil traffic day near SFO supplies 32 consecutive 45-minute windows. Assign a virtual position and clock correction to each. Use simulated arrivals, speeds and ranges with errors from the published comparisons. This experiment has actual flight reports but no observed audio.
+
+**Figure 11.** Eligible, usable, any accepted combination and accepted within 1 km, chronologically at six seconds of delay. The four answerable windows are G08, G20, G28 and G32. Only G08 and G32 have a close answer.
+
+Figure 11. Consecutive 45-minute windows on 15 December 2026 UTC. Counts and plus signs show availability and possible answers. Gray indicates zero. Initial forecasts with a six-second feed delay.
+
+Inspect signals in order of completion. Under this detector the gate for each signal is independent of previous measurements. A failed attempt costs a real selector one slot but leaves the estimator unchanged. For hindsight we can drop those attempts and enumerate all singles, pairs and triples from the usable signals. At each delay repeat after refitting the path with reports received by inspection end.
+
+| Delay | Geometry | None | Tested | Accepted | Windows | 1 km | 250 m |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 s | forecast | 16 | 688 | 149 | 5 | 2 | 0 |
+| 0 s | updated | 15 | 982 | 299 | 4 | 2 | 1 |
+| 6 s | forecast | 17 | 526 | 78 | 4 | 2 | 0 |
+| 6 s | updated | 16 | 752 | 197 | 2 | 1 | 0 |
+| 30 s | forecast | 11 | 500 | 59 | 7 | 1 | 0 |
+| 30 s | updated | 11 | 677 | 50 | 6 | 0 | 0 |
+
+None counts windows with zero usable passes. Tested and Accepted count subsets. The final three columns count windows with an accepted subset, one within 1 km and one within 250 m respectively. A change in feed delay can also change forecasts and simulated readings.
+
+> **Many combinations can belong to just one window**
+>
+> At six seconds, 66 of the 78 accepted subsets came from G32. Updating the paths increased accepted subsets to 197 but reduced the number of answerable windows from four to two. Every original opportunity for acceptance occurred at virtual site S4.
+
+[Browse every window, its selected passes and the attainable counts](https://nazeeh111.github.io/Skyharmonic/explorer.html#choice)
+
+## What the selectors actually achieved
+
+A failed inspection consumes one slot. At six seconds of feed delay no rule capped at three inspections returned a single answer.
+
+Choose only from received forecasts while the inspection remains possible. Quality becomes visible at the end of the two minutes. Keep each reservation fixed for the updated score. The earlier Next, Geometry and Uncertainty rules are described in the archive report. The unlimited rule inspects every eligible pass.
+
+Reach estimates the probability of capturing an event. Distance rewards pairs of locations over 500 m apart that can both hear it. Separation also requires predicted shapes to disagree beyond 2%. Defer can wait for a stronger visible opportunity. These are design scores on forecasts, with no new observed pitch.
+
+| Rule | Charged | Discard | Answers | Area | Updated | Wait | CPU |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Next | 86 | 75 | 0 | 211.7 | 69.8 | 17.9 | 4.68 |
+| Geometry | 85 | 76 | 0 | 278.0 | 251.1 | 19.6 | 3.73 |
+| Uncertainty | 85 | 77 | 0 | 279.6 | 257.2 | 18.7 | 4.13 |
+| Reach | 86 | 74 | 0 | 285.5 | 237.3 | 19.5 | 6.31 |
+| Distance | 86 | 74 | 0 | 285.5 | 237.3 | 19.4 | 6.07 |
+| Separation | 86 | 74 | 0 | 285.5 | 237.3 | 19.5 | 5.89 |
+| Defer | 85 | 73 | 0 | 205.8 | 70.4 | 19.3 | 6.02 |
+| All | 341 | 292 | 1 | 275.1 | 88.3 | 45.0 | 17.69 |
+
+First three counts are actual schedules across 32 windows with original paths. Areas in km² are retrospective means forced to eight rankings per rule at 90% empirical coverage. Updated uses the same reservations with revised geometry. Mean wait in minutes and process CPU in milliseconds cover all windows with the initial forecasts.
+
+Even the primary pair had no common positive answer rate. Forcing ranks includes rejected results and can select different windows. Reach and Separation gave identical published inspection diagnostics and outcomes apart from CPU. Of 3,798 jointly reachable and separated draws on the selected flights, 3,638 already passed the shape test.
+
+The unrestricted estimate missed by 8.42 km and its region excluded the site. With updates, two unrestricted answers missed by 1,036 and 1,212 m. Only the former region contained the site. The seven capped rules made seven false decisions in total on swapped measurements, including two from Defer. The two-hour and missing-association controls gave no answers.
+
+Only two of the 32 windows had no eligible forecast. In another 15 windows the detector or estimator rejected every opportunity. Access to more flight reports cannot by itself ensure a reliable acoustic measurement.
+
+[Every control, matched rates, area calculation and timing caveats](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/choice-check.md)
+
+## The same day at four virtual sites
+
+Repeat every window at all four sites to separate time of day from position.
+
+Keep traffic, clock, error draws, six-second delay and forecasts fixed within a window. Moving the listener can change the flight segment supplying the measurement. We locked all 128 predictions before scoring. All 32 original outcomes recurred.
+
+| Condition | S1 | S2 | S3 | S4 | Mixed | None | All |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A usable pass | 14 | 6 | 7 | 26 | 25 | 3 | 4 |
+| An accepted subset | 0 | 0 | 0 | 15 | 15 | 17 | 0 |
+| Also within 1 km | 0 | 0 | 0 | 3 | 3 | 29 | 0 |
+| Also within 250 m | 0 | 0 | 0 | 0 | 0 | 32 | 0 |
+
+Windows per virtual site out of 32. The last three columns count windows with differing site outcomes, no qualifying sites and all four sites qualifying. Hindsight can consider every usable subset of at most three passes.
+
+**Figure 12.** Fraction of balanced schedules by number of windows with an accepted subset, in order from zero through eight. 0.23%, 2.77%, 12.35%, 26.77%, 30.89%, 19.41%, 6.47%, 1.04%, 0.06%. The original allocation had four.
+
+Figure 12. Each site gets eight windows. The original schedule, in amber, lies at the median. Only S4 qualified. Choosing its eight windows from 15 productive and 17 other windows yields the same distribution.
+
+Start with one empty schedule. Assign each window in turn to every site still below capacity. Accumulate multiplicities by the four site totals and the number of successful windows. This counts all 99,561,092,450,391,000 balanced assignments. Their mean number of answerable windows is 3.75. In 40.81% no window can give an accepted answer within 1 km.
+
+> **Without hindsight, all 11 answers missed**
+>
+> Next and Separation each answered three times. All passes answered five times. All eleven regions excluded the simulated position and each point missed by over 1 km. Some readings were reused.
+
+[Trade two time windows and inspect the exact counts](https://nazeeh111.github.io/Skyharmonic/explorer.html#assignment)
+
+## What can one recording establish?
+
+A compatible explanation may still have little weight, and a likely one can still be wrong.
+
+### What the mathematics changes
+
+A flight passing east and another passing north can preserve a change in both clock and position. In the ideal assigned-path model the velocity circle gives an explicit test for this possibility. It also suggests what would break the tie. The largest pitch gap is a poor design criterion when the emitted frequency is unknown. A change in shape can be more informative.
+
+Once pitch variation is allowed, grid spacing itself can hide alternatives. The interval calculation bounds a conditional set of explanations. The probability map gives weights under a different error model. Neither calculation tests whether two sounds actually share a receiver. Swapped audio can reduce both the fitted area and the worst-case spread.
+
+### What the recordings establish
+
+Ordered pitch and motion of the wider spectrum contain information about the supplied flights in a five-way comparison. A forced ranking can be useful even when the model has no basis to volunteer a location. The apparent advantage of the direction score is fragile across days. These clips were selected for study. The distribution of missing flights in continuous recordings is unknown.
+
+### What would change the decision
+
+Preserve the original estimator for prospective comparison. Evaluate changes to signal detection, time support and aircraft geometry separately from the choice of pass. Require gains at the same positive rate of accepted answers and the same empirical coverage. Include failures by site and day. Reject any claim based on polishing only the successful examples.
+
+> **The field study is still open**
+>
+> No development or blind session has been run here. The plan calls for 12 development sessions followed by 20 preregistered blind trials, at least four sites and three days, including two unseen sites. Twelve accepted answers, an accepted median of 250 m or less and a 90th percentile of 1 km or less are aspirations.
+
+Use consented stationary sites only. Remove location cues, lock the answer before the truth is released and retain every window, including those with no eligible pass. The exploratory app cannot provide independent consent or custody verification.
+
+[Enrollment, commitments, failure accounting and release of truth](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/protocol/field.md)
+
+## Inputs, methods and reproducibility
+
+The following sources complement the references in the archive report. Links lead to the original papers, public data or executable checks.
+
+### Research inputs
+
+[Pathak, Rakestraw and Singh  /  Doppler analysis of aircraft passages](https://arxiv.org/abs/2611.12033)
+
+The 40 paired reference cases, the physical model and the two published fit methods.
+
+[Pathak  /  Aircraft analysis data, version 2](https://zenodo.org/records/24075029)
+
+Timing references, summary data and published figures. The second-edition waveform ZIP was unavailable for direct PCM identity checking.
+
+[Pathak  /  First-edition research archive](https://zenodo.org/records/23424278)
+
+The four verified source bundles provided the 40 raw recordings and trajectories. They are not redistributed in this release.
+
+[AircraftWitness  /  Flight-based evidence and its failure controls](https://arxiv.org/abs/2611.08791)
+
+We rescored the released outcomes and checked reference digests. No search for a third-party recording site was performed.
+
+### Mathematical and measurement context
+
+[Alejos and Muñoz  /  Doppler phase analysis](https://arxiv.org/abs/2308.08566)
+
+[Martín and colleagues  /  Acoustic Doppler tracking and spectral stretch](https://doi.org/10.1016/j.ast.2012.11.011)
+
+[Auger and Flandrin  /  Time-frequency reassignment](https://www.acousticslab.org/learnmoresra/files/augerflandrin1995ieee43.pdf)
+
+[Nielsen and Sun  /  Geometry of positive rays](https://proceedings.mlr.press/v221/nielsen23a.html)
+
+[Bertsekas and Rhodes  /  State estimation under bounded uncertainty](https://web.mit.edu/dimitrib/www/RecursiveStateEstimation.pdf)
+
+[Welzl  /  Smallest enclosing disks](https://www.ibr.cs.tu-bs.de/courses/ws2122/ag/otherstuff/smallest-disk-welzl.pdf)
+
+### What can be checked offline
+
+The scorer recounts the public outcomes and exact schedule counts without access to a site, a recording or a network. The reproduction package includes the synthetic generators, numerical tests and manuscript source. Repeating the signal comparisons requires the separately obtained, verified research inputs.
+
+[Reproduction and edition notes](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/reproduction.md)
+
+[Algebraic checks and their limits](https://github.com/nazeeh111/Skyharmonic/tree/main/proof)
+
+[Data terms, attribution, coverage and latency](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/data.md)
+
+The next section preserves the earlier archive analysis with its original numbering. The new comparisons reuse its cohorts. Do not add the study sizes together.
+
 # What does an aircraft sound add to a traffic record?
 
 Skyharmonic  ·  Civil flight playback and an offline test of Doppler evidence

@@ -1,0 +1,198 @@
+{
+  "files": {
+    "docs/cover-truth-design.md": "5597deb63218235e05022fa6d49b095379179341fad689eeac9642f183d58f32",
+    "results/continuous.json": "2eac4e2080f1c14a9dde08e1dfc9fdd6ce01f9c3ee31fd66147d96d18e302ebf",
+    "results/projection-proofs.json": "fbc1805277946166dfa1d5dc803720f5886859bd0a4e7574de5604d62f40ed59",
+    "results/projection.json": "1d6ee4146069285a7f40478f1cb7acaf04b083b86ab5d858d81b4a3fcd35da8b",
+    "tools/cover-truth.cjs": "508a1b5d1f34ae1b6b41f167c226e66b05ae2f14c15f8053fe74b51e7f5c121f",
+    "web/simulation.js": "eaa4fea128dd143eb1445c8596afbeaf6b1679d3828101ea5ee244025a6bc930"
+  },
+  "rows": [
+    {
+      "seed": 102,
+      "key": "both",
+      "budget": 25,
+      "common": true,
+      "metres": 19,
+      "milliseconds": 65,
+      "space": true,
+      "time": true,
+      "inside": true,
+      "planted_fit": false
+    },
+    {
+      "seed": 102,
+      "key": "both",
+      "budget": 50,
+      "common": true,
+      "metres": 19,
+      "milliseconds": 65,
+      "space": true,
+      "time": true,
+      "inside": true,
+      "planted_fit": true
+    },
+    {
+      "seed": 104,
+      "key": "drift",
+      "budget": 200,
+      "common": true,
+      "metres": 53,
+      "milliseconds": 106,
+      "space": true,
+      "time": true,
+      "inside": true,
+      "planted_fit": true
+    },
+    {
+      "seed": 104,
+      "key": "swapped",
+      "budget": 200,
+      "common": false
+    },
+    {
+      "seed": 108,
+      "key": "both",
+      "budget": 100,
+      "common": true,
+      "metres": 57,
+      "milliseconds": 32,
+      "space": true,
+      "time": true,
+      "inside": true,
+      "planted_fit": true
+    },
+    {
+      "seed": 108,
+      "key": "drift",
+      "budget": 200,
+      "common": true,
+      "metres": 46,
+      "milliseconds": 17,
+      "space": true,
+      "time": true,
+      "inside": true,
+      "planted_fit": false
+    },
+    {
+      "seed": 111,
+      "key": "both",
+      "budget": 25,
+      "common": true,
+      "metres": 12,
+      "milliseconds": 76,
+      "space": true,
+      "time": true,
+      "inside": true,
+      "planted_fit": false
+    },
+    {
+      "seed": 111,
+      "key": "swapped",
+      "budget": 200,
+      "common": false
+    },
+    {
+      "seed": 112,
+      "key": "both",
+      "budget": 25,
+      "common": true,
+      "metres": 34,
+      "milliseconds": 50,
+      "space": true,
+      "time": true,
+      "inside": true,
+      "planted_fit": true
+    },
+    {
+      "seed": 701,
+      "key": "both",
+      "budget": 100,
+      "common": true,
+      "metres": 167,
+      "milliseconds": 610,
+      "space": true,
+      "time": true,
+      "inside": true,
+      "planted_fit": false
+    },
+    {
+      "seed": 701,
+      "key": "drift",
+      "budget": 200,
+      "common": true,
+      "metres": 133,
+      "milliseconds": 375,
+      "space": true,
+      "time": true,
+      "inside": true,
+      "planted_fit": false
+    },
+    {
+      "seed": 702,
+      "key": "both",
+      "budget": 25,
+      "common": true,
+      "metres": 11,
+      "milliseconds": 3,
+      "space": true,
+      "time": true,
+      "inside": true,
+      "planted_fit": true
+    },
+    {
+      "seed": 705,
+      "key": "both",
+      "budget": 50,
+      "common": true,
+      "metres": 122,
+      "milliseconds": 653,
+      "space": true,
+      "time": true,
+      "inside": true,
+      "planted_fit": true
+    },
+    {
+      "seed": 705,
+      "key": "swapped",
+      "budget": 200,
+      "common": false
+    },
+    {
+      "seed": 706,
+      "key": "both",
+      "budget": 25,
+      "common": true,
+      "metres": 34,
+      "milliseconds": 181,
+      "space": true,
+      "time": true,
+      "inside": true,
+      "planted_fit": false
+    },
+    {
+      "seed": 709,
+      "key": "both",
+      "budget": 25,
+      "common": true,
+      "metres": 6,
+      "milliseconds": 14,
+      "space": true,
+      "time": true,
+      "inside": true,
+      "planted_fit": false
+    },
+    {
+      "seed": 709,
+      "key": "both",
+      "budget": 50,
+      "common": true,
+      "metres": 36,
+      "milliseconds": 250,
+      "space": true,
+      "time": true,
+      "inside": true,
+      "planted_fit": true
+    }
+  ]
+}

@@ -27,6 +27,17 @@ LIVE_FILES={'Skyharmonic-Match.html','Skyharmonic.html','Skyharmonic.command','S
             'docs/prediction-check.md','docs/prediction-design.md','docs/clock-check.md','docs/clock-design.md',
             'docs/simulation-design.md','docs/simulation-check.md','results/simulated.json','results/prediction.json',
             'docs/pair-design.md','docs/pair-check.md','results/pairing.json',
+            'docs/geometry-question.md','docs/geometry.md','docs/allowance-design.md','docs/allowance-check.md',
+            'docs/learning-design.md','docs/learning-check.md','docs/limits-design.md','docs/limits-check.md',
+            'docs/spectrum-design.md','docs/spectrum-check.md','docs/continuous-design.md','docs/continuous-check.md',
+            'results/spectrum.json','results/continuous.json','results/choice-profiles.json',
+            'docs/allocation-design.md','docs/allocation-check.md','results/allocation.json',
+            'docs/choice-design.md','docs/choice-check.md','docs/enclosure-design.md','docs/background-design.md',
+            'results/learning.json','results/limits.json','results/allowance.json','results/choice.json','results/enclosure.json',
+            'proof/README.md','proof/FlightGeometry.lean','proof/Check.lean','proof/lean-toolchain',
+            'proof/Radius.lean','proof/CheckRadius.lean','docs/radius-design.md','docs/radius-check.md',
+            'results/radius.json','docs/projection-design.md','docs/projection-replay.md','docs/projection-math.md',
+            'docs/projection-check.md','results/projection.json','docs/cover-truth-design.md','results/cover-truth.json',
             'docs/waveform-design.md','docs/waveform-sources.json','docs/figure-design.md','docs/event-design.md',
             'docs/protocol/field.md','docs/protocol/intake.md','requirements.txt','docs/reproduction.md',
             'tools/ridge_v13.js','results/ledger.csv','results/trials.json','results/failure.json','results/event.json',
@@ -38,16 +49,30 @@ LIVE_FILES={'Skyharmonic-Match.html','Skyharmonic.html','Skyharmonic.command','S
                                               'demo','live','server','traffic')}
 PAPER='output/pdf/Skyharmonic.pdf'
 REQUIRED={'Skyharmonic-Match.html','Skyharmonic.html',PAPER,'manuscript/Skyharmonic.md','manuscript/paper.py',
-          'manuscript/layout.py','tools/verify.py','sky/study/field.py','results/trials.json','results/profiles.json'}
+          'manuscript/layout.py','manuscript/research_note.py','manuscript/note_figures.py',
+          'tools/verify.py','sky/study/field.py','results/trials.json','results/profiles.json'}
 SCORER_FILES={'NOTICE.md','.gitignore','requirements.txt','tools/verify.py','tools/prepare.py',
               'tests/__init__.py','tests/test_match_reports.py','tests/test_study.py','tests/test_field.py','tests/test_figures.py','tests/test_waveforms.py',
               'tools/prediction.cjs','tools/clock_fit.cjs','tools/check_prediction.py','tools/engine.cjs','tests/test_prediction.py','tests/test_scenes.py','tools/check_scenes.py',
               'web/forecast.js','web/transport.js','web/compute.js','web/simulation.js','tools/scenes.cjs',
               'tools/check_pairs.py','tests/test_pairs.py','tools/pairing.cjs','tools/swap-audit.cjs','web/evidence.js','web/assets/examples.json',
               'tools/mirror.cjs','web/examples.js',
+              'tools/limits.cjs','tools/enclosure.cjs','tools/enclosure-examples.cjs','tools/twin-grids.cjs',
+              'tools/allowance-trace.cjs','tools/phase-trace.cjs','tools/check_allowance.py','tools/check_choice.py',
+              'tools/check_spectrum.py','tools/check_continuous.py','tools/continuous.cjs',
+              'web/continuous.js','web/cover.js','tests/continuous.cjs','tests/test_spectrum.py',
+              'tools/precision.cjs','web/assets/precision.json','tools/check_allocation.py','tests/test_allocation.py',
+              'tests/disc.cjs','web/disc.js','tools/radius.cjs','tools/check_radius.py',
+              'tests/moments.cjs','web/moments.js','web/listening.js','tests/listening.cjs',
+              'tools/projection.cjs','tools/check_projection.py','tests/test_projection.py','tools/check_covers.py','tools/cover-truth.cjs',
+              'tools/check_evidence.py','tools/check_enclosure.py','tests/test_allowance.py','tests/test_evidence.py',
+              'tests/test_learning.py','tests/test_choice.py','tests/test_new_reports.py',
+              'tests/geometry.cjs','tests/turn.cjs','tests/thresholds.cjs','tests/envelope.cjs','tests/arrival.cjs',
+              'web/limits.js','web/envelope.js','web/mesh-cache.js','web/phase.js','web/twins.js','web/turn.js',
+              'web/assets/limits.json','web/assets/twins.json','web/assets/enclosures.json','web/arrival.js',
               'tools/recheck.py','tools/recording_check.py','tools/recording_check.cjs','tools/ridge_v13.js','tools/traffic_check.cjs',
               'web/assets/airports.json','web/inference.js','web/scan.js','web/library.js','web/map.js'}
-SCORER_PREFIXES=('sky/','docs/','results/')
+SCORER_PREFIXES=('sky/','docs/','results/','proof/')
 
 
 def git(*args):
@@ -89,7 +114,7 @@ def package(target,paths,folder,commit,preview=False):
         for name in files:
             raw=document(members[name])
             verify(name,raw)
-            item=zipfile.ZipInfo(folder+'/'+name,(2026,12,16,12,0,0))
+            item=zipfile.ZipInfo(folder+'/'+name,(2026,12,29,0,0,0))
             item.compress_type=zipfile.ZIP_DEFLATED
             item.create_system=3
             item.external_attr=(0o100755 if name in {"Skyharmonic.command","Prepare Day.command"} else 0o100644)<<16
@@ -112,7 +137,11 @@ def produce(label,preview=False):
                             'results/background.json','results/background-long.json','results/event.json','results/waveforms.json',
                             'results/recording-check.json','results/traffic-check.json','results/scan-check.json',
                             'results/traffic-preview.json','results/transfer-check.json','results/traffic-audit.json',
-                            'results/prediction.json','results/simulated.json','results/pairing.json'}<=names:
+                            'results/prediction.json','results/simulated.json','results/pairing.json',
+                            'results/allowance.json','results/learning.json','results/limits.json',
+                            'results/enclosure.json','results/choice.json','results/spectrum.json','results/continuous.json',
+                            'results/choice-profiles.json','results/allocation.json','results/radius.json','results/projection.json',
+                            'results/projection-proofs.json','results/cover-truth.json'}<=names:
         raise ValueError('Use --preview for a partial archive report')
     live={path for path in LIVE_FILES if not (preview and path.startswith('results/') and path not in names)}
     if not live<=names or 'results/study.json' not in names:raise ValueError('Incomplete live app')

@@ -1,5 +1,20 @@
 # Skyharmonic offline scorer
 
+Start with `python3 -S tools/verify.py --require-day` for a full public recount. No recordings, coordinates, third-party packages or API keys are required.
+
+| Question | Results | Recount |
+| --- | --- | --- |
+| How much variation permits a second start? | [40 supplied references](docs/allowance-check.md) | `python3 -S tools/check_allowance.py` |
+| Do the learned rules recognize missing paths? | [Held-out days](docs/learning-check.md) | `python3 -S tools/check_evidence.py` |
+| Does the spectrum beyond one tone help? | [Paired gains and losses](docs/spectrum-check.md) | `python3 -S tools/check_spectrum.py` |
+| How many possibilities did the grid miss? | [Nine positions per cell](docs/limits-check.md) | `python3 -S tools/check_enclosure.py` |
+| Can one answer cover all remaining fits? | [Continuous position and time](docs/continuous-check.md) | `python3 -S tools/check_continuous.py` |
+| What happened in the 12 open cases? | [All projection proofs](docs/projection-check.md) | `python3 -S tools/check_projection.py` |
+| Did the proposed covers contain the virtual recorder? | [Compare after locking](docs/cover-truth-design.md) | `python3 -S tools/check_covers.py` |
+| Do the finite covers agree with exact geometry? | [Disc checks](docs/radius-check.md) | `python3 -S tools/check_radius.py` |
+| Which inspections were possible? | [Chronological replay and ceilings](docs/choice-check.md) | `python3 -S tools/check_choice.py` |
+| How much depends on assigning windows to sites? | [Four virtual sites](docs/allocation-check.md) | `python3 -S tools/check_allocation.py` |
+
 For the flight and clock experiment, read the [ordered comparison](docs/clock-check.md), [missing sound check](docs/prediction-check.md) and [simulation outcomes](docs/simulation-check.md). The [place and time check](docs/pair-check.md) also runs entirely on generated signals. Use `python3 -S tools/check_pairs.py` to recount the decisions or `node tools/pairing.cjs` for a full replay. Run `node tools/mirror.cjs` to check the equal-height alternatives and `node tools/swap-audit.cjs` for the six qualifying swaps. The short checks need only Python. The raw replays also use Node 24.
 
 
@@ -18,7 +33,7 @@ For the prospective study, install the pinned packages in a local virtual enviro
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m unittest -v tests.test_field tests.test_figures tests.test_study tests.test_waveforms tests.test_match_reports tests.test_prediction tests.test_scenes tests.test_pairs
+.venv/bin/python -m unittest -v tests.test_field tests.test_figures tests.test_study tests.test_waveforms tests.test_match_reports tests.test_prediction tests.test_scenes tests.test_pairs tests.test_new_reports tests.test_allowance tests.test_learning tests.test_choice tests.test_spectrum tests.test_allocation
 .venv/bin/python -m sky.study.field --help
 ```
 
