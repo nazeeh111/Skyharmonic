@@ -43,7 +43,7 @@ LIVE_FILES={'Skyharmonic-Match.html','Skyharmonic.html','Skyharmonic.command','S
             'docs/lineup-check.md','results/lineup.json','docs/roster-design.md','docs/roster-check.md','results/roster.json',
             'docs/reference-design.md','docs/reference-check.md','results/reference.json',
             'docs/tolerance-design.md','docs/tolerance-check.md','docs/tolerance-math.md','results/tolerance.json',
-            'docs/time-options.md','docs/time-options-check.md','tools/time-options.cjs','tests/time-options.cjs','results/time-options.json',
+            'docs/time-options.md','docs/time-options-check.md','web/time-options.js','tools/time-options.cjs','tests/time-options.cjs','results/time-options.json',
             'results/time-witness.json','results/time-proof.json','tools/check_time_options.py','tools/check_clock_loss.py',
             'tools/tolerance.cjs','tools/tolerance-inputs.cjs','tools/tolerance_exact.py','tools/check_tolerance.py',
             'tools/check_nominal.cjs','tests/tolerance.cjs','tools/engine.cjs','tools/turning-scenes.cjs',
@@ -118,6 +118,14 @@ def scorer(paths):
             (name.startswith(SCORER_PREFIXES) and not name.startswith('docs/assets/'))}
 
 
+def desktop(paths,preview=False):
+    """The same inventory is used for guide checks and ZIP creation."""
+    required={name for name in LIVE_FILES if not (preview and name.startswith('results/') and name not in paths)}
+    if not required<=paths or 'results/study.json' not in paths:
+        raise ValueError('Incomplete live app')
+    return required|{name for name in paths if name.startswith('web/')}
+
+
 def document(name):
     return (ROOT/name).read_bytes()
 
@@ -180,8 +188,7 @@ def produce(label,preview=False):
                             'results/roster.json','results/reach.json','results/reference.json',
                             'results/projection-proofs.json','results/cover-truth.json'}<=names:
         raise ValueError('Use --preview for a partial archive report')
-    live={path for path in LIVE_FILES if not (preview and path.startswith('results/') and path not in names)}
-    if not live<=names or 'results/study.json' not in names:raise ValueError('Incomplete live app')
+    live=desktop(names,preview)
     command=[sys.executable,'tools/verify.py']
     if not preview:command.append('--require-day')
     subprocess.run(command,cwd=ROOT,check=True)
@@ -192,7 +199,7 @@ def produce(label,preview=False):
         (folder/Path(src).name).write_bytes(document(src))
     package(folder/'Skyharmonic-reproduction.zip',names,PROJECT_FOLDER,commit,preview)
     package(folder/'Skyharmonic-scorer.zip',scorer(names),SCORER_FOLDER,commit,preview)
-    package(folder/'Skyharmonic-Live.zip',live|{n for n in names if n.startswith('web/')},LIVE_FOLDER,commit,preview)
+    package(folder/'Skyharmonic-Live.zip',live,LIVE_FOLDER,commit,preview)
     assets=sorted(folder.iterdir())
     text=''.join(sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in assets)
     (folder/'SHA256SUMS').write_text(text,encoding='utf8')
