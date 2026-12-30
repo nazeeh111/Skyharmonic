@@ -10,7 +10,7 @@ const {parentPort}=require("node:worker_threads")
 const self={postMessage:(v,t)=>parentPort.postMessage(v,t)}
 `
 async function submit(task){
-  const entry=task.type==="reach"?"SkyReach":task.type==="transfer"?"SkySignature":task.type==="continuous"?"SkyCover":task.type==="limits"?"SkyLimits":task.type==="envelope"?"SkyEnvelope":"SkyCompute"
+  const entry=task.type==="reach"?"SkyFixedAnswer":task.type==="transfer"?"SkySignature":task.type==="continuous"?"SkyCover":task.type==="limits"?"SkyLimits":task.type==="envelope"?"SkyEnvelope":"SkyCompute"
   const worker=new Worker(shim+source+';'+entry+'.worker(self);parentPort.on("message",data=>self.onmessage({data}))',{eval:true})
   try{
     return await new Promise((resolve,reject)=>{
@@ -45,7 +45,27 @@ function wave(y){
   const response=await submit({type:"reach",passes:[training,training]})
   assert.equal(response.full.lines.length,3)
   assert.equal(response.robust.minimum,1)
+  assert.equal(response.curve.length,13)
+  assert.equal(response.curve[4].robust.value,1)
+  assert.equal(response.curve[5].robust.value,0)
   assert.equal(training[1234],1)
+  const examples=JSON.parse(fs.readFileSync("web/assets/examples.json")).examples
+  const gridSet=examples.map(({joint})=>{
+    const v=new Float32Array(192*192*61)
+    for(let i=0;i<joint.length;i+=2)v[joint[i]]=joint[i+1]
+    return v
+  })
+  const checked=JSON.parse(fs.readFileSync("web/assets/tolerance.json"))
+  for(const count of [2,3]){
+    const data=await submit({type:"reach",passes:gridSet.slice(0,count)})
+    assert.equal(Math.round(data.grid.series[3].robust.value*1e9),count===2?10912545:549758412)
+    assert.equal(data.grid.series.length,13)
+    assert.equal(data.starts.robust.length,13)
+    assert.equal(data.starts.robust[3].length,121)
+    assert(Math.abs(Math.max(...data.starts.robust[3])-data.curve[3].robust.value)<1e-9)
+    for(const [i,k] of ["full","robust"].entries())
+      assert.deepEqual(data.curve.map(v=>Math.round(v[k].value*1e9)),checked[count][i])
+  }
   await assert.rejects(submit({type:"reach",passes:[training],lat:0}),/Invalid joint/)
   console.log("PASS · the precision worker accepts only grids and leaves the input intact")
   const task={type:"transfer",training,tracks:item.tracks,samples:item.y.length}

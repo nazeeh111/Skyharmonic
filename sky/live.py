@@ -3,10 +3,10 @@ from __future__ import annotations
 from collections import defaultdict
 from pathlib import Path
 import argparse
-import hashlib
 import json
 import time
 from statistics import median
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from .traffic import parse_live
@@ -42,7 +42,7 @@ def snapshot(blob, received=None):
 
 def fetch(code):
     url=live_url(code)
-    req=Request(url,headers={"Accept":"application/json","User-Agent":"Skyharmonic/4.0.0 (civil traffic research)"})
+    req=Request(url,headers={"Accept":"application/json","User-Agent":"Skyharmonic/4.1.0 (civil traffic research)"})
     with urlopen(req,timeout=12) as r:
         if r.status!=200:
             raise ValueError("No live response.")
@@ -86,7 +86,25 @@ def write_snapshots(feeds,out,release='Saved live capture'):
         frames.append(frame)
     source={"kind":"snapshot","provider":"adsb.lol","release":release,
             "license":"ODbL 1.0","responses":len(frames),"frames":frames}
-    return write_index(out,segments,source)
+    target=Path(out)
+    if target.suffix!=".sky":
+        return write_index(target,segments,source)
+    # Build the same private index used by the server, then stream it to
+    # the portable format. Never put SQLite bytes under a .sky extension.
+    from tempfile import TemporaryDirectory
+    from .bundle import make_bundle
+    if not target.resolve().is_relative_to((ROOT/".local").resolve()):
+        raise ValueError("Choose a private .sky path under .local/")
+    if target.exists() or target.is_symlink():
+        raise FileExistsError("Choose a fresh .sky name. Existing data is preserved.")
+    target.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
+    with TemporaryDirectory(prefix=".replay-",dir=target.parent,ignore_cleanup_errors=True) as tmp:
+        database=Path(tmp)/"capture.sqlite"
+        stats=write_index(database,segments,source)
+        make_bundle(database,target,report=False)
+    stats['t0']=min(stats['t0'],frames[0][0])
+    stats['t1']=max(stats['t1'],frames[-1][0])
+    return stats
 
 
 def import_snapshots(inputs,out):
@@ -98,24 +116,54 @@ def import_snapshots(inputs,out):
     return write_snapshots(feeds,out)
 
 
-if __name__=="__main__":
+def main(args=None):
     cli=argparse.ArgumentParser(description="Check the public airport feed or index saved provider replies locally.")
     cli.add_argument("inputs",nargs="*",type=Path)
     cli.add_argument("--airport",help="Public airport IATA code. Sends one request.")
-    cli.add_argument("--output",type=Path,required=True)
-    opt=cli.parse_args()
-    import os
-    os.umask(0o077)
-    if opt.airport:
-        if opt.inputs:
-            cli.error("Use --airport or saved files.")
-        blob=fetch(opt.airport.upper())
-        stats,rows=snapshot(blob)
-        print(json.dumps(stats))
-        if not stats["fresh"]:
-            raise SystemExit("Stale feed. Refusing to report live traffic.")
-        summary=write_snapshots([(stats,rows)],opt.output,"Captured live")
-    else:
-        summary=import_snapshots(opt.inputs,opt.output)
+    cli.add_argument("--output",type=Path,required=True,
+                     help="New .local/data/name.sky for portable replay or .sqlite for the local server")
+    opt=cli.parse_args(args)
+    if bool(opt.airport)==bool(opt.inputs):
+        cli.error("Give one airport or one or more saved response files.")
+    if opt.output.exists() or opt.output.is_symlink():
+        cli.error("Choose a fresh output name. Existing data is preserved.")
+    if opt.output.suffix==".sky" and not opt.output.resolve().is_relative_to((ROOT/".local").resolve()):
+        cli.error("Choose a private .sky path under .local/")
+    try:
+        if opt.airport:
+            code=opt.airport.upper()
+            if code not in AIRPORTS:cli.error("Choose a listed public IATA airport.")
+            try:
+                blob=fetch(code)
+            except OSError as exc:
+                status=f" (HTTP {exc.code})" if isinstance(exc,HTTPError) else ""
+                cli.exit(1,f"Cannot reach the airport feed{status}. In the map, choose Live, then Open saved traffic.\n")
+            stats,rows=snapshot(blob)
+            if not stats["fresh"]:
+                cli.exit(1,"The feed time is stale or ahead of this clock. No live index was saved.\n")
+            summary=write_snapshots([(stats,rows)],opt.output,"Captured live")
+            summary["feed"]=stats
+        else:
+            summary=import_snapshots(opt.inputs,opt.output)
+    except FileExistsError:
+        cli.exit(1,"Choose a fresh output name. Existing data is preserved.\n")
+    except OSError:
+        cli.exit(1,"Cannot read the selected input or write the index. Check file access and space.\n")
+    except (json.JSONDecodeError,UnicodeDecodeError,TypeError,OverflowError,RecursionError,AttributeError,KeyError):
+        cli.exit(1,"The input is not a complete airport response. Copy the entire JSON reply.\n")
+    except ValueError as exc:
+        # Only controlled messages can be printed. Bad input may contain
+        # a filename, position, callsign or other private text.
+        text=str(exc)
+        safe={"No eligible aircraft.","Oversized provider snapshot","Snapshot exceeds 12 MiB.",
+              "Different captures share the same provider time",
+              "Conflicting reports for one service and position time"}
+        cli.exit(1,(text if text in safe else "Check the response format and timestamps.")+"\n")
     summary["source"].pop("frames",None)
     print(json.dumps(summary,indent=2))
+
+
+if __name__=="__main__":
+    import os
+    os.umask(0o077)
+    main()

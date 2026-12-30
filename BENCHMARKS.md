@@ -72,6 +72,18 @@ Every pass may also share the same timestamp bias. At ±3 seconds, no answer can
 
 [Check one answer](https://nazeeh111.github.io/Skyharmonic/#reach) · [Derivation](docs/reach-math.md) · [All 216 comparisons](docs/reach-check.md) · [Shared clock and altered sound](docs/reference-check.md)
 
+### When timing and a missing pass both matter
+
+[![Three simulated passes. The best worst-case share is 56.58% at ±2 seconds and 5.61% at ±2.5 seconds.](docs/assets/clock-check.png)](https://nazeeh111.github.io/Skyharmonic/#clock-test)
+
+In a separate set of **64 new simulated sessions**, the three-pass matcher answered 15 times. A single place and start kept at least half the model weight under both ±1.5 seconds of common error and every one-pass deletion in **6 of 64** sessions. The chart uses a fixed teaching example. It is separate from these sessions.
+
+The optimized answer kept more model weight in all 15 paired cases. **The grid point hit the simulated target across the full time range 11 times. The optimized answer hit 6 times.** The original point stays on the map. There were 2 false matches across 192 deliberately invalid comparisons.
+
+Could a better tie-break fix that drop? An [integer check](docs/time-options-check.md) found an equally good solution in only one of six lost cases. Even choosing with hindsight could give at most **7 of 15** hits while maximizing the score.
+
+[Pick an answer before the reveal](https://nazeeh111.github.io/Skyharmonic/#clock-cases) · [Try the clock check](https://nazeeh111.github.io/Skyharmonic/#clock-test) · [All 320 decisions and controls](docs/tolerance-check.md) · [Continuous error calculation](docs/tolerance-math.md)
+
 ### When could a single answer cover every possibility?
 
 An independent integer check resolved all 480 calls on a separate set of 24 generated scenes. In 348 there was no fit. In 115 the alternatives were too far apart. In 17, a common position radius of 250 m and time radius of two seconds could cover every remaining fit. Fourteen genuine covers contained their virtual recorders. **Three mismatched pairs passed the same geometry check.**

@@ -55,7 +55,7 @@
 <div id="drop" hidden>Drop one enrolled recording. You can include its .txt receipt and .sky archive.</div>
 <div class="line toolbar" id="workspace" tabindex="-1">
  <div id="examples">
-  <select id="mode" aria-label="Simulated example"><option value="crossing">Simulated flyover</option><option value="reach">Test one answer</option><option value="bias">A shared clock error</option><option value="hold">Hold out a pass</option><option value="turning">A turning flight</option><option value="fault">A clock fault</option><option value="recording">Full recording · 4:24</option><option value="scene">New simulation</option><option value="precision">A misleading fit</option><option value="mirror">Mirrored flights</option><option value="missing">Missing aircraft</option><option value="steady">Steady tone</option></select>
+  <select id="mode" aria-label="Simulated example"><option value="crossing">Simulated flyover</option><option value="reach">Test one answer</option><option value="clock">Clock check · 3 passes</option><option value="cases">Which answer holds up?</option><option value="bias">A shared clock error</option><option value="hold">Hold out a pass</option><option value="turning">A turning flight</option><option value="fault">A clock fault</option><option value="recording">Full recording · 4:24</option><option value="scene">New simulation</option><option value="precision">A misleading fit</option><option value="mirror">Mirrored flights</option><option value="missing">Missing aircraft</option><option value="steady">Steady tone</option></select>
   <button id="continuous"><svg aria-hidden="true" class="icon"><use href="#wave-i"/></svg>Scan full example</button>
   <button id="rerun" class="plain" hidden>Recalculate</button>
   <button type="button" id="twins-open" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#twin-i"/></svg>Two places, one sound</button>
@@ -283,21 +283,125 @@
 <p class="foot" id="limits">Area and time each summarize 90% of model weight. Each 312.5 m cell contains nine tested positions. The percentages describe the model. Field accuracy is unknown.</p>
 </div>
 </main>
+<dialog id="trial" aria-labelledby="trial-title" aria-describedby="trial-intro">
+ <div class="trial-head">
+  <div><small id="trial-number"></small><h2 id="trial-title">Which answer would you keep?</h2></div>
+  <button type="button" id="trial-close" autofocus>Close</button>
+ </div>
+ <p id="trial-intro">Two answers fit the same three simulated flyovers. The bars show how much model weight survives a missing pass and a shared clock error of up to ±1.5 s. Pick one to see the actual errors.</p>
+ <div class="trial-nav">
+  <button type="button" id="trial-prev" aria-label="Previous case"><span aria-hidden="true">←</span></button>
+  <select id="trial-id" aria-label="Simulation to inspect"></select>
+  <button type="button" id="trial-next" aria-label="Next case"><span aria-hidden="true">→</span></button>
+ </div>
+ <div class="trial-pair" role="group" aria-label="Choose a proposed answer">
+  <button type="button" id="trial-grid"><span>Original point</span><strong id="trial-grid-value"></strong>
+   <i aria-hidden="true"><b id="trial-grid-bar"></b></i><small id="trial-grid-out"></small></button>
+  <button type="button" id="trial-best"><span>Highest share</span><strong id="trial-best-value"></strong>
+   <i aria-hidden="true"><b id="trial-best-bar"></b></i><small id="trial-best-out"></small></button>
+ </div>
+ <p class="trial-note">A hit needs a place within 250 m and a start within two seconds for every allowed clock shift.</p>
+ <button type="button" id="trial-skip" class="plain">Reveal without choosing</button>
+ <div id="trial-status" class="sr" role="status" aria-atomic="true"></div>
+ <section id="trial-reveal" hidden>
+  <h3 id="trial-result" tabindex="-1"></h3>
+  <table><caption>Errors against the simulation</caption>
+   <thead><tr><th scope="col">Answer</th><th scope="col">Distance</th><th scope="col">Start error</th><th scope="col">Both</th></tr></thead>
+   <tbody>
+    <tr><th scope="row">Original</th><td id="trial-grid-distance"></td><td id="trial-grid-time"></td><td id="trial-grid-decision"></td></tr>
+    <tr><th scope="row">Highest</th><td id="trial-best-distance"></td><td id="trial-best-time"></td><td id="trial-best-decision"></td></tr>
+   </tbody>
+  </table>
+  <p id="trial-lesson"></p><p id="trial-tie"></p>
+  <button type="button" id="trial-another" class="primary">Try another case</button>
+ </section>
+ <details id="trial-cohort">
+  <summary>What happened across all 64 sessions?</summary>
+  <p>15 sessions yielded an answer and 49 declined. On the same 15, the original hit 11 times. The highest share hit 6 times. Even with hindsight, resolving every tie in our favour would give only 7 hits.</p>
+  <div class="trial-shortcuts"><button type="button" id="trial-tie-open">A tie</button><button type="button" id="trial-gain-open">A gain</button><button type="button" id="trial-loss-open">A loss</button></div>
+  <p>We compared ties after seeing the outcomes. Higher model weight can favour an inaccurate clock. These are generated signals. A real recorder’s accuracy remains unknown.</p>
+  <p>Distance and timing errors round up to the next centimetre and millisecond. With a ±1.5 s shared error, the nominal start must be within 0.5 s of the simulated key to meet the two-second limit.</p>
+ </details>
+</dialog>
 <dialog id="reach" aria-labelledby="reach-title" aria-describedby="reach-intro">
  <div class="line reach-head">
   <div><small id="reach-origin"></small><h2 id="reach-title">What can one answer cover?</h2></div>
   <button type="button" id="reach-close" autofocus>Close</button>
  </div>
  <p id="reach-intro">Count a possible recording only if it falls within <b>250 m</b> and <b>2 seconds</b> of the same answer.</p>
+ <div class="reach-switches">
+ <div id="reach-mode" role="group" aria-label="Precision check">
+  <button id="reach-overview" type="button" aria-pressed="true" aria-controls="reach-standard">One answer</button>
+  <button id="reach-clock" type="button" aria-pressed="false" aria-controls="budget">Clock check</button>
+ </div>
  <div id="reach-demo" role="group" aria-label="Number of simulated passes">
   <button id="reach-one" type="button">1 pass</button>
   <button id="reach-two" type="button">2 passes</button>
   <button id="reach-three" type="button">3 passes</button>
  </div>
+ </div>
  <p id="reach-warning"></p>
  <progress id="reach-progress" max="1" aria-label="Checking place and time"></progress>
  <div id="reach-announcement" role="status" aria-atomic="true"></div>
  <div id="reach-work" hidden>
+  <section id="budget" aria-label="Shared time error and missing passes" hidden>
+   <div class="reach-choices" role="group" aria-label="Keep or remove passes">
+    <button id="budget-all" type="button" aria-pressed="false"><span id="budget-name">All passes</span><strong id="budget-high"></strong></button>
+    <button id="budget-delete" type="button" aria-pressed="true"><span>Allow one missing</span><strong id="budget-low"></strong></button>
+   </div>
+   <div class="budget-panes">
+    <section>
+     <label for="budget-bound">Possible clock error <strong id="budget-amount"></strong></label>
+     <div id="budget-chart" aria-hidden="true">
+      <div id="budget-columns"></div><i id="budget-target-line"></i>
+     </div>
+     <input type="range" id="budget-bound" min="0" max="6" step="0.5" value="2" aria-describedby="budget-summary">
+     <div class="reach-axis" aria-hidden="true"><span>Exact</span><span>±2 s</span><span>±4 s</span><span>±6 s</span></div>
+     <p id="budget-legend">Each bar is the best share at one error bound. The dashed line is your target.</p>
+    </section>
+    <section>
+     <div class="budget-target">
+      <label for="budget-keep">Keep at least</label>
+      <select id="budget-keep" aria-label="Minimum model weight to keep"><option value="50">50%</option><option value="80">80%</option><option value="90">90%</option></select>
+     </div>
+     <h3 id="budget-title"></h3>
+     <p id="budget-detail"></p>
+     <button id="budget-edge" type="button"></button>
+    </section>
+   </div>
+   <section id="budget-time" aria-labelledby="budget-feasible">
+    <h3 id="budget-feasible"></h3>
+    <div id="budget-rail" aria-hidden="true"></div>
+    <div class="reach-axis" aria-hidden="true"><span>−30 s</span><span>0</span><span>+30 s</span></div>
+    <p id="budget-window"></p>
+   </section>
+   <div id="budget-status" role="status" aria-atomic="true">
+    <div id="budget-compare">
+     <div><span>Original grid point</span><strong id="budget-fixed"></strong></div>
+     <div><span>Best model share</span><strong id="budget-best"></strong></div>
+     <div><span>Proposed shift</span><strong id="budget-move"></strong></div>
+    </div>
+    <p id="budget-summary"></p>
+    <p id="budget-case"></p>
+   </div>
+   <details id="budget-options">
+    <summary>Show the proposed answer and all clock bounds</summary>
+    <p id="budget-base"></p>
+    <p id="budget-point"></p>
+    <p id="budget-winners"></p>
+    <p id="budget-study"></p>
+    <button type="button" id="budget-cases" aria-haspopup="dialog">Try the 15 simulations</button>
+    <table>
+     <caption id="budget-caption">Share of model weight within 250 m and two seconds</caption>
+     <thead><tr><th scope="col">Clock error</th><th scope="col" id="budget-gridhead">Grid</th><th scope="col" id="budget-head">All passes</th><th scope="col" id="budget-omit">Allow one missing</th></tr></thead>
+     <tbody id="budget-rows"></tbody>
+    </table>
+    <p>Start windows show every clock correction meeting the target at some place. Different corrections may need different places. A single mark means one instant. A line includes both ends. Gaps are excluded. Ties in the optimum are compared to one billionth in model share.</p>
+    <p>Grid keeps the point in the strongest original region at every bound, using the selected pass rule. The other columns give the highest possible share. They can choose a different place and time in each row. Within a row, the same answer must work across all errors.</p>
+    <p>Half-second steps cover every possible change of the optimum on this one-second grid. For an error between steps use the next larger step. The model shifts the times together. A drifting recorder, bad trajectory or wrong flight would need a separate check.</p>
+   </details>
+  </section>
+  <div id="reach-standard">
   <div class="reach-choices" role="group" aria-label="Which answer to inspect">
    <button id="reach-full" type="button" aria-pressed="true"><span id="reach-name">All passes</span><strong id="reach-cover"></strong></button>
    <button id="reach-steady" type="button" aria-pressed="false"><span>Allow one missing</span><strong id="reach-floor"></strong></button>
@@ -341,6 +445,7 @@
    <p>With several passes, each possible deletion creates a smaller comparison. We also keep the original. The second number is the best percentage one fixed answer can cover in the weakest comparison. Each row uses its own total weight.</p>
    <p>These weights depend on the observed traffic, pitch model and sampling grid. Missing flights, clock errors and swapped sounds can still produce a tight fit. A separate pitch check asks about positions between samples.</p>
   </details>
+  </div>
  </div>
 </dialog>
 <dialog id="lab" aria-labelledby="lab-title" aria-describedby="lab-info">

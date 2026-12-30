@@ -107,7 +107,7 @@
     }
   }
   function clearResults(){
-    SkyReachView.clear();SkyUnheard.clear();SkyStudio.clear();epoch++;SkyJobs.cancel();stop();busy(false)
+    SkyTimeCases.clear();SkyReachView.clear();SkyUnheard.clear();SkyStudio.clear();epoch++;SkyJobs.cancel();stop();busy(false)
     active=null;items=[];combined=null;focus=0
     SkyLab.clear();V.clear();V.compare([],null);R.display(null)
     $("hear-moments").hidden=$("test-invite").hidden=$("limit-open").hidden=$("limit-miss").hidden=true
@@ -445,12 +445,25 @@
       await execute("short",true)
       if(clip||scene||recording||items.length!==2||!items.every(d=>sampleIds.has(d)))return
     }
+    if(kind==="clock"){
+      await execute("short",true)
+      if(clip||scene||recording||items.length!==3||!items.every((d,i)=>sampleIds.get(d)===i))return
+      await openReach(false,true)
+      return
+    }
     if(kind==="bias"){await openReach(true);return}
     const trigger=$(kind==="reach"?"reach-open":kind==="turning"||kind==="refine"?"refine-open":"unheard-open")
     if(!trigger.hidden){trigger.focus();await trigger.click()}
   }
   function demo(){
-    if(["hold","turning","fault","reach","bias"].includes($("mode").value))return guided($("mode").value)
+    if($("mode").value==="cases"){
+      $("mode").value="crossing"
+      const ready=demo(),rev=epoch
+      return Promise.resolve(ready).then(()=>{
+        if(rev===epoch&&!clip&&!recording&&!scene&&$("cancel").hidden)SkyTimeCases.open($("mode"))
+      })
+    }
+    if(["hold","turning","fault","reach","bias","clock"].includes($("mode").value))return guided($("mode").value)
     reset()
     if($("mode").value==="precision"){
       $("mode").value="crossing"
@@ -602,7 +615,7 @@
     }
   }
   $("hear-moments").onclick=moments
-  function openReach(bias=false){
+  function openReach(bias=false,clock=false){
     if(!active||!$("cancel").hidden||!$("no").hidden||$("reach-open").hidden)return
     stop()
     const selected=joint()?items:[active]
@@ -613,9 +626,10 @@
       j&&scene?.donor?"The two sounds came from different places.":
       j&&scene?.omitted?"The generating flight is missing.":
       !joint()&&items.length>1?"Only pass "+(items.indexOf(active)+1)+" is selected.":""
-    return SkyReachView.open(selected,label,sample,warning,$("reach-open"),recording?recording.utc:selected[0].utc,bias)
+    return SkyReachView.open(selected,label,sample,warning,$("reach-open"),recording?recording.utc:selected[0].utc,bias,clock)
   }
   $("reach-open").onclick=()=>openReach()
+  $("budget-cases").onclick=()=>SkyTimeCases.open($("budget-cases"))
   $("unheard-open").onclick=()=>{
     if(items.length<2||!$("cancel").hidden)return
     const caution=scene?.slip?"Simulation with a four-second error in the second flight’s clock. These two passes do not share one correction.":scene?.donor?"Simulation with swapped audio. The two sounds came from different places.":
@@ -655,10 +669,11 @@
   window.addEventListener("pageshow",e=>{if(e.persisted)resetDemo()})
   // Only fixed teaching examples can open via a link. No inputs, times,
   // file names or location parameters are read from the URL.
-  const actions={"#refine":"refine","#reach":"reach","#clock-bias":"bias","#unheard":"hold","#turning":"turning","#clock-fault":"fault"}
-  const examples=["#twins","#limits","#moments","#pair-check","#precision","#swap","#mirror"]
+  const actions={"#refine":"refine","#reach":"reach","#clock-test":"clock","#clock-bias":"bias","#unheard":"hold","#turning":"turning","#clock-fault":"fault"}
+  const examples=["#clock-cases","#twins","#limits","#moments","#pair-check","#precision","#swap","#mirror"]
   function launch(hash){
     if(Object.hasOwn(actions,hash))return guided(actions[hash])
+    if(hash==="#clock-cases"){$("mode").value="cases";return demo()}
     if(hash==="#precision"||hash==="#mirror"){
       $("mode").value=hash.slice(1);return demo()
     }

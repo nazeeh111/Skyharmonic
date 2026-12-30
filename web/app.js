@@ -25,7 +25,7 @@
   let storedClock=null,storedView=null,latestSeen=null
   const study={},dynamicFiles=new Map()
   let sound,watchUntil=0,watchTimer=null,watchRevision=0
-  let timer=null,playbackRevision=0,frameTimes=new Map()
+  let timer=null,playbackRevision=0,frameTimes=new Map(),replyTimes=[]
   const blank=text=>'<p class="blank">'+esc(text)+'</p>'
   function tip(message,error=false,sticky=false){
     clearTimeout(timer)
@@ -279,7 +279,7 @@
       stop();sound?.stop()
       if(paused)endWatch()
       const source=live?(canHearNow({p:point})?"Live report":liveStats?.saved?"Saved report":"Last report"):
-        index.source.kind==="demo"?"Simulated track":"Archived track"
+        (index.source.kind==="demo"||simulatedReplies())?"Simulated track":"Archived track"
       SkyArrival.open({modal,airports,hub:live?hub:null,flight:focus,point,source,paused})
     }
     $("jump-track").onclick=()=>{if(!live)seek(f.t0);center()}
@@ -313,6 +313,11 @@
   function pointTiming(point){
     const p=point.p
     let markup=line("Reported UTC",iso(p[0]).slice(11,23))+line("Age in snapshot",fixed(point.reportAge,1)+" s")
+    if(!live&&frameTimes.has(clock)){
+      const {before}=SkyReplies.locate(replyTimes,clock)
+      const delta=SkyReplies.change(frameTimes.get(before),frameTimes.get(clock),focus.id)
+      if(delta)markup+=line("From previous reply",delta)
+    }
     if(!live||liveStats?.saved)return markup
     const elapsed=Date.now()/1000-p[0]
     markup+=line("Age now",elapsed<0?"Check device clock":fixed(elapsed,1)+" s")
@@ -329,7 +334,7 @@
     put("alt",p?.[8]?"On ground":p?.[3]!=null?fmt(p[3]):null,p?.[8]?"":"ft")
     put("speed",p?.[4]!=null?fmt(p[4]):null,"kt")
     put("bearing",p?.[5]!=null?String(Math.round(p[5])%360).padStart(3,'0'):null,"°")
-    $("mode").textContent=!p?"—":index.source.kind==="demo"&&!live?"Simulated":nameMode(p[6])
+    $("mode").textContent=!p?"—":(index.source.kind==="demo"||simulatedReplies())&&!live?"Simulated":nameMode(p[6])
     $("arrival-open").hidden=!SkyArrival.usable(p)
     $("arrival-label").textContent=live&&hub?" at "+hub[0]:""
     if($("profile"))SkyMap.profile($("profile"),focus,clock)
@@ -338,7 +343,7 @@
     $("timing").innerHTML=gap?
       line("Last report, UTC",utc(gap.a[0]))+line("Next report, UTC",utc(gap.b[0]))+
       '<p class="gap-note">'+esc(gap.reason)+' · '+fmt(gap.b[0]-gap.a[0])+' s. Position withheld.</p>':
-      !point&&frameTimes.has(clock)?blank("This aircraft has no position in the selected provider response."):
+      !point&&frameTimes.has(clock)?blank("The selected track is absent in this reply. Step to another reply or inspect the full timeline."):
       !point?'<p class="blank">Outside this flight’s reported times. Jump to a report to resume.</p>':
       point.reportAge!=null?pointTiming(point):
       point.exact?line("Observed UTC",iso(p[0]).slice(11,23)):
@@ -357,10 +362,18 @@
     }
     const list=activeRows()
     const frame=live?null:frameTimes.get(clock)
-    $("capture-picker").hidden=live||!frameTimes.size
-    if(frameTimes.size)$("capture-picker").value=frame?String(clock):""
-    visible=view.draw(list,clock,focus,live,frame)
-    const caveat=live?(liveStats?.saved?"Saved capture":liveStats?.fresh?"Live snapshot":"Last snapshot"):partial?"Partial archive":index.source.kind==="demo"?"Simulated":index.source.kind==="snapshot"?"Saved capture":"Archive"
+    $("capture-tools").hidden=$("capture-picker").hidden=live||!frameTimes.size
+    if(!live&&frameTimes.size){
+      replyState()
+      if(!frame&&$("area").textContent==="Empty response")$("area").textContent="Traffic map"
+    }
+    // Keep the selection ring on an exact reply without drawing a trail
+    // through earlier or later data, especially on an empty response.
+    const marker=frame&&focus?{id:focus.id,points:[]}:focus
+    visible=view.draw(list,clock,marker,live,frame)
+    const caveat=live?(liveStats?.saved?"Saved capture":liveStats?.fresh?"Live snapshot":"Last snapshot"):partial?"Partial archive":
+      (index.source.kind==="demo"||simulatedReplies())?(frameTimes.size&&!frame?"Simulated timeline":"Simulated"):
+      index.source.kind==="snapshot"?(frameTimes.size&&!frame?"Timeline":"Saved capture"):"Archive"
     const countText=caveat+" · "+(pinnedSpan?(pos?"Isolated track":"No position"):block?fmt(visible.length)+" in view":"Loading…")+(!pinnedSpan&&block?.capped?" · sample":"")
     const count=$("count")
     if(count.textContent!==countText){
@@ -490,7 +503,9 @@
       '<div id="quick-hubs"></div><p id="hub-note" class="muted"></p>'+
       '<label class="auto-check"><input id="auto-check" type="checkbox" '+(repeating?'checked':'')+'> Update every 20 seconds for 15 minutes</label>'+
       '<button id="connect" class="confirm">Get live traffic</button><p id="feed-error" role="alert" tabindex="-1" '+(failure?'':'hidden')+'>'+esc(failure)+'</p>'+
-      '<small class="muted">adsb.lol · 80 nautical miles · one request per update. Only the public airport area is sent.</small>'+localHelp+route)
+      '<small class="muted">adsb.lol · 80 nautical miles · one request per update. Only the public airport area is sent.</small>'+localHelp+route+
+      '<button type="button" id="reply-example">Try a simulated replay</button>')
+    $("reply-example").onclick=openReplyExample
     const input=$("hub-code")
     const check=()=>{
       const q=input.value.trim().toUpperCase(),a=airportByCode.get(q)
@@ -530,6 +545,7 @@
     function refreshPaste(){
       const a=chosen(),count=kept.length,typed=!!paste.value.trim(),locked=!!(pinned&&pinned!==a?.[0])
       const busy=typed||count>0||reading
+      $("reply-example").disabled=busy
       input.disabled=reading;paste.disabled=reading
       $("quick-hubs").querySelectorAll("button").forEach(btn=>btn.disabled=reading)
       $("snapshot-open").disabled=$("connect").disabled=!a||busy
@@ -759,9 +775,9 @@
     $("inventory").innerHTML='<div class="group"><h2>'+esc(s.provider)+" · "+esc(s.release)+'</h2>'+
       '<div class="study-grid"><section><h3>Local archive</h3>'+
       line("Window",stamp(index.t0)+(stamp(index.t0)===stamp(index.t1)?"":" – "+stamp(index.t1))+" UTC")+
-      (s.frames?line("Provider replies",fmt(s.frames.length)):"")+line("Civil aircraft",fmt(index.aircraft))+line("Flight segments",fmt(index.flights))+
+      (s.frames?line(simulatedReplies()?"Simulated replies":"Provider replies",fmt(s.frames.length)):"")+line("Civil aircraft",fmt(index.aircraft))+line("Flight segments",fmt(index.flights))+
       line("Reports",fmt(index.positions))+line("Unsupported intervals",fmt(index.breaks))+'</section><section><h3>Report types</h3>'+
-      (s.kind==="demo"?blank("These are simulated traffic reports. Switch to Live for a provider snapshot."):Object.entries(counts).map(([k,v])=>line(k,fmt(v))).join(""))+'</section></div>'+
+      (s.kind==="demo"||simulatedReplies()?blank("These are simulated traffic reports. Switch to Live for a provider snapshot."):Object.entries(counts).map(([k,v])=>line(k,fmt(v))).join(""))+'</section></div>'+
       '<p>'+(partial?"Partial archive. Results only cover the local extraction. ":s.kind==="archive"?"All archive files were read before filtering to listed civil services. ":"")+
       'A report count measures what reached this index. Missing aircraft, receiver outages and provider filtering can all reduce it.</p>'+
       (liveStats?line(liveStats.saved?"Saved snapshot":"Last snapshot",stamp(liveStats.utc)+" · "+utc(liveStats.utc)+" UTC")+line(liveStats.saved?"Age when opened":"Age when received",liveStats.age_s.toFixed(1)+" s")+line("Civil records",liveStats.eligible+" of "+liveStats.reported):"")+
@@ -1135,7 +1151,7 @@
     study.rendered=r
   }
   function refreshPicker(){
-    $("day").innerHTML=catalog.map((r,i)=>'<option value="'+esc(r.key)+'">'+esc(r.source.kind==="demo"?"Offline example":(r.source.kind==="snapshot"?"Saved · ":"")+stamp(r.t0)+(r.key.startsWith("disk-")?" · local "+i:r.key.startsWith("saved-")?" · "+r.source.release.slice(0,3)+" #"+i:""))+'</option>').join("")
+    $("day").innerHTML=catalog.map((r,i)=>'<option value="'+esc(r.key)+'">'+esc(r.key==="reply-example"?"Simulated replies":r.source.kind==="demo"?"Offline example":(r.source.kind==="snapshot"?"Saved · ":"")+stamp(r.t0)+(r.key.startsWith("disk-")?" · local "+i:r.key.startsWith("saved-")?" · "+r.source.release.slice(0,3)+" #"+i:""))+'</option>').join("")
     $("day").disabled=catalog.length===1
     if(index)$("day").value=index.key
   }
@@ -1156,12 +1172,10 @@
     $("disk-file").onchange=async e=>{const f=e.target.files[0];if(f)await addLocal(f);e.target.value=""}
     document.querySelectorAll("#rail [data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view))
     document.querySelectorAll(".return").forEach(b=>b.onclick=()=>setView("explore"))
-    $("capture-picker").onchange=async e=>{
-      if(e.target.value==="")return
-      seek(Number(e.target.value),true)
-      clearTimeout(delayedMove)
-      await centerCapture()
-    }
+    $("capture-picker").onchange=e=>e.target.value===""?undefined:goReply(Number(e.target.value))
+    $("reply-back").onclick=()=>stepReply(-1)
+    $("reply-next").onclick=()=>stepReply(1)
+    $("reply-info").onclick=()=>compareReply()
     $("archive").onclick=()=>{sound?.stop();returnArchive()}
     $("live").onclick=()=>openHub(hub?.[0])
     $("refresh").onclick=()=>loadLive(hub)
@@ -1216,6 +1230,7 @@
       '<p><b>Sound arrival</b> in Track detail estimates travel time to a virtual public airport. A continuous segment lets you hear a fixed tone shift along the reported path. A single position gives timing only. The exercise uses no recording.</p>'+
       '<p>Use the folder to open an indexed .sky archive from disk. Isolate track hides other flights. Amber marks breaks on the isolated time strip. Inspect gap moves to a break, and Resume goes to its next report. A filled plane marks a report. A hollow plane is between two reports. Bright trails show earlier observations. Dashes show later archive history. Pan by dragging, or use two fingers to zoom.</p>'+
       line("Focus search","/")+line("Play or pause","Space")+line("Move one minute","[ or ]")+line("Pan the focused map","Arrow keys")+line("Zoom","− or +")+line("Close selection","Esc")+
+      '<p>In Live, choose <b>Try a simulated replay</b> to see five replies. Step with the arrows beside the time, then choose <b>What changed?</b> to compare two replies. The timeline between replies can interpolate.</p>'+
       '<p>Live refreshes a public airport area every 20 seconds while Auto is on. Stop Auto or leave the tab to pause updates. No coverage or navigation guarantee.</p>')
     document.addEventListener("pointerdown",e=>{if(!e.target.closest(".finder"))closeSearch()})
     document.addEventListener("keydown",e=>{
@@ -1259,9 +1274,11 @@
     index=info;focus=null;follow=false;pending=null;cacheNext=null;block=null;pinnedSpan=false;live=false
     partial=!!info.source.member_limit
     frameTimes=new Map((info.source.frames||[]).map(([ts,pairs])=>[ts,new Map(pairs)]))
-    $("capture-picker").innerHTML='<option value="" disabled>Saved responses</option>'+
-      [...frameTimes.keys()].map((ts,i)=>'<option value="'+ts+'">#'+(i+1)+' · '+(stamp(info.t0)===stamp(info.t1)?'':iso(ts).slice(5,10)+' ')+utc(ts)+' UTC</option>').join("")
-    clock=frameTimes.size?[...frameTimes.keys()].at(-1):info.source.kind==="snapshot"?info.t1:info.preferred??info.t0+(info.t1-info.t0)*(info.source.kind==="demo"?.5:.6875)
+    replyTimes=[...frameTimes.keys()]
+    $("capture-picker").setAttribute("aria-label",simulatedReplies()?"Simulated response":"Saved provider snapshot")
+    $("capture-picker").innerHTML='<option value="" disabled>Timeline</option>'+
+      replyTimes.map((ts,i)=>'<option value="'+ts+'">#'+(i+1)+' · '+(stamp(info.t0)===stamp(info.t1)?'':iso(ts).slice(5,10)+' ')+captureTime(ts)+' UTC</option>').join("")
+    clock=frameTimes.size?replyTimes.at(-1):info.source.kind==="snapshot"?info.t1:info.preferred??info.t0+(info.t1-info.t0)*(info.source.kind==="demo"?.5:.6875)
     if(booting&&!frameTimes.size){
       const start=info.start||[-74.05,40.7,info.source.kind==="demo"?13:partial?30:9,"New York"]
       view.go(...start);$("area").textContent=start[3];booting=false
@@ -1290,23 +1307,127 @@
       await centerCapture()
     }else await loadBlock(true,true)
   }
-  async function centerCapture(){
+  const simulatedReplies=()=>index?.key==="reply-example"
+  const captureTime=t=>iso(t).slice(11,Number.isInteger(t)?19:23)
+  function replyState(){
+    const state=SkyReplies.locate(replyTimes,clock)
+    const exact=state.current>=0
+    $("reply-back").disabled=state.before===null
+    $("reply-next").disabled=state.after===null
+    $("reply-info").disabled=!exact
+    const text=!exact?(state.before===null?"Before first reply":"Between replies"):
+      state.current===0?"Inspect first reply":"What changed?"
+    if($("reply-info").textContent!==text)$("reply-info").textContent=text
+    const label=exact?"Reply "+(state.current+1)+" of "+replyTimes.length+" · "+fmt(frameTimes.get(clock).size)+" reported":text
+    if($("reply-status").textContent!==label)$("reply-status").textContent=label
+    $("capture-picker").title=exact?stamp(clock)+" · "+captureTime(clock)+" UTC":text
+    $("capture-picker").value=exact?String(clock):""
+  }
+  async function goReply(t){
+    if(live||!frameTimes.has(t))return
+    if(pinnedSpan){pinnedSpan=false;block=null;setRange()}
+    follow=false;trackID++
+    seek(t,true)
+    clearTimeout(delayedMove)
+    await centerCapture(true)
+  }
+  function stepReply(dir){
+    const state=SkyReplies.locate(replyTimes,clock)
+    return goReply(dir<0?state.before:state.after)
+  }
+  function compareReply(pressed=""){
+    if(live||!frameTimes.has(clock))return
+    stop()
+    const {current:i,before,after}=SkyReplies.locate(replyTimes,clock)
+    const previous=frameTimes.get(before),frame=frameTimes.get(clock)
+    const v=SkyReplies.compare(previous,frame,clock)
+    const older=SkyReplies.largestReversal(previous,frame)
+    const cell=(label,value,cls="")=>'<div class="'+cls+'"><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>'
+    const start=simulatedReplies()?"Simulated":"Saved"
+    const label=start+" reply "+(i+1)+" of "+replyTimes.length+" · "+stamp(clock)+" · "+captureTime(clock)+" UTC"
+    const difference=before===null?"There is no earlier reply in this set.":
+      Number((clock-before).toFixed(3))+" s after the previous reply."
+    const warning=!v.count?"No eligible reports in this reply. The sky may still be busy.":
+      v.older?"The largest change backward was a position "+SkyReplies.change(previous,frame,older)+" than before.":
+      v.missing?"Some tracks in the previous reply are missing here.":""
+    modal(before===null?"First response":"What changed?",
+      '<p class="reply-intro" id="reply-current" role="status">'+esc(label)+'</p>'+
+      '<p>'+esc(difference)+' Counts include all eligible tracks, even outside the map.</p>'+
+      '<dl class="reply-summary">'+cell("Present now",fmt(v.count))+
+      cell("Median position age",v.median===null?"—":fixed(v.median,1)+" s")+
+      (before===null?"":cell("New to this reply",fmt(v.added))+cell("Missing now",fmt(v.missing),v.missing?"absent":"")+
+      cell("Newer position",fmt(v.newer))+cell("Repeated time",fmt(v.repeated))+
+      cell("Older position",fmt(v.older),v.older?"late":"")+cell("Present in both",fmt(v.count-v.added)))+
+      '</dl>'+(warning?'<p class="reply-tip">'+esc(warning)+'</p>':"")+
+      (older===null?"":'<button id="reply-older">Inspect older position</button>')+
+      '<p class="muted">Compare position timestamps for the same track in adjacent replies. A missing track alone cannot confirm a departure. The map can interpolate between replies.</p>'+
+      '<div class="reply-step"><button id="reply-prev-detail" '+(before===null?"disabled":"")+'>Previous reply</button>'+
+      '<button id="reply-next-detail" '+(after===null?"disabled":"")+'>Next reply</button></div>')
+    const prev=$("reply-prev-detail"),next=$("reply-next-detail")
+    const move=async(dir,el)=>{
+      if(el.disabled)return
+      const from=index
+      prev.disabled=next.disabled=true
+      if($("reply-older"))$("reply-older").disabled=true
+      await stepReply(dir)
+      if($("modal").open&&$("reply-prev-detail")===prev&&from===index)compareReply(dir<0?"prev":"next")
+    }
+    if(older!==null)$("reply-older").onclick=async()=>{
+      if(live||frame!==frameTimes.get(clock))return
+      $("modal").close()
+      const chosen=++trackID
+      try{
+        const f=await api("track",{id:older})
+        if(live||frame!==frameTimes.get(clock)||chosen!==trackID)return
+        if(!current(f))throw Error()
+        focus=f;follow=false;pinnedSpan=false;setRange();detail();center()
+        $("chart").focus({preventScroll:true})
+        $("inspector").scrollTop=0
+        tip("Selected report · "+SkyReplies.change(previous,frame,older)+" than in the previous reply.")
+      }catch{
+        if(chosen===trackID)tip("Couldn’t inspect this report.",true)
+      }
+    }
+    prev.onclick=()=>move(-1,prev)
+    next.onclick=()=>move(1,next)
+    if(pressed){
+      const chosen=pressed==="prev"?prev:next
+      const target=chosen.disabled?(pressed==="prev"?next:prev):chosen
+      if(!target.disabled)target.focus({preventScroll:true})
+    }
+  }
+  async function openReplyExample(){
+    if($("modal").open)$("modal").close()
+    endWatch();stop();sound?.stop()
+    setView("explore")
+    const key="reply-example"
+    let sample=dynamicFiles.get(key)
+    if(!sample){
+      sample=SkyLibrary.series(SkyReplies.example(),key,"Demo",labels)
+      Object.assign(sample.summary.source,{provider:"Skyharmonic simulation",release:"Five simulated replies",license:"Generated example"})
+      dynamicFiles.set(key,sample);catalog.push(sample.summary);refreshPicker()
+    }
+    await openIndex(sample.summary)
+    if(!live&&simulatedReplies())$("reply-info").focus({preventScroll:true})
+  }
+  async function centerCapture(retain=false){
     const frame=frameTimes.get(clock)
     if(!frame||live||pinnedSpan)return
     // A saved flight may be on any continent. Start from an eligible report
     // and retain empty responses even if no nearby aircraft were observed.
     const id=++requestID
+    const selected=retain&&focus
     try{
       if(frame.size){
-        const f=await api("track",{id:frame.keys().next().value})
+        const f=selected&&frame.has(selected.id)?selected:await api("track",{id:frame.keys().next().value})
         if(id!==requestID||frame!==frameTimes.get(clock)||live)return
         const p=current(f)?.p
         if(!p)throw Error("Missing saved report")
-        view.go(p[2],p[1],11)
+        view.go(p[2],p[1],simulatedReplies()?2.4:11)
       }
       follow=false
-      $("area").textContent=frame.size?"Saved traffic":"Empty response"
-      await loadBlock(true,true)
+      $("area").textContent=frame.size?(simulatedReplies()?"Simulated replies":"Saved traffic"):"Empty response"
+      await loadBlock(!selected,true)
     }catch{
       if(id===requestID)tip("Couldn’t read the saved response.",true)
     }
@@ -1349,6 +1470,7 @@
     $("mic").disabled=false
     await openIndex(catalog[0])
     if(window.location.hash==="#live")openHub()
+    if(window.location.hash==="#replies")await openReplyExample()
     if(window.location.hash==="#arrival"&&index.source.kind==="demo"){
       // Pick an audible example only in the simulated library. Opening
       // this view never starts sound, a microphone or a feed request.

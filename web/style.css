@@ -841,3 +841,37 @@ dialog:has(#arrival-panel){width:min(670px,95vw);max-height:94dvh;overscroll-beh
  #new-study :is(.lineup-switch,.lineup-modes,.lineup-pick) button{flex:1;align-self:stretch;padding-inline:7px}
  #new-study #lineup-ledger :is(td,th){font-size:12px;padding:6px 2px}
 }
+/* The map timeline is continuous. These controls step between actual replies. */
+.stage:has(>#capture-tools:not([hidden])){grid-template-rows:auto minmax(0,1fr) auto auto}
+#capture-tools{display:flex;align-items:center;justify-content:center;gap:9px;padding:9px 16px;background:#151f28;border-bottom:1px solid var(--border);min-width:0}
+#reply-status{color:var(--secondary);font-size:13px;margin-right:auto}
+@media(max-width:1010px){#reply-status{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}
+#dialog-body #reply-older{color:var(--accent);border:1px solid var(--control);white-space:normal}
+.reply-nav{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:5px;width:296px;min-width:0}
+.reply-nav button,#reply-info{background:var(--raised);border:1px solid var(--control);min-height:40px}
+.reply-nav button:hover:enabled,#reply-info:hover:enabled{background:#273e4c}
+.reply-nav #capture-picker{width:100%;min-width:0;margin:0;padding:0 5px;font-size:13px;border:1px solid var(--control)}
+#reply-info{width:160px;padding:4px 6px;color:var(--accent);font-weight:540;white-space:normal;font-size:13px}
+#reply-info:disabled{color:var(--muted)}
+#dialog-body #reply-example{color:var(--accent);border:1px solid var(--control);width:100%}
+#dialog-body .reply-summary{display:grid;grid-template-columns:1fr 1fr;gap:16px 24px}
+#dialog-body .reply-summary div{border-top:1px solid var(--control);padding-top:8px}
+#dialog-body .reply-summary dt{font-size:13px;color:var(--secondary)}
+#dialog-body .reply-summary dd{font-size:23px;color:var(--text);font-weight:560;margin:4px 0 0}
+#dialog-body .reply-summary .late dd,#dialog-body .reply-summary .absent dd{color:var(--warning)}
+#dialog-body .reply-intro{color:var(--accent);line-height:1.55}
+#dialog-body .reply-tip{border-left:2px solid var(--warning);padding-left:12px}
+#dialog-body .reply-step{display:flex;gap:10px}
+#dialog-body .reply-step button{flex:1;min-height:44px;white-space:normal;padding-inline:6px}
+@media(max-width:740px){
+ .stage:has(>#capture-tools:not([hidden])){height:clamp(520px,73dvh,760px)}
+ #capture-tools{gap:5px;padding:6px}
+ .reply-nav{grid-template-columns:42px minmax(0,1fr) 42px;gap:3px}
+ #reply-info{width:115px;flex:none;font-size:12px}
+ .reply-nav button{padding:0}
+ .reply-nav button,.reply-nav #capture-picker,#reply-info{min-height:44px}
+ .reply-nav #capture-picker{font-size:12px}
+ #dialog-body .reply-summary{gap:10px}
+ #dialog-body .reply-summary dd{font-size:19px}
+}
+@media(max-width:360px){#reply-info{width:82px}.reply-nav #capture-picker{padding-inline:2px}}

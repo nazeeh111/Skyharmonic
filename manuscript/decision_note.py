@@ -6,6 +6,7 @@ from tools.check_reach import verify as reach,verify_geometry
 from tools.check_reference import verify as clocks
 from tools.check_roster import verify as roster
 from tools.check_lineup import certificates
+from tolerance_note import method as combined_timing, new_channel, hindsight
 from layout import L,R,SPAN,ALT,INK,BOLD,MUTED,ACCENT,WARN,LINE,fmt,per,HEIGHT
 from reportlab.lib.colors import HexColor
 
@@ -200,3 +201,6 @@ def decisions(d,report):
     geometry(d)
     shared(d)
     channels(d)
+    combined_timing(d)
+    new_channel(d)
+    hindsight(d)

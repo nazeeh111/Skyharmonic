@@ -22,6 +22,7 @@ PANELS={
     'new-exchanges':('specificity','new'),
     'precision':('reach',''),
     'clocks':('reference',''),
+    'tolerance':('tolerance',''),
 }
 
 

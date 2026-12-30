@@ -17,7 +17,7 @@ const SkyJobs=(()=>{
     cancelJob=cancelThis
     try{
       if(typeof Worker!=="undefined"&&typeof URL.createObjectURL==="function"){
-        const entry=task.type==="reach"?"SkyReach":task.type==="transfer"?"SkySignature":task.type==="continuous"?"SkyCover":task.type==="limits"?"SkyLimits":task.type==="envelope"?"SkyEnvelope":"SkyCompute"
+        const entry=task.type==="reach"?"SkyFixedAnswer":task.type==="transfer"?"SkySignature":task.type==="continuous"?"SkyCover":task.type==="limits"?"SkyLimits":task.type==="envelope"?"SkyEnvelope":"SkyCompute"
         const source=document.getElementById("compute").textContent+"\n"+entry+".worker(self)"
         try{
           url=URL.createObjectURL(new Blob([source],{type:"text/javascript"}))
@@ -41,7 +41,7 @@ const SkyJobs=(()=>{
         worker.terminate();worker=null
       }
       let latest=-Infinity
-      const engine=task.type==="reach"?SkyReach:task.type==="transfer"?SkySignature:task.type==="continuous"?SkyCover:task.type==="limits"?SkyLimits:task.type==="envelope"?SkyEnvelope:SkyCompute
+      const engine=task.type==="reach"?SkyFixedAnswer:task.type==="transfer"?SkySignature:task.type==="continuous"?SkyCover:task.type==="limits"?SkyLimits:task.type==="envelope"?SkyEnvelope:SkyCompute
       return await engine.run(task,async(message,fraction)=>{
         if(stale)throw Error("Cancelled")
         const now=performance.now()

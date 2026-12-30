@@ -90,6 +90,7 @@ def render(file,data,private=False):
     html=html.replace('<script src="/arrival.js"></script>','<script>'+(WEB/'arrival.js').read_text()+'</script>')
     html=html.replace('<script src="/choice.js"></script>','<script>'+(WEB/'choice.js').read_text()+'</script>')
     html=html.replace('<script src="/lineup.js"></script>','<script>'+(WEB/'lineup.js').read_text()+'</script>')
+    html=html.replace('<script src="/replies.js"></script>','<script>'+(WEB/'replies.js').read_text()+'</script>')
     html=html.replace('<script src="/bench.js"></script>','<script>'+(WEB/'bench.js').read_text()+'</script>')
     html=html.replace('<script src="/research.js"></script>','<script>'+(WEB/'research.js').read_text()+'</script>')
     html=html.replace('<script src="/app.js"></script>','<script>'+(WEB/'app.js').read_text()+'</script>')

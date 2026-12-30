@@ -12,7 +12,7 @@ ROOT=Path(__file__).resolve().parents[1]
 VERSION=(3,12)
 NODE_MINIMUM=22
 OPTIONAL=('numpy','scipy','pypdf','reportlab')
-TEST_JS=('tests/listening.cjs','tests/search.cjs','tests/moments.cjs','tests/refinement.cjs','tests/turning.cjs','tests/unheard.cjs','tests/specificity.cjs','tests/interval.cjs','tests/reach.cjs','tests/lineup.cjs','tests/reference.cjs','tests/forecast.cjs','tests/sound.cjs','tests/arrival.cjs',
+TEST_JS=('tests/listening.cjs','tests/search.cjs','tests/moments.cjs','tests/refinement.cjs','tests/turning.cjs','tests/unheard.cjs','tests/specificity.cjs','tests/interval.cjs','tests/reach.cjs','tests/lineup.cjs','tests/reference.cjs','tests/tolerance.cjs','tests/time-options.cjs','tests/replies.cjs','tests/forecast.cjs','tests/sound.cjs','tests/arrival.cjs',
          'tests/geometry.cjs','tests/turn.cjs','tests/envelope.cjs','tests/continuous.cjs','tests/disc.cjs')
 INTERACTION=('tests/match-ui.cjs','tests/interaction.cjs')
 
@@ -58,7 +58,7 @@ def check_build():
     seed=viewer_payload(viewer_text)
     if seed['report']!=json.loads((ROOT/'results/study.json').read_bytes()):
         raise ValueError('Study report differs. Rebuild the offline viewer.')
-    for name in ('map.js','app.js','library.js','sound.js','choice.js','bench.js','lineup.js','research.js','arrival.js'):
+    for name in ('map.js','app.js','library.js','replies.js','sound.js','choice.js','bench.js','lineup.js','research.js','arrival.js'):
         if (ROOT/'web'/name).read_text() not in viewer_text:
             raise ValueError('Viewer is stale. Run python3 -S -m sky.portable')
     print('Both simulated apps match their numerical and interface sources.',flush=True)
@@ -83,6 +83,7 @@ def main():
         if not base or not ui or (a=='check' and not num):
             parser.exit(2,'Missing optional test packages. See docs/development.md or use quick.\n')
     if not shutil.which('node'):parser.exit(2,'Install Node 22 or later for numerical tests.\n')
+    os.environ['PYTHON']=py
     if a=='resume':
         run(py,'-S','tools/repeat.py')
         run(py,'-S','tools/benchmark_report.py','--check')
@@ -90,13 +91,13 @@ def main():
     if a=='replay':
         # The first program regenerates and checks the original straight
         # and turning-pair commitments as part of each held-pass replay.
-        for tool in ('tools/unheard.cjs','tools/specificity.cjs','tools/reach.cjs','tools/reference.cjs'):
+        for tool in ('tools/unheard.cjs','tools/specificity.cjs','tools/reach.cjs','tools/reference.cjs','tools/tolerance.cjs','tools/time-options.cjs'):
             run('node',tool)
         run(py,'-S','tools/benchmark_report.py','--check')
         return
     if a=='benchmarks':
         run(py,'-S','tools/benchmark_report.py','--check')
-        for test in ('tests/search.cjs','tests/refinement.cjs','tests/turning.cjs','tests/unheard.cjs','tests/specificity.cjs','tests/interval.cjs','tests/reach.cjs','tests/lineup.cjs','tests/reference.cjs'):
+        for test in ('tests/search.cjs','tests/refinement.cjs','tests/turning.cjs','tests/unheard.cjs','tests/specificity.cjs','tests/interval.cjs','tests/reach.cjs','tests/lineup.cjs','tests/reference.cjs','tests/tolerance.cjs','tests/time-options.cjs'):
             run('node',test)
         return
     if a=='limits':
@@ -122,12 +123,13 @@ def main():
         run(py,'-m','unittest','discover','-s','tests','-v')
         for test in ('tests/match.cjs','tests/session.cjs','tests/worker.cjs'):
             run('node',test)
+        run(py,'-S','tools/check_clock_loss.py')
         run(py,'-S','tools/check_projection.py')
         run(py,'tools/check_lineup.py')
         run('node','tools/cover-truth.cjs')
-    os.environ['PYTHON']=py
-    for flag in ('--refine','--turning','--clock-fault','--unheard','--reach','--studio'):
+    for flag in ('--refine','--turning','--clock-fault','--unheard','--reach','--cases','--studio'):
         run('node','tests/match-ui.cjs',flag)
+    run('node','tests/interaction.cjs','Skyharmonic.html','--replies')
     for test in INTERACTION:run('node',test)
 
 

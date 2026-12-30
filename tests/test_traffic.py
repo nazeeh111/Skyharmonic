@@ -135,6 +135,67 @@ class Traffic(unittest.TestCase):
                 write_snapshots([snapshot(raw[1])],root/'empty.sqlite')
             self.assertEqual(list(root.glob("*.build-*")),[])
 
+    def test_portable_snapshots_keep_empty_frames_and_preserve_existing_files(self):
+        def feed(t,rows):
+            return snapshot(json.dumps(dict(now=t,ac=rows)).encode())
+        base=EPOCH+.375
+        ordered=[feed(base,[]),feed(base+2,[service()]),feed(base+22,[])]
+        with temp() as t:
+            root=Path(t)
+            out=root/'timeline.sky'
+            stats=write_snapshots(reversed(ordered),out)
+            self.assertEqual((stats['t0'],stats['t1']),(base,base+22))
+            self.assertEqual(stats['source']['responses'],3)
+            original=out.read_bytes()
+            self.assertTrue(original.startswith(bundle.MAGIC) and original.endswith(bundle.MAGIC))
+            self.assertEqual(list(root.glob('*.sqlite')),[])
+            self.assertEqual(list(root.rglob('*.sqlite')),[])
+            with self.assertRaises(FileExistsError):
+                write_snapshots(ordered,out)
+            self.assertEqual(original,out.read_bytes())
+            with self.assertRaises(ValueError):
+                write_snapshots(ordered,Path(__file__).resolve().parent/'outside.sky')
+
+    def test_live_cli_failure_recovery_and_one_aggregate(self):
+        from sky import live
+        from urllib.error import URLError,HTTPError
+        with temp() as t:
+            root=Path(t)
+            out=root/'response.sky'
+            files=['--airport','JFK','--output',str(out)]
+            def fail(args):
+                err=io.StringIO()
+                with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as failure:
+                    live.main(args)
+                self.assertNotEqual(failure.exception.code,0)
+                self.assertNotIn('PRIVATE',err.getvalue())
+                self.assertNotIn(str(root),err.getvalue())
+                self.assertNotIn('Traceback',err.getvalue())
+                return err.getvalue()
+            for problem in [TimeoutError(),URLError("PRIVATE"),HTTPError('PRIVATE',403,'PRIVATE',{},None)]:
+                with patch.object(live,'fetch',side_effect=problem):
+                    self.assertIn('Open saved traffic',fail(files))
+                    self.assertFalse(out.exists())
+            with patch.object(live,'fetch',return_value=json.dumps(dict(now=EPOCH,ac=[service()])).encode()),patch.object(live.time,'time',return_value=EPOCH+70):
+                self.assertIn('stale',fail(files))
+                self.assertFalse(out.exists())
+            bad=root/'PRIVATE.json'
+            bad.write_text('{"PRIVATE":')
+            self.assertIn("entire JSON",fail([str(bad),'--output',str(out)]))
+            with patch.object(live,"fetch",return_value=json.dumps(dict(now=EPOCH,ac=[service()])).encode()),patch.object(live.time,'time',return_value=EPOCH+1):
+                log=io.StringIO()
+                with contextlib.redirect_stdout(log):live.main(files)
+                report=json.loads(log.getvalue())
+                self.assertEqual(report['feed']['eligible'],1)
+                self.assertTrue(report['feed']['fresh'])
+                self.assertNotIn("frames",report['source'])
+                self.assertNotIn('UAL42',log.getvalue())
+            written=out.read_bytes()
+            with patch.object(live,"fetch") as fetch:
+                self.assertIn('fresh output',fail(files))
+                fetch.assert_not_called()
+            self.assertEqual(out.read_bytes(),written)
+
     def test_live_api_headers_throttle_and_local_sound(self):
         from sky import demo
         with temp() as t:

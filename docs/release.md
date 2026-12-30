@@ -28,6 +28,14 @@ The GitHub Pages branch is `codex/pages`. It contains `.nojekyll`, two copies of
 - Verify the live pointer using two distinct airport responses and the provider selector in both directions. The captions must identify saved data. Exercise a corrected timestamp, an older position in a newer feed and a stale position under an otherwise current feed. Use the [provider notes](data.md#live-response-and-replay) to distinguish measured behavior from access limitations.
 - The search speed ratio is specific to 320 prefix searches over the benchmark day. No end-to-end timing or field accuracy follows from it.
 
+## Clock check and saved replies in 4.1
+
+Run `npm run test:clock` with the optional UI packages. The three-pass [clock check](https://nazeeh111.github.io/Skyharmonic/#clock-test) should show 56.58% with one missing pass at ±2 s. The original grid point should retain 54.98%. The best share at the next setting should be 5.61%. Check the selected threshold, the worst case, numeric table, cancellation, switching pass counts and return to the original answer. The [independent calculation](tolerance-math.md) and [synthetic checks](tolerance-check.md) use distinct inputs.
+
+Open [the masked simulation exercise](https://nazeeh111.github.io/Skyharmonic/#clock-cases), reveal the first case and confirm that one tied solution meets both targets. Check that moving to another case hides the previous errors. `python3 -S tools/check_clock_loss.py` verifies the integer witnesses and exclusions.
+
+Run `npm run test:replies`. The [five-reply demonstration](https://nazeeh111.github.io/Skyharmonic/explorer.html#replies) includes a repeated position, an older report and an empty response. Confirm the selected track survives both directions. Set `SKY_SNAPSHOTS` to a local index to exercise its own observations. The optional index check in 4.0 expected the original replies under a fixed directory. In 4.1 the index alone suffices.
+
 ## Space, clock and evidence in 4.0
 
 - Use the [quick checks](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/development.md) in the source package, then the full interface, extended and limits commands. Use [reproduction](reproduction.md) for fresh numerical replays. A public recount, an input replay and a deployed browser check answer different questions.

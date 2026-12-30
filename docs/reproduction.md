@@ -42,10 +42,21 @@ Run `python3 -S tools/repeat.py --status` to check saved summaries and list unfi
 | `new-exchanges` | Repeat with the new set |
 | `precision` | Compare each of 24 triples under nine conditions |
 | `clocks` | Test 48 more triples, two channels and three possible clock labels |
+| `tolerance` | Rebuild 64 triples with a new channel, five comparisons per session and a joint bound on timing and omissions |
 
 For example, `python3 -S tools/repeat.py precision` can take time. Repeat that command after an interruption. The tool checks the stored inputs and verified completion before reusing any summary. A new input fingerprint, Node version or CPU architecture selects a different directory. Never merge runs across environments. A corrupt file stops the run and is left untouched. In the full repository, `python3 -S tools/workbench.py resume` also checks the rendered benchmark pages. For an independent cold replay use `python3 -S tools/workbench.py replay` instead. Neither action downloads real inputs.
 
 Use `python3 tools/check_lineup.py` with the numerical packages to verify every [artificial assignment](lineup-check.md) by directly solving the exclusions. The separate command `python3 tools/check_roster_raw.py` requires the checked recordings and fixed public reference trajectories. It reruns all clock rounds and re-solves the [missing-flight tests](roster-check.md). It never searches for an unknown site.
+
+## Reproduce the combined clock and omission check
+
+Use the reproduction or scorer package for all the commands below. Run `python3 -S tools/check_tolerance.py` to verify the decision records and recompute the counts. Run `node tests/tolerance.cjs` to independently check the 52 teaching values, 18 small cases and all 13 clock bounds. The reference calculation uses Python integers after reconstructing the stored weights. Set `PYTHON` to a Python 3.12 executable if needed. `node tools/check_nominal.cjs` rebuilds all 408 decisions in the two earlier studies and compares the new optima at zero bias. It can resume from checked records under `.local/nominal`.
+
+The full `python3 -S tools/repeat.py tolerance` replay starts at generated waveforms. It stores local per-session decisions before it checks the original commitment and compares with the generated answers. A new local lock can be made with `node tools/tolerance.cjs --lock` in a fresh checkout. Use `--resume` for an interrupted lock. Only after all predictions are sealed, run `node tools/tolerance.cjs --score DIGEST` with the printed 64-character digest. Keep the decision folder intact. The [case ledger](tolerance-check.md) includes outcomes for every refusal and invalid control.
+
+### Independently check the tied answers
+
+The [time-window follow-up](time-options-check.md) came after the original comparison. Use `python3 -S tools/check_time_options.py` for the anonymous counts. With Node installed, `python3 -S tools/check_clock_loss.py` verifies the exact maxima, time exclusions and actual joint witnesses for the supported cases. The certificate contains sparse integer weights for the simulations. The short path never synthesizes a waveform. Use `node tests/time-options.cjs` for the separate continuous-clock profile tests. To rebuild both from generated input, run `node tools/time-options.cjs` and `python3 -S tools/check_clock_loss.py --rebuild`.
 
 ## Rebuild the original controls
 
@@ -153,6 +164,8 @@ Use Python 3.12 on macOS or Linux. Optional interaction checks require Node 22+ 
 ### Inspect a live response
 
 Run `python3 -m sky.live --airport JFK --output .local/data/check.sqlite` to fetch once and reject a stale reply. The server fetches on demand when you press **Get live traffic**. Turn off the 20-second auto-update option first if you want only one sample. [Live and sound controls](listen.md) describe the two sound modes and the launcher. On a static site a browser can deny cross-origin access. Choose the airport in **Live**, open the provider link, save the JSON locally and select it through **Choose snapshot files**. To replay a sequence directly on Pages or in the downloaded HTML, choose multiple files for the same airport in one selection. The viewer sorts up to 60 replies within 24 hours and rejects conflicting reports. Each file can be up to 12 MiB, with a 48 MiB total limit. Use the response selector to inspect the provider’s original clock. The temporary timeline disappears on reload.
+
+For a portable file, run `python3 -m sky.live .local/sources/hub01.json .local/sources/hub02.json --output .local/data/replies.sky` using your own local response paths and an unused output name. Open that file directly in the viewer. The arrows step through actual replies. **What changed?** compares the timestamps on matching track segments across adjacent replies. An older position in a later reply is preserved.
 
 To keep a local index across launches, use `python3 -m sky.live .local/sources/hub01.json .local/sources/hub02.json --output .local/data/captures.sqlite` with your own local file names and run `python3 -m sky`. In the saved collection choose an original response from the selector under the map title. The **Reported** badge identifies the last observation actually present in that reply. Its UTC and age come from the provider. Empty responses stay empty. Dragging the timeline between replies uses ordinary track support. Reports more than 45 seconds apart cannot create a continuous path. Use `python3 -m sky --open` to open the local viewer automatically. Keep these source files and all indexes out of the release.
 

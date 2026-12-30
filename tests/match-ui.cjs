@@ -58,8 +58,8 @@ const refinement=process.argv.includes("--refine")
 const unheard=process.argv.includes("--unheard")
 const turns=process.argv.includes("--turning")
 const badClock=process.argv.includes("--clock-fault")
-const reach=process.argv.includes("--reach")
-const route={protocol:"file:",hash:reach?"#reach":badClock?"#clock-fault":turns?"#turning":unheard?"#unheard":refinement?"#refine":lesson?"#twins":guided?"#pair-check":""}
+const reach=process.argv.includes("--reach"),trial=process.argv.includes("--cases")
+const route={protocol:"file:",hash:trial?"#clock-cases":reach?"#reach":badClock?"#clock-fault":turns?"#turning":unheard?"#unheard":refinement?"#refine":lesson?"#twins":guided?"#pair-check":""}
 const {M,jobs}=app(win,doc,route,Option,()=>{})
 const navigate=hash=>{route.hash=hash;win.dispatchEvent(new win.Event("hashchange"))}
 function input(id,files){Object.defineProperty($(id),"files",{value:files,configurable:true})}
@@ -118,6 +118,70 @@ async function realDay(path){
 }
 ;(async()=>{
  await wait(()=>!$("results").hidden&&!$("play").disabled&&$("cancel").hidden)
+ if(trial){
+   await wait(()=>$("trial").open)
+   const data=JSON.parse(fs.readFileSync("results/time-witness.json"))
+   assert.equal(data.rows.length,15)
+   assert.equal($("trial-id").value,"31214")
+   assert($("trial-reveal").hidden&&!$("trial-grid-decision").textContent)
+   let correct=0,optimized=0,wins=0
+   const ids=new Set()
+   for(let i=0;i<15;i++){
+     const seed=Number($("trial-id").value)
+     const row=data.rows.find(r=>r.seed===seed)
+     assert(row&&!ids.has(seed));ids.add(seed)
+     assert($("trial-reveal").hidden&&!$("trial-result").textContent)
+     assert(!$("trial-best-time").textContent&&!$("trial-grid-out").textContent)
+     assert(!$("trial-skip").hidden)
+     $(["trial-grid","trial-best","trial-skip"][i%3]).click()
+     assert(!$("trial-reveal").hidden&&$("trial-skip").hidden)
+     assert.equal(doc.activeElement,$("trial-result"))
+     for(const [j,k] of ["grid","best"].entries()){
+       const item=id=>$("trial-"+k+"-"+id).textContent
+       assert.equal(item("decision"),row.hits[j]?"Hit":"Miss")
+       assert.equal(item("distance"),(row.errors[j][0]/100).toFixed(2)+" m")
+       assert.equal(item("time"),(row.errors[j][1]/1000).toFixed(3)+" s")
+       assert.equal(item("value"),(row.weights[j]/1e7).toFixed(2)+"%")
+     }
+     const text=$("trial-result").textContent
+     $("trial-grid").click();$("trial-best").click()
+     assert.equal($("trial-result").textContent,text)
+     if(row.other)assert($("trial-tie").textContent.includes("72.33 m")&&$("trial-tie").textContent.includes("0.346 s"))
+     correct+=row.hits[0];optimized+=row.hits[1];wins+=row.weights[0]<row.weights[1]
+     $("trial-another").click()
+   }
+   assert.deepEqual([correct,optimized,wins],[11,6,15])
+   $("trial-prev").click();$("trial-next").click()
+   assert.equal($("trial-id").value,"31214")
+   $("trial-cohort").open=true
+   for(const k of ["tie","gain","loss"]){
+     $("trial-"+k+"-open").click()
+     $("trial-skip").click()
+     const label=$("trial-lesson").textContent
+     assert(label.includes({tie:"same model share",gain:"enough room",loss:"tie cannot rescue"}[k]))
+   }
+   $("trial-id").value="31204";$("trial-id").onchange()
+   assert($("trial-reveal").hidden&&!$("trial-result").textContent)
+   $("trial").dispatchEvent(new win.Event("cancel",{cancelable:true}))
+   assert(!$("trial").open&&!$("trial-tie").textContent)
+   navigate("#clock-cases")
+   await wait(()=>$("trial").open)
+   $("trial-best").click()
+   assert(!$("trial-reveal").hidden)
+   navigate("#reach")
+   await wait(()=>$("reach").open&&$("reach-progress").hidden)
+   assert(!$("trial").open&&!$("trial-result").textContent)
+   $("reach-clock").click()
+   $("budget-options").open=true
+   $("budget-cases").click()
+   assert($("trial").open&&$("reach").open)
+   $("trial-close").click()
+   assert.equal(doc.activeElement,$("budget-cases"))
+   assert(!$("trial").open&&$("reach").open)
+   $("reach-close").click()
+   console.log("PASS · 15 masked cases, 11 vs 6 hits, tied witness, answer reset, shortcuts, modal focus and links")
+   await win.happyDOM.abort();return
+ }
  if(reach){
    await wait(()=>$("reach").open&&$("reach-progress").hidden)
    assert(!$("reach-work").hidden&&!$("reach-demo").hidden)
@@ -158,7 +222,61 @@ async function realDay(path){
    await $("reach-three").onclick()
    assert.equal($("reach-floor").textContent,"67.15%")
    assert.equal($("reach-lines").children.length,4)
+   $("reach-clock").click()
+   assert(!$("budget").hidden&&$("reach-standard").hidden)
+   assert.equal($("budget-rows").children.length,13)
+   assert.equal($("budget-columns").children.length,13)
+   assert.equal($("budget-amount").textContent,"±2 s")
+   assert.equal($("budget-low").textContent,"56.58%")
+   assert.equal($("budget-high").textContent,"89.03%")
+   assert($("budget-title").textContent.includes("±2 s"))
+   assert($("budget-detail").textContent.includes("5.61%"))
+   assert($("budget-summary").textContent.includes("56.58%"))
+   assert.equal($("budget-fixed").textContent,"54.98%")
+   assert.equal($("budget-move").textContent,"48 m · 0 s")
+   assert.equal($("budget-window").textContent,"+7 s from the estimated start.")
+   assert.equal($("budget-rail").querySelectorAll(".instant").length,1)
+   assert($("budget-winners").textContent.includes("best correction is +7 s"))
+   assert.equal($("budget-rows").children[4].children[1].textContent,"54.98%")
+   assert($("budget-base").textContent.includes("UTC")&&$("budget-study").textContent.includes("11 times"))
+   assert($("budget-case").textContent.includes("omit pass 2")&&$("budget-case").textContent.includes("−1.5 s"))
+   $("budget-edge").click()
+   assert.equal($("budget-bound").value,"2.5")
+   assert.equal($("budget-low").textContent,"5.61%")
+   assert(!$("budget-rail").children.length&&$("budget-window").textContent.includes("No start"))
+   assert($("budget-point").textContent.includes("UTC"))
+   $("budget-edge").click()
+   assert.equal($("budget-bound").value,"2")
+   $("budget-keep").value="90";$("budget-keep").onchange()
+   assert($("budget-title").textContent.includes("cannot reach 90%"))
+   $("budget-all").click()
+   assert.equal($("budget-all").getAttribute("aria-pressed"),"true")
+   assert($("budget-title").textContent.includes("±1 s"))
+   const checked=JSON.parse(fs.readFileSync("web/assets/tolerance.json"))[3]
+   const labels=v=>v===1e9?"100%":v===0?"0%":(v/1e7).toFixed(2)+"%"
+   for(let j=0;j<13;j++){
+     $("budget-bound").value=String(j/2);$("budget-bound").oninput()
+     assert.equal($("budget-low").textContent,labels(checked[1][j]))
+     assert.equal($("budget-high").textContent,labels(checked[0][j]))
+     assert($("budget-rows").children[j].classList.contains("current"))
+     assert.equal($("budget-columns").querySelectorAll(".active").length,1)
+   }
+   assert($("budget-point").textContent.includes("No single answer"))
+   $("budget-delete").click()
+   $("budget-keep").value="50";$("budget-keep").onchange()
+   $("budget-bound").value="1.5";$("budget-bound").oninput()
+   $("budget-options").open=true
+   assert($("budget-point").textContent.includes(".5 UTC"))
+   assert($("budget-summary").textContent.includes("61.88%"))
+   assert.equal($("budget-move").textContent,"73 m · +0.5 s")
+   assert($("budget-window").textContent.includes("+6.5 s to +7.5 s"))
+   assert($("budget-winners").textContent.includes("best correction is +7.5 s"))
+   assert($("budget-case").textContent.includes("omit pass 1")&&$("budget-case").textContent.includes("−1 s"))
    await $("reach-one").onclick()
+   assert($("budget-delete").hidden&&$("budget-omit").hidden&&!$("budget-options").open)
+   assert(!$("budget").hidden)
+   $("reach-overview").click()
+   assert($("budget").hidden&&!$("reach-standard").hidden)
    assert.equal($("reach-cover").textContent,"3.38%")
    assert($("reach-steady").hidden)
    await $("reach-two").onclick()
@@ -166,6 +284,9 @@ async function realDay(path){
    $("reach").dispatchEvent(new win.Event("cancel",{cancelable:true}))
    assert(!$("reach").open&&!$("reach-reading").textContent&&!$("reach-lines").children.length)
    assert(!$("reach-point").textContent&&!$("reach-bias-text").textContent&&!$("reach-any").textContent)
+   assert(!$("budget-point").textContent&&!$("budget-rows").children.length&&!$("budget-summary").textContent)
+   assert(!$("budget-fixed").textContent&&!$("budget-base").textContent&&!$("budget-move").textContent)
+   assert(!$("budget-window").textContent&&!$("budget-rail").children.length&&!$("budget-winners").textContent)
    assert.equal($("varea").textContent,before)
    const pending=$("reach-open").onclick()
    $("reach-close").click()
@@ -182,6 +303,15 @@ async function realDay(path){
      assert($("reach-work").hidden&&!$("reach-cover").textContent)
      assert($("reach-announcement").textContent.includes("checks disagree"))
      $("reach-close").click()
+     jobs.start=async(...args)=>{
+       const q=await originalJob(...args)
+       q.curve[4].robust.value=.017
+       return q
+     }
+     await $("reach-open").onclick()
+     assert($("reach-work").hidden&&!$("budget-point").textContent)
+     assert($("reach-announcement").textContent.includes("checks disagree"))
+     $("reach-close").click()
    }finally{jobs.start=originalJob}
    navigate("#unheard")
    await wait(()=>$("unheard").open&&$("unheard-progress").hidden)
@@ -194,10 +324,18 @@ async function realDay(path){
    navigate("#clock-bias")
    await wait(()=>$("reach").open&&$("reach-bias").open&&$("reach-progress").hidden)
    assert($("reach-bias-text").textContent.includes("four seconds"))
+   navigate("#clock-test")
+   await wait(()=>$("reach").open&&!$("budget").hidden&&$("reach-progress").hidden)
+   assert.equal($("reach-three").getAttribute("aria-pressed"),"true")
+   assert.equal($("budget-low").textContent,"56.58%")
+   assert.equal($("reach-clock").getAttribute("aria-pressed"),"true")
+   assert.equal($("budget-keep").value,"50")
+   assert.equal($("budget-bound").value,"2")
+   assert(!$("reach-bias").open)
    navigate("#unknown")
    assert($("reach").open)
    $("reach-close").click()
-   console.log("PASS · all pass counts, 61 clocks, omission check, cancellation, result retention and same-tab links")
+   console.log("PASS · all pass counts, 61 clocks, 13 combined error bounds, target changes, anomaly guards, cancellation, same-tab links")
    return
  }
  if(turns||badClock){

@@ -15,7 +15,7 @@ const $=id=>doc.getElementById(id)
 doc.write(html)
 doc.close()
 const scripts=[...doc.querySelectorAll("script")]
-assert.equal(scripts.length,10)
+assert.equal(scripts.length,11)
 assert(!doc.querySelector('script[src]'))
 const packed=JSON.parse(scripts[0].textContent.slice('window.SKY_START='.length))
 const source=JSON.parse(require("node:zlib").inflateSync(Buffer.from(packed,"base64")))
@@ -45,6 +45,8 @@ win.HTMLCanvasElement.prototype.getContext=function(){
   }
   return ctx
 }
+const onlyReplies=process.argv.includes("--replies")
+if(onlyReplies)win.location.hash="#replies"
 win.SKY_START=packed
 const errors=[]
 let ready
@@ -136,8 +138,107 @@ async function replayArrival(s,real=false){
   s.seek(original)
   console.log("PASS · "+(real?"indexed":"generated")+" airport replay, two clock readings, audio buffers, scrubbing and disposal")
 }
+const fixtureDir=process.env.SKY_REPLY_DIR
+const fixturePath=name=>require("node:path").join(fixtureDir,name+".json")
+const pairedReplyFiles=fixtureDir&&["hub01","hub02"].every(k=>existsSync(fixturePath(k)))
+async function savedReplies(s){
+  if(!process.env.SKY_SNAPSHOTS)return
+  const pair=pairedReplyFiles?["hub01","hub02"].map(k=>s.normalise(JSON.parse(readFileSync(fixturePath(k))))):null
+  await require("./capture-index.cjs")(process.env.SKY_SNAPSHOTS,s,$,pair)
+}
+async function exerciseReplies(s,opened=false){
+  const first=Date.UTC(2026,0,1,16,15)/1000
+  if(!opened){
+    $("live").click()
+    assert(!$("reply-example").disabled)
+    input($("snapshot-text"),"bad input")
+    assert($("reply-example").disabled)
+    input($("snapshot-text"),"")
+    assert(!$("reply-example").disabled)
+    await $("reply-example").onclick()
+  }
+  assert.equal($("day").value,"reply-example")
+  assert(!$("capture-tools").hidden&&!$("capture-picker").hidden)
+  assert.equal($("capture-picker").getAttribute("aria-label"),"Simulated response")
+  assert.equal($("capture-picker").querySelectorAll("option").length,6)
+  assert.equal(s.clock(),first+80)
+  assert($("count").textContent.startsWith("Simulated ·"))
+  assert($("reply-next").disabled&&!$("reply-back").disabled)
+  assert.equal(s.onscreen().length,4)
+  assert(s.onscreen().every(q=>q.match.exact))
+  $("reply-info").click()
+  assert($("modal").open&&$("reply-current").textContent.includes("Simulated reply 5 of 5"))
+  const stats=()=>Object.fromEntries(Array.from(doc.querySelectorAll(".reply-summary div"),q=>[q.querySelector("dt").textContent,q.querySelector("dd").textContent]))
+  assert.deepEqual(stats(),{"Present now":"4","Median position age":"12.0 s","New to this reply":"1","Missing now":"1",
+    "Newer position":"1","Repeated time":"1","Older position":"1","Present in both":"3"})
+  assert($("reply-next-detail").disabled)
+  assert($("dialog-body").textContent.includes("20 s after"))
+  assert($("dialog-body").textContent.includes("13 s older"))
+  await $("reply-older").onclick()
+  assert(!$("modal").open)
+  assert.equal(s.focus().call,"SIM303")
+  assert($("timing").textContent.includes("13 s older")&&$("timing").textContent.includes("39.0 s"))
+  assert($("reply-status").textContent.includes("5 of 5"))
+  await $("reply-back").onclick()
+  assert.equal(s.focus().call,"SIM303")
+  assert.equal($("support").textContent,"Reported")
+  assert($("timing").textContent.includes("New to this reply"))
+  await $("reply-next").onclick()
+  assert.equal(s.focus().call,"SIM303")
+  $("reply-info").click()
+  await $("reply-prev-detail").onclick()
+  assert.equal(stats()["New to this reply"],"4")
+  assert.equal(doc.activeElement,$("reply-prev-detail"))
+  await $("reply-prev-detail").onclick()
+  assert.equal(s.clock(),first+40)
+  assert.equal(stats()["Present now"],"0")
+  assert.equal(stats()["Missing now"],"4")
+  assert.equal(s.focus().call,"SIM303")
+  assert.equal($("support").textContent,"No position")
+  assert(!$("reply-older"))
+  assert.equal(stats()["Median position age"],"—")
+  assert.equal(s.onscreen().length,0)
+  assert.equal($("area").textContent,"Empty response")
+  assert($("dialog-body").textContent.includes("No eligible reports"))
+  await $("reply-next-detail").onclick()
+  assert.equal($("capture-picker").value,String(first+60))
+  $("dismiss").click()
+  s.seek(first+40.5)
+  assert.equal($("capture-picker").value,"")
+  assert($("reply-info").disabled&&$("count").textContent.startsWith("Simulated timeline"))
+  await $("reply-back").onclick()
+  assert.equal(s.clock(),first+40)
+  assert.equal(s.onscreen().length,0)
+  s.seek(first+40.5)
+  assert.notEqual($("area").textContent,"Empty response")
+  await $("reply-next").onclick()
+  assert.equal(s.clock(),first+60)
+  assert.equal(s.onscreen().length,4)
+  await $("reply-back").onclick()
+  await $("reply-back").onclick()
+  await $("reply-back").onclick()
+  assert.equal(s.clock(),first)
+  assert($("reply-back").disabled&&!$("reply-next").disabled)
+  $("reply-info").click()
+  assert($("reply-prev-detail").disabled)
+  assert.equal(Object.keys(stats()).length,2)
+  assert($("dialog-body").textContent.includes("no earlier reply"))
+  $("dismiss").click()
+  console.log("PASS · five simulated replies, position age, missing and late reports, exact steps and interpolated timeline")
+}
 ;(async()=>{
   const s=await done
+  if(onlyReplies){
+    await exerciseReplies(s,true)
+    const check=require("./capture-index.cjs")
+    await check(check.fixture(),s,$)
+    assert($("reply-current").textContent.includes(".375 UTC"))
+    assert.equal($("area").textContent,"Empty response")
+    await savedReplies(s)
+    assert(!errors.length)
+    await win.happyDOM.abort()
+    return
+  }
   assert.equal(win.SKY_START,undefined)
   const size=s.onscreen().length
   console.log("Collection",source.data.summary.source.kind,"in view",size)
@@ -644,8 +745,8 @@ async function replayArrival(s,real=false){
   assert($("live-summary").textContent.includes("Saved"))
   assert.equal($("snapshot-text").value,"")
   $("archive").click();await wait(100)
-  for(const which of ["hub01","hub02","hub03"]){
-    const path=".local/sources/"+which+".json"
+  if(fixtureDir)for(const which of ["hub01","hub02","hub03"]){
+    const path=fixturePath(which)
     if(existsSync(path)){
       const raw=JSON.parse(readFileSync(path))
       const data=s.normalise(raw)
@@ -777,51 +878,26 @@ async function replayArrival(s,real=false){
   $("dismiss").click();$("live").click()
   assert(!$("snapshot-queue").textContent&&$("use-text").disabled)
   $("dismiss").click()
-  if(existsSync(".local/sources/hub02.json")){
+  if(pairedReplyFiles){
     $("live").click()
-    input($("snapshot-text"),readFileSync(".local/sources/hub02.json","utf8"))
+    input($("snapshot-text"),readFileSync(fixturePath("hub02"),"utf8"))
     await $("snapshot-stage").onclick()
-    input($("snapshot-text"),readFileSync(".local/sources/hub01.json","utf8"))
+    input($("snapshot-text"),readFileSync(fixturePath("hub01"),"utf8"))
     await $("use-text").onclick()
     assert.equal(s.onscreen().length,19)
     await choose(picker.querySelectorAll("option")[1].value)
     assert.equal(s.onscreen().length,18)
     $("live").click()
-    await multiple(["hub02","hub01"].map(k=>readFileSync(".local/sources/"+k+".json","utf8")))
+    await multiple(["hub02","hub01"].map(k=>readFileSync(fixturePath(k),"utf8")))
     assert.equal(s.onscreen().length,19)
     await choose(picker.querySelectorAll("option")[1].value)
     assert.equal(s.onscreen().length,18)
   }
+  await exerciseReplies(s)
   $("day").value=lastArchive
   await $("day").onchange({target:$("day")})
-  assert($("capture-picker").hidden)
-  if(process.env.SKY_SNAPSHOTS){
-    const fs=require("node:fs")
-    await s.addLocal(await fs.openAsBlob(process.env.SKY_SNAPSHOTS))
-    const picker=$("capture-picker")
-    assert(!picker.hidden)
-    const choices=[...picker.querySelectorAll("option")].slice(1)
-    assert.equal(choices.length,2)
-    assert.equal(Number(choices[1].value),s.clock())
-    for(const i of [1,0,1]){
-      picker.value=choices[i].value
-      await picker.onchange({target:picker})
-      const raw=JSON.parse(readFileSync(".local/sources/hub0"+(i+1)+".json"))
-      const expected=s.normalise(raw)
-      assert.equal(s.clock(),expected.stats.utc)
-      assert.equal(s.onscreen().length,expected.stats.eligible)
-      for(const {f,match} of s.onscreen()){
-        const original=expected.flights.find(v=>v.hex===f.hex&&v.call===f.call)
-        assert(original&&match.exact&&match.reportAge>=0&&match.reportAge<=90)
-        assert.equal(original.points[0][0],match.p[0])
-        assert(Math.abs(original.points[0][1]-match.p[1])<1e-6)
-        assert(Math.abs(original.points[0][2]-match.p[2])<1e-6)
-      }
-      assert.equal($("support").textContent,"Reported")
-      assert($("timing").textContent.includes("Age in snapshot"))
-    }
-    console.log("Both real provider frames matched in both directions")
-  }
+  assert($("capture-picker").hidden&&$("capture-tools").hidden)
+  await savedReplies(s)
   if(process.env.SKY_DISK){
     const fs=require("node:fs")
     const file=await fs.openAsBlob(process.env.SKY_DISK)

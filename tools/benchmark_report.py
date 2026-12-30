@@ -13,6 +13,7 @@ if __package__:
     from .check_unheard import verify as unheard
     from .check_specificity import verify as specificity
     from .check_turning import verify as turning
+    from . import tolerance_report
     from .decision_report import reach,roster,reference,reach_page,roster_page,reference_page
 else:
     from check_tournament import verify as tournament
@@ -21,6 +22,7 @@ else:
     from check_unheard import verify as unheard
     from check_specificity import verify as specificity
     from check_turning import verify as turning
+    import tolerance_report
     from decision_report import reach,roster,reference,reach_page,roster_page,reference_page
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -689,7 +691,7 @@ The browser's original estimate, alternative regions and no-match decisions rema
 """
 
 
-def overview(t,p,r,comparison):
+def overview(t,p,r,comparison,clocks):
     q=t['sizes']['5']
     cross=comparison['new']
     contrast=cross['methods']
@@ -763,6 +765,8 @@ Every pass may also share the same timestamp bias. At ±3 seconds, no answer can
 
 [Check one answer]({HOME}#reach) · [Derivation](docs/reach-math.md) · [All 216 comparisons](docs/reach-check.md) · [Shared clock and altered sound](docs/reference-check.md)
 
+{tolerance_report.overview(clocks)}
+
 ### When could a single answer cover every possibility?
 
 An independent integer check resolved all 480 calls on a separate set of 24 generated scenes. In 348 there was no fit. In 115 the alternatives were too far apart. In 17, a common position radius of 250 m and time radius of two seconds could cover every remaining fit. Fourteen genuine covers contained their virtual recorders. **Three mismatched pairs passed the same geometry check.**
@@ -817,12 +821,16 @@ Use `python3 -S tools/workbench.py resume` to checkpoint the numerical experimen
 def pages():
     t,p,r=tournament(),performance(),refinement()
     comparison=specificity()
+    clocks=tolerance_report.tolerance()
     return {'docs/tournament-check.md':tournament_page(t),'docs/runtime-check.md':runtime_page(p),
             'docs/refinement-check.md':refinement_page(r),'docs/turning-check.md':turning_page(turning()),'docs/assets/benchmarks.svg':chart(t),
             'docs/unheard-check.md':unheard_page(unheard()),'docs/specificity-check.md':specific_page(comparison),
             'docs/reach-check.md':reach_page(reach()),'docs/roster-check.md':roster_page(roster()),
             'docs/reference-check.md':reference_page(reference()),
-            'BENCHMARKS.md':overview(t,p,r,comparison)}
+            'docs/tolerance-check.md':tolerance_report.page(clocks),
+            'docs/time-options-check.md':tolerance_report.tie_page(tolerance_report.time_options(),tolerance_report.exhibit()),
+            'docs/assets/clock-check.svg':tolerance_report.figure(),
+            'BENCHMARKS.md':overview(t,p,r,comparison,clocks)}
 
 
 def main():

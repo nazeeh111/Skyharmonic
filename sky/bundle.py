@@ -24,7 +24,7 @@ ENTRY=struct.Struct("<IQI4i")
 U32=struct.Struct("<I")
 
 
-def make_bundle(source,path):
+def make_bundle(source,path,*,report=True):
     source=Path(source); path=Path(path)
     if not path.resolve().is_relative_to((ROOT/'.local').resolve()):
         raise ValueError("Choose a local, private output inside .local/")
@@ -72,8 +72,9 @@ def make_bundle(source,path):
         fp.flush();os.fsync(fp.fileno())
     os.link(temp,path)
     temp.unlink()
-    print(json.dumps(dict(bytes=path.stat().st_size,positions=points,flights=len(flights),
-                          slots=len(slots),seconds=round(time.monotonic()-start,3))))
+    if report:
+        print(json.dumps(dict(bytes=path.stat().st_size,positions=points,flights=len(flights),
+                              slots=len(slots),seconds=round(time.monotonic()-start,3))))
     return path
 
 

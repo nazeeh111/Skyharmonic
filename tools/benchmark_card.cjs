@@ -3,8 +3,8 @@
 const {readFileSync,writeFileSync}=require("node:fs")
 const {createCanvas,GlobalFonts,loadImage}=require(process.env.SKY_TEST_CANVAS||"@napi-rs/canvas")
 const assert=require("node:assert/strict")
-async function run(){
-  const file="docs/assets/benchmarks.svg",dest="docs/assets/benchmarks.png"
+async function render(name){
+  const file="docs/assets/"+name+".svg",dest="docs/assets/"+name+".png"
   assert(["--write","--check"].includes(process.argv[2]))
   GlobalFonts.registerFromPath("web/assets/PublicSans.ttf","Public Sans")
   const src=readFileSync(file)
@@ -17,6 +17,9 @@ async function run(){
   assert(png.length>12000&&png.length<800000)
   if(process.argv[2]==="--write")writeFileSync(dest,png)
   else assert(png.equals(readFileSync(dest)),"Raster differs. Check fonts and renderer before replacing it.")
-  console.log("Checked benchmark card",chart.width,chart.height,png.length)
+  console.log("Checked benchmark card",name,chart.width,chart.height,png.length)
+}
+async function run(){
+  for(const name of ["benchmarks","clock-check"])await render(name)
 }
 run().catch(e=>{console.error(e.message);process.exitCode=1})

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">Skyharmonic clock check, three simulated passes</title>
+<desc id="desc">Best share near one fixed place and time for every clock error. With a pass missing the example falls from 56.58% at two seconds to 5.61% at two and a half seconds.</desc>
+<rect width="1200" height="630" fill="#101a21"/>
+<g font-family="Public Sans, sans-serif">
+<text x="54" y="49" font-size="20" font-weight="650" fill="#82e7cd" text-anchor="start">SKYHARMONIC     /     CLOCK CHECK</text>
+<text x="1146" y="49" font-size="18" font-weight="570" fill="#b5c9d3" text-anchor="end">THREE SIMULATED PASSES</text>
+<text x="54" y="112" font-size="49" font-weight="630" fill="#f2f6f6" text-anchor="start">How accurate must the clock be?</text>
+<text x="55" y="154" font-size="23" font-weight="440" fill="#b5c9d3" text-anchor="start">One place and one start must work for every allowed shift, within 250 m and two seconds.</text>
+<line x1="132" y1="199" x2="180" y2="199" stroke="#a2b7e0" stroke-width="4" stroke-dasharray="9 5"/>
+<text x="195" y="206" font-size="20" font-weight="550" fill="#a2b7e0" text-anchor="start">All three passes</text>
+<line x1="424" y1="199" x2="472" y2="199" stroke="#82e7cd" stroke-width="5"/>
+<text x="487" y="206" font-size="20" font-weight="550" fill="#82e7cd" text-anchor="start">Allow one missing</text>
+<line x1="132" y1="470.0" x2="748" y2="470.0" stroke="#32454f" stroke-width="1.5"/>
+<text x="114" y="477.0" font-size="19" font-weight="480" fill="#b5c9d3" text-anchor="end">0%</text>
+<line x1="132" y1="411.0" x2="748" y2="411.0" stroke="#32454f" stroke-width="1.5"/>
+<text x="114" y="418.0" font-size="19" font-weight="480" fill="#b5c9d3" text-anchor="end">25%</text>
+<line x1="132" y1="352.0" x2="748" y2="352.0" stroke="#6d7f87" stroke-width="1.5" stroke-dasharray="6 6"/>
+<text x="114" y="359.0" font-size="19" font-weight="480" fill="#b5c9d3" text-anchor="end">50%</text>
+<line x1="132" y1="293.0" x2="748" y2="293.0" stroke="#32454f" stroke-width="1.5"/>
+<text x="114" y="300.0" font-size="19" font-weight="480" fill="#b5c9d3" text-anchor="end">75%</text>
+<line x1="132" y1="234.0" x2="748" y2="234.0" stroke="#32454f" stroke-width="1.5"/>
+<text x="114" y="241.0" font-size="19" font-weight="480" fill="#b5c9d3" text-anchor="end">100%</text>
+<text x="132" y="504" font-size="19" font-weight="480" fill="#b5c9d3" text-anchor="middle">Exact</text>
+<text x="286" y="504" font-size="19" font-weight="480" fill="#b5c9d3" text-anchor="middle">±1 s</text>
+<text x="440" y="504" font-size="19" font-weight="480" fill="#b5c9d3" text-anchor="middle">±2 s</text>
+<text x="594" y="504" font-size="19" font-weight="480" fill="#b5c9d3" text-anchor="middle">±3 s</text>
+<text x="748" y="504" font-size="19" font-weight="480" fill="#b5c9d3" text-anchor="middle">±4 s</text>
+<line x1="440" y1="234" x2="440" y2="470" stroke="#71604b" stroke-width="1.8" stroke-dasharray="4 4"/>
+<line x1="517" y1="234" x2="517" y2="470" stroke="#71604b" stroke-width="1.8" stroke-dasharray="4 4"/>
+<path d="M 132 234.0 V 234.0 H 209 V 234.0 H 286 V 259.498 H 363 V 259.88 H 440 V 444.12 H 517 V 444.502 H 594 V 470.0 H 671 V 470.0 H 748" stroke="#a2b7e0" fill="none" stroke-linejoin="round" stroke-width="4" stroke-dasharray="9 5"/>
+<circle cx="132" cy="234.0" r="5" fill="#a2b7e0" stroke="#101a21" stroke-width="2"/>
+<circle cx="209" cy="234.0" r="5" fill="#a2b7e0" stroke="#101a21" stroke-width="2"/>
+<circle cx="286" cy="234.0" r="5" fill="#a2b7e0" stroke="#101a21" stroke-width="2"/>
+<circle cx="363" cy="259.498" r="5" fill="#a2b7e0" stroke="#101a21" stroke-width="2"/>
+<circle cx="440" cy="259.88" r="5" fill="#a2b7e0" stroke="#101a21" stroke-width="2"/>
+<circle cx="517" cy="444.12" r="5" fill="#a2b7e0" stroke="#101a21" stroke-width="2"/>
+<circle cx="594" cy="444.502" r="5" fill="#a2b7e0" stroke="#101a21" stroke-width="2"/>
+<circle cx="671" cy="470.0" r="5" fill="#a2b7e0" stroke="#101a21" stroke-width="2"/>
+<circle cx="748" cy="470.0" r="5" fill="#a2b7e0" stroke="#101a21" stroke-width="2"/>
+<path d="M 132 311.533 V 311.533 H 209 V 311.533 H 286 V 323.972 H 363 V 336.46299999999997 H 440 V 456.753 H 517 V 457.56 H 594 V 470.0 H 671 V 470.0 H 748" stroke="#82e7cd" fill="none" stroke-linejoin="round" stroke-width="5"/>
+<circle cx="132" cy="311.533" r="5" fill="#82e7cd" stroke="#101a21" stroke-width="2"/>
+<circle cx="209" cy="311.533" r="5" fill="#82e7cd" stroke="#101a21" stroke-width="2"/>
+<circle cx="286" cy="311.533" r="5" fill="#82e7cd" stroke="#101a21" stroke-width="2"/>
+<circle cx="363" cy="323.972" r="5" fill="#82e7cd" stroke="#101a21" stroke-width="2"/>
+<circle cx="440" cy="336.46299999999997" r="5" fill="#82e7cd" stroke="#101a21" stroke-width="2"/>
+<circle cx="517" cy="456.753" r="5" fill="#82e7cd" stroke="#101a21" stroke-width="2"/>
+<circle cx="594" cy="457.56" r="5" fill="#82e7cd" stroke="#101a21" stroke-width="2"/>
+<circle cx="671" cy="470.0" r="5" fill="#82e7cd" stroke="#101a21" stroke-width="2"/>
+<circle cx="748" cy="470.0" r="5" fill="#82e7cd" stroke="#101a21" stroke-width="2"/>
+<circle cx="440" cy="336.46299999999997" r="8" fill="#ffcf8a" stroke="#101a21" stroke-width="2"/>
+<circle cx="517" cy="456.753" r="8" fill="#ffcf8a" stroke="#101a21" stroke-width="2"/>
+<text x="440" y="545" font-size="20" font-weight="510" fill="#b5c9d3" text-anchor="middle">Maximum shared timestamp error</text>
+<line x1="797" y1="190" x2="797" y2="542" stroke="#32454f" stroke-width="2"/>
+<text x="841" y="214" font-size="21" font-weight="570" fill="#82e7cd" text-anchor="start">One pass may be missing</text>
+<text x="841" y="269" font-size="21" font-weight="440" fill="#b5c9d3" text-anchor="start">Up to ±2.0 seconds</text>
+<text x="839" y="330" font-size="56" font-weight="640" fill="#ffcf8a" text-anchor="start">56.58%</text>
+<text x="841" y="397" font-size="21" font-weight="440" fill="#b5c9d3" text-anchor="start">Up to ±2.5 seconds</text>
+<text x="839" y="458" font-size="56" font-weight="640" fill="#ffcf8a" text-anchor="start">5.61%</text>
+<text x="841" y="504" font-size="21" font-weight="440" fill="#f2f6f6" text-anchor="start">of model weight in</text>
+<text x="841" y="531" font-size="21" font-weight="440" fill="#f2f6f6" text-anchor="start">the weakest comparison</text>
+<line x1="54" y1="571" x2="1146" y2="571" stroke="#32454f" stroke-width="1"/>
+<text x="54" y="605" font-size="19" font-weight="440" fill="#b5c9d3" text-anchor="start">Illustration on a one-second grid. Field accuracy remains unmeasured.</text>
+</g></svg>

@@ -50,3 +50,9 @@ python3 -m venv .venv
 The workflow has three stages. Register a consented, stationary-site plan in advance. Lock every decision before releasing GPS. Score only after the custodian verifies the external commitments. See the [protocol](docs/protocol/field.md) and [custodian’s file guide](docs/protocol/intake.md). A local checksum alone cannot establish consent or prove independent custody.
 
 No eligible field recordings are included. Do not supply unknown-origin media, share the private study vault or investigate another person’s location. The study code does not need an API key. The [complete repository](https://github.com/nazeeh111/Skyharmonic) contains the explorer and manuscript.
+
+## One answer under two errors
+
+Run `python3 -S tools/check_tolerance.py` for the 320 decisions and `node tests/tolerance.cjs` for the independent clock and geometry checks. Run `python3 -S tools/repeat.py tolerance` for new synthesis using the sealed inputs. A replay can be resumed by repeating the command. The [results](docs/tolerance-check.md) explain why maximizing retained weight cannot by itself replace a supported point. `node tools/check_nominal.cjs` compares the new solver at zero bias with all 408 earlier decisions. These tests use generated audio. They need no recording or enrollment data.
+
+Use `python3 -S tools/check_clock_loss.py` with Node installed for the [integer tie check](docs/time-options-check.md). It checks the best possible outcome under any choice among equally scoring starts, without resynthesizing the audio. The follow-up is exploratory.

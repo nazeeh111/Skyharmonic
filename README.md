@@ -4,6 +4,18 @@
 
 [**Try Sound match**](https://nazeeh111.github.io/Skyharmonic/) · [Live flight map](https://nazeeh111.github.io/Skyharmonic/explorer.html#live) · [Benchmarks](BENCHMARKS.md) · [Download](https://github.com/nazeeh111/Skyharmonic/releases/latest) · [Paper](output/pdf/Skyharmonic.pdf)
 
+## How much clock error can the answer survive?
+
+[**Try the clock check**](https://nazeeh111.github.io/Skyharmonic/#clock-test). Three flyovers agree. What if we lose a flight and all the timestamps share a clock error? Skyharmonic tests one place and time against every allowed shift and every single omission. It shows which combination does the most damage.
+
+[![In the three-pass simulation, the weakest model share drops from 56.58% at ±2 seconds to 5.61% at ±2.5 seconds.](docs/assets/clock-check.png)](https://nazeeh111.github.io/Skyharmonic/#clock-test)
+
+Choose **Allow one missing** and **Keep at least 50%**. The limit in this example is **±2 seconds**. Move to ±2.5 s to see why. The jumps come from the one-second grid. The [independent calculation](tools/tolerance_exact.py) checked all 52 entries in the teaching example. See [64 new simulations and controls](docs/tolerance-check.md) for how the model behaved on other signals.
+
+**Why the app keeps the original answer.** In 64 new simulations, 15 three-pass matches qualified. Optimizing the score improved it on all 15. Across the entire ±1.5 s error range, the original point met the simulated target **11 times**, the optimized centre **6**. The other 49 sessions were declines. Two of 192 deliberately invalid controls also produced matches.
+
+[**Which answer would you keep?**](https://nazeeh111.github.io/Skyharmonic/#clock-cases) Choose before seeing the simulated truth. One case has two equally scoring answers and only one works. An [integer calculation](docs/time-options-check.md) shows that even perfect hindsight about ties could lift the optimized score to just **7 hits out of 15**. The recording matcher keeps the original fit and shows how far an alternative would move.
+
 ## What would change the answer?
 
 [**Test one answer in your browser**](https://nazeeh111.github.io/Skyharmonic/#reach). Pick **2 passes**. One place and time can cover 100% of the model weight within 250 m and two seconds. Allow either pass to disappear and the best share in the weaker comparison drops to **3.04%**. Choose **3 passes** to see the minimum rise to **67.15%**. The demo uses simulated sound. These percentages measure model concentration. Field accuracy is unknown.
@@ -84,6 +96,8 @@ The [offline matcher](docs/match.md) blocks network connections and holds files 
 
 [Open the map](https://nazeeh111.github.io/Skyharmonic/explorer.html) or [choose a live airport](https://nazeeh111.github.io/Skyharmonic/explorer.html#live). Search by callsign, registration, type, ICAO address, airport or city. Check source and age before relying on a position. Missing traffic, gaps and interpolated segments are labeled. A missing report cannot establish an empty sky. Do not use the viewer for navigation.
 
+[**Replay five simulated replies**](https://nazeeh111.github.io/Skyharmonic/explorer.html#replies). Choose **What changed?**, then **Inspect older position**. Step back one reply to see a newer position in the earlier message. Step back again to find a reply with no eligible tracks. The selected track stays selected.
+
 ![Simulated traffic, flight detail and UTC playback in Skyharmonic](docs/assets/explorer.jpg)
 
 **Live** requests traffic around a public airport only after a deliberate action. A fresh feed may contain an old position. The viewer reports both ages and pauses live sound for stale or out-of-order updates. **Hear live** synthesizes a tone from received motion reports. **Local mic** displays nearby sound with permission. Its optional headphone monitor has no recording or flight attribution. The two channels are separate. The [listening guide](docs/listen.md) explains sound arrival, refresh, browser restrictions and saved snapshots.
@@ -125,7 +139,7 @@ python3 -S tools/workbench.py quick
 python3 -S tools/repeat.py --status
 ```
 
-Use `python3 -S tools/workbench.py resume` for a long replay of the generated waveforms and scores. The same command resumes a stopped run. The [reproduction guide](docs/reproduction.md) also covers the independent optimizer and the licensed source checks.
+For the independent clock check, run `node tests/tolerance.cjs`. Use `python3 -S tools/workbench.py resume` for a long replay of the generated waveforms and scores. The same command resumes a stopped run. The [reproduction guide](docs/reproduction.md) also covers the independent optimizer and the licensed source checks.
 
 ## Earlier checks and negative results
 

@@ -70,12 +70,20 @@
  <main id="main" tabindex="-1">
   <section id="explore" class="view" aria-label="Flight explorer">
    <div class="stage">
+    <div id="capture-tools" role="group" aria-label="Reply playback" hidden>
+     <span id="reply-status" aria-live="polite"></span>
+     <div class="reply-nav">
+      <button id="reply-back" aria-label="Previous response" title="Previous response"><svg class="icon" aria-hidden="true"><use href="#back-i"/></svg></button>
+      <select id="capture-picker" hidden aria-label="Saved provider snapshot" aria-describedby="reply-status"></select>
+      <button id="reply-next" aria-label="Next response" title="Next response"><svg class="icon" aria-hidden="true"><use href="#next-i"/></svg></button>
+     </div>
+     <button id="reply-info" type="button" aria-haspopup="dialog">Compare replies</button>
+    </div>
     <div class="map-wrap">
      <canvas id="chart" role="img" tabindex="0" aria-label="Traffic map. Arrow keys pan. Plus and minus zoom. The aircraft list provides the same selection by keyboard."></canvas>
      <div class="map-header">
       <h1 id="area">Traffic map</h1>
       <div id="count" aria-live="polite">Opening local index…</div>
-      <select id="capture-picker" hidden aria-label="Saved provider snapshot"></select>
      </div>
      <div class="tools">
       <button id="recenter" title="Center selected track" aria-label="Center selected track"><svg aria-hidden="true" class="icon"><use href="#focus-i"/></svg></button>
@@ -153,6 +161,7 @@
 <noscript>This local viewer needs JavaScript. The study results and manuscript are also available in the release.</noscript>
 <script src="/map.js"></script>
 <script src="/library.js"></script>
+<script src="/replies.js"></script>
 <script src="/sound.js"></script>
 <script src="/arrival.js"></script>
 <script src="/choice.js"></script>

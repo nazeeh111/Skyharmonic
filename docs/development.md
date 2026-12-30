@@ -22,6 +22,12 @@ The quick path uses the Python standard library and Node built-ins. It checks th
 | Run the generated-audio performance benchmark | `npm run bench` |
 | Add the complete local December 15 archive | `npm run bench:day` |
 | Check holdout, clock fault, two-pass and turning interactions | `npm run test:decisions` |
+| Compare 52 exact clock shares and test the worker and controls | `npm run test:clock` |
+| Check tied solutions without generating sound | `python3 -S tools/check_clock_loss.py` |
+| Try and reveal each simulated decision | `node tests/match-ui.cjs --cases` |
+| Verify the saved-reply example and a generated portable index | `npm run test:replies` |
+| Replay the new common-error study | `python3 -S tools/repeat.py tolerance` |
+| Compare zero-error maxima with the original 408 decisions | `npm run bench:nominal` |
 | Edit the recording UI, then rebuild it | `python3 -S -m sky.matcher` |
 | Rebuild both self-contained apps | `python3 -S tools/workbench.py build` |
 | Recompute the synthetic starter grids | `node tools/examples.cjs --write` |
@@ -64,6 +70,8 @@ npm install --ignore-scripts
 
 An existing installation can supply the absolute module directories through `SKY_TEST_DOM` and `SKY_TEST_CANVAS`. Set both. For direct Node invocations, `PYTHON` selects the Python executable used to build temporary synthetic flight archives. The workbench sets it automatically. The file-picker check uses a four-minute timeout per operation. On an unusually busy computer, set `SKY_UI_WAIT` in milliseconds. A real replay through both UIs can use `SKY_DISK` set to the absolute local path of the complete 15 December 2026 index from [the reproduction guide](reproduction.md). The default tests use only generated locations.
 
+For a standalone saved-reply check, set `SKY_SNAPSHOTS` to the absolute path of a local `.sky` collection built by `sky.live`. Run `npm run test:replies`. The check independently decodes the file and verifies each mapped observation in both directions. It needs no original JSON files. The maintainers also test the three original provider fixtures with an explicitly chosen `SKY_REPLY_DIR`. This optional comparison expects the original fixture names and counts. Leave it unset with your own data.
+
 ## Change the right source
 
 | Component | Entry points and invariants |
@@ -81,7 +89,8 @@ An existing installation can supply the absolute module directories through `SKY
 | Continuous search | `web/continuous.js` splits the square and time interval, and `web/cover.js` encodes the last complete set of boxes. `web/space-time.js` inspects individual witnesses. Never promote a surviving box to a fit. |
 | Example controls | `web/twins.js`, `web/turn.js`, `web/phase.js`, `web/studio.js`, `web/studio-draw.js`. Only simulation seeds can read precomputed examples. The ordinary scorer is unchanged. |
 | Study panels | `web/bench.js`, `web/research.js` and `web/choice.js` read verified aggregates from `results/study.json`. Add the recount to `sky/study/report.py` and `tools/verify.py` before publishing a new comparison. |
-| Flight map | `web/index.html`, `web/app.js`, `web/sound.js`, `web/arrival.js`, `web/style.css`. Use `python3 -S -m sky.portable` for the offline viewer. |
+| Clock check | `web/tolerance.js`, `web/time-options.js`, `web/fixed-answer.js`, `web/clock-view.js`, `web/time-cases.js`, `web/reach-view.js` and `web/reach.css`. Rebuild the matcher. The previous experiment still uses `web/reach.js`. |
+| Flight map | `web/index.html`, `web/app.js`, `web/replies.js`, `web/sound.js`, `web/arrival.js`, `web/style.css`. Use `python3 -S -m sky.portable` for the offline viewer. |
 | Research | `sky/study`, `tools/verify.py`, `results`. The original field custody workflow remains separate. Recalculate the study report before rebuilding the flight viewer if numerical results change. |
 
 The simulator stores sparse model weights to avoid solving millions of empty states on first load. `sky.matcher` refuses stale source hashes. Review any method change before regenerating fixtures. A failing numerical check requires a new verified replay or a documented new protocol. Editing expected results to silence a discrepancy would invalidate the comparison.

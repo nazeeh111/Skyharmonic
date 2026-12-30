@@ -889,6 +889,117 @@ The clock experiment conditions on fixed grid weights. The calculations cannot s
 
 [All scheduled outcomes, channel changes and error bounds](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/reference-check.md)
 
+## How accurate must the clock be?
+
+Choose one location and one start before learning which pass is unreliable or how far the clock is off.
+
+At each candidate answer, count the weight within 250 m and two seconds. Shift every time by the same amount, then repeat for every possible single omission. Each comparison has its own denominator. Find the answer with the best minimum over the original fit, the deletions and every allowed shift.
+
+| Shared error | All three | Allow one missing |
+| --- | --- | --- |
+| Exact | 100% | 67.15% |
+| ±0.5 s | 100% | 67.15% |
+| ±1 s | 100% | 67.15% |
+| ±1.5 s | 89.20% | 61.88% |
+| ±2 s | 89.03% | 56.58% |
+| ±2.5 s | 10.97% | 5.61% |
+| ±3 s | 10.80% | 5.27% |
+| ±3.5 s | 0% | 0% |
+| ±4 s | 0% | 0% |
+| ±4.5 s | 0% | 0% |
+| ±5 s | 0% | 0% |
+| ±5.5 s | 0% | 0% |
+| ±6 s | 0% | 0% |
+
+Figure 20. Three simulated flyovers. Dots give the value at the boundary itself. With one missing pass the best share drops from 56.58% at ±2 s to 5.61% just beyond it. These jumps reflect the sampled one-second grid. They do not measure physical clock stability.
+
+### Every shift in the interval matters
+
+For an error bound d above zero, the effective time centre moves through an interval of length 2d. Between consecutive integers j and j + 1 the same four seconds qualify, from j − 1 through j + 2. At an integer the included set contains both adjacent sets. Thus a minimum occurs in an open interval. Checking only the two extreme errors could miss a gap in the middle.
+
+Round 2d up to a whole number L. Any allowed interval crosses at least L such cells. Conversely the midpoint of a run of L cells realizes that run. Keep only midpoints in the original ±30 s domain. For each disk take the weakest grid share in each cell, then find the length-L run with the highest minimum. The same nine disk shapes suffice because including more samples cannot reduce any share.
+
+### Checking the answer
+
+An increasing stack tracks spans above each level, covering all twelve positive bounds in one scan. The zero-error case keeps five consecutive seconds. The app directly checks each winning answer against the dense grids. A second calculation using integer sums and all 41 disk patterns reproduced 52 teaching values to one part in a billion.
+
+[Try the clock check](https://nazeeh111.github.io/Skyharmonic/#clock-test)
+
+[Derivation, edge cases and independent calculations](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/tolerance-math.md)
+
+## Two errors in 64 new simulations
+
+The generated signals include two reflections, varying gain, interference, dropouts and quantization.
+
+The controls omit a flight, swap a waveform or shift the second flight clock by four seconds. We froze all 320 decisions locally before grading. No field data entered this experiment.
+
+| Condition | Fits | Declines | Tested | Exact | ±1.5 s | ±2 s |
+| --- | --- | --- | --- | --- | --- | --- |
+| Two passes | 31 | 33 | 31 | 0 | 0 | 0 |
+| Three passes | 15 | 49 | 15 | 10 | 6 | 4 |
+| Flight absent | 1 | 63 | 1 | 0 | 0 | 0 |
+| Swapped sound | 0 | 64 | 0 | 0 | 0 | 0 |
+| Wrong time | 1 | 63 | 1 | 1 | 0 | 0 |
+
+Each row starts with 64 cases. Tested requires all deletion fits. The last columns count cases retaining half the weight under both errors. A returned control match is false.
+
+### Compare answers at the same response rate
+
+The same 15 three-pass fits had positive minima at ±1.5 s. Full and Omission choose centres at the nominal clock. Both errors accounts for timing and deletions together.
+
+| Answer | Median retained | Nominal hits | Hits across ±1.5 s |
+| --- | --- | --- | --- |
+| Grid point | 28.93% | 15 | 11 |
+| Full centre | 28.93% | 15 | 12 |
+| Omission centre | 22.56% | 13 | 8 |
+| Both errors | 43.34% | 14 | 6 |
+
+Each fraction is the weakest modeled share. Nominal hits need errors within 250 m and two seconds. Hits across all shifts require nominal time error within half a second.
+
+> **Model concentration and actual hits**
+>
+> Optimizing both errors raised the weakest share in all 15 cases. Against the simulated key it gained 1 whole-interval hit and lost 6 relative to the grid. We retain the original answer.
+
+Among the 6 three-pass cases retaining half the weight at ±1.5 s, the joint centre hit 6 times at nominal timing and 3 across the interval. Conditioning on that subset changes the answer rate. These counts cannot establish calibration in the field.
+
+[All decisions, missing data, negative controls and error magnitudes](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/tolerance-check.md)
+
+## Can a different tie-break recover the hits?
+
+After seeing the six lost hits, we checked every start time that could attain the same score. This follow-up reuses the original fits.
+
+At ±1.5 s, the allowed error interval spans three seconds. At a half-integer start it visits three open cells. Between two half integers it visits four. Moving to either neighbouring half integer never reduces the retained weight at the same place. At least one of those neighbours lies inside any one-second target interval containing the proposed start.
+
+| Passes | Fits | Spatial hits | Time hits | Any best hit | Losses | Forced |
+| --- | --- | --- | --- | --- | --- | --- |
+| Two | 31 | 25 | 11 | 11 | 13 | 13 |
+| Three | 15 | 14 | 6 | 7 | 6 | 5 |
+
+Spatial and time hits describe the chosen maximum. Any best hit permits a different tie choice for each case after seeing the key. Forced counts lost grid hits that no tie can restore.
+
+### Where the six original hits went
+
+| Simulation | Best share | Grid error | Best error | All best times |
+| --- | --- | --- | --- | --- |
+| 31213 | 78.64% | 0.204 s | 0.704 s | Time excluded |
+| 31214 | 29.34% | 0.155 s | 0.655 s | A tied hit |
+| 31228 | 70.04% | 0.141 s | 0.641 s | Time excluded |
+| 31231 | 35.16% | 0.269 s | 0.769 s | Time excluded |
+| 31239 | 74.34% | 0.139 s | 0.639 s | Time excluded |
+| 31264 | 24.54% | 0.089 s | 0.589 s | Time excluded |
+
+Nominal time errors round up to a millisecond. Only half a second remains for nominal error when two seconds must cover the full ±1.5 s range. All six selected centres were within 250 m.
+
+For every possible half-integer start we summed integer weights over the nine disk patterns. A time exclusion allows any place. For every remaining case a concrete maximizing disk also met the spatial target. We retained every denominator. A positive disk cannot include points more than two radii from every full-fit sample, which keeps the certificate small.
+
+> **One rescue is the most that hindsight allows**
+>
+> Case 31214 has an equally scoring solution within 72.33 m and 0.346 s. Even perfect selection among ties could therefore give only 7 hits, compared with 11 for the original point. This limit applies to this objective and these simulated cases.
+
+[Choose an answer before revealing the simulated errors](https://nazeeh111.github.io/Skyharmonic/#clock-cases)
+
+[Integer certificate, all fitted cases and verification commands](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/time-options-check.md)
+
 ## How fast can a local search be?
 
 Measure the same ordered results in a 935.6 MB day of civil flight reports.

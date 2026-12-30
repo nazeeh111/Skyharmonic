@@ -656,6 +656,8 @@ def main():
             from .check_specificity import verify as specificity
             from .check_reach import verify as reach
             from .check_reference import verify as reference
+            from .check_tolerance import verify as tolerance
+            from .check_time_options import exhibit as time_exhibit
             from .check_roster import verify as roster
             from .check_lineup import certificates
             from .check_performance import verify as performance, display as timing_table
@@ -667,6 +669,8 @@ def main():
             from check_specificity import verify as specificity
             from check_reach import verify as reach
             from check_reference import verify as reference
+            from check_tolerance import verify as tolerance
+            from check_time_options import exhibit as time_exhibit
             from check_roster import verify as roster
             from check_lineup import certificates
             from check_performance import verify as performance, display as timing_table
@@ -689,6 +693,10 @@ def main():
         certificates(comparison)
         facts['three_pass_simulations']=len(reach()['rows'])
         facts['new_channel_simulations']=len(reference()['rows'])
+        joint_test=tolerance()
+        facts['combined_clock_checks']=joint_test['scheduled']
+        facts['joint_time_cases']=len(time_exhibit()['rows'])
+        facts['clock_and_omission_half']=joint_test['arms']['three']['both'][3]
         facts['limited_assignments_with_one_flight_removed']=roster()['main']['pitch']['removed'][0]
         check(display['specificity']==comparison,'different crossed sound scores')
         facts['unheard']={k:q['intact']['observed']['graded'] for k,q in predictions.items()}

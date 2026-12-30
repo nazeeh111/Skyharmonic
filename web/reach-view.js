@@ -6,6 +6,22 @@ const SkyReachView=(()=>{
   const dialog=$(""),controls=["one","two","three"]
   let rev=0,context=null,data=null,steady=false,waiting=false
   const selected=()=>steady?data.robust:data.full
+  // Checked offline with all 41 disk patterns and rational sums.
+  const expected=/* checked clock shares */{}
+  function mode(clock){
+    if(!context)return
+    context.clock=clock
+    $("clock").setAttribute("aria-pressed",String(clock))
+    $("overview").setAttribute("aria-pressed",String(!clock))
+    $("standard").hidden=clock
+    document.getElementById("budget").hidden=!clock
+    put("title",clock?"How accurate must the clock be?":"What can one answer cover?")
+    put("intro",clock?"Choose one place and one start before testing every possible shared clock error. Count only samples within 250 m and two seconds of that answer.":
+      "Count a possible recording only if it falls within 250 m and two seconds of the same answer.")
+    if(data){
+      put("announcement",clock?"Clock check. "+document.getElementById("budget-summary").textContent:$("verdict").textContent)
+    }
+  }
   const seconds=x=>(x>0?"+":x<0?"−":"")+Math.abs(x)+" s"
   const pct=v=>v<=0?"0%":v<.00005?"<0.01%":v>=1?"100%":v>.99995?">99.99%":
     (100*v).toFixed(2).replace(/\.00$/,"")+"%"
@@ -99,6 +115,7 @@ const SkyReachView=(()=>{
     chart()
   }
   function wipe(){
+    SkyClockView.clear()
     data=null;steady=false
     $("work").hidden=true;$("progress").hidden=true
     $("lines").replaceChildren()
@@ -113,18 +130,27 @@ const SkyReachView=(()=>{
     if(waiting){SkyJobs.cancel();waiting=false}
   }
   // The public teaching grids have reference fractions computed independently
-  // in tests/test_reach.py. Only check agreement. Never substitute an answer.
+  // in tools/tolerance_exact.py. Only check agreement. Never substitute an answer.
   function agrees(q,n,example){
     const first=q.full.lines[0].both,r=q.robust
     if(!(first>0&&first<=q.time+1e-9&&first<=q.place+1e-9))return false
     if(r&&!(r.minimum<=first+1e-9&&r.minimum+1e-9>=q.full.minimum))return false
+    if(q.curve?.length!==13||!q.curve.every((row,i)=>{
+      const v=row?.full?.value,h=row?.robust?.value
+      return v>=0&&v<=1&&(!i||v<=q.curve[i-1].full.value+1e-9)&&
+        (!r||h>=0&&h<=v+1e-9&&(!i||h<=q.curve[i-1].robust.value+1e-9))
+    }))return false
+    if(Math.abs(first-q.curve[0].full.value)>1e-9||r&&Math.abs(r.minimum-q.curve[0].robust.value)>1e-9)return false
+    if(!q.grid?.series||q.grid.series.length!==13)return false
     if(!example||n===1)return true
-    return r&&Math.abs(first-1)<1e-9&&Math.round(1e7*r.minimum)===(n===2?304170:6714721)
+    return !!r&&q.curve.every((row,i)=>Math.round(1e9*row.full.value)===expected[n][0][i]&&
+      Math.round(1e9*row.robust.value)===expected[n][1][i])
   }
   async function analyze(n){
     const token=++rev
     wipe()
     context.count=n
+    mode(context.clock)
     put("origin",context.kind+" · "+(n===1?"1 pass":n+" passes"))
     controls.forEach((key,i)=>$(key).setAttribute("aria-pressed",String(i+1===n)))
     put("announcement","Checking the joint weight for every possible centre…")
@@ -136,6 +162,7 @@ const SkyReachView=(()=>{
       const q=context.cache[n]||await SkyJobs.start(task,(_,f)=>{if(token===rev)$("progress").value=f})
       if(token!==rev)return
       if(q.reason){put("announcement",q.reason);return}
+      if(n===1&&!q.grid)q.grid=SkyFixedAnswer.evaluate(task.passes,context.first,q.curve)
       if(!agrees(q,n,context.example)){
         put("announcement","The independent checks disagree. This summary is unavailable. Close to return to your original match.")
         return
@@ -146,18 +173,25 @@ const SkyReachView=(()=>{
       put("cover",pct(q.full.lines[0].both))
       put("floor",q.robust?pct(q.robust.minimum):"")
       choose(false)
-      if(context.inspectBias){
+      SkyClockView.show(data,n,context.utc,pct)
+      mode(context.clock)
+      if(context.inspectBias&&!context.clock){
         $("bias").open=true
         $("bound").focus({preventScroll:true});$("bias").scrollIntoView({block:"start"})
       }
     }catch{
-      if(token===rev)put("announcement","Could not check this grid. Close to return to the original result.")
+      if(token===rev){
+        $("work").hidden=true
+        put("announcement","Could not check this grid. Close to return to the original result.")
+        $("announcement").className=""
+      }
     }finally{
       if(token===rev){waiting=false;$("progress").hidden=true}
     }
   }
   function clear(){
     rev++;wipe();context=null
+    SkyClockView.clear(true)
     put("origin","");put("warning","")
     if(dialog.open)dialog.close()
   }
@@ -165,10 +199,10 @@ const SkyReachView=(()=>{
     const el=context?.trigger
     clear();el?.focus({preventScroll:true})
   }
-  function open(items,kind,example,warning,trigger,utc,inspectBias=false){
+  function open(items,kind,example,warning,trigger,utc,inspectBias=false,clock=false){
     if(!items.length||dialog.open)return
     clear()
-    context={kind,example,trigger,utc,inspectBias,passes:items.map(i=>i.result.joint||null),cache:{}}
+    context={kind,example,trigger,utc,inspectBias,clock,first:items[0].result.all?.parts?.[0],passes:items.map(i=>i.result.joint||null),cache:{}}
     $("demo").hidden=!example
     put("warning",(warning?warning+" ":"")+"Model weight cannot establish real-world accuracy. Your match stays unchanged.")
     dialog.showModal()
@@ -176,6 +210,8 @@ const SkyReachView=(()=>{
     return analyze(items.length)
   }
   for(const [i,k] of controls.entries())$(k).onclick=()=>{if(context?.example)return analyze(i+1)}
+  $("overview").onclick=()=>{if(context)context.inspectBias=false;mode(false)}
+  $("clock").onclick=()=>{if(context)context.inspectBias=false;mode(true)}
   $("bound").oninput=bias
   $("steady").onclick=()=>choose(true)
   $("full").onclick=()=>choose(false)

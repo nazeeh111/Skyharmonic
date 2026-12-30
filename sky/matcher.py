@@ -17,8 +17,8 @@ def build():
         html=html.replace('/assets/'+path,'data:'+mime+';base64,'+b64encode(raw).decode())
     # The exact same source runs in a short-lived worker or in the page
     # when the browser does not support blob workers. Never add a remote URL.
-    for group,names in (('compute',['map','library','inference','scan','forecast','transport','compute','transfer','signature','reach','limits','envelope','continuous','cover']),
-                        ('ui',['jobs','examples','simulation','evidence','recording','listening','region','readout','pairs','results','lab','twins','turn','phase','refine','turning','adjustment','interval','unheard','reference','reach-view','mesh-cache','studio-draw','disc','space-time','moments','studio','match'])):
+    for group,names in (('compute',['map','library','inference','scan','forecast','transport','compute','transfer','signature','tolerance','time-options','fixed-answer','limits','envelope','continuous','cover']),
+                        ('ui',['jobs','examples','simulation','evidence','recording','listening','region','readout','pairs','results','lab','twins','turn','phase','refine','turning','adjustment','interval','unheard','reference','clock-view','time-cases','reach-view','mesh-cache','studio-draw','disc','space-time','moments','studio','match'])):
         script='\n;\n'.join((WEB/(name+'.js')).read_text() for name in names)
         if group=='ui':
             seeds=json.loads((WEB/'assets/examples.json').read_bytes())
@@ -26,6 +26,14 @@ def build():
                 if seeds[field]!=hashlib.sha256((WEB/(name+'.js')).read_bytes()).hexdigest():
                     raise ValueError('Run node tools/examples.cjs --write to refresh the simulations')
             script=script.replace('/* simulated grids */[]',json.dumps(seeds['examples'],separators=(',',':')))
+            if script.count('/* checked clock shares */{}')!=1:raise ValueError('Missing clock references')
+            if script.count('/* checked time cases */{}')!=1:raise ValueError('Missing clock cases')
+            cases=(ROOT/'results/time-witness.json').read_bytes()
+            if hashlib.sha256(cases).hexdigest()!='f236355ef4232707203913ee64e3e2c15381891227bb867433c298dc1a7a565f':
+                raise ValueError('Check the synthetic clock cases')
+            script=script.replace('/* checked time cases */{}',cases.decode().strip())
+            exact=json.loads((WEB/'assets/tolerance.json').read_bytes())
+            script=script.replace('/* checked clock shares */{}',json.dumps(exact,separators=(',',':')))
             pitch=json.loads((WEB/'assets/limits.json').read_bytes())
             twins=json.loads((WEB/'assets/twins.json').read_bytes())
             files=('inference','limits','phase','twins')

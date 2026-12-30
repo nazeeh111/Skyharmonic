@@ -4,6 +4,25 @@
 
 Skyharmonic estimates **which parts of a declared 20 × 20 km square and which start seconds within ±30 s** fit a flyover. It needs the square, approximate UTC, approximate ground elevation and a local flight archive. Sound alone cannot determine an arbitrary date or locate a recording anywhere on Earth.
 
+## Check the clock and a missing pass together
+
+[Open the three-pass simulation](https://nazeeh111.github.io/Skyharmonic/#clock-test). For a supported fit choose **Test 250 m and 2 seconds**, then **Clock check**.
+
+1. Select **All passes** or **Allow one missing**. The latter tests the complete fit and every single omission. With one pass only the complete comparison is available.
+2. Set the largest plausible shared timestamp error. This is additional to the ±30 s search for your recorder start. It moves all times together. Download delay alone does not shift a correctly timestamped point.
+3. Choose how much model weight one fixed answer should retain. The app shows the largest allowed error meeting that target and what happens at the next step. If timing alone cannot meet it, inspect missing flights, alternative paths and the original signal.
+4. Compare **Original grid point** with **Best model share**. The first keeps the supported point from the strongest region. The second can move to any centre. **Proposed shift** gives the distance and time change between those two answers. A stronger share can still miss the actual location or time.
+5. Read **Starts that can keep** for every start time meeting your selected target somewhere in the square. A dot represents one instant. A line includes both ends. The offsets are relative to the supplied UTC. Different starts may need different positions. A gap means that no position meets the target at those times.
+6. Open **Show the proposed answer and all clock bounds** to read the proposed UTC and position relative to your search centre. The table includes all 13 settings. Each row may choose a different answer. Within one row the answer stays fixed for every shift and omission. Changes between steps occur at half-second boundaries because possible starts are sampled once per second.
+
+In the simulation, losing a pass leaves at best 56.58% at ±2 s and 5.61% at ±2.5 s. The limit depends on the supplied grids. It cannot tell you how good your clock really is. A peak can be concentrated at an incorrect time, and more passes cannot establish an absolute clock reference by themselves.
+
+### Which answer holds up?
+
+[Choose before seeing the answer](https://nazeeh111.github.io/Skyharmonic/#clock-cases). Inspect all 15 three-pass fits from a separate set of 64 simulations. Pick the original map point, the highest model share, or **Reveal without choosing**. Both answers face the same timing and position test. A hit needs at most 250 m error and at most half a second of nominal time error to accommodate the entire additional ±1.5 s shift.
+
+Open **What happened across all 64 sessions?** to jump to a gain, a loss or an exact tie. The comparison shows aggregate errors from a fixed exercise. It cannot evaluate your recording. The [integer check](time-options-check.md) explains how one tied alternative can rescue an error and why changing ties cannot rescue five others.
+
 ## Check a single answer
 
 [Try the precision check](https://nazeeh111.github.io/Skyharmonic/#reach). Click **Test 250 m and 2 seconds** below the main finding on a successful match. If you selected an individual path or a single second, return to all paths and times. The check uses the entire weight grid for the selected pass or the combined evidence. A declined fit stays declined.
