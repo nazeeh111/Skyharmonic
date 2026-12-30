@@ -654,6 +654,10 @@ def main():
             from .check_turning import verify as turning
             from .check_unheard import verify as unheard
             from .check_specificity import verify as specificity
+            from .check_reach import verify as reach
+            from .check_reference import verify as reference
+            from .check_roster import verify as roster
+            from .check_lineup import certificates
             from .check_performance import verify as performance, display as timing_table
         else:
             from check_tournament import verify as tournament
@@ -661,6 +665,10 @@ def main():
             from check_turning import verify as turning
             from check_unheard import verify as unheard
             from check_specificity import verify as specificity
+            from check_reach import verify as reach
+            from check_reference import verify as reference
+            from check_roster import verify as roster
+            from check_lineup import certificates
             from check_performance import verify as performance, display as timing_table
         display=read('study.json')
         t=tournament()
@@ -678,6 +686,10 @@ def main():
         predictions=unheard()
         check(display['unheard']==predictions,'different held-pass forecast scores')
         comparison=specificity()
+        certificates(comparison)
+        facts['three_pass_simulations']=len(reach()['rows'])
+        facts['new_channel_simulations']=len(reference()['rows'])
+        facts['limited_assignments_with_one_flight_removed']=roster()['main']['pitch']['removed'][0]
         check(display['specificity']==comparison,'different crossed sound scores')
         facts['unheard']={k:q['intact']['observed']['graded'] for k,q in predictions.items()}
         facts['exchanges']={k:q['pairs'] for k,q in comparison.items()}

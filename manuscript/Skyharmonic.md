@@ -10,7 +10,7 @@ Figure 1. Three straight paths cross the same point at different times. A and B 
 
 Two crossing aircraft can leave exactly the same pitch history at different places and times. We characterize when this happens for known straight paths, a stationary receiver, unknown steady tones and a shared clock offset. Four exact samples per path suffice for the argument. Our example retains both explanations after a third crossing flight.
 
-On 35 public paths, 23 admit a constructed tone at two starts under a 1% allowance. Measured pitch fits both in five cases. An integer check verifies 480 tests on 24 simulations. Three false associations admit small covers. Withheld-pass forecasts can improve on unrelated sounds. We test recognition by exchanging two sounds.
+On 35 public paths, 23 admit a constructed tone at two starts under a 1% allowance. Measured pitch fits both in five cases. An integer check verifies 480 tests on 24 simulations. Three false associations admit small covers. Withheld-pass forecasts can improve on unrelated sounds. A score that wins 135 of 153 two-way exchanges recovers one of 18 links in a complete assignment.
 
 > **What this means for a listener**
 >
@@ -736,6 +736,158 @@ Correct assignments / total. Used counts scorable cases out of 24. The last colu
 Without subtracting traffic-only support, the secondary curve score chose 148 of 153 new pairs correctly, including 6 of 6 disjoint pairs. The gain comparison above was the planned test.
 
 [Choose two cases and inspect the exchange](https://nazeeh111.github.io/Skyharmonic/explorer.html#exchange)
+
+## Every pair can win and the set can lose
+
+A simultaneous assignment must give each sound to a different forecast. A local exchange cannot detect a longer cycle of errors.
+
+Consider three rows of scores, one per forecast. Larger is better. Giving each forecast its own sound scores zero. Exchanging any two sounds scores minus one. Yet moving every sound around the cycle scores six. The original assignment wins every two-way test and loses every link in the best complete assignment.
+
+| Forecast | A | B | C |
+| --- | ---: | ---: | ---: |
+| A | 0 | 2 | -3 |
+| B | -3 | 0 | 2 |
+| C | 2 | -3 | 0 |
+
+Figure 17. The three-forecast example is separate from the simulation on the right. With whole-curve gain one link is vertical and correct. All four thick, sloped links survive every permitted deletion. All four are wrong.
+
+### Forbid a link, then remove two other items
+
+Number the sounds by their assigned forecast. An edge from i to j costs the score lost when i takes the sound assigned to j. An optimal solution has no negative cycle. The cheapest cycle through i measures the cost of excluding its link. Deleting forecast r and the sound assigned to s instead requires a shortest path from s to r. An originally required link can change if a shortest path runs through it.
+
+| Score | Hits / 23 | Stable | Wrong | Hits / 18 | Stable | Wrong |
+| --- | --- | --- | --- | --- | --- | --- |
+| Interval gain | 4 | 5 | 5 | 4 | 3 | 0 |
+| Curve gain | 10 | 6 | 4 | 1 | 4 | 4 |
+| Direct interval | 2 | 6 | 5 | 7 | 5 | 2 |
+| Direct curve | 12 | 3 | 0 | 7 | 2 | 1 |
+
+The first three counts use the earlier group. The last three use the newer group. Wrong counts errors among stable links. A random complete permutation has one correct link in expectation. A second solver checked 58,838 assignments including exclusions.
+
+[Force a different assignment and follow the changes](https://nazeeh111.github.io/Skyharmonic/explorer.html#lineup)
+
+## What happens when the right flight disappears?
+
+A deterministic answer can be essential to an optimization problem and still identify the wrong signal.
+
+Rotate 61 clock shifts across 40 published recordings at fixed references. Independently permute paths and sounds. Use each path at most once. The first row per score assigns as many sounds as possible. The second requests 20 links.
+
+### Compare independent ranking on exactly the same rows
+
+| Score | Links | Flight | Joint | Independent | Required |
+| --- | --- | --- | --- | --- | --- |
+| Time support | 2,196 | 55 | 4 | 6 | 51 |
+| Time support | 1,220 | 30 | 2 | 1 | 0 |
+| Pitch | 2,196 | 756 | 623 | 796 | 2,196 |
+| Pitch | 1,220 | 535 | 535 | 555 | 1,220 |
+| Spectrum direction | 2,196 | 824 | 698 | 771 | 2,196 |
+| Spectrum direction | 1,220 | 549 | 540 | 555 | 1,220 |
+
+Totals reuse the same 40 signals across 61 rounds. Flight means the correct path. Joint also requires time within two seconds. Independent gives joint hits by ranking each chosen row separately. Required counts links in every optimum after rounding scores to millionths.
+
+For each of 2,440 deletions per method, remove one candidate and solve again with the same limited answer count. Test whether the affected sound gets a false link, and whether the link is required in every optimum. For each original link also inspect the 39 deletions preserving it.
+
+| Score | False links | Required false | Stable | Wrong stable |
+| --- | --- | --- | --- | --- |
+| Time support | 1,217 | 0 | 0 | 0 |
+| Pitch | 982 | 982 | 849 | 454 |
+| Spectrum direction | 1,187 | 1,187 | 885 | 393 |
+
+False links count assignments of the sound whose own path was removed. Stable counts original links required before and after deleting any other path. Affected sounds and original links have different denominators.
+
+> **Do not use stability as a substitute for verification**
+>
+> Of 885 stable spectrum-direction links, 393 had the wrong flight. With its true flight absent, the affected recording received a required wrong link in 1,187 tests. Selecting 20 of 40 recordings randomly would include the affected one 1,220 times in expectation.
+
+Both acoustic rules gave zero joint hits with reversed motion or paths two hours late. A second run checked 169,275 link exclusions on these familiar recordings.
+
+[Design, controls and every aggregate outcome](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/roster-check.md)
+
+## Nine disk shapes suffice on the sample grid
+
+A proposed centre can lie between the samples it covers.
+
+For each proposed answer, count the original grid weight within 250 m and two seconds of that same answer. Divide by the total weight. Then repeat after leaving out each pass. Choose one centre to maximize the lowest of these fractions, including the complete comparison. Declined fits stay declined.
+
+Figure 18. Three of the nine maximal footprints. The square lattice has 192 positions on a side, spaced 104.17 m apart. The radius is exactly 12/5 lattice units. An off-centre disk can include samples a centred one misses.
+
+For two or more sites, slide a covering disk until two reach its boundary. The 68 oriented separations give 41 patterns up to translation. Exact integer tests remove those included in larger copies. A centred disk and eight signed permutations of the offset (9/25, 7/25) suffice, along with 57 five-second windows.
+
+### Twenty-four new simulated triples
+
+| Cases | Answered | Declined | Grid hits | Full hits | Omission hits |
+| --- | --- | --- | --- | --- | --- |
+| One pass | 20 | 4 | 1 | 2 | — |
+| Two passes | 10 | 14 | 7 | 8 | 9 |
+| Three passes | 7 | 17 | 5 | 7 | 7 |
+
+Hits require both 250 m and two seconds. Full maximizes the original weight. Omission maximizes the weakest share across all fits. The match decision is unchanged. A third generated flight was translated to the same stationary recorder and clock.
+
+> **A third pass can help and can cost an answer**
+>
+> The weakest share rose in all seven common answers. Only four of 24 retained half the weight after every omission. One false three-pass match from a swap still covered at least 90% of the full weight.
+
+[Test an answer in the browser](https://nazeeh111.github.io/Skyharmonic/#reach)
+
+[Derivation, exact geometric checks and 216 comparisons](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/reach-check.md)
+
+## The clocks can agree and still be wrong
+
+An error shared by every flight is invisible to a comparison between flights.
+
+Translate the true start of a recording and all true flight times by the same amount. Every relative time in the propagation equation stays fixed. Under an opposite shift in the reported time reference, the input tables, recorded waveform and nominal start remain identical. This symmetry holds for curved trajectories and any number of passes.
+
+Figure 19. Each tick in a horizontal band marks one possible true start. The band extends two seconds to either side. The extreme bands are disjoint. This thought experiment supplies no estimate of a real provider clock error.
+
+### Which answer withstands a shared bias?
+
+Keep the weights and move the reference over every bias between minus b and plus b seconds. For a given start, compute the lowest share inside its two-second tolerance. Then choose the start that makes this minimum largest. Do this once within the selected disk and again without any spatial restriction. The second calculation bounds the result at every possible location.
+
+An integer start covers five integer clock samples. Between consecutive integers the sample window covers only four. A positive bias interval has its minimum in an open cell. It intersects at least the rounded-up value of 2b consecutive cells. Testing each such block at its midpoint suffices. At a boundary, moving an external block inward cannot lower the optimum because the external samples have zero weight.
+
+> **A ceiling that more flights cannot remove**
+>
+> When b exceeds two seconds the worst share cannot exceed half the model weight. Otherwise two disjoint timing windows would together contain more than the available total. When b exceeds four seconds, three disjoint windows reduce the ceiling to one third.
+
+A delayed message with a valid timestamp poses a different problem. Delays change which samples are available to a live decision. A common time error changes what every timestamp means.
+
+[Move the shared reference and inspect the bound](https://nazeeh111.github.io/Skyharmonic/#clock-bias)
+
+## A new set of recordings and clock labels
+
+Forty-eight synthetic sessions provide a paired comparison under a fixed change to the recording channel.
+
+Use another 48 generated triples. Add two echoes, a filter, mild saturation and twelve-bit quantization to a copy. Compare two and three passes in each channel. Freeze all 192 decisions before grading any of their centres. Both channels share their flight paths and true place. The channel change models no particular device.
+
+| Condition | Answers | Declines | Grid | Full | Omit | Kept | Kept hits |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Original, two | 21 | 27 | 19 | 19 | 18 | 0 | 0 |
+| Original, three | 12 | 36 | 12 | 11 | 12 | 11 | 11 |
+| Altered, two | 19 | 29 | 18 | 18 | 16 | 0 | 0 |
+| Altered, three | 12 | 36 | 12 | 12 | 11 | 10 | 10 |
+
+Grid, Full and Omit count joint hits within 250 m and two seconds at the nominal clock. Kept requires at least half the weight under every one-pass omission and the full fit. A failed check does not qualify. Kept hits uses the omission centre.
+
+> **What the half-weight test retained**
+>
+> On the altered three-pass sessions it kept 10 of 48 attempts. 10 were joint hits. The grid already hit on all 12 answers. The omission centre hit 11, so the comparison gives no reason to replace the grid. All 36 declines remain in the denominator.
+
+### Three possible clocks for the same inputs
+
+| Condition | Earlier | Nominal | Later | Both extremes |
+| --- | --- | --- | --- | --- |
+| Original, two | 1 | 19 | 0 | 0 |
+| Original, three | 0 | 11 | 1 | 0 |
+| Altered, two | 1 | 18 | 0 | 0 |
+| Altered, three | 0 | 12 | 1 | 0 |
+
+Hits for the full centre. True clocks differ from the original by minus three, zero or plus three seconds. No answer can hit both extremes. Repeated measurements on a session do not increase the number of independent trials.
+
+Both three-pass channels answered in 11 cases. On those common cases the original full centre hit 10 times. The altered version hit 11 times. Different selection rates can hide that distinction.
+
+The clock experiment conditions on fixed grid weights. The calculations cannot show whether any physical clock is wrong, identify an actual device or validate location accuracy in the field.
+
+[All scheduled outcomes, channel changes and error bounds](https://github.com/nazeeh111/Skyharmonic/blob/main/docs/reference-check.md)
 
 ## How fast can a local search be?
 

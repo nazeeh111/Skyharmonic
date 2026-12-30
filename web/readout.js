@@ -43,6 +43,7 @@ const SkyReadout=(()=>{
     }else if(view.mirrored&&joined&&clock===null){
       explain="Each flight has a counterpart at the same speed and height. Opposite places give identical pitch changes."
     }
+    $("reach-open").hidden=clock!==null||!!view.single
     write("verdict-title",title)
     write("takeaway",explain)
     write("vtime",time);write("varea",area)

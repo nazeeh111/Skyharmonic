@@ -55,7 +55,7 @@
 <div id="drop" hidden>Drop one enrolled recording. You can include its .txt receipt and .sky archive.</div>
 <div class="line toolbar" id="workspace" tabindex="-1">
  <div id="examples">
-  <select id="mode" aria-label="Simulated example"><option value="crossing">Simulated flyover</option><option value="hold">Hold out a pass</option><option value="turning">A turning flight</option><option value="fault">A clock fault</option><option value="recording">Full recording · 4:24</option><option value="scene">New simulation</option><option value="precision">A misleading fit</option><option value="mirror">Mirrored flights</option><option value="missing">Missing aircraft</option><option value="steady">Steady tone</option></select>
+  <select id="mode" aria-label="Simulated example"><option value="crossing">Simulated flyover</option><option value="reach">Test one answer</option><option value="bias">A shared clock error</option><option value="hold">Hold out a pass</option><option value="turning">A turning flight</option><option value="fault">A clock fault</option><option value="recording">Full recording · 4:24</option><option value="scene">New simulation</option><option value="precision">A misleading fit</option><option value="mirror">Mirrored flights</option><option value="missing">Missing aircraft</option><option value="steady">Steady tone</option></select>
   <button id="continuous"><svg aria-hidden="true" class="icon"><use href="#wave-i"/></svg>Scan full example</button>
   <button id="rerun" class="plain" hidden>Recalculate</button>
   <button type="button" id="twins-open" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#twin-i"/></svg>Two places, one sound</button>
@@ -157,7 +157,8 @@
 </div>
 <div id="results" hidden>
 <div id="verdict" tabindex="-1" aria-labelledby="verdict-title">
- <div class="finding"><h2 id="verdict-title"></h2><p id="takeaway"></p></div>
+ <div class="finding"><h2 id="verdict-title"></h2><p id="takeaway"></p>
+  <button type="button" id="reach-open" aria-haspopup="dialog">Test 250 m and 2 seconds <span aria-hidden="true">→</span></button></div>
  <div class="facts"><span><small id="vlabel">Model area</small><strong id="varea"></strong></span>
  <span><small id="tlabel">Estimated start · UTC</small><strong id="vtime"></strong></span></div>
  <div class="next-move"><button id="extend" hidden>Add a crossing flight</button>
@@ -282,6 +283,66 @@
 <p class="foot" id="limits">Area and time each summarize 90% of model weight. Each 312.5 m cell contains nine tested positions. The percentages describe the model. Field accuracy is unknown.</p>
 </div>
 </main>
+<dialog id="reach" aria-labelledby="reach-title" aria-describedby="reach-intro">
+ <div class="line reach-head">
+  <div><small id="reach-origin"></small><h2 id="reach-title">What can one answer cover?</h2></div>
+  <button type="button" id="reach-close" autofocus>Close</button>
+ </div>
+ <p id="reach-intro">A single place and time must be within <b>250 m</b> and <b>2 seconds</b> of the same possibilities. See how much model weight that can cover.</p>
+ <div id="reach-demo" role="group" aria-label="Number of simulated passes">
+  <button id="reach-one" type="button">1 pass</button>
+  <button id="reach-two" type="button">2 passes</button>
+  <button id="reach-three" type="button">3 passes</button>
+ </div>
+ <p id="reach-warning"></p>
+ <progress id="reach-progress" max="1" aria-label="Checking place and time"></progress>
+ <div id="reach-announcement" role="status" aria-atomic="true"></div>
+ <div id="reach-work" hidden>
+  <div class="reach-choices" role="group" aria-label="Which answer to inspect">
+   <button id="reach-full" type="button" aria-pressed="true"><span>All passes</span><strong id="reach-cover"></strong></button>
+   <button id="reach-steady" type="button" aria-pressed="false"><span>Allow one missing</span><strong id="reach-floor"></strong></button>
+  </div>
+  <p id="reach-verdict"></p>
+  <p id="reach-point"></p>
+  <div class="reach-views">
+   <section>
+    <h3 id="reach-ledger-title">Keep that answer fixed</h3>
+    <div id="reach-lines" role="list" aria-labelledby="reach-ledger-title"></div>
+    <p id="reach-action"></p>
+   </section>
+   <section>
+    <h3>Move the clock</h3>
+    <div class="reach-legend"><span>All places</span><span>Inside 250 m</span></div>
+    <canvas id="reach-chart" width="854" height="200" role="img" aria-label="Model weight by clock correction"></canvas>
+    <div class="reach-axis" aria-hidden="true"><span>−30 s</span><span>0</span><span>+30 s</span></div>
+    <input type="range" min="-30" max="30" value="0" step="1" id="reach-seek" aria-label="Test clock correction" aria-describedby="reach-reading">
+    <div class="line"><p id="reach-reading"></p><button type="button" id="reach-back">Reset time</button></div>
+   </section>
+  </div>
+  <details id="reach-bias">
+   <summary>What if every flight uses the same wrong clock?</summary>
+   <p>A shared timestamp error can move every flight and the inferred recording start together. The sound can still fit perfectly. Try a bound on that error.</p>
+   <label for="reach-bound">Possible common error <strong id="reach-tolerance"></strong></label>
+   <input type="range" min="0" max="6" value="3" step="0.5" id="reach-bound" aria-describedby="reach-bias-text">
+   <div class="reach-axis" aria-hidden="true"><span>Exact</span><span>±3 s</span><span>±6 s</span></div>
+   <div class="reach-bounds">
+    <div><span>Keep this start</span><strong id="reach-stay"></strong></div>
+    <div><span>Best start here</span><strong id="reach-choose"></strong></div>
+    <div><span>Any place, at most</span><strong id="reach-any"></strong></div>
+   </div>
+   <p id="reach-bias-text" role="status" aria-atomic="true"></p>
+   <p>Use every selected pass. The first two figures keep the summary place fixed. The last counts all places together, giving an upper bound. A late download is different from a wrong timestamp.</p>
+  </details>
+  <details id="reach-info">
+   <summary>How this works</summary>
+   <p id="reach-apart"></p>
+   <p id="reach-detail"></p>
+   <p>A disk can sit between samples. The disk search allows any centre in the square, including one with no weight of its own. Percentages are rounded. Changing the clock below the chart tests the full set of passes at that same place. It leaves the result above unchanged.</p>
+   <p>With several passes, each possible deletion creates a smaller comparison. We also keep the original. The second number is the best percentage one fixed answer can cover in the weakest comparison. Each row uses its own total weight.</p>
+   <p>These weights depend on the observed traffic, pitch model and sampling grid. Missing flights, clock errors and swapped sounds can still produce a tight fit. A separate pitch check asks about positions between samples.</p>
+  </details>
+ </div>
+</dialog>
 <dialog id="lab" aria-labelledby="lab-title" aria-describedby="lab-info">
  <div class="line"><h2 id="lab-title">Test a prediction</h2><button id="lab-close" type="button" autofocus>Close</button></div>
  <p id="lab-info"></p>
@@ -653,6 +714,7 @@
  <p>Listen to a passing plane. Compare its pitch with the motion of nearby flights. A match can suggest a place and a start time inside the search window.</p>
  <div class="guide-actions">
   <button type="button" id="guide-twins">Hear two possible places</button>
+  <button type="button" id="guide-reach">Test one answer</button>
   <button type="button" id="guide-holdout">Hold out a whole pass</button>
   <button type="button" id="guide-moments">Hear the key moments</button>
  </div>

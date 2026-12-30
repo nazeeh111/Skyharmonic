@@ -107,7 +107,7 @@
     }
   }
   function clearResults(){
-    SkyUnheard.clear();SkyStudio.clear();epoch++;SkyJobs.cancel();stop();busy(false)
+    SkyReachView.clear();SkyUnheard.clear();SkyStudio.clear();epoch++;SkyJobs.cancel();stop();busy(false)
     active=null;items=[];combined=null;focus=0
     SkyLab.clear();V.clear();V.compare([],null);R.display(null)
     $("hear-moments").hidden=$("test-invite").hidden=$("limit-open").hidden=$("limit-miss").hidden=true
@@ -445,11 +445,12 @@
       await execute("short",true)
       if(clip||scene||recording||items.length!==2||!items.every(d=>sampleIds.has(d)))return
     }
-    const trigger=$(kind==="turning"||kind==="refine"?"refine-open":"unheard-open")
+    if(kind==="bias"){await openReach(true);return}
+    const trigger=$(kind==="reach"?"reach-open":kind==="turning"||kind==="refine"?"refine-open":"unheard-open")
     if(!trigger.hidden){trigger.focus();await trigger.click()}
   }
   function demo(){
-    if(["hold","turning","fault"].includes($("mode").value))return guided($("mode").value)
+    if(["hold","turning","fault","reach","bias"].includes($("mode").value))return guided($("mode").value)
     reset()
     if($("mode").value==="precision"){
       $("mode").value="crossing"
@@ -601,6 +602,20 @@
     }
   }
   $("hear-moments").onclick=moments
+  function openReach(bias=false){
+    if(!active||!$("cancel").hidden||!$("no").hidden||$("reach-open").hidden)return
+    stop()
+    const selected=joint()?items:[active]
+    const sample=!clip&&selected.every((p,i)=>sampleIds.get(p)===i)
+    const label=clip?"Local recording":"Simulation"
+    const j=joint()||active===items[1]
+    const warning=j&&scene?.slip?"The passes have different clock corrections.":
+      j&&scene?.donor?"The two sounds came from different places.":
+      j&&scene?.omitted?"The generating flight is missing.":
+      !joint()&&items.length>1?"Only pass "+(items.indexOf(active)+1)+" is selected.":""
+    return SkyReachView.open(selected,label,sample,warning,$("reach-open"),recording?recording.utc:selected[0].utc,bias)
+  }
+  $("reach-open").onclick=()=>openReach()
   $("unheard-open").onclick=()=>{
     if(items.length<2||!$("cancel").hidden)return
     const caution=scene?.slip?"Simulation with a four-second error in the second flight’s clock. These two passes do not share one correction.":scene?.donor?"Simulation with swapped audio. The two sounds came from different places.":
@@ -610,12 +625,14 @@
   }
   $("help").onclick=()=>{
     stop()
+    $("guide-reach").hidden=!active||!$("no").hidden||$("reach-open").hidden||!$("cancel").hidden
     $("guide-holdout").hidden=items.length<2||!$("cancel").hidden
     $("guide-twins").hidden=$("twins-open").hidden||!!clip||!!recording||!$("cancel").hidden
     $("guide-moments").hidden=$("limit-open").hidden||!active||!sampleIds.has(active)||!$("cancel").hidden
     $("guide").showModal()
     $("guide").scrollTop=0
   }
+  $("guide-reach").onclick=()=>{$("guide").close();$("reach-open").click()}
   $("guide-holdout").onclick=()=>{$("guide").close();$("unheard-open").click()}
   $("guide-twins").onclick=()=>{$("guide").close();$("twins-open").click()}
   $("guide-moments").onclick=()=>{$("guide").close();moments()}
@@ -638,25 +655,32 @@
   window.addEventListener("pageshow",e=>{if(e.persisted)resetDemo()})
   // Only fixed teaching examples can open via a link. No inputs, times,
   // file names or location parameters are read from the URL.
-  if(location.hash==="#twins"||location.hash==="#limits"||location.hash==="#moments"){
+  const actions={"#refine":"refine","#reach":"reach","#clock-bias":"bias","#unheard":"hold","#turning":"turning","#clock-fault":"fault"}
+  const examples=["#twins","#limits","#moments","#pair-check","#precision","#swap","#mirror"]
+  function launch(hash){
+    if(Object.hasOwn(actions,hash))return guided(actions[hash])
+    if(hash==="#precision"||hash==="#mirror"){
+      $("mode").value=hash.slice(1);return demo()
+    }
+    if(hash==="#swap"){
+      $("mode").value="scene";demo();$("scene-false").click();return
+    }
     $("mode").value="crossing"
-    Promise.resolve(demo()).then(()=>{
-      if(clip||scene||recording||items.length!==1)return
-      if(location.hash==="#moments")moments()
-      else $(location.hash==="#twins"?"twins-open":"limit-open").click()
+    const ready=demo(),token=epoch
+    if(!examples.includes(hash))return
+    Promise.resolve(ready).then(()=>{
+      if(epoch!==token||clip||scene||recording||items.length!==1)return
+      if(hash==="#pair-check")SkyPairs.example()
+      else if(hash==="#moments")moments()
+      else $(hash==="#twins"?"twins-open":"limit-open").click()
     })
-  }else if(location.hash==="#refine"||location.hash==="#unheard"){
-    guided(location.hash==="#unheard"?"hold":"refine")
-  }else if(location.hash==="#precision"){
-    $("mode").value="precision";demo()
-  }else if(location.hash==="#turning"||location.hash==="#clock-fault"){
-    guided(location.hash==="#turning"?"turning":"fault")
-  }else if(location.hash==="#swap"){
-    $("mode").value="scene";demo();$("scene-false").click()
-  }else if(location.hash==="#mirror"){
-    $("mode").value="mirror";demo()
-  }else if(location.hash==="#pair-check"){
-    $("mode").value="crossing"
-    Promise.resolve(demo()).then(()=>{if(!clip&&!scene&&!recording&&items.length===1)SkyPairs.example()})
-  }else demo()
+  }
+  window.addEventListener("hashchange",()=>{
+    const hash=location.hash
+    if(!Object.hasOwn(actions,hash)&&!examples.includes(hash))return
+    if(clip){speak("The example link was ignored to keep your local recording open.");return}
+    if($("guide").open)$("guide").close()
+    launch(hash)
+  })
+  launch(location.hash)
 })()

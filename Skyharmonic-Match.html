@@ -993,6 +993,79 @@ body:has(#unheard[open]){overflow:hidden}
  #unheard .unheard-audio{width:100%;flex-wrap:nowrap}
  #unheard .unheard-audio button{width:auto;flex:1 1 0;height:auto;padding-inline:6px;font-size:13px}
 }
+
+/* Joint coverage at the user’s tolerance. */
+body:has(#reach[open]){overflow:hidden}
+#reach-open{color:var(--a);display:inline-flex;gap:6px;padding:3px 0;min-height:34px;margin:2px 0 -5px;background:transparent;border:0;font-size:14px;justify-content:start}
+#reach-open:hover{text-decoration:underline;text-underline-offset:4px}
+#reach{color:var(--ink);width:920px;max-width:96vw;max-height:94dvh;padding:0 24px 15px;scroll-padding-block:116px 20px;overscroll-behavior:contain}
+#reach .reach-head{position:sticky;top:0;background:var(--sheet);z-index:1;border-bottom:1px solid var(--line);padding:14px 0;flex-wrap:nowrap}
+#reach h2{font-size:clamp(19px,2vw,23px);letter-spacing:-.02em}
+#reach h3{font-size:16px;margin-bottom:10px}
+#reach p,#reach-announcement{font-size:14px;color:var(--soft);line-height:1.5;margin:10px 0}
+#reach-origin{color:var(--a);margin:0 0 3px}
+#reach button{min-height:44px}
+#reach-close{white-space:nowrap;flex:none}
+#reach-demo{display:flex;gap:6px}
+#reach-demo [aria-pressed=true]{background:#22443e;color:var(--a);border-color:#75baaa}
+#reach #reach-warning{color:var(--warm);font-size:13px}
+#reach-progress{width:100%;height:6px;accent-color:var(--a)}
+#reach .reach-choices{display:flex;gap:10px}
+#reach .reach-choices button{display:flex;flex:1 1 0;justify-content:space-between;gap:6px;flex-wrap:wrap;background:transparent;min-width:0;padding:12px 16px;color:var(--soft);border:1px solid var(--control);white-space:normal;text-align:left}
+#reach .reach-choices button[aria-pressed=true]{border-color:var(--a);color:var(--a);background:#1b3535;box-shadow:inset 0 -3px var(--a)}
+#reach .reach-choices button:hover{background:#263b42}
+#reach .reach-choices strong{font-weight:560;font-size:clamp(23px,2.5vw,31px);letter-spacing:-.025em}
+#reach #reach-verdict{font-size:16px;font-weight:530;color:var(--ink);margin:14px 0 18px}
+.reach-views{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:36px}
+.reach-views section{min-width:0}
+#reach-lines>div{display:grid;grid-template-columns:minmax(88px,auto) 1fr 72px;gap:10px;align-items:center;min-height:36px;font-size:14px}
+#reach-lines>div span:last-child{text-align:right}
+#reach-lines i{height:9px;background:#37454c}
+#reach-lines b{display:block;height:100%;background:var(--a)}
+#reach-lines .weakest{color:var(--warm)}
+#reach-lines .weakest b{background:var(--warm)}
+.reach-legend,.reach-axis{display:flex;gap:18px;align-items:center;font-size:12px;color:var(--soft);margin-bottom:6px}
+.reach-legend span:before{content:"";display:inline-block;width:10px;height:10px;background:#8498a7;margin-right:6px}
+.reach-legend span+span:before{background:var(--a)}
+.reach-axis{justify-content:space-between;margin:4px 0 -4px}
+#reach-chart{display:block;width:100%;height:auto;border-radius:4px;cursor:crosshair}
+#reach-seek{width:100%;min-height:38px;margin:0}
+#reach-back{font-size:13px;padding-inline:10px;flex:none}
+#reach #reach-reading{margin:0}
+#reach-info{margin-top:12px;border-top:1px solid var(--line)}
+#reach-info summary{padding:12px 0 6px;min-height:44px;color:var(--a);cursor:pointer}
+@media(max-width:720px){
+ #reach{padding:0 14px 12px}
+ .reach-views{grid-template-columns:minmax(0,1fr);gap:16px}
+ #reach-open{min-height:44px;margin-top:0}
+ #reach .reach-choices button{display:grid;grid-template-rows:1fr auto;justify-content:start;align-items:start;padding:10px;font-size:14px}
+ #reach .reach-choices strong{font-size:23px}
+ #reach #reach-verdict{font-size:15px}
+ #reach-demo button{padding-inline:6px;flex:1;font-size:14px}
+ #reach-lines>div{gap:6px}
+ #reach .reach-head{padding:10px 0}
+}
+@media(forced-colors:active){
+ #reach [aria-pressed=true]{outline:2px solid Highlight}
+ #reach-lines i{border:1px solid ButtonText}
+ #reach-lines b{background:ButtonText}
+}
+#reach #reach-point{color:var(--muted);font-size:13px;margin:-10px 0 20px}
+#reach-bias{margin-top:14px;border-top:1px solid var(--line)}
+#reach-bias summary{padding:12px 0 6px;min-height:44px;color:var(--a);cursor:pointer}
+#reach-bias label{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:14px}
+#reach-bound{width:100%;min-height:40px;margin:0;padding-inline:0;accent-color:var(--a)}
+.reach-bounds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 15px;margin-top:14px}
+.reach-bounds div{display:flex;flex-direction:column;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0;font-size:13px;color:var(--soft)}
+.reach-bounds strong{font-weight:560;font-size:clamp(18px,2vw,25px);letter-spacing:-.03em;color:var(--a)}
+#reach #reach-bias-text{color:var(--warm)}
+#reach #reach-bias .reach-axis{margin-top:-2px}
+#reach-bias{scroll-margin-top:4px}
+@media(max-width:410px){
+ .reach-bounds{column-gap:7px}
+ .reach-bounds strong{font-size:16px}
+ .reach-bounds div{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -1031,7 +1104,7 @@ body:has(#unheard[open]){overflow:hidden}
 <div id="drop" hidden>Drop one enrolled recording. You can include its .txt receipt and .sky archive.</div>
 <div class="line toolbar" id="workspace" tabindex="-1">
  <div id="examples">
-  <select id="mode" aria-label="Simulated example"><option value="crossing">Simulated flyover</option><option value="hold">Hold out a pass</option><option value="turning">A turning flight</option><option value="fault">A clock fault</option><option value="recording">Full recording · 4:24</option><option value="scene">New simulation</option><option value="precision">A misleading fit</option><option value="mirror">Mirrored flights</option><option value="missing">Missing aircraft</option><option value="steady">Steady tone</option></select>
+  <select id="mode" aria-label="Simulated example"><option value="crossing">Simulated flyover</option><option value="reach">Test one answer</option><option value="bias">A shared clock error</option><option value="hold">Hold out a pass</option><option value="turning">A turning flight</option><option value="fault">A clock fault</option><option value="recording">Full recording · 4:24</option><option value="scene">New simulation</option><option value="precision">A misleading fit</option><option value="mirror">Mirrored flights</option><option value="missing">Missing aircraft</option><option value="steady">Steady tone</option></select>
   <button id="continuous"><svg aria-hidden="true" class="icon"><use href="#wave-i"/></svg>Scan full example</button>
   <button id="rerun" class="plain" hidden>Recalculate</button>
   <button type="button" id="twins-open" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#twin-i"/></svg>Two places, one sound</button>
@@ -1133,7 +1206,8 @@ body:has(#unheard[open]){overflow:hidden}
 </div>
 <div id="results" hidden>
 <div id="verdict" tabindex="-1" aria-labelledby="verdict-title">
- <div class="finding"><h2 id="verdict-title"></h2><p id="takeaway"></p></div>
+ <div class="finding"><h2 id="verdict-title"></h2><p id="takeaway"></p>
+  <button type="button" id="reach-open" aria-haspopup="dialog">Test 250 m and 2 seconds <span aria-hidden="true">→</span></button></div>
  <div class="facts"><span><small id="vlabel">Model area</small><strong id="varea"></strong></span>
  <span><small id="tlabel">Estimated start · UTC</small><strong id="vtime"></strong></span></div>
  <div class="next-move"><button id="extend" hidden>Add a crossing flight</button>
@@ -1258,6 +1332,66 @@ body:has(#unheard[open]){overflow:hidden}
 <p class="foot" id="limits">Area and time each summarize 90% of model weight. Each 312.5 m cell contains nine tested positions. The percentages describe the model. Field accuracy is unknown.</p>
 </div>
 </main>
+<dialog id="reach" aria-labelledby="reach-title" aria-describedby="reach-intro">
+ <div class="line reach-head">
+  <div><small id="reach-origin"></small><h2 id="reach-title">What can one answer cover?</h2></div>
+  <button type="button" id="reach-close" autofocus>Close</button>
+ </div>
+ <p id="reach-intro">A single place and time must be within <b>250 m</b> and <b>2 seconds</b> of the same possibilities. See how much model weight that can cover.</p>
+ <div id="reach-demo" role="group" aria-label="Number of simulated passes">
+  <button id="reach-one" type="button">1 pass</button>
+  <button id="reach-two" type="button">2 passes</button>
+  <button id="reach-three" type="button">3 passes</button>
+ </div>
+ <p id="reach-warning"></p>
+ <progress id="reach-progress" max="1" aria-label="Checking place and time"></progress>
+ <div id="reach-announcement" role="status" aria-atomic="true"></div>
+ <div id="reach-work" hidden>
+  <div class="reach-choices" role="group" aria-label="Which answer to inspect">
+   <button id="reach-full" type="button" aria-pressed="true"><span>All passes</span><strong id="reach-cover"></strong></button>
+   <button id="reach-steady" type="button" aria-pressed="false"><span>Allow one missing</span><strong id="reach-floor"></strong></button>
+  </div>
+  <p id="reach-verdict"></p>
+  <p id="reach-point"></p>
+  <div class="reach-views">
+   <section>
+    <h3 id="reach-ledger-title">Keep that answer fixed</h3>
+    <div id="reach-lines" role="list" aria-labelledby="reach-ledger-title"></div>
+    <p id="reach-action"></p>
+   </section>
+   <section>
+    <h3>Move the clock</h3>
+    <div class="reach-legend"><span>All places</span><span>Inside 250 m</span></div>
+    <canvas id="reach-chart" width="854" height="200" role="img" aria-label="Model weight by clock correction"></canvas>
+    <div class="reach-axis" aria-hidden="true"><span>−30 s</span><span>0</span><span>+30 s</span></div>
+    <input type="range" min="-30" max="30" value="0" step="1" id="reach-seek" aria-label="Test clock correction" aria-describedby="reach-reading">
+    <div class="line"><p id="reach-reading"></p><button type="button" id="reach-back">Reset time</button></div>
+   </section>
+  </div>
+  <details id="reach-bias">
+   <summary>What if every flight uses the same wrong clock?</summary>
+   <p>A shared timestamp error can move every flight and the inferred recording start together. The sound can still fit perfectly. Try a bound on that error.</p>
+   <label for="reach-bound">Possible common error <strong id="reach-tolerance"></strong></label>
+   <input type="range" min="0" max="6" value="3" step="0.5" id="reach-bound" aria-describedby="reach-bias-text">
+   <div class="reach-axis" aria-hidden="true"><span>Exact</span><span>±3 s</span><span>±6 s</span></div>
+   <div class="reach-bounds">
+    <div><span>Keep this start</span><strong id="reach-stay"></strong></div>
+    <div><span>Best start here</span><strong id="reach-choose"></strong></div>
+    <div><span>Any place, at most</span><strong id="reach-any"></strong></div>
+   </div>
+   <p id="reach-bias-text" role="status" aria-atomic="true"></p>
+   <p>Use every selected pass. The first two figures keep the summary place fixed. The last counts all places together, giving an upper bound. A late download is different from a wrong timestamp.</p>
+  </details>
+  <details id="reach-info">
+   <summary>How this works</summary>
+   <p id="reach-apart"></p>
+   <p id="reach-detail"></p>
+   <p>A disk can sit between samples. The disk search allows any centre in the square, including one with no weight of its own. Percentages are rounded. Changing the clock below the chart tests the full set of passes at that same place. It leaves the result above unchanged.</p>
+   <p>With several passes, each possible deletion creates a smaller comparison. We also keep the original. The second number is the best percentage one fixed answer can cover in the weakest comparison. Each row uses its own total weight.</p>
+   <p>These weights depend on the observed traffic, pitch model and sampling grid. Missing flights, clock errors and swapped sounds can still produce a tight fit. A separate pitch check asks about positions between samples.</p>
+  </details>
+ </div>
+</dialog>
 <dialog id="lab" aria-labelledby="lab-title" aria-describedby="lab-info">
  <div class="line"><h2 id="lab-title">Test a prediction</h2><button id="lab-close" type="button" autofocus>Close</button></div>
  <p id="lab-info"></p>
@@ -1629,6 +1763,7 @@ body:has(#unheard[open]){overflow:hidden}
  <p>Listen to a passing plane. Compare its pitch with the motion of nearby flights. A match can suggest a place and a start time inside the search window.</p>
  <div class="guide-actions">
   <button type="button" id="guide-twins">Hear two possible places</button>
+  <button type="button" id="guide-reach">Test one answer</button>
   <button type="button" id="guide-holdout">Hold out a whole pass</button>
   <button type="button" id="guide-moments">Hear the key moments</button>
  </div>
@@ -3787,6 +3922,171 @@ const SkySignature=(()=>{
 })()
 
 ;
+/* A single report must cover place AND time on the same weighted samples.
+   The nine footprints are checked with exact integer arithmetic in
+   tools/check_reach.py. No waveform, metadata or geographic input here. */
+const SkyReach=(()=>{
+  "use strict"
+  const M=SkyMatch,N=192,H=61,area=N*N,step=20000/N
+  const guard=ok=>{if(!ok)throw Error("Invalid joint weights for the precision check.")}
+  // Radius = 12/5 lattice spacings. The centres are in units of 1/25.
+  const shapes=[[0,0]]
+  for(const a of [-1,1])for(const b of [-1,1])shapes.push([9*a,7*b],[7*a,9*b])
+  const masks=shapes.map(([u,v])=>{
+    const points=[]
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)
+      if((25*dx-u)**2+(25*dy-v)**2<=60**2)points.push([dx,dy])
+    return {u,v,points}
+  })
+  const limit=x=>Math.max(0,Math.min(1,x))
+  const add5=(a,t)=>a[t]+a[t+1]+a[t+2]+a[t+3]+a[t+4]
+  function load(joint){
+    guard(joint instanceof Float32Array&&joint.length===area*H)
+    const bins=new Array(area),time=new Float64Array(H),occupied=[]
+    let total=0
+    for(let k=0;k<area;k++){
+      const cell=Math.floor(k/9),probe=k%9
+      const x=cell%64*3+probe%3,y=Math.floor(cell/64)*3+Math.floor(probe/3),z=y*N+x
+      const base=k*H
+      let row
+      for(let t=0;t<H;t++){
+        const w=joint[base+t]
+        if(w===0)continue
+        guard(Number.isFinite(w)&&w>0)
+        if(!row){
+          row=bins[z]=[]
+          occupied.push(z)
+        }
+        row.push(t,w)
+        time[t]+=w
+        total+=w
+      }
+    }
+    guard(total>0)
+    return {bins,time,total,occupied}
+  }
+  function add(a,line){
+    if(line)for(let i=0;i<line.length;i+=2)a[line[i]]+=line[i+1]
+  }
+  function gather(grid,mask,x,y,out){
+    out.fill(0)
+    for(const [dx,dy] of mask.points){
+      const a=x+dx,b=y+dy
+      if(a>=0&&a<N&&b>=0&&b<N)add(out,grid.bins[b*N+a])
+    }
+    return out
+  }
+  function sum(a){
+    let s=0
+    for(let j=0;j<a.length;j++)s+=a[j]
+    return s
+  }
+  const top=()=>({value:-1,primary:-1,distance:Infinity})
+  function take(best,value,primary,x,y,k,t,ref){
+    if(value<best.value||value===best.value&&primary<best.primary)return
+    const mask=masks[k],east=(x+.5+mask.u/25)*step-10000,north=(y+.5+mask.v/25)*step-10000
+    // Only a tie breaker. Prefer a window near the largest single sample.
+    const d=((east-ref.x)**2+(north-ref.y)**2)/250**2+((t-28-ref.offset)/2)**2
+    if(value===best.value&&primary===best.primary&&d>=best.distance)return
+    Object.assign(best,{value,primary,distance:d,x,y,k,t,east,north})
+  }
+  function describe(best,grids){
+    const {x,y,t,k,east,north}=best
+    const lines=grids.map(grid=>{
+      const a=gather(grid,masks[k],x,y,new Float64Array(H))
+      const w=limit(add5(a,t)/grid.total)
+      return {both:w,place:limit(sum(a)/grid.total),time:limit(add5(grid.time,t)/grid.total)}
+    })
+    const row=grids[0],inside=gather(row,masks[k],x,y,new Float64Array(H))
+    return {x:east,y:north,offset:t-28,mask:[x,y,k],lines,minimum:Math.min(...lines.map(q=>q.both)),
+      inside:Array.from(inside,v=>v/row.total)}
+  }
+  async function optimize(fields,ref,progress=async()=>{}){
+    guard(Array.isArray(fields)&&fields.length>=1&&fields.length<=4&&ref&&
+      [ref.x,ref.y,ref.offset].every(Number.isFinite)&&Math.abs(ref.offset)<=30)
+    const grids=fields.map(load),main=grids[0]
+    const all=top(),steady=top(),curves=grids.map(()=>new Float64Array(H))
+    let time=0,place=0
+    for(let i=0;i<=56;i++)time=Math.max(time,add5(main.time,i)/main.total)
+    let visited=0
+    const picked=new Uint8Array(area)
+    for(const [k,mask] of masks.entries()){
+      const cells=[]
+      picked.fill(0)
+      for(const z of main.occupied){
+        const i=z%N,j=(z-i)/N
+        for(const [dx,dy] of mask.points){
+          const x=i-dx,y=j-dy,p=N*y+x
+          if(x>=0&&x<N&&y>=0&&y<N&&!picked[p]){
+            cells.push(p)
+            picked[p]=1
+          }
+        }
+      }
+      // Any positive minimum must contain a positive full-grid sample.
+      // A zero minimum is also considered on every such footprint.
+      for(let j=0;j<cells.length;j++){
+        if(!(j%2048))await progress("Checking possible regions",(k+j/cells.length)/masks.length)
+        const z=cells[j],x=z%N,y=(z-x)/N
+        const a=gather(main,mask,x,y,curves[0])
+        const marginal=sum(a)/main.total
+        place=Math.max(place,marginal)
+        for(let q=1;q<grids.length;q++)gather(grids[q],mask,x,y,curves[q])
+        for(let t=0;t<=56;t++){
+          const w=add5(a,t)/main.total
+          if(w===0)continue
+          take(all,w,w,x,y,k,t,ref)
+          if(grids.length>1&&w>=steady.value){
+            let worst=w
+            for(let q=1;q<grids.length;q++)worst=Math.min(worst,add5(curves[q],t)/grids[q].total)
+            take(steady,worst,w,x,y,k,t,ref)
+          }
+        }
+      }
+      visited+=cells.length
+    }
+    guard(all.value>0)
+    return {place:limit(place),time:limit(time),full:describe(all,grids),
+      robust:grids.length===1?null:describe(steady,grids),
+      times:Array.from(main.time,v=>v/main.total),visited,samples:main.occupied.length}
+  }
+  async function run(task,progress=async()=>{}){
+    guard(task?.type==="reach"&&Object.keys(task).sort().join()==="passes,type")
+    const p=task.passes
+    guard(Array.isArray(p)&&p.length>=1&&p.length<=3)
+    if(p.some(q=>!q))return {reason:"One pass has no fit. No joint answer is available."}
+    const passes=p.map(joint=>({joint}))
+    const joint=passes.length===1?p[0]:M.combine(passes).joint
+    if(!joint)return {reason:"These passes have no shared result. No joint answer is available."}
+    const ref=primary(joint)
+    const fields=[joint],missing=[]
+    if(p.length>1)for(let i=0;i<p.length;i++){
+      const rest=passes.filter((_,j)=>i!==j)
+      const field=rest.length===1?rest[0].joint:M.combine(rest).joint
+      if(!field)missing.push(i)
+      else fields.push(field)
+    }
+    const answer=await optimize(missing.length?[joint]:fields,ref,progress)
+    await progress("Precision check ready",1)
+    return {...answer,missing}
+  }
+  function primary(joint){
+    guard(joint instanceof Float32Array&&joint.length===area*H)
+    let index=0
+    for(let j=1;j<joint.length;j++)if(joint[j]>joint[index])index=j
+    const probe=Math.floor(index/H)
+    return {...M.point(Math.floor(probe/9),probe%9),offset:index%H-30}
+  }
+  function worker(scope){
+    scope.onmessage=async({data})=>{
+      try{scope.postMessage({result:await run(data,(message,fraction)=>scope.postMessage({message,fraction}))})}
+      catch(e){scope.postMessage({error:e.message})}
+    }
+  }
+  return {run,worker,optimize,masks}
+})()
+
+;
 /* An independent sensitivity calculation. This never edits the match,
    admits a path to the original fit, or accepts any recording metadata. */
 const SkyLimits=(()=>{
@@ -4548,7 +4848,7 @@ const SkyJobs=(()=>{
     cancelJob=cancelThis
     try{
       if(typeof Worker!=="undefined"&&typeof URL.createObjectURL==="function"){
-        const entry=task.type==="transfer"?"SkySignature":task.type==="continuous"?"SkyCover":task.type==="limits"?"SkyLimits":task.type==="envelope"?"SkyEnvelope":"SkyCompute"
+        const entry=task.type==="reach"?"SkyReach":task.type==="transfer"?"SkySignature":task.type==="continuous"?"SkyCover":task.type==="limits"?"SkyLimits":task.type==="envelope"?"SkyEnvelope":"SkyCompute"
         const source=document.getElementById("compute").textContent+"\n"+entry+".worker(self)"
         try{
           url=URL.createObjectURL(new Blob([source],{type:"text/javascript"}))
@@ -4572,7 +4872,7 @@ const SkyJobs=(()=>{
         worker.terminate();worker=null
       }
       let latest=-Infinity
-      const engine=task.type==="transfer"?SkySignature:task.type==="continuous"?SkyCover:task.type==="limits"?SkyLimits:task.type==="envelope"?SkyEnvelope:SkyCompute
+      const engine=task.type==="reach"?SkyReach:task.type==="transfer"?SkySignature:task.type==="continuous"?SkyCover:task.type==="limits"?SkyLimits:task.type==="envelope"?SkyEnvelope:SkyCompute
       return await engine.run(task,async(message,fraction)=>{
         if(stale)throw Error("Cancelled")
         const now=performance.now()
@@ -5174,6 +5474,7 @@ const SkyReadout=(()=>{
     }else if(view.mirrored&&joined&&clock===null){
       explain="Each flight has a counterpart at the same speed and height. Opposite places give identical pitch changes."
     }
+    $("reach-open").hidden=clock!==null||!!view.single
     write("verdict-title",title)
     write("takeaway",explain)
     write("vtime",time);write("varea",area)
@@ -7280,6 +7581,247 @@ const SkyUnheard=(()=>{
 })()
 
 ;
+/* A common clock offset is shared by all samples. Search the exact
+   breakpoints of the closed two-second tolerance on the one-second grid. */
+const SkyReference=(()=>{
+  "use strict"
+  const check=ok=>{if(!ok)throw Error("Invalid clock-weight comparison.")}
+  const bounded=x=>Math.min(1,Math.max(0,x))
+  function validate(a,d){
+    check(a.length===61&&a.every(x=>Number.isFinite(x)&&x>=0)&&
+      a.reduce((t,v)=>t+v,0)<=1+1e-8&&Number.isFinite(d)&&d>=0&&d<=6)
+  }
+  function cover(hist,low,high){
+    let w=0
+    for(let k=Math.max(-30,low);k<=Math.min(30,high);k++)w+=hist[k+30]
+    return bounded(w)
+  }
+  function fixed(hist,t,d){
+    // For d>0 and u in (j,j+1), exactly j-1,...,j+2 are in range.
+    // Integer u covers both adjacent cells. Only open cells can bind.
+    if(!d)return cover(hist,Math.ceil(t-2),Math.floor(t+2))
+    const first=Math.floor(t-d),last=Math.ceil(t+d)-1
+    let common=1
+    for(let j=first;j<=last;j++)common=Math.min(common,cover(hist,j-1,j+2))
+    return common
+  }
+  function best(hist,d,anchor){
+    validate(hist,d)
+    check(Number.isFinite(anchor)&&Math.abs(anchor)<=30)
+    const length=Math.ceil(2*d)
+    let value=-1,offset=null
+    // A segment of length 2d crosses at least ceil(2d) adjacent open
+    // cells. Their midpoint attains the same bound or a higher one.
+    for(let j=Math.ceil(-30-length/2);j<=Math.floor(30-length/2);j++){
+      const t=j+length/2
+      const w=fixed(hist,t,d)
+      if(w>value||w===value&&Math.abs(t-anchor)<Math.abs(offset-anchor)){
+        value=w;offset=t
+      }
+    }
+    return {value,offset}
+  }
+  function evaluate(times,inside,d,anchor){
+    const here=best(inside,d,anchor),any=best(times,d,anchor)
+    check(inside.every((v,i)=>v<=times[i]+1e-9))
+    const ceiling=1/Math.max(1,Math.ceil(d/2))
+    check(here.value<=any.value+1e-8&&any.value<=ceiling+1e-8)
+    return {here,any,ceiling,original:fixed(inside,anchor,d)}
+  }
+  return {evaluate,best,fixed}
+})()
+
+;
+/* Summarize the retained samples without changing the match. */
+const SkyReachView=(()=>{
+  "use strict"
+  const $=id=>document.getElementById("reach"+(id?"-"+id:""))
+  const put=(k,value)=>{$(k).textContent=value}
+  const dialog=$(""),controls=["one","two","three"]
+  let rev=0,context=null,data=null,steady=false,waiting=false
+  const selected=()=>steady?data.robust:data.full
+  const seconds=x=>(x>0?"+":x<0?"−":"")+Math.abs(x)+" s"
+  const pct=v=>v<=0?"0%":v<.00005?"<0.01%":v>=1?"100%":v>.99995?">99.99%":
+    (100*v).toFixed(2).replace(/\.00$/,"")+"%"
+  function chart(){
+    if(!data)return
+    const item=selected(),times=data.times,inside=item.inside,t=$("seek").valueAsNumber
+    const canvas=$("chart"),w=canvas.width,h=canvas.height,c=canvas.getContext("2d")
+    const peak=Math.max(...times),dx=w/61
+    c.fillStyle="#0a131b";c.fillRect(0,0,w,h)
+    c.fillStyle="#47372a";c.fillRect((t+28)*dx,0,5*dx,h)
+    let total=0
+    for(let j=0;j<61;j++){
+      if(Math.abs(j-t-30)<=2)total+=inside[j]
+      for(const [a,ink] of [[times,"#8498a7"],[inside,"#8de9ce"]]){
+        const hh=(h-12)*a[j]/peak
+        if(hh>0){c.fillStyle=ink;c.fillRect(j*dx+1,h-hh,dx-2,hh)}
+      }
+    }
+    c.strokeStyle="#ffcb83";c.lineWidth=3;c.strokeRect((t+28)*dx,2,dx*5,h-4)
+    const caption=seconds(t)+" · "+pct(total)+" with all "+(context.count===1?"samples":"passes")
+    put("reading",caption)
+    $("seek").setAttribute("aria-valuetext",caption+" within 250 metres and two seconds")
+    canvas.setAttribute("aria-label","Clock weights for the original selection. "+caption+". Use the slider to inspect every second.")
+    $("back").disabled=t===item.offset
+  }
+  function bias(){
+    if(!data)return
+    const d=$("bound").valueAsNumber,z=selected()
+    const measure=SkyReference.evaluate(data.times,z.inside,d,z.offset)
+    const label=d?"±"+d+" s":"Exact"
+    put("tolerance",label)
+    $("bound").setAttribute("aria-valuetext",d?"Up to "+d+" seconds in either direction":"No common error")
+    put("stay",pct(measure.original));put("choose",pct(measure.here.value));put("any",pct(measure.any.value))
+    const why=d>2?" The extreme clock settings are more than four seconds apart. No answer can retain more than "+pct(measure.ceiling)+" across that range.":d?
+      " One answer must withstand every error in the range.":" This keeps the original clock reference."
+    const hint=measure.here.value===0?"No start at this place keeps positive weight for every allowed error.":
+      "At "+seconds(measure.here.offset)+", this place retains at least "+pct(measure.here.value)+" of the original weight."
+    put("bias-text",hint+why)
+  }
+  function choose(worst){
+    if(!data||worst&&!data.robust)return
+    steady=worst
+    const item=selected(),n=context.count
+    $("full").setAttribute("aria-pressed",String(!steady))
+    $("steady").setAttribute("aria-pressed",String(steady))
+    const title=steady?
+      "The best fixed answer covers "+pct(item.minimum)+" in its weakest comparison.":
+      "One answer can cover up to "+pct(item.lines[0].both)+" of the original model weight."
+    let extra=""
+    if(data.robust){
+      const shortfall=data.full.lines[0].both-data.robust.minimum
+      extra=steady?" It must work for every row below.":shortfall>.005?
+        " Allowing one missing pass lowers that to "+pct(data.robust.minimum)+".":" The best share barely changes if one pass is missing."
+    }
+    put("verdict",title+extra)
+    const stamp=new Date(1000*(context.utc+item.offset)).toISOString().slice(0,19).replace("T"," ")
+    const side=(a,b,c)=>Math.abs(Math.round(a)).toLocaleString("en-US")+" m "+(a<0?c:b)
+    put("point","One possible centre · "+side(item.x,"east","west")+" and "+side(item.y,"north","south")+
+      " of the search centre · "+stamp+" UTC. This summary can lie between fits.")
+    bias()
+    put("announcement",title+extra)
+    $("announcement").className="sr"
+    $("lines").replaceChildren()
+    for(const [i,l] of item.lines.entries()){
+      const row=document.createElement("div")
+      row.setAttribute("role","listitem")
+      const label=document.createElement("span"),rail=document.createElement("i"),bar=document.createElement("b"),value=document.createElement("span")
+      label.textContent=i?"Omit pass "+i:n===1?"This pass":"All "+n
+      rail.setAttribute("aria-hidden","true")
+      bar.style.width=100*l.both+"%"
+      rail.append(bar)
+      value.textContent=pct(l.both)
+      row.append(label,rail,value)
+      if(item.lines.length>1&&l.both===item.minimum)row.classList.add("weakest")
+      $("lines").append(row)
+    }
+    const low=item.lines.findIndex(x=>x.both===item.minimum)
+    const prompt=context.example&&n<3?"Try "+(n===1?"2":"3")+" passes to see what another flight adds.":
+      n===1?"An independent crossing flight could distinguish the remaining possibilities.":
+      low?"The smallest share occurs without pass "+low+". Check its timing and flight coverage.":"The complete comparison is among the weakest."
+    put("action",data.missing.length?"Removing pass "+data.missing.map(k=>k+1).join(" or ")+" left no shared fit. The second score is unavailable.":prompt)
+    put("apart","The best place alone covers "+pct(data.place)+". The best time alone covers "+pct(data.time)+". Those separate maxima need not occur together.")
+    put("detail",data.samples.toLocaleString("en-US")+" weighted positions across 61 possible seconds. Checked "+data.visited.toLocaleString("en-US")+" distinct disk placements that touch the weighted positions.")
+    $("seek").value=String(item.offset)
+    chart()
+  }
+  function wipe(){
+    data=null;steady=false
+    $("work").hidden=true;$("progress").hidden=true
+    $("lines").replaceChildren()
+    $("info").open=false
+    $("bias").open=false
+    for(const name of ["announcement","verdict","detail","apart","cover","floor","reading","action","point","tolerance","stay","choose","any","bias-text"])put(name,"")
+    $("bound").value="3";$("bound").removeAttribute("aria-valuetext")
+    $("seek").value="0";$("seek").removeAttribute("aria-valuetext")
+    $("chart").width=$("chart").width
+    $("chart").setAttribute("aria-label","No comparison loaded")
+    $("announcement").className=""
+    if(waiting){SkyJobs.cancel();waiting=false}
+  }
+  // The public teaching grids have reference fractions computed independently
+  // in tests/test_reach.py. Only check agreement. Never substitute an answer.
+  function agrees(q,n,example){
+    const first=q.full.lines[0].both,r=q.robust
+    if(!(first>0&&first<=q.time+1e-9&&first<=q.place+1e-9))return false
+    if(r&&!(r.minimum<=first+1e-9&&r.minimum+1e-9>=q.full.minimum))return false
+    if(!example||n===1)return true
+    return r&&Math.abs(first-1)<1e-9&&Math.round(1e7*r.minimum)===(n===2?304170:6714721)
+  }
+  async function analyze(n){
+    const token=++rev
+    wipe()
+    context.count=n
+    put("origin",context.kind+" · "+(n===1?"1 pass":n+" passes"))
+    controls.forEach((key,i)=>$(key).setAttribute("aria-pressed",String(i+1===n)))
+    put("announcement","Checking the joint weight for every possible centre…")
+    $("progress").value=0;$("progress").hidden=false
+    waiting=true
+    try{
+      if(context.example)while(context.passes.length<n)context.passes.push(SkyExamples.read(context.passes.length).result.joint)
+      const task={type:"reach",passes:context.passes.slice(0,n)}
+      const q=context.cache[n]||await SkyJobs.start(task,(_,f)=>{if(token===rev)$("progress").value=f})
+      if(token!==rev)return
+      if(q.reason){put("announcement",q.reason);return}
+      if(!agrees(q,n,context.example)){
+        put("announcement","The independent checks disagree. This summary is unavailable. Close to return to your original match.")
+        return
+      }
+      context.cache[n]=data=q
+      $("work").hidden=false
+      $("steady").hidden=!q.robust
+      put("cover",pct(q.full.lines[0].both))
+      put("floor",q.robust?pct(q.robust.minimum):"")
+      choose(false)
+      if(context.inspectBias){
+        $("bias").open=true
+        $("bound").focus({preventScroll:true});$("bias").scrollIntoView({block:"start"})
+      }
+    }catch{
+      if(token===rev)put("announcement","Could not check this grid. Close to return to the original result.")
+    }finally{
+      if(token===rev){waiting=false;$("progress").hidden=true}
+    }
+  }
+  function clear(){
+    rev++;wipe();context=null
+    put("origin","");put("warning","")
+    if(dialog.open)dialog.close()
+  }
+  function close(){
+    const el=context?.trigger
+    clear();el?.focus({preventScroll:true})
+  }
+  function open(items,kind,example,warning,trigger,utc,inspectBias=false){
+    if(!items.length||dialog.open)return
+    clear()
+    context={kind,example,trigger,utc,inspectBias,passes:items.map(i=>i.result.joint||null),cache:{}}
+    $("demo").hidden=!example
+    put("warning",(warning?warning+" ":"")+"Model weight cannot establish real-world accuracy. Your match stays unchanged.")
+    dialog.showModal()
+    dialog.scrollTop=0
+    return analyze(items.length)
+  }
+  for(const [i,k] of controls.entries())$(k).onclick=()=>{if(context?.example)return analyze(i+1)}
+  $("bound").oninput=bias
+  $("steady").onclick=()=>choose(true)
+  $("full").onclick=()=>choose(false)
+  $("seek").oninput=chart
+  $("chart").onclick=e=>{
+    if(!data)return
+    const box=$("chart").getBoundingClientRect()
+    const step=Math.floor(61*(e.clientX-box.left)/box.width)
+    $("seek").value=String(Math.max(0,Math.min(60,step))-30)
+    chart();$("seek").focus({preventScroll:true})
+  }
+  $("back").onclick=()=>{if(data){$("seek").value=String(selected().offset);chart();$("seek").focus({preventScroll:true})}}
+  $("close").onclick=close
+  dialog.addEventListener("cancel",event=>{event.preventDefault();close()})
+  return {open,clear}
+})()
+
+;
 /* Sparse, public simulations only. The builder binds every table to
    the numerical sources. No operator data is ever passed to this code. */
 const SkyMeshCache=(()=>{
@@ -8709,7 +9251,7 @@ const SkyStudio=(()=>{
     }
   }
   function clearResults(){
-    SkyUnheard.clear();SkyStudio.clear();epoch++;SkyJobs.cancel();stop();busy(false)
+    SkyReachView.clear();SkyUnheard.clear();SkyStudio.clear();epoch++;SkyJobs.cancel();stop();busy(false)
     active=null;items=[];combined=null;focus=0
     SkyLab.clear();V.clear();V.compare([],null);R.display(null)
     $("hear-moments").hidden=$("test-invite").hidden=$("limit-open").hidden=$("limit-miss").hidden=true
@@ -9047,11 +9589,12 @@ const SkyStudio=(()=>{
       await execute("short",true)
       if(clip||scene||recording||items.length!==2||!items.every(d=>sampleIds.has(d)))return
     }
-    const trigger=$(kind==="turning"||kind==="refine"?"refine-open":"unheard-open")
+    if(kind==="bias"){await openReach(true);return}
+    const trigger=$(kind==="reach"?"reach-open":kind==="turning"||kind==="refine"?"refine-open":"unheard-open")
     if(!trigger.hidden){trigger.focus();await trigger.click()}
   }
   function demo(){
-    if(["hold","turning","fault"].includes($("mode").value))return guided($("mode").value)
+    if(["hold","turning","fault","reach","bias"].includes($("mode").value))return guided($("mode").value)
     reset()
     if($("mode").value==="precision"){
       $("mode").value="crossing"
@@ -9203,6 +9746,20 @@ const SkyStudio=(()=>{
     }
   }
   $("hear-moments").onclick=moments
+  function openReach(bias=false){
+    if(!active||!$("cancel").hidden||!$("no").hidden||$("reach-open").hidden)return
+    stop()
+    const selected=joint()?items:[active]
+    const sample=!clip&&selected.every((p,i)=>sampleIds.get(p)===i)
+    const label=clip?"Local recording":"Simulation"
+    const j=joint()||active===items[1]
+    const warning=j&&scene?.slip?"The passes have different clock corrections.":
+      j&&scene?.donor?"The two sounds came from different places.":
+      j&&scene?.omitted?"The generating flight is missing.":
+      !joint()&&items.length>1?"Only pass "+(items.indexOf(active)+1)+" is selected.":""
+    return SkyReachView.open(selected,label,sample,warning,$("reach-open"),recording?recording.utc:selected[0].utc,bias)
+  }
+  $("reach-open").onclick=()=>openReach()
   $("unheard-open").onclick=()=>{
     if(items.length<2||!$("cancel").hidden)return
     const caution=scene?.slip?"Simulation with a four-second error in the second flight’s clock. These two passes do not share one correction.":scene?.donor?"Simulation with swapped audio. The two sounds came from different places.":
@@ -9212,12 +9769,14 @@ const SkyStudio=(()=>{
   }
   $("help").onclick=()=>{
     stop()
+    $("guide-reach").hidden=!active||!$("no").hidden||$("reach-open").hidden||!$("cancel").hidden
     $("guide-holdout").hidden=items.length<2||!$("cancel").hidden
     $("guide-twins").hidden=$("twins-open").hidden||!!clip||!!recording||!$("cancel").hidden
     $("guide-moments").hidden=$("limit-open").hidden||!active||!sampleIds.has(active)||!$("cancel").hidden
     $("guide").showModal()
     $("guide").scrollTop=0
   }
+  $("guide-reach").onclick=()=>{$("guide").close();$("reach-open").click()}
   $("guide-holdout").onclick=()=>{$("guide").close();$("unheard-open").click()}
   $("guide-twins").onclick=()=>{$("guide").close();$("twins-open").click()}
   $("guide-moments").onclick=()=>{$("guide").close();moments()}
@@ -9240,27 +9799,34 @@ const SkyStudio=(()=>{
   window.addEventListener("pageshow",e=>{if(e.persisted)resetDemo()})
   // Only fixed teaching examples can open via a link. No inputs, times,
   // file names or location parameters are read from the URL.
-  if(location.hash==="#twins"||location.hash==="#limits"||location.hash==="#moments"){
+  const actions={"#refine":"refine","#reach":"reach","#clock-bias":"bias","#unheard":"hold","#turning":"turning","#clock-fault":"fault"}
+  const examples=["#twins","#limits","#moments","#pair-check","#precision","#swap","#mirror"]
+  function launch(hash){
+    if(Object.hasOwn(actions,hash))return guided(actions[hash])
+    if(hash==="#precision"||hash==="#mirror"){
+      $("mode").value=hash.slice(1);return demo()
+    }
+    if(hash==="#swap"){
+      $("mode").value="scene";demo();$("scene-false").click();return
+    }
     $("mode").value="crossing"
-    Promise.resolve(demo()).then(()=>{
-      if(clip||scene||recording||items.length!==1)return
-      if(location.hash==="#moments")moments()
-      else $(location.hash==="#twins"?"twins-open":"limit-open").click()
+    const ready=demo(),token=epoch
+    if(!examples.includes(hash))return
+    Promise.resolve(ready).then(()=>{
+      if(epoch!==token||clip||scene||recording||items.length!==1)return
+      if(hash==="#pair-check")SkyPairs.example()
+      else if(hash==="#moments")moments()
+      else $(hash==="#twins"?"twins-open":"limit-open").click()
     })
-  }else if(location.hash==="#refine"||location.hash==="#unheard"){
-    guided(location.hash==="#unheard"?"hold":"refine")
-  }else if(location.hash==="#precision"){
-    $("mode").value="precision";demo()
-  }else if(location.hash==="#turning"||location.hash==="#clock-fault"){
-    guided(location.hash==="#turning"?"turning":"fault")
-  }else if(location.hash==="#swap"){
-    $("mode").value="scene";demo();$("scene-false").click()
-  }else if(location.hash==="#mirror"){
-    $("mode").value="mirror";demo()
-  }else if(location.hash==="#pair-check"){
-    $("mode").value="crossing"
-    Promise.resolve(demo()).then(()=>{if(!clip&&!scene&&!recording&&items.length===1)SkyPairs.example()})
-  }else demo()
+  }
+  window.addEventListener("hashchange",()=>{
+    const hash=location.hash
+    if(!Object.hasOwn(actions,hash)&&!examples.includes(hash))return
+    if(clip){speak("The example link was ignored to keep your local recording open.");return}
+    if($("guide").open)$("guide").close()
+    launch(hash)
+  })
+  launch(location.hash)
 })()
 </script>
 </body>

@@ -51,14 +51,17 @@ const Option=function(title,value){
  const element=doc.createElement("option")
  element.textContent=title;element.value=String(value);return element
 }
-const app=new Function("window","document","location","Option","cancelAnimationFrame",code+";return SkyMatch")
+const app=new Function("window","document","location","Option","cancelAnimationFrame",code+";return {M:SkyMatch,jobs:SkyJobs}")
 const guided=process.argv.includes("--scenes")
 const lesson=process.argv.includes("--studio")
 const refinement=process.argv.includes("--refine")
 const unheard=process.argv.includes("--unheard")
 const turns=process.argv.includes("--turning")
 const badClock=process.argv.includes("--clock-fault")
-const M=app(win,doc,{protocol:"file:",hash:badClock?"#clock-fault":turns?"#turning":unheard?"#unheard":refinement?"#refine":lesson?"#twins":guided?"#pair-check":""},Option,()=>{})
+const reach=process.argv.includes("--reach")
+const route={protocol:"file:",hash:reach?"#reach":badClock?"#clock-fault":turns?"#turning":unheard?"#unheard":refinement?"#refine":lesson?"#twins":guided?"#pair-check":""}
+const {M,jobs}=app(win,doc,route,Option,()=>{})
+const navigate=hash=>{route.hash=hash;win.dispatchEvent(new win.Event("hashchange"))}
 function input(id,files){Object.defineProperty($(id),"files",{value:files,configurable:true})}
 function data(index=0){return bytes(M.examplePass(index).y)}
 function bytes(y){
@@ -97,6 +100,16 @@ async function realDay(path){
    if(!index){
      assert($("no").hidden&&$("regions").children.length>0)
      assert($("checks-list").textContent.includes("of "+tracks.length+" paths"))
+     const region=$("varea").textContent
+     navigate("#unheard")
+     assert.equal($("varea").textContent,region)
+     assert(!$("unheard").open&&$("announce").textContent.includes("ignored"))
+     await $("reach-open").onclick()
+     assert($("reach").open&&$("reach-demo").hidden&&$("reach-steady").hidden)
+     assert($("reach-origin").textContent.startsWith("Local recording"))
+     assert($("reach-cover").textContent.endsWith("%"))
+     $("reach-close").click()
+     assert.equal($("varea").textContent,region)
      $("offset").value="4";$("offset").oninput()
      assert($("regions").children.length>0&&$("travel").textContent.includes("travel"))
    }else assert(!$("no").hidden&&!$("regions").children.length)
@@ -105,6 +118,85 @@ async function realDay(path){
 }
 ;(async()=>{
  await wait(()=>!$("results").hidden&&!$("play").disabled&&$("cancel").hidden)
+ if(reach){
+   await wait(()=>$("reach").open&&$("reach-progress").hidden)
+   assert(!$("reach-work").hidden&&!$("reach-demo").hidden)
+   const before=$("varea").textContent
+   assert.equal($("reach-cover").textContent,"100%")
+   assert.equal($("reach-floor").textContent,"3.04%")
+   assert.equal($("reach-lines").children.length,3)
+   assert($("reach-point").textContent.includes("UTC"))
+   // In this example the 250 m disk contains every positive sample.
+   // The adverse 3 s shift keeps only the weight at +6 s of +6,+7,+8.
+   const demo=JSON.parse(fs.readFileSync("web/assets/examples.json","utf8")).examples
+   const maps=demo.slice(0,2).map(d=>new Map(Array.from({length:d.joint.length/2},(_,j)=>d.joint.slice(2*j,2*j+2))))
+   const peaks=maps.map(g=>Math.max(...g.values()))
+   const mass=Array(61).fill(0)
+   for(const [k,w] of maps[0])mass[k%61]+=Math.fround(Math.fround(w/peaks[0])*(maps[1].get(k)||0)/peaks[1])
+   assert.deepEqual(mass.flatMap((v,i)=>v?[i-30]:[]),[6,7,8])
+   const bound=(100*Math.min(mass[36],mass[38])/mass.reduce((s,v)=>s+v,0)).toFixed(2)+"%"
+   assert.equal(bound,"16.73%")
+   assert.equal($("reach-choose").textContent,bound)
+   assert.equal($("reach-any").textContent,bound)
+   for(let k=0;k<=12;k++){
+     $("reach-bound").value=String(k/2);$("reach-bound").oninput()
+     assert($("reach-tolerance").textContent===(k?"±"+k/2+" s":"Exact"))
+     assert($("reach-any").textContent.endsWith("%"))
+   }
+   $("reach-steady").click()
+   assert.equal($("reach-steady").getAttribute("aria-pressed"),"true")
+   const initial=$("reach-reading").textContent
+   for(let t=-30;t<=30;t++){
+     $("reach-seek").value=String(t);$("reach-seek").oninput()
+     assert($("reach-seek").getAttribute("aria-valuetext").includes(Math.abs(t)+" s"))
+   }
+   $("reach-back").click()
+   assert.equal($("reach-reading").textContent,initial)
+   await $("reach-three").onclick()
+   assert.equal($("reach-floor").textContent,"67.15%")
+   assert.equal($("reach-lines").children.length,4)
+   await $("reach-one").onclick()
+   assert.equal($("reach-cover").textContent,"3.38%")
+   assert($("reach-steady").hidden)
+   await $("reach-two").onclick()
+   assert.equal($("reach-floor").textContent,"3.04%")
+   $("reach").dispatchEvent(new win.Event("cancel",{cancelable:true}))
+   assert(!$("reach").open&&!$("reach-reading").textContent&&!$("reach-lines").children.length)
+   assert(!$("reach-point").textContent&&!$("reach-bias-text").textContent&&!$("reach-any").textContent)
+   assert.equal($("varea").textContent,before)
+   const pending=$("reach-open").onclick()
+   $("reach-close").click()
+   await pending
+   assert(!$("reach").open&&$("reach-work").hidden)
+   const originalJob=jobs.start
+   try{
+     jobs.start=async(...args)=>{
+       const q=await originalJob(...args)
+       q.robust.minimum=.4795
+       return q
+     }
+     await $("reach-open").onclick()
+     assert($("reach-work").hidden&&!$("reach-cover").textContent)
+     assert($("reach-announcement").textContent.includes("checks disagree"))
+     $("reach-close").click()
+   }finally{jobs.start=originalJob}
+   navigate("#unheard")
+   await wait(()=>$("unheard").open&&$("unheard-progress").hidden)
+   navigate("#turning")
+   await wait(()=>$("adjust").open)
+   assert(!$("unheard").open&&$("scene-id").value==="8201")
+   navigate("#reach")
+   await wait(()=>$("reach").open&&$("reach-progress").hidden)
+   assert(!$("adjust").open&&$("reach-floor").textContent==="3.04%")
+   navigate("#clock-bias")
+   await wait(()=>$("reach").open&&$("reach-bias").open&&$("reach-progress").hidden)
+   assert($("reach-bias-text").textContent.includes("four seconds"))
+   navigate("#unknown")
+   assert($("reach").open)
+   $("reach-close").click()
+   console.log("PASS · all pass counts, 61 clocks, omission check, cancellation, result retention and same-tab links")
+   return
+ }
  if(turns||badClock){
    const trial=JSON.parse(fs.readFileSync("results/turning.json","utf8")).rows
    assert.equal($("scene-id").value,"8201")

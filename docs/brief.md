@@ -60,3 +60,9 @@ Treat the [local phase adjustment](refinement-check.md) and [smoother path](turn
 ## Recognition and error checks
 
 When a score improves, compare the same forecast with the wrong sounds before attributing the gain to a common recorder. The [whole-curve test](specificity-check.md) keeps each predicted position, clock, path and speed together. The separate interval forecasts use their marginal distributions. Check the original and exchanged assignments, keep a disjoint-pair comparison and report failed and unscored cases. Pulse timing and a good forecast cannot establish site identity. Preserve the reference model and its field-study boundary.
+
+## One answer and its alternatives
+
+Measure what one proposed place and time covers within 250 m and two seconds. Count joint weights on the actual samples, including their alternatives. Use one fixed answer across the original fit and every deletion of a pass. A failed fit stays declined. Keep the [precision check](reach-check.md) separate from a supported point and from the continuous pitch test. A clock bias common to all flights can remain invisible. [Test the shared reference](reference-check.md) before calling closer agreement more accurate.
+
+Report simultaneous assignments separately from pairwise discrimination. Let a reader [forbid any selected link](lineup-check.md) and inspect the best competing chain. Keep the fixed-reference [missing-flight comparisons](roster-check.md) distinct from any real location result. No new score authorizes public location investigations, site searches or field claims.

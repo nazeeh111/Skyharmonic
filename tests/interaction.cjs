@@ -15,7 +15,7 @@ const $=id=>doc.getElementById(id)
 doc.write(html)
 doc.close()
 const scripts=[...doc.querySelectorAll("script")]
-assert.equal(scripts.length,9)
+assert.equal(scripts.length,10)
 assert(!doc.querySelector('script[src]'))
 const packed=JSON.parse(scripts[0].textContent.slice('window.SKY_START='.length))
 const source=JSON.parse(require("node:zlib").inflateSync(Buffer.from(packed,"base64")))
@@ -283,7 +283,7 @@ async function replayArrival(s,real=false){
       assert.equal($("exchange-rate").textContent,"88.24%")
       assert($("exchange-retrieval").textContent.includes("2 of 18"))
       const display=v=>(100*(v[0]+v[1]/2)/(v[0]+v[1]+v[2])).toFixed(2)+"%"
-      let countPairs=0
+      let countPairs=0,links=0
       for(const group of ["new","discovery"]){
         const q=source.report.specificity[group]
         $("exchange-cohort").value=group;$("exchange-cohort").onchange()
@@ -291,6 +291,39 @@ async function replayArrival(s,real=false){
           $("exchange-rule").value=String(k);$("exchange-rule").onchange()
           assert.equal($("exchange-rate").textContent,display(q.methods[method].all))
           assert.equal($("exchange-subset").textContent,display(q.methods[method].disjoint))
+          $("exchange-all").click()
+          assert(!$("lineup-panel").hidden&&$("exchange-panel").hidden)
+          assert.equal($("lineup-hits").textContent,(group==="new"?[4,1,7,7]:[4,10,2,12])[k]+" of "+q.n)
+          $("lineup-all").open=true;$("lineup-all").ontoggle()
+          const cells=()=>[...$("lineup-ledger").querySelectorAll("tbody tr")].map(r=>[...r.children].map(c=>c.textContent))
+          const baseline=cells()
+          assert.equal(baseline.length,q.n)
+          const best=baseline.reduce((z,row,i)=>z+q.matrix[i][q.seeds.indexOf(Number(row[1]))][k],0)
+          if(!$("lineup-wrong").disabled){
+            $("lineup-wrong").click()
+            assert($("lineup-status").classList.contains("wrong")&&$("lineup-drop").disabled)
+            assert($("lineup-stability").textContent.includes((q.n-1)**2+" of"))
+          }
+          $("lineup-fragile").click()
+          $("lineup-drop").click()
+          assert.equal(cells().filter(row=>row[2]==="—").length,1)
+          $("lineup-drop").click()
+          assert.deepEqual(cells(),baseline)
+          for(let r=0;r<q.n;r++){
+            $("lineup-pick").value=String(r);$("lineup-pick").onchange()
+            $("lineup-ban").click()
+            const forced=cells()
+            assert.notEqual(forced[r][1],forced[r][2])
+            assert.equal(new Set(forced.map(v=>v[2])).size,q.n)
+            const total=forced.reduce((z,row,i)=>z+q.matrix[i][q.seeds.indexOf(Number(row[2]))][k],0)
+            assert(total<best)
+            assert($("lineup-effect").textContent.includes(((best-total)/1e6).toFixed(6)))
+            links++
+          }
+          $("lineup-ban").click()
+          $("lineup-all").open=false;$("lineup-all").ontoggle()
+          $("exchange-two").click()
+          assert($("lineup-panel").hidden&&!$("exchange-panel").hidden)
           assert.equal($("exchange-fail").disabled,q.methods[method].all[2]===0)
           if(!$("exchange-fail").disabled){
             $("exchange-fail").click()
@@ -324,6 +357,8 @@ async function replayArrival(s,real=false){
         win.dispatchEvent(new win.Event("resize"))
         assert(!$("study-exchange").hidden&&$("exchange-reading").textContent===reading)
       }
+      assert.equal(links,164)
+      console.log("PASS · all",links,"simulated links, scores after a ban, deleted pairs, alternative tables and restoration")
       assert.equal(countPairs,406)
       console.log("PASS ·",countPairs,"distinct pair comparisons across two cohorts, both directions, all rules and failure shortcuts")
       $("show-pitch").click()

@@ -1,5 +1,6 @@
 """Skyharmonic research note. Builds solely from this edition's public data."""
 from layout import fmt,per,ACCENT,WARN
+from decision_note import decisions
 from benchmark_note import flight_ranks,influence_page,timing_page,local_page,turns_page,held_page,assignment_page
 from note_figures import cover_diagram,velocity,orientation,recording_bands,gains,triangle,misleading,traffic_day,balanced,remaining_radii,proof_counts,cover_errors
 
@@ -15,7 +16,7 @@ def cover(d,report):
     d.note('Figure 1. Three straight paths cross the same point at different times. A and B are 3.98 km apart. The solid and dashed traces show the pitch of the third flight at A and B. The upper pair coincides. The lower pair separates after a change of heading. All signals in this figure are generated.')
     d.sub('Abstract')
     d.para('Two crossing aircraft can leave exactly the same pitch history at different places and times. We characterize when this happens for known straight paths, a stationary receiver, unknown steady tones and a shared clock offset. Four exact samples per path suffice for the argument. Our example retains both explanations after a third crossing flight.')
-    d.para('On 35 public paths, 23 admit a constructed tone at two starts under a 1% allowance. Measured pitch fits both in five cases. An integer check verifies 480 tests on 24 simulations. Three false associations admit small covers. Withheld-pass forecasts can improve on unrelated sounds. We test recognition by exchanging two sounds.')
+    d.para('On 35 public paths, 23 admit a constructed tone at two starts under a 1% allowance. Measured pitch fits both in five cases. An integer check verifies 480 tests on 24 simulations. Three false associations admit small covers. Withheld-pass forecasts can improve on unrelated sounds. A score that wins 135 of 153 two-way exchanges recovers one of 18 links in a complete assignment.')
     d.callout('What this means for a listener','A small estimated area can coexist with a second explanation or with missing traffic. Skyharmonic now shows explicit competing positions and times, preserves gaps in support and can withhold an answer.',warn=True)
     d.note('This note leads the edition. The original 38-page archive report follows with its own numbering. The public recording tests use supplied reference positions. The location trials in this work use simulated listeners. No enrolled field sessions or blind trials have been scored.')
     d.link('Interactive figure 1  /  Turn the third flight and listen',SITE+'#twins')
@@ -440,6 +441,7 @@ def research_note(d,report):
     turns_page(d,report)
     held_page(d,report)
     assignment_page(d,report)
+    decisions(d,report)
     timing_page(d,report)
     interpretation(d)
     sources(d)

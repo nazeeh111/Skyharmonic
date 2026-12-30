@@ -54,6 +54,24 @@ A stricter test exchanges two sounds between two forecasts. The totals cancel an
 
 [Try every swap](https://nazeeh111.github.io/Skyharmonic/explorer.html#exchange) · [Forecast and clock ledger](docs/unheard-check.md) · [Scoring and case exclusions](docs/specificity-check.md)
 
+### What survives a missing flight or sound?
+
+Forcing a complete assignment changes the question. Whole-curve gain recovered **one of 18** correct links across the newer simulation group. Four wrong links were required in every best assignment under all 289 deletions retaining their endpoints. A three-case cycle shows why even perfect two-way tests can fail.
+
+In the separate 40-recording archive exercise, the spectrum-direction assignment identified the correct path and clock in 698 of 2,196 maximum-budget decisions. Independent ranking made 771 joint hits on those same rows. After deleting the correct flight in 2,440 repeated tests at a 20-answer budget, 1,187 affected recordings received an unavoidable wrong link.
+
+[Match the full set](https://nazeeh111.github.io/Skyharmonic/explorer.html#lineup) · [Alternative assignments](docs/lineup-check.md) · [Fixed-reference deletion tests](docs/roster-check.md)
+
+### How much weight could one answer cover?
+
+A 250 m disk and a two-second tolerance can be checked at every possible centre using nine lattice footprints. On 24 new virtual sites the three-pass estimator answered seven times. The grid point hit both targets in five answers, and both proposed summaries hit in all seven. A mismatched pair still supplied a false three-pass answer with a full score above 90%.
+
+The follow-up used 48 more simulated sessions and changed the recording channel. With echoes, filtering and quantization, 12 three-pass sessions got answers and 36 did not. The grid met both targets on all 12 answers. The centre chosen for the weakest comparison hit 11. The exploratory half-weight cutoff kept 10, all hits. The original estimator remains unchanged.
+
+Every pass may also share the same timestamp bias. At ±3 seconds, no answer can retain more than half of the original weight in its worse extreme. This is a mathematical limit under the assumed clock error.
+
+[Check one answer](https://nazeeh111.github.io/Skyharmonic/#reach) · [Derivation](docs/reach-math.md) · [All 216 comparisons](docs/reach-check.md) · [Shared clock and altered sound](docs/reference-check.md)
+
 ### When could a single answer cover every possibility?
 
 An independent integer check resolved all 480 calls on a separate set of 24 generated scenes. In 348 there was no fit. In 115 the alternatives were too far apart. In 17, a common position radius of 250 m and time radius of two seconds could cover every remaining fit. Fourteen genuine covers contained their virtual recorders. **Three mismatched pairs passed the same geometry check.**
@@ -102,6 +120,6 @@ node tests/unheard.cjs
 node tests/specificity.cjs
 ```
 
-Use `python3 -S tools/workbench.py replay` to regenerate the withheld-pass and sound-assignment commitments, including every original position prediction. This CPU-intensive replay can take hours. The first two commands above validate the public ledgers and regenerate these tables in memory. To rerun the actual search timings, use `node tools/benchmark.cjs .local/data/2026-12-15.sky` with the [verified archive](docs/reproduction.md). To rebuild the point estimates and their original seal, run `node tools/refinement.cjs`. The [full guide](docs/reproduction.md) separates quick checks, numerical replay and access to the original licensed data.
+Use `python3 -S tools/workbench.py resume` to checkpoint the numerical experiments locally, or `python3 -S tools/workbench.py replay` to recompute them in memory. This CPU-intensive replay can take hours. The first two commands above validate the public ledgers and regenerate these tables in memory. To rerun the actual search timings, use `node tools/benchmark.cjs .local/data/2026-12-15.sky` with the [verified archive](docs/reproduction.md). To rebuild the point estimates and their original seal, run `node tools/refinement.cjs`. The [full guide](docs/reproduction.md) separates quick checks, numerical replay and access to the original licensed data.
 
 **Field work remains open.** Zero of 12 development sessions and zero of 20 preregistered blind trials have been run. The targets of 12 accepted trials, median ≤250 m and P90 ≤1 km among accepted answers are aspirations. No recording, site coordinate, aircraft identity or private archive extract is part of this benchmark package.

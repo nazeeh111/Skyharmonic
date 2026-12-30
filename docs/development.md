@@ -16,7 +16,9 @@ The quick path uses the Python standard library and Node built-ins. It checks th
 | Goal | Command |
 | --- | --- |
 | Check benchmark pages and core experiments | `python3 -S tools/workbench.py benchmarks` |
-| Repeat the complete held-pass and pair assignment experiment | `python3 -S tools/workbench.py replay` |
+| Resume generated trials and compare all publications | `python3 -S tools/workbench.py resume` |
+| Inspect checkpoints or run just three-pass trials | `python3 -S tools/repeat.py --status` or `python3 -S tools/repeat.py precision` |
+| Recompute all forecast, assignment, precision and channel checks in memory | `python3 -S tools/workbench.py replay` |
 | Run the generated-audio performance benchmark | `npm run bench` |
 | Add the complete local December 15 archive | `npm run bench:day` |
 | Check holdout, clock fault, two-pass and turning interactions | `npm run test:decisions` |
@@ -94,7 +96,7 @@ Use the [reproduction guide](reproduction.md) for input checks and run labels. B
 
 Run the public recount before editing a numerical module. Each experiment checks the hashes of its actual inputs. Keep a versioned copy of an earlier estimator or build and compare a fresh result. Do not silence a mismatch by updating a checksum alone. An exploratory control cannot change a preregistered result. The serving code never needs the raw research clips.
 
-The matcher is a network-isolated document. The flight viewer can query an airport, with an explicit user action. Test these separately. The generated study begins at `explorer.html#benchmarks`. Sound match accepts fixed simulation anchors `#unheard`, `#turning`, `#clock-fault` and `#refine`. Explore sound assignments at `explorer.html#exchange`. Location or recording parameters are never read from a shared link.
+The matcher is a network-isolated document. The flight viewer can query an airport, with an explicit user action. Test these separately. The generated study begins at `explorer.html#benchmarks`. Sound match accepts fixed simulation anchors `#reach`, `#clock-bias`, `#unheard`, `#turning`, `#clock-fault` and `#refine`. Explore two sounds at `explorer.html#exchange` or simultaneous assignments at `explorer.html#lineup`. These links also work when switching between examples within one open tab. A selected local recording takes priority over a link. Location or recording parameters are never read from a shared link.
 
 ## Before publishing
 

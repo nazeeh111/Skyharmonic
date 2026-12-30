@@ -1,9 +1,13 @@
 # Skyharmonic offline scorer
 
-Start with `python3 -S tools/verify.py --require-day` for a full public recount. No recordings, coordinates, third-party packages or API keys are required.
+Start with `python3 -S tools/verify.py --require-day` for a full public recount. Use `python3 -S tools/repeat.py --status` with Node 24 to check progress on the optional numerical replays. No recordings, coordinates, third-party packages or API keys are required.
 
 | Question | Results | Recount |
 | --- | --- | --- |
+| How much weight can one answer cover? | [Three-pass decisions](docs/reach-check.md) | `python3 -S tools/check_reach.py` |
+| Can a shared clock fault escape detection? | [Altered audio](docs/reference-check.md) | `python3 -S tools/check_reference.py` |
+| Can a forced association be wrong? | [Missing flight](docs/roster-check.md) | `python3 -S tools/check_roster.py` |
+| What happens when the full set competes? | [Alternative links](docs/lineup-check.md) | `node tests/lineup.cjs` |
 | Does a different clock draw change the result? | [All clock shifts](docs/tournament-check.md) | `python3 -S tools/check_tournament.py` |
 | What does the local fit change? | [All 48 straight pairs](docs/refinement-check.md) | `python3 -S tools/check_refinement.py` |
 | Do the adjustments survive turns and altitude changes? | [24 new pairs](docs/turning-check.md) | `python3 -S tools/check_turning.py` |

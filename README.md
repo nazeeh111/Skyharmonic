@@ -4,6 +4,12 @@
 
 [**Try Sound match**](https://nazeeh111.github.io/Skyharmonic/) · [Live flight map](https://nazeeh111.github.io/Skyharmonic/explorer.html#live) · [Benchmarks](BENCHMARKS.md) · [Download](https://github.com/nazeeh111/Skyharmonic/releases/latest) · [Paper](output/pdf/Skyharmonic.pdf)
 
+## What would change the answer?
+
+[**Test one answer in your browser**](https://nazeeh111.github.io/Skyharmonic/#reach). Pick **2 passes**. One place and time can cover 100% of the model weight within 250 m and two seconds. Allow either pass to disappear and the best share in the weaker comparison drops to **3.04%**. Choose **3 passes** to see the minimum rise to **67.15%**. The demo uses simulated sound. These percentages measure model concentration. Field accuracy is unknown.
+
+[Try a shared clock error](https://nazeeh111.github.io/Skyharmonic/#clock-bias) · [Why nine disk shapes are enough](docs/reach-math.md) · [Read every result](docs/reach-check.md)
+
 ## Can one flyover predict another?
 
 [**Hold out a whole pass**](https://nazeeh111.github.io/Skyharmonic/#unheard). Two simulated flights crossed the same recorder. The app hides the second sound and forecasts how its pitch should change using the first flight and traffic reports. Choose **Hear prediction**, then **Compare with sound**. Scrub the forecast, compare tones and try the strongest rival timing.
@@ -11,6 +17,7 @@
 | Try next | What to look for |
 | --- | --- |
 | [Swap two sounds](https://nazeeh111.github.io/Skyharmonic/explorer.html#exchange) | Compare predictions for two recorders. Find an exchange that beats the correct assignment. |
+| [Match the entire set](https://nazeeh111.github.io/Skyharmonic/explorer.html#lineup) | Forbid one link and follow the chain. Find a wrong answer that survives all 289 deletions. |
 | [Change the clock by four seconds](https://nazeeh111.github.io/Skyharmonic/#clock-fault) | A convincing match survives. The separate clock comparison flags a conflict, but its strongest offset has the wrong sign. |
 | [Look between grid points](https://nazeeh111.github.io/Skyharmonic/#refine) | Compare two estimates of place and time. Try phase measurement, then reveal the simulated answer. |
 | [Follow a turning flight](https://nazeeh111.github.io/Skyharmonic/#turning) | Smoothing the path makes the first result worse. Case 8202 declines. Try 8203 to see an improvement. |
@@ -25,6 +32,8 @@ All examples run without an account, microphone or upload. To analyze an enrolle
 - **40 real recordings, fixed receiver positions.** In the five-flight test, pitch recovered the paired flight in 67.95% of sets and both flight and time in 53.36%. The 200,692,440 comparisons reuse those same clips. One clip reverses the small lead of the spectrum-direction method.
 - **A better forecast can fool you.** The first pass improved 21 of 23 forecasts for the held-out sound in a turning-flight simulation. It also improved 21 of 23 after swapping in unrelated sounds. The [assignment test](docs/specificity-check.md) compares both pairings directly.
 - **A stricter test.** On 18 scorable cases from 24 new simulations, the whole-curve method chose the correct pairing 135 times out of 153. Separate intervals got 112. Both got 5 of 6 non-overlapping pairs. With all sounds competing at once, the whole-curve gain ranked the correct sound first only twice.
+- **A stable error.** The same score recovered just one correct link when all 18 sounds had to be used once. [All four links](docs/lineup-check.md) that survived every permitted deletion were wrong. In a separate test on the published recordings, 393 of 885 stable links under the spectrum-direction rule had the [wrong flight](docs/roster-check.md).
+- **One answer after a missing pass.** In 24 fresh simulated triples the model returned seven three-pass matches. The [two proposed summaries](docs/reach-check.md) hit both targets on those seven. A swapped sound also gave a tight false match. In [48 further sessions](docs/reference-check.md) with altered audio, the three-pass grid met both targets on 12 of 12 answers and declined 36. The centre chosen to withstand an omission hit 11 of 12. A common timestamp error can defeat either method.
 - **24 simulated turning-flight pairs.** Sixteen got an answer. Median error on those same answers fell from 103.8 m on the grid to 54.2 m with smoother paths. Eight of 24 wrong clocks still produced a match. **No field accuracy has been measured.**
 - **46.7 million archived reports.** A batch of 320 prefix searches ran 10.96× and 16.34× faster in two measured runs, including index setup. The ordered results agreed exactly. These are search timings on one heavily loaded computer.
 
@@ -67,7 +76,7 @@ Use only reviewed audio from your own consenting, enrolled stationary site. Star
 1. Unzip [Skyharmonic Live](https://github.com/nazeeh111/Skyharmonic/releases/latest). Use **Prepare Day** for the public UTC date, then disconnect and open **Skyharmonic-Match.html**.
 2. Choose **Open recording**. You can select one sound, the local .txt consent receipt and the .sky archive together. Confirm permission before opening the audio.
 3. Use **Find flyovers** on a WAV up to 45 minutes. Listen to and edit up to three suggested passes. A short clip can go straight to comparison.
-4. Enter the declared area, elevation and approximate UTC. Compare the passes. Select a region, scrub the spectrogram or use **Undo Doppler** to hear a predicted correction. Use the keyboard or the numerical chart alternatives.
+4. Enter the declared area, elevation and approximate UTC. Compare the passes. Select a region, scrub the spectrogram or use **Undo Doppler** to hear a predicted correction. Choose **Test 250 m and 2 seconds** to see how much weight one answer can cover. The chart and its keyboard controls give the same readings.
 
 The [offline matcher](docs/match.md) blocks network connections and holds files in memory. It cannot authenticate consent. Keep third-party recordings and identifying material out. Blind trials require the [separate custody protocol](docs/protocol/field.md).
 
@@ -106,6 +115,17 @@ Open `.local/data/2026-12-15.sky` with the folder button. For a multi-day librar
 The [December 15, 2026 playback checks](results/traffic.json) covered all 64,426 source files. The filter kept 46,716,427 of 94,795,882 reports across 17,735 aircraft and 105,551 service segments. Valid interpolation brackets covered 91.86% of elapsed time inside those segments. This says nothing about aircraft that never reported.
 
 The local .sky file is about 936 MB. The viewer read 4.4 MB to open its directory. It reconstructed selected tracks in four regions, including a date-line crossing window, and rejected a corrupted directory. First reads can be slow in dense regions. Repeating the four windows gave identical observations without extra file reads. [Method and timings](docs/data.md#full-day-checks)
+
+## Run the checks
+
+From a checkout or the reproduction ZIP, use Python 3.12 and Node 24. These checks run offline.
+
+```sh
+python3 -S tools/workbench.py quick
+python3 -S tools/repeat.py --status
+```
+
+Use `python3 -S tools/workbench.py resume` for a long replay of the generated waveforms and scores. The same command resumes a stopped run. The [reproduction guide](docs/reproduction.md) also covers the independent optimizer and the licensed source checks.
 
 ## Earlier checks and negative results
 

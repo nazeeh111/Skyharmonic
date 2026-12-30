@@ -796,3 +796,43 @@ dialog:has(#arrival-panel){width:min(670px,95vw);max-height:94dvh;overscroll-beh
  #new-study .exchange-controls button{flex-basis:120px}
  #new-study #exchange-matches :is(td,th){font-size:12px;padding-inline:3px}
 }
+
+/* Whole sets and counterfactual links. The table follows each selection. */
+#new-study .lineup-switch,.lineup-modes,.lineup-pick,.lineup-score{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#new-study :is(.lineup-switch,.lineup-modes,.lineup-pick) button{min-height:44px;white-space:normal;height:auto;padding:8px 12px;line-height:1.35}
+#new-study :is(.lineup-switch,.lineup-modes) [aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:#19373a}
+#new-study .lineup-switch{gap:5px}
+#exchange-panel{display:grid;gap:14px;min-width:0}
+#new-study :is(#exchange-panel,#lineup-panel)[hidden]{display:none}
+#new-study .lineup-score{flex-wrap:nowrap;gap:24px;padding:16px 0;border-block:1px solid var(--border)}
+#new-study .lineup-score strong{font-size:clamp(28px,3.2vw,38px);letter-spacing:-.035em;line-height:1.1;font-weight:560;white-space:nowrap}
+#new-study .lineup-score p{margin:4px 0 0}
+#new-study #lineup-caveat{margin:18px 0}
+#new-study .lineup-grid{display:grid;grid-template-columns:minmax(255px,.78fr) minmax(0,1.22fr);gap:32px;align-items:start;margin-bottom:20px}
+#new-study .lineup-grid section{min-width:0;padding:0;background:none;border:0}
+#new-study .lineup-picture{max-width:404px}
+.lineup-captions{display:flex;justify-content:space-between;margin:0 4px 10px}
+#lineup-map{display:block;width:100%;height:auto;cursor:pointer;border-radius:5px}
+#new-study .lineup-grid p,#new-study .lineup-score p{font-size:14px;line-height:1.52}
+#new-study #lineup-key{color:var(--muted);margin-top:9px}
+#new-study .lineup-pick{align-items:end}
+#new-study .lineup-pick label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+#new-study .lineup-pick select{min-width:110px;font-size:16px;height:44px}
+#new-study #lineup-status{border-left:2px solid var(--accent);padding:6px 0 6px 13px;margin:18px 0}
+#new-study #lineup-status h3{font-size:18px}
+#new-study #lineup-status.wrong{border-color:var(--warning)}
+#new-study #lineup-status.wrong h3{color:var(--warning)}
+#new-study #lineup-status p{margin:7px 0 0}
+#new-study #lineup-effect{margin:14px 0;max-width:54ch}
+#new-study #lineup-ledger{max-height:364px;overflow:auto}
+#new-study #lineup-ledger table{width:100%;min-width:0}
+#new-study #lineup-ledger tr.current{background:#254044}
+#new-study #lineup-ledger :is(th,td){min-width:0;font-size:14px;padding:8px}
+@media(max-width:800px){
+ #new-study .lineup-grid{grid-template-columns:minmax(0,1fr);gap:16px}
+ #new-study .lineup-grid section+section{grid-row:1}
+ #new-study .lineup-score{display:grid;gap:6px}
+ #new-study .lineup-pick label{grid-template-columns:1fr 1fr;align-items:center;width:100%;font-size:14px}
+ #new-study :is(.lineup-switch,.lineup-modes,.lineup-pick) button{flex:1;align-self:stretch;padding-inline:7px}
+ #new-study #lineup-ledger :is(td,th){font-size:12px;padding:6px 2px}
+}

@@ -39,6 +39,9 @@ LIVE_FILES={'Skyharmonic-Match.html','Skyharmonic.html','Skyharmonic.command','S
             'results/radius.json','docs/tournament-design.md','docs/tournament-check.md','docs/runtime-design.md','docs/runtime-check.md',
             'results/performance.json','results/tournament.json','results/refinement.json','results/turning.json',
             'docs/turning-design.md','docs/turning-check.md','docs/unheard-design.md','docs/unheard-check.md',
+            'docs/reach-design.md','docs/reach-math.md','docs/reach-check.md','results/reach.json',
+            'docs/lineup-check.md','results/lineup.json','docs/roster-design.md','docs/roster-check.md','results/roster.json',
+            'docs/reference-design.md','docs/reference-check.md','results/reference.json',
             'docs/specificity-design.md','docs/specificity-check.md','results/unheard-turning.json',
             'results/unheard-refinement.json','results/specificity-new.json','results/specificity-discovery.json',
             'docs/refinement-design.md','docs/refinement-check.md','docs/projection-design.md','docs/projection-replay.md','docs/projection-math.md',
@@ -76,6 +79,10 @@ SCORER_FILES={'NOTICE.md','.gitignore','requirements.txt','tools/verify.py','too
               'tools/turning-scenes.cjs','tools/turning-fit.cjs','tools/turning.cjs','tests/turning.cjs',
               'web/refine.js','tools/precision-scenes.cjs','tools/refinement.cjs','tests/refinement.cjs',
               'web/transfer.js','tests/unheard.cjs','tools/unheard.cjs','tools/check_unheard.py','tests/test_unheard.py',
+              'tests/reach.cjs','tests/test_reach.py','tools/check_reach.py','web/reach.js','tools/reach.cjs',
+              'tests/reference.cjs','web/reference.js','tools/reference.cjs','tools/check_reference.py','tests/test_reference.py',
+              'tests/lineup.cjs','web/lineup.js','tools/check_lineup.py','tools/check_roster.py','tools/check_roster_raw.py',
+              'tools/repeat.py','tests/test_repeat.py','tests/test_roster.py',
               'web/interval.js','tests/interval.cjs','web/signature.js','tests/specificity.cjs','tools/specificity.cjs','tools/check_specificity.py','tests/test_specificity.py',
               'tests/search.cjs','tests/test_performance.py','tools/projection.cjs','tools/check_projection.py','tests/test_projection.py','tools/check_covers.py','tools/cover-truth.cjs',
               'tools/check_evidence.py','tools/check_enclosure.py','tests/test_allowance.py','tests/test_evidence.py',
@@ -127,7 +134,7 @@ def package(target,paths,folder,commit,preview=False):
         for name in files:
             raw=document(members[name])
             verify(name,raw)
-            item=zipfile.ZipInfo(folder+'/'+name,(2026,12,29,0,0,0))
+            item=zipfile.ZipInfo(folder+'/'+name,(2026,12,30,0,0,0))
             item.compress_type=zipfile.ZIP_DEFLATED
             item.create_system=3
             item.external_attr=(0o100755 if name in {"Skyharmonic.command","Prepare Day.command"} else 0o100644)<<16
@@ -156,6 +163,7 @@ def produce(label,preview=False):
                             'results/choice-profiles.json','results/allocation.json','results/radius.json','results/projection.json',
                             'results/tournament.json','results/performance.json','results/refinement.json','results/turning.json',
                             'results/unheard-refinement.json','results/unheard-turning.json','results/specificity-new.json','results/specificity-discovery.json',
+                            'results/roster.json','results/reach.json','results/reference.json',
                             'results/projection-proofs.json','results/cover-truth.json'}<=names:
         raise ValueError('Use --preview for a partial archive report')
     live={path for path in LIVE_FILES if not (preview and path.startswith('results/') and path not in names)}

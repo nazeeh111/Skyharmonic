@@ -14,6 +14,12 @@ python3 -S tools/check_refinement.py
 python3 -S tools/check_turning.py
 python3 -S tools/check_unheard.py
 python3 -S tools/check_specificity.py
+python3 -S tools/check_reach.py
+python3 -S tools/check_roster.py
+python3 -S tools/check_reference.py
+node tests/reach.cjs
+node tests/reference.cjs
+node tests/lineup.cjs
 node tests/interval.cjs
 node tests/specificity.cjs
 node tests/search.cjs
@@ -23,6 +29,25 @@ node tests/unheard.cjs
 ```
 
 In a **reproduction ZIP or checkout**, `python3 -S tools/benchmark_report.py --check` reconstructs the Markdown and SVG and compares them with the shipped files in memory. The benchmark uses fixed public inputs. Use `--write` only when deliberately refreshing those reports. The [measured performance](runtime-check.md) separates archive search, opening the directory, reading a region, cached replay and numerical fitting. `node tools/benchmark.cjs` runs the synthetic workload. Append the full path to the checked December 15 .sky file for the archive workload. Never commit local inputs or replace a published timing observation with the current machine's result.
+
+## Resume an interrupted experiment
+
+Run `python3 -S tools/repeat.py --status` to check saved summaries and list unfinished groups. Run `python3 -S tools/repeat.py` to compute everything. The command copies only the numerical inputs named by each protocol into a separate directory under `.local/replay`. An existing summary must match the published bytes. Predictions are fixed before grading. Pick one group to limit a run.
+
+| Group | Computation |
+| --- | --- |
+| `straight` | Rebuild the 48 straight-flight pairs and whole-pass predictions |
+| `curved` | Rebuild 24 turning flights and their controls |
+| `exchanges` | Cross all predictions and sounds in the discovery set |
+| `new-exchanges` | Repeat with the new set |
+| `precision` | Compare each of 24 triples under nine conditions |
+| `clocks` | Test 48 more triples, two channels and three possible clock labels |
+
+For example, `python3 -S tools/repeat.py precision` can take time. Repeat that command after an interruption. The tool checks the stored inputs and verified completion before reusing any summary. A new input fingerprint, Node version or CPU architecture selects a different directory. Never merge runs across environments. A corrupt file stops the run and is left untouched. In the full repository, `python3 -S tools/workbench.py resume` also checks the rendered benchmark pages. For an independent cold replay use `python3 -S tools/workbench.py replay` instead. Neither action downloads real inputs.
+
+Use `python3 tools/check_lineup.py` with the numerical packages to verify every [artificial assignment](lineup-check.md) by directly solving the exclusions. The separate command `python3 tools/check_roster_raw.py` requires the checked recordings and fixed public reference trajectories. It reruns all clock rounds and re-solves the [missing-flight tests](roster-check.md). It never searches for an unknown site.
+
+## Rebuild the original controls
 
 For a full simulated replay, run the following in order. The first two commands synthesize, solve and score every case and control against the recorded prediction commitments. The third rebuilds the cached synthetic examples and verifies their exact values. The first script takes much longer than a public recount.
 

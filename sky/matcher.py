@@ -10,15 +10,15 @@ WEB=ROOT/'web'
 
 def build():
     html=(WEB/'match.html').read_text()
-    style='\n'.join((WEB/file).read_text() for file in ('match.css','studio.css','unheard.css'))
+    style='\n'.join((WEB/file).read_text() for file in ('match.css','studio.css','unheard.css','reach.css'))
     html=html.replace('<link rel="stylesheet" href="/match.css">','<style>'+style+'</style>')
     for path,mime in [('PublicSans.ttf','font/ttf'),('mark.svg','image/svg+xml')]:
         raw=(WEB/'assets'/path).read_bytes()
         html=html.replace('/assets/'+path,'data:'+mime+';base64,'+b64encode(raw).decode())
     # The exact same source runs in a short-lived worker or in the page
     # when the browser does not support blob workers. Never add a remote URL.
-    for group,names in (('compute',['map','library','inference','scan','forecast','transport','compute','transfer','signature','limits','envelope','continuous','cover']),
-                        ('ui',['jobs','examples','simulation','evidence','recording','listening','region','readout','pairs','results','lab','twins','turn','phase','refine','turning','adjustment','interval','unheard','mesh-cache','studio-draw','disc','space-time','moments','studio','match'])):
+    for group,names in (('compute',['map','library','inference','scan','forecast','transport','compute','transfer','signature','reach','limits','envelope','continuous','cover']),
+                        ('ui',['jobs','examples','simulation','evidence','recording','listening','region','readout','pairs','results','lab','twins','turn','phase','refine','turning','adjustment','interval','unheard','reference','reach-view','mesh-cache','studio-draw','disc','space-time','moments','studio','match'])):
         script='\n;\n'.join((WEB/(name+'.js')).read_text() for name in names)
         if group=='ui':
             seeds=json.loads((WEB/'assets/examples.json').read_bytes())

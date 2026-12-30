@@ -4,6 +4,18 @@
 
 Skyharmonic estimates **which parts of a declared 20 × 20 km square and which start seconds within ±30 s** fit a flyover. It needs the square, approximate UTC, approximate ground elevation and a local flight archive. Sound alone cannot determine an arbitrary date or locate a recording anywhere on Earth.
 
+## Check a single answer
+
+[Try the precision check](https://nazeeh111.github.io/Skyharmonic/#reach). Click **Test 250 m and 2 seconds** below the main finding on a successful match. If you selected an individual path or a single second, return to all paths and times. The check uses the entire weight grid for the selected pass or the combined evidence. A declined fit stays declined.
+
+Choose **All passes** to find the disk and time window that cover the largest fraction of the grid. **Allow one missing** finds one centre that works as well as possible in its weakest comparison, including each omission. The bars show what that same centre covers after each change. The point can lie between recorded samples. It never replaces the original map. The map, clock and this diagnostic all use the same inferred model.
+
+The example has buttons for one, two or three synthetic passes. These change only the comparison inside the dialog. Real sessions use the passes already reviewed. Use the **Move the clock** slider to check other starts at the same place. The clock chart uses all selected passes. Use the arrow keys to move a second at a time. Choose **Reset time** to restore the summary.
+
+[Try a shared clock error](https://nazeeh111.github.io/Skyharmonic/#clock-bias). If every report uses the same wrong clock, adding more passes cannot identify the time reference. Move **Possible common error**. The three quantities give the weakest share when keeping the summary start, the best such share when choosing a start at the same place, and a ceiling ignoring place. A bound of ±3 seconds makes the extreme answers six seconds apart. No two-second estimate can cover both. The main recording start stays unchanged.
+
+[Geometry](reach-math.md) · [Three-pass comparisons](reach-check.md) · [Clock bounds](reference-check.md)
+
 ## Try a match without a file
 
 [Hide a whole pass](https://nazeeh111.github.io/Skyharmonic/#unheard) or open the basic example and choose **Add a crossing flight**. Choose **Hold out a pass**. Before revealing the sound, switch between traffic alone, place alone, time alone and both. The band shows the middle 80% of the predicted pitch changes. The new calculation does not use the hidden pass’s measured pitch, path shortlist or combined answer.

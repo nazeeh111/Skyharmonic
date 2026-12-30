@@ -10,7 +10,7 @@ const {parentPort}=require("node:worker_threads")
 const self={postMessage:(v,t)=>parentPort.postMessage(v,t)}
 `
 async function submit(task){
-  const entry=task.type==="transfer"?"SkySignature":task.type==="continuous"?"SkyCover":task.type==="limits"?"SkyLimits":task.type==="envelope"?"SkyEnvelope":"SkyCompute"
+  const entry=task.type==="reach"?"SkyReach":task.type==="transfer"?"SkySignature":task.type==="continuous"?"SkyCover":task.type==="limits"?"SkyLimits":task.type==="envelope"?"SkyEnvelope":"SkyCompute"
   const worker=new Worker(shim+source+';'+entry+'.worker(self);parentPort.on("message",data=>self.onmessage({data}))',{eval:true})
   try{
     return await new Promise((resolve,reject)=>{
@@ -42,6 +42,12 @@ function wave(y){
   const passes=[{points,tracks:item.tracks}]
   const training=new Float32Array(64*64*9*61)
   training[1234]=1
+  const response=await submit({type:"reach",passes:[training,training]})
+  assert.equal(response.full.lines.length,3)
+  assert.equal(response.robust.minimum,1)
+  assert.equal(training[1234],1)
+  await assert.rejects(submit({type:"reach",passes:[training],lat:0}),/Invalid joint/)
+  console.log("PASS · the precision worker accepts only grids and leaves the input intact")
   const task={type:"transfer",training,tracks:item.tracks,samples:item.y.length}
   await assert.rejects(submit({...task,y:item.y}),/other passes/)
   const blind=await submit(task)

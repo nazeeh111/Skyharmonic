@@ -1,0 +1,21 @@
+# Could one answer survive a missing pass?
+
+This is an exploratory test on generated recordings. The three built-in examples motivated it. The numerical rule and the following schedule were fixed locally before generating results for these 24 cases. There is no independent preregistration or physical site.
+
+## One place, one clock
+
+For a candidate point and time, count the model weight within 250 m **and** two seconds of it, including the boundary. Use the same position and clock samples that the existing matcher assigns positive weight. Divide by the total weight in that grid. Both conditions must hold at the same sample. Search all centres in the declared square and all real times in the ±30 s interval. A centre summarizes nearby samples and need not itself be a fit. Leave the displayed position, clock, regions, abstentions and weights unchanged.
+
+First find the largest fraction any one answer can cover using all the selected passes. Report the maximum for space and time individually too. Next remove each pass in turn, keeping the same clock origin. For each candidate centre take the smallest fraction across the original fit and every deletion. Then maximize that smallest fraction. The same centre must work in every comparison. If the original fit declined there is no calculation. If a deletion declined the second maximum is unavailable. With one pass only the full maximum exists.
+
+Use the nine translated footprints in the implementation, independently checked against all disk boundary intersections. Sum positive weights in double precision. For tied minima prefer the larger original share. For ties in the original share prefer a centre close to the highest individual grid weight, with distance measured in units of 250 m and two seconds. Keep the first exact tie left by deterministic traversal. Displayed percentages describe a sampled model. They do not estimate probabilities of field success. The older continuous pitch test asks a different question about **every** feasible point, including positions between grid samples.
+
+## Schedule before scoring
+
+Use the [turning flight generator](turning-design.md) with 24 new cases, numbered 10201 through 10224. For each, measure pass one alone, the first two passes and the first three. The third flight comes from pass one of case number plus 3000. Translate both of its reported paths by the difference in the simulated sites and the difference in clock corrections. This preserves relative range, velocity, clock alignment, sample noise and biased observations. Keep the original recording samples. Set the third nominal start 20 minutes after the first. The simulator needs the keys to construct the scenes. The fit receives the recordings, nominal times and reported paths only. The precision calculation receives only grids.
+
+At two and three passes also test three separate faults on pass two. Remove its generating path, replace its sound by the corresponding sound of the next case with wraparound, or shift both track clocks by four seconds, positive on odd cases and negative on even cases. Do not retry a failed pass or choose a substitute. The third pass is unchanged. The nine comparisons per case share inputs. They are not independent trials.
+
+Freeze decisions and centres for **all** 24 cases before grading. Retain every declined comparison with its reason. On intact answers compare the joint hit counts of the original displayed grid point and the two diagnostic centres at the same answer rate. Give the count at which the maximum reaches 50% and 90%, and the observed joint misses within each group. Report the same counts for the worst deletion and every control. A control answer is a false association even if the output happens to lie near the first site. Compare two and three passes on the common answering subset as well as over all 24 attempts. Do not replace the estimator or adopt a cut based on these results. Treat any concentrated wrong answer as evidence against interpreting weight as reliability.
+
+The input generator is related to earlier examples. These are unfamiliar seeds and a new three-flight construction within that family. No claim about independent aircraft, microphones, atmospheric conditions or field accuracy follows.

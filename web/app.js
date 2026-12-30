@@ -1365,13 +1365,17 @@
       if(best)await selectTrack(best)
       if($("arrival-open")&&!$("arrival-open").hidden)$("arrival-open").click()
     }
-    const studies={"#benchmarks":"bench-size","#exchange":"exchange-cohort","#prediction":"predict-clock","#pairs":"pairs-clock","#allowance":"pitch-budget",
+    const studies={"#benchmarks":"bench-size","#exchange":"exchange-cohort","#lineup":"exchange-cohort","#prediction":"predict-clock","#pairs":"pairs-clock","#allowance":"pitch-budget",
       "#learning":"learn-day","#spectrum":"spectrum-method","#finite":"finite-setting","#proofs":"proof-set","#choice":"choice-policy","#assignment":"assign-measure"}
-    if(Object.hasOwn(studies,window.location.hash)){
+    function openStudy(){
+      if(!Object.hasOwn(studies,window.location.hash)||$("modal").open)return
       setView("study")
       const section=studies[window.location.hash]
+      if(section==="exchange-cohort"&&$("exchange-all"))$(window.location.hash==="#lineup"?"exchange-all":"exchange-two").click()
       if($(section)){$("study-jump").value=section;$("study-jump").onchange()}
     }
+    window.addEventListener("hashchange",openStudy)
+    openStudy()
     if(document.fonts)document.fonts.ready.then(()=>{view.cacheKey="";draw()})
     if(window.SKY_TEST_READY)window.SKY_TEST_READY({addLocal,view,selectTrack,normalise,loadBlock,seek,draw,go:setView,api,clock:()=>clock,focus:()=>focus,onscreen:()=>visible})
   }

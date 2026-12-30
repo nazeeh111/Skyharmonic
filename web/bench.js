@@ -102,7 +102,7 @@ const SkyBench=(()=>{
     const d=report.tournament
     if(!d||!$("bench-pixels"))return
     if($("bench-swap"))$("bench-swap").onclick=()=>{
-      $("show-exchange").click()
+      $("show-exchange").click();$("exchange-two").click()
       $("show-exchange").focus();$("exchange-cohort").focus()
     }
     const method=$("bench-method"),size=$("bench-size"),metric=$("bench-metric")
@@ -252,13 +252,16 @@ const SkyBench=(()=>{
   function exchange(report){
     if(!report.specificity)return ""
     return `<section id="study-exchange" hidden>
-      <h2>Which sound belongs to which flight?</h2>
-      <p>Two simulated recorders, two forecasts. Each forecast uses a first pass to predict the next. Compare the original pairings with the same sounds exchanged.</p>
+      <h2>Which sound belongs to which forecast?</h2>
+      <div class="lineup-switch" role="group" aria-label="Matching problem"><button id="exchange-two" type="button" aria-pressed="true">Swap two sounds</button><button id="exchange-all" type="button" aria-pressed="false">Match the full set</button></div>
+      <p id="exchange-brief">Two simulated recorders, two forecasts. Each forecast uses a first pass to predict the next. Compare the original pairings with the same sounds exchanged.</p>
       <p class="experiment-note" id="exchange-caveat"></p>
       <div class="bench-pick">
        <label>Simulation group<select id="exchange-cohort"><option value="new">24 new cases</option><option value="discovery">24 earlier cases</option></select></label>
        <label>Prediction test<select id="exchange-rule"><option value="1">Whole curves</option><option value="0">Separate intervals</option><option value="2">Interval score alone</option><option value="3">Curve score alone</option></select></label>
       </div>
+      ${SkyLineupView.html()}
+      <div id="exchange-panel">
       <div class="bench-comparison">
        <div class="bench-result" role="status" aria-atomic="true">
         <strong id="exchange-rate"></strong><p id="exchange-summary"></p>
@@ -299,11 +302,23 @@ const SkyBench=(()=>{
       <p class="study-links"><a href="Skyharmonic-Match.html#unheard">Hold out a whole pass</a>
         <a href="Skyharmonic-Match.html#clock-fault">Try a clock error</a>
         <a href="https://github.com/nazeeh111/Skyharmonic/blob/main/docs/specificity-check.md" rel="noreferrer" target="_blank">Design and results</a></p>
+      </div>
      </section>`
   }
   function attachExchange(report){
     if(!report.specificity||!$("exchange-cohort"))return
     const group=$("exchange-cohort"),rule=$("exchange-rule"),a=$("exchange-a"),b=$("exchange-b")
+    const lineup=SkyLineupView.attach(),brief=$("exchange-brief").textContent
+    function toggle(all){
+      $("lineup-panel").hidden=!all
+      $("exchange-panel").hidden=all
+      $("exchange-caveat").hidden=all
+      $("exchange-two").setAttribute("aria-pressed",String(!all))
+      $("exchange-all").setAttribute("aria-pressed",String(all))
+      put("exchange-brief",all?"Each simulation predicts a second flyover from its first. Use each sound exactly once, then remove a forecast and a sound to test what changes.":brief)
+    }
+    $("exchange-two").onclick=()=>toggle(false)
+    $("exchange-all").onclick=()=>toggle(true)
     const chart=$("exchange-cells")
     const labels=["marginal","coherent","absolute","log"]
     let data,key,method
@@ -376,6 +391,7 @@ const SkyBench=(()=>{
       key=Number(rule.value);method=data.methods[labels[key]]
       const [win,tie,loss]=method.all
       put("exchange-rate",correct(method.all))
+      lineup(data,key,correct(method.all))
       put("exchange-summary",win+" original, "+loss+" exchanged, "+tie+" tied in "+data.pairs+" pairs. Ties count half.")
       put("exchange-subset",correct(method.disjoint))
       put("exchange-n",data.n+" of "+data.attempts)

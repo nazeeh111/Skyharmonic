@@ -1,0 +1,17 @@
+# When every flight uses the same wrong clock
+
+The earlier [single-answer experiment](reach-design.md) is known. Seven of 24 new three-pass simulations gave a match and the majority threshold under the loss of one pass retained four of them. That suggested testing a second group with changed audio. Write this follow-up before computing its scores. The scoring rule stays the same. All measurements are generated. There is no independent custody or field validation.
+
+## New cases and a different channel
+
+Use 48 new three-pass sessions numbered 20201 through 20248. Use the previous trajectory and audio generator and its third-pass translation. Compare the original samples and an altered copy with a direct path, echoes at 37 and 139 samples, a fixed one-pole colour filter, mild saturation and twelve-bit rounding. The previous waveform already contains noise, interference, pitch drift and vibrato. Use the recorded waveforms in memory. Do not change any track, select a different pass, retrain a model or retry a failed comparison. This stress test does not model a particular recorder.
+
+For each channel keep both the first two and all three passes. Record every no-match decision, the original point and the two centres of the [prior calculation](reach-math.md). Freeze every prediction before measuring joint hits within 250 m and two seconds. Report all answers, original point hits, full and worst-deletion centre hits, and the subset covering at least half the weight in every comparison. Include paired results on the same answering cases in both channels. The primary descriptive comparison is the yield and misses of that half-weight subset using three altered passes. Two and three passes on a case share inputs. Both channels share the same ground truth.
+
+## Identical observations, different true times
+
+Use exactly the same inputs at three possible common clock errors of −3, 0 and +3 seconds. In a shifted world, translate the true times of every flight report and the true recorder start by the same amount. Their difference, and therefore each interpolated position, propagation equation and waveform sample, stays fixed. The reported labels use the original imperfect time frame. The true synthetic start is within 27 seconds of the supplied reading, so all three alternatives are within the declared 30-second limit. Grade the frozen outputs against each possible truth. In particular count hits at both extremes. This is an identifiability test. It does not assert that a real traffic service has a three-second error.
+
+The winning 250 m disk from the complete comparison stays fixed for the clock calculation. For common biases bounded by 0, 0.5, 1, 2, 2.5, 3 and 5 seconds record three fractions. First keep the original time. Next choose the time that maximizes the minimum covered weight in this disk under every permitted continuous clock error. Last allow every place in the grid to count, an upper bound for any disk. All use the original weighted samples, translated without dropping mass or conditioning on a favourable boundary. They are sensitivity calculations. No correction enters the primary answer. Neither the shared clock shift nor a high conditional weight can be inferred from a small residual.
+
+Lock the complete set of predictions before scoring the labels. Report every scheduled result and keep the same formulas for both channels. The alternate times do not create extra independent sessions. No private data enter the run.
