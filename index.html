@@ -1069,6 +1069,121 @@ body:has(#reach[open]){overflow:hidden}
 #reach-point time{white-space:nowrap;color:var(--soft);font-weight:540}
 #reach-verdict{text-wrap:pretty}
 #reach-intro{text-wrap:pretty}
+.reach-switches{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:16px}
+#reach-mode{display:flex;gap:12px}
+#reach-mode button{border:none;border-radius:0;background:none;font-size:15px;color:var(--soft);padding:5px 3px}
+#reach-mode button[aria-pressed=true]{box-shadow:inset 0 -3px var(--a);color:var(--a)}
+#reach-mode button:hover{background:var(--lift)}
+#budget .budget-panes{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;margin:18px 0 14px}
+.budget-panes section{min-width:0}
+.budget-panes label,.budget-target{font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--soft)}
+#budget-amount{font-size:20px;letter-spacing:-.02em;color:var(--ink)}
+#budget-chart{height:103px;margin:16px 5px 2px;position:relative}
+#budget-columns{position:absolute;inset:0;display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px}
+#budget-columns i{position:relative;background:#222d34;border-bottom:2px solid #637583;border-radius:2px}
+#budget-columns i:before{content:"";position:absolute;bottom:0;width:100%;height:var(--share);background:#9aaebb;border-radius:2px}
+#budget-columns .enough:before{background:var(--a)}
+#budget-columns .active{background:#3b3225;outline:2px solid var(--warm);outline-offset:0}
+#budget-columns .active:before{background:var(--warm)}
+#budget-target-line{position:absolute;left:-4px;right:-4px;border-top:2px dashed #f2f6f7;filter:drop-shadow(0 1px 1px #101417)}
+#budget-bound{min-height:44px;margin:0}
+#budget .reach-axis{margin-top:-5px}
+#reach #budget-legend{font-size:13px;color:var(--muted);margin:12px 0 0}
+#budget-keep{width:100px;min-height:44px;font-size:16px}
+#budget-title{margin:14px 0 0;font-size:clamp(19px,2.6vw,24px);font-weight:550;letter-spacing:-.035em;line-height:1.25;text-wrap:balance}
+#budget-edge{color:var(--a);font-size:14px}
+#budget-status{border-top:1px solid var(--line);padding-block:2px 8px}
+#reach #budget-summary{font-size:16px;font-weight:510;color:var(--ink)}
+#reach #budget-case{color:var(--warm)}
+#budget-options{border-top:1px solid var(--line)}
+#budget-options summary{padding:14px 0;color:var(--a);line-height:1.4;cursor:pointer}
+#budget-options table{table-layout:fixed}
+#budget-options caption{font-size:14px;text-align:left;color:var(--soft);margin:10px 0}
+#budget-options :is(td,th){font-size:14px;white-space:normal;padding:10px 4px}
+#budget-options th:first-child{text-align:left}
+#budget-options .current>*{background:#233d39;color:var(--a);font-weight:590}
+@media(max-width:720px){
+ #reach .reach-switches{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:0}
+ #reach-mode button{flex:1}
+ #budget .budget-panes{grid-template-columns:minmax(0,1fr);gap:12px}
+ #budget-chart{height:80px}
+ #budget .budget-target{border-top:1px solid var(--line);padding-top:10px}
+ #budget-title{margin-top:8px}
+ #budget-options :is(td,th){font-size:13px}
+ #budget-columns{gap:3px}
+}
+@media(forced-colors:active){
+ #budget-columns i:before{background:CanvasText}
+ #budget-columns .active{outline:2px solid Highlight}
+ #budget-target-line{border-color:Highlight}
+}
+#budget-compare{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:12px;margin:10px 0 12px}
+#budget-compare>div{display:flex;flex-direction:column;justify-content:space-between;gap:3px}
+#budget-compare span{font-size:13px;color:var(--soft)}
+#budget-compare strong{font-size:clamp(19px,2.2vw,24px);font-weight:540;letter-spacing:-.02em;color:var(--ink)}
+#budget-compare #budget-fixed{color:var(--a)}
+#reach #budget-study{padding:9px 12px;border-left:2px solid var(--warm);background:var(--lift)}
+@media(max-width:600px){
+ #budget-compare{grid-template-columns:1fr 1fr;gap:8px}
+ #budget-compare>div:last-child{grid-column:1/-1;flex-direction:row;align-items:baseline}
+ #budget-compare #budget-move{font-size:16px}
+ #budget-options :is(td,th){font-size:12px;padding-inline:2px;overflow-wrap:anywhere}
+}
+#budget-time{padding-block:12px;border-top:1px solid var(--line)}
+#budget-time h3{font-size:15px;margin:0}
+#budget-rail{position:relative;height:12px;border-radius:2px;margin:13px 5px 6px;background:#324249}
+#budget-rail:before{position:absolute;content:"";left:50%;height:20px;top:-4px;width:1px;background:var(--muted)}
+#budget-rail i{position:absolute;display:block;top:0;bottom:0;min-width:2px;background:var(--a)}
+#budget-rail .instant{width:5px;height:20px;top:-4px;transform:translateX(-50%);border-radius:2px}
+#reach #budget-window{font-variant-numeric:tabular-nums;color:var(--a);font-weight:540;margin-bottom:0}
+@media(forced-colors:active){
+ #budget-rail{border:1px solid CanvasText}
+ #budget-rail i{border:2px solid Highlight}
+}
+body:has(#trial[open]){overflow:hidden}
+#trial{width:680px;max-width:96vw;max-height:94dvh;color:var(--ink);padding:0 24px 18px;overscroll-behavior:contain;scroll-padding-block:110px 20px}
+#trial .trial-head{display:flex;align-items:center;justify-content:space-between;gap:18px;position:sticky;top:0;background:var(--sheet);padding:14px 0;z-index:2;border-bottom:1px solid var(--line)}
+#trial-number{color:var(--a);font-size:13px}
+#trial h2{font-size:clamp(19px,2.5vw,23px);line-height:1.24;text-wrap:balance;letter-spacing:-.025em}
+#trial h3{font-weight:530;font-size:19px;margin:14px 0 10px;line-height:1.35}
+#trial p{font-size:14px;color:var(--soft);margin:12px 0;line-height:1.5}
+#trial :is(button,select),#budget-cases{min-height:44px}
+#trial-close{flex:none}
+.trial-nav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px}
+.trial-nav select{font-size:16px;text-align:center}
+.trial-nav button{font-size:20px;padding:0}
+.trial-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+#trial .trial-pair button{display:flex;flex-direction:column;align-items:stretch;justify-content:start;text-align:left;padding:14px;gap:4px;font-size:14px;line-height:1.35}
+#trial .trial-pair strong{font-weight:520;font-size:clamp(21px,4vw,36px);letter-spacing:-.02em}
+#trial .trial-pair i{height:8px;display:block;background:#455662;margin-top:7px}
+#trial .trial-pair b{display:block;height:100%;background:var(--a)}
+#trial .trial-pair button[aria-pressed=true]{background:#19352f;border-color:var(--a);box-shadow:inset 0 -2px var(--a)}
+#trial .trial-pair [aria-disabled=true]{cursor:default}
+#trial .trial-pair small{font-size:13px;color:var(--ink);margin-top:10px}
+#trial .trial-pair small:empty{display:none}
+#trial .trial-note{font-size:13px;color:var(--muted)}
+#trial #trial-skip{color:var(--a);padding-inline:0}
+#trial table{table-layout:fixed}
+#trial thead{position:static}
+#trial #trial-lesson{color:var(--warm);font-size:15px}
+#trial #trial-tie{margin-top:-5px}
+#trial-cohort{border-top:1px solid var(--line);margin-top:16px}
+#trial-cohort summary{min-height:44px;padding-top:13px;color:var(--a)}
+.trial-shortcuts{display:flex;gap:8px;flex-wrap:wrap}
+.trial-shortcuts button{flex:1 0 auto}
+@media(max-width:540px){
+ #trial{padding:0 12px 12px}
+ #trial .trial-head{gap:10px}
+ #trial th,#trial td{padding:8px 2px;font-size:12px;overflow-wrap:anywhere}
+ #trial .trial-pair{gap:8px}
+ #trial .trial-pair button{padding:10px;font-size:13px}
+ #trial .trial-pair small{font-size:12px}
+ #trial-another{width:100%}
+}
+@media(forced-colors:active){
+ #trial .trial-pair [aria-pressed=true]{outline:2px solid Highlight}
+ #trial .trial-pair b{background:Highlight}
+}
 </style>
 </head>
 <body>
@@ -1107,7 +1222,7 @@ body:has(#reach[open]){overflow:hidden}
 <div id="drop" hidden>Drop one enrolled recording. You can include its .txt receipt and .sky archive.</div>
 <div class="line toolbar" id="workspace" tabindex="-1">
  <div id="examples">
-  <select id="mode" aria-label="Simulated example"><option value="crossing">Simulated flyover</option><option value="reach">Test one answer</option><option value="bias">A shared clock error</option><option value="hold">Hold out a pass</option><option value="turning">A turning flight</option><option value="fault">A clock fault</option><option value="recording">Full recording · 4:24</option><option value="scene">New simulation</option><option value="precision">A misleading fit</option><option value="mirror">Mirrored flights</option><option value="missing">Missing aircraft</option><option value="steady">Steady tone</option></select>
+  <select id="mode" aria-label="Simulated example"><option value="crossing">Simulated flyover</option><option value="reach">Test one answer</option><option value="clock">Clock check · 3 passes</option><option value="cases">Which answer holds up?</option><option value="bias">A shared clock error</option><option value="hold">Hold out a pass</option><option value="turning">A turning flight</option><option value="fault">A clock fault</option><option value="recording">Full recording · 4:24</option><option value="scene">New simulation</option><option value="precision">A misleading fit</option><option value="mirror">Mirrored flights</option><option value="missing">Missing aircraft</option><option value="steady">Steady tone</option></select>
   <button id="continuous"><svg aria-hidden="true" class="icon"><use href="#wave-i"/></svg>Scan full example</button>
   <button id="rerun" class="plain" hidden>Recalculate</button>
   <button type="button" id="twins-open" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#twin-i"/></svg>Two places, one sound</button>
@@ -1335,21 +1450,125 @@ body:has(#reach[open]){overflow:hidden}
 <p class="foot" id="limits">Area and time each summarize 90% of model weight. Each 312.5 m cell contains nine tested positions. The percentages describe the model. Field accuracy is unknown.</p>
 </div>
 </main>
+<dialog id="trial" aria-labelledby="trial-title" aria-describedby="trial-intro">
+ <div class="trial-head">
+  <div><small id="trial-number"></small><h2 id="trial-title">Which answer would you keep?</h2></div>
+  <button type="button" id="trial-close" autofocus>Close</button>
+ </div>
+ <p id="trial-intro">Two answers fit the same three simulated flyovers. The bars show how much model weight survives a missing pass and a shared clock error of up to ±1.5 s. Pick one to see the actual errors.</p>
+ <div class="trial-nav">
+  <button type="button" id="trial-prev" aria-label="Previous case"><span aria-hidden="true">←</span></button>
+  <select id="trial-id" aria-label="Simulation to inspect"></select>
+  <button type="button" id="trial-next" aria-label="Next case"><span aria-hidden="true">→</span></button>
+ </div>
+ <div class="trial-pair" role="group" aria-label="Choose a proposed answer">
+  <button type="button" id="trial-grid"><span>Original point</span><strong id="trial-grid-value"></strong>
+   <i aria-hidden="true"><b id="trial-grid-bar"></b></i><small id="trial-grid-out"></small></button>
+  <button type="button" id="trial-best"><span>Highest share</span><strong id="trial-best-value"></strong>
+   <i aria-hidden="true"><b id="trial-best-bar"></b></i><small id="trial-best-out"></small></button>
+ </div>
+ <p class="trial-note">A hit needs a place within 250 m and a start within two seconds for every allowed clock shift.</p>
+ <button type="button" id="trial-skip" class="plain">Reveal without choosing</button>
+ <div id="trial-status" class="sr" role="status" aria-atomic="true"></div>
+ <section id="trial-reveal" hidden>
+  <h3 id="trial-result" tabindex="-1"></h3>
+  <table><caption>Errors against the simulation</caption>
+   <thead><tr><th scope="col">Answer</th><th scope="col">Distance</th><th scope="col">Start error</th><th scope="col">Both</th></tr></thead>
+   <tbody>
+    <tr><th scope="row">Original</th><td id="trial-grid-distance"></td><td id="trial-grid-time"></td><td id="trial-grid-decision"></td></tr>
+    <tr><th scope="row">Highest</th><td id="trial-best-distance"></td><td id="trial-best-time"></td><td id="trial-best-decision"></td></tr>
+   </tbody>
+  </table>
+  <p id="trial-lesson"></p><p id="trial-tie"></p>
+  <button type="button" id="trial-another" class="primary">Try another case</button>
+ </section>
+ <details id="trial-cohort">
+  <summary>What happened across all 64 sessions?</summary>
+  <p>15 sessions yielded an answer and 49 declined. On the same 15, the original hit 11 times. The highest share hit 6 times. Even with hindsight, resolving every tie in our favour would give only 7 hits.</p>
+  <div class="trial-shortcuts"><button type="button" id="trial-tie-open">A tie</button><button type="button" id="trial-gain-open">A gain</button><button type="button" id="trial-loss-open">A loss</button></div>
+  <p>We compared ties after seeing the outcomes. Higher model weight can favour an inaccurate clock. These are generated signals. A real recorder’s accuracy remains unknown.</p>
+  <p>Distance and timing errors round up to the next centimetre and millisecond. With a ±1.5 s shared error, the nominal start must be within 0.5 s of the simulated key to meet the two-second limit.</p>
+ </details>
+</dialog>
 <dialog id="reach" aria-labelledby="reach-title" aria-describedby="reach-intro">
  <div class="line reach-head">
   <div><small id="reach-origin"></small><h2 id="reach-title">What can one answer cover?</h2></div>
   <button type="button" id="reach-close" autofocus>Close</button>
  </div>
  <p id="reach-intro">Count a possible recording only if it falls within <b>250 m</b> and <b>2 seconds</b> of the same answer.</p>
+ <div class="reach-switches">
+ <div id="reach-mode" role="group" aria-label="Precision check">
+  <button id="reach-overview" type="button" aria-pressed="true" aria-controls="reach-standard">One answer</button>
+  <button id="reach-clock" type="button" aria-pressed="false" aria-controls="budget">Clock check</button>
+ </div>
  <div id="reach-demo" role="group" aria-label="Number of simulated passes">
   <button id="reach-one" type="button">1 pass</button>
   <button id="reach-two" type="button">2 passes</button>
   <button id="reach-three" type="button">3 passes</button>
  </div>
+ </div>
  <p id="reach-warning"></p>
  <progress id="reach-progress" max="1" aria-label="Checking place and time"></progress>
  <div id="reach-announcement" role="status" aria-atomic="true"></div>
  <div id="reach-work" hidden>
+  <section id="budget" aria-label="Shared time error and missing passes" hidden>
+   <div class="reach-choices" role="group" aria-label="Keep or remove passes">
+    <button id="budget-all" type="button" aria-pressed="false"><span id="budget-name">All passes</span><strong id="budget-high"></strong></button>
+    <button id="budget-delete" type="button" aria-pressed="true"><span>Allow one missing</span><strong id="budget-low"></strong></button>
+   </div>
+   <div class="budget-panes">
+    <section>
+     <label for="budget-bound">Possible clock error <strong id="budget-amount"></strong></label>
+     <div id="budget-chart" aria-hidden="true">
+      <div id="budget-columns"></div><i id="budget-target-line"></i>
+     </div>
+     <input type="range" id="budget-bound" min="0" max="6" step="0.5" value="2" aria-describedby="budget-summary">
+     <div class="reach-axis" aria-hidden="true"><span>Exact</span><span>±2 s</span><span>±4 s</span><span>±6 s</span></div>
+     <p id="budget-legend">Each bar is the best share at one error bound. The dashed line is your target.</p>
+    </section>
+    <section>
+     <div class="budget-target">
+      <label for="budget-keep">Keep at least</label>
+      <select id="budget-keep" aria-label="Minimum model weight to keep"><option value="50">50%</option><option value="80">80%</option><option value="90">90%</option></select>
+     </div>
+     <h3 id="budget-title"></h3>
+     <p id="budget-detail"></p>
+     <button id="budget-edge" type="button"></button>
+    </section>
+   </div>
+   <section id="budget-time" aria-labelledby="budget-feasible">
+    <h3 id="budget-feasible"></h3>
+    <div id="budget-rail" aria-hidden="true"></div>
+    <div class="reach-axis" aria-hidden="true"><span>−30 s</span><span>0</span><span>+30 s</span></div>
+    <p id="budget-window"></p>
+   </section>
+   <div id="budget-status" role="status" aria-atomic="true">
+    <div id="budget-compare">
+     <div><span>Original grid point</span><strong id="budget-fixed"></strong></div>
+     <div><span>Best model share</span><strong id="budget-best"></strong></div>
+     <div><span>Proposed shift</span><strong id="budget-move"></strong></div>
+    </div>
+    <p id="budget-summary"></p>
+    <p id="budget-case"></p>
+   </div>
+   <details id="budget-options">
+    <summary>Show the proposed answer and all clock bounds</summary>
+    <p id="budget-base"></p>
+    <p id="budget-point"></p>
+    <p id="budget-winners"></p>
+    <p id="budget-study"></p>
+    <button type="button" id="budget-cases" aria-haspopup="dialog">Try the 15 simulations</button>
+    <table>
+     <caption id="budget-caption">Share of model weight within 250 m and two seconds</caption>
+     <thead><tr><th scope="col">Clock error</th><th scope="col" id="budget-gridhead">Grid</th><th scope="col" id="budget-head">All passes</th><th scope="col" id="budget-omit">Allow one missing</th></tr></thead>
+     <tbody id="budget-rows"></tbody>
+    </table>
+    <p>Start windows show every clock correction meeting the target at some place. Different corrections may need different places. A single mark means one instant. A line includes both ends. Gaps are excluded. Ties in the optimum are compared to one billionth in model share.</p>
+    <p>Grid keeps the point in the strongest original region at every bound, using the selected pass rule. The other columns give the highest possible share. They can choose a different place and time in each row. Within a row, the same answer must work across all errors.</p>
+    <p>Half-second steps cover every possible change of the optimum on this one-second grid. For an error between steps use the next larger step. The model shifts the times together. A drifting recorder, bad trajectory or wrong flight would need a separate check.</p>
+   </details>
+  </section>
+  <div id="reach-standard">
   <div class="reach-choices" role="group" aria-label="Which answer to inspect">
    <button id="reach-full" type="button" aria-pressed="true"><span id="reach-name">All passes</span><strong id="reach-cover"></strong></button>
    <button id="reach-steady" type="button" aria-pressed="false"><span>Allow one missing</span><strong id="reach-floor"></strong></button>
@@ -1393,6 +1612,7 @@ body:has(#reach[open]){overflow:hidden}
    <p>With several passes, each possible deletion creates a smaller comparison. We also keep the original. The second number is the best percentage one fixed answer can cover in the weakest comparison. Each row uses its own total weight.</p>
    <p>These weights depend on the observed traffic, pitch model and sampling grid. Missing flights, clock errors and swapped sounds can still produce a tight fit. A separate pitch check asks about positions between samples.</p>
   </details>
+  </div>
  </div>
 </dialog>
 <dialog id="lab" aria-labelledby="lab-title" aria-describedby="lab-info">
@@ -3925,160 +4145,256 @@ const SkySignature=(()=>{
 })()
 
 ;
-/* A single report must cover place AND time on the same weighted samples.
-   The nine footprints are checked with exact integer arithmetic in
-   tools/check_reach.py. No waveform, metadata or geographic input here. */
-const SkyReach=(()=>{
+/* One proposed location and time, under both a common timestamp error
+   and loss of a complete pass. Only anonymous position-time weights enter.
+   See docs/tolerance-math.md for the continuous reduction and its limits. */
+const SkyTolerance=(()=>{
   "use strict"
-  const M=SkyMatch,N=192,H=61,area=N*N,step=20000/N
-  const guard=ok=>{if(!ok)throw Error("Invalid joint weights for the precision check.")}
-  // Radius = 12/5 lattice spacings. The centres are in units of 1/25.
-  const shapes=[[0,0]]
-  for(const a of [-1,1])for(const b of [-1,1])shapes.push([9*a,7*b],[7*a,9*b])
+  const N=192,H=61,S=N*N*H,step=20000/N
+  const guard=ok=>{if(!ok)throw Error("Invalid joint weights or inconsistent clock check.")}
+  const bounded=x=>Math.max(0,Math.min(1,x))
+  const agree=(x,y)=>guard(Number.isFinite(x)&&Math.abs(x-y)<2e-9)
+  const shapes=[[0,0],[-9,-7],[-7,-9],[-9,7],[-7,9],[9,-7],[7,-9],[9,7],[7,9]]
+  // The same nine geometrically maximal footprints, independently tiled
+  // with integer squared distances. Units are 1/25 of a grid spacing.
   const masks=shapes.map(([u,v])=>{
-    const points=[]
-    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)
-      if((25*dx-u)**2+(25*dy-v)**2<=60**2)points.push([dx,dy])
-    return {u,v,points}
+    const cells=[]
+    for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++){
+      const a=dx*25-u,b=dy*25-v
+      if(a*a+b*b<=3600)cells.push([dx,dy])
+    }
+    return cells
   })
-  const limit=x=>Math.max(0,Math.min(1,x))
-  const add5=(a,t)=>a[t]+a[t+1]+a[t+2]+a[t+3]+a[t+4]
-  function load(joint){
-    guard(joint instanceof Float32Array&&joint.length===area*H)
-    const bins=new Array(area),time=new Float64Array(H),occupied=[]
-    let total=0
-    for(let k=0;k<area;k++){
-      const cell=Math.floor(k/9),probe=k%9
-      const x=cell%64*3+probe%3,y=Math.floor(cell/64)*3+Math.floor(probe/3),z=y*N+x
-      const base=k*H
-      let row
+  const coords=(x,y,k)=>[(x+.5+shapes[k][0]/25)*step-10000,(y+.5+shapes[k][1]/25)*step-10000]
+  const index=(x,y)=>H*((Math.floor(y/3)*64+Math.floor(x/3))*9+3*(y%3)+x%3)
+  function peak(values){
+    guard(values instanceof Float32Array&&values.length===S)
+    let best=0
+    for(let i=0;i<S;i++){
+      const w=values[i]
+      guard(w>=0&&Number.isFinite(w))
+      if(w>best)best=w
+    }
+    guard(best>0)
+    return best
+  }
+  // Independent reconstruction of the stored Float32 product. This shares
+  // the estimator's acceptance rule, not its projection or optimization.
+  function combine(passes,maxima,skip){
+    const keep=[]
+    for(let i=0;i<passes.length;i++)if(i!==skip)keep.push(i)
+    if(keep.length===1)return passes[keep[0]]
+    const values=new Float32Array(S)
+    let high=0
+    for(let i=0;i<S;i++){
+      let w=1
+      for(let j=0;j<keep.length&&w;j++){
+        const k=keep[j]
+        w=Math.fround(w*(passes[k][i]/maxima[k]))
+      }
+      values[i]=w
+      if(w>high)high=w
+    }
+    return high<.05?null:values
+  }
+  function prepare(values){
+    const bySite=new Array(N*N).fill(null),sites=[],times=new Float64Array(H)
+    let maximum=-1,first=S,total=0
+    const ref={x:0,y:0,offset:0}
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+      const start=index(x,y),site=y*N+x
       for(let t=0;t<H;t++){
-        const w=joint[base+t]
-        if(w===0)continue
-        guard(Number.isFinite(w)&&w>0)
-        if(!row){
-          row=bins[z]=[]
-          occupied.push(z)
+        const w=values[start+t]
+        if(!w)continue
+        if(bySite[site]===null){
+          bySite[site]=[]
+          sites.push(site)
         }
-        row.push(t,w)
-        time[t]+=w
+        bySite[site].push(t,w)
         total+=w
-      }
-    }
-    guard(total>0)
-    return {bins,time,total,occupied}
-  }
-  function add(a,line){
-    if(line)for(let i=0;i<line.length;i+=2)a[line[i]]+=line[i+1]
-  }
-  function gather(grid,mask,x,y,out){
-    out.fill(0)
-    for(const [dx,dy] of mask.points){
-      const a=x+dx,b=y+dy
-      if(a>=0&&a<N&&b>=0&&b<N)add(out,grid.bins[b*N+a])
-    }
-    return out
-  }
-  function sum(a){
-    let s=0
-    for(let j=0;j<a.length;j++)s+=a[j]
-    return s
-  }
-  const top=()=>({value:-1,primary:-1,distance:Infinity})
-  function take(best,value,primary,x,y,k,t,ref){
-    if(value<best.value||value===best.value&&primary<best.primary)return
-    const mask=masks[k],east=(x+.5+mask.u/25)*step-10000,north=(y+.5+mask.v/25)*step-10000
-    // Only a tie breaker. Prefer a window near the largest single sample.
-    const d=((east-ref.x)**2+(north-ref.y)**2)/250**2+((t-28-ref.offset)/2)**2
-    if(value===best.value&&primary===best.primary&&d>=best.distance)return
-    Object.assign(best,{value,primary,distance:d,x,y,k,t,east,north})
-  }
-  function describe(best,grids){
-    const {x,y,t,k,east,north}=best
-    const lines=grids.map(grid=>{
-      const a=gather(grid,masks[k],x,y,new Float64Array(H))
-      const w=limit(add5(a,t)/grid.total)
-      return {both:w,place:limit(sum(a)/grid.total),time:limit(add5(grid.time,t)/grid.total)}
-    })
-    const row=grids[0],inside=gather(row,masks[k],x,y,new Float64Array(H))
-    return {x:east,y:north,offset:t-28,mask:[x,y,k],lines,minimum:Math.min(...lines.map(q=>q.both)),
-      inside:Array.from(inside,v=>v/row.total)}
-  }
-  async function optimize(fields,ref,progress=async()=>{}){
-    guard(Array.isArray(fields)&&fields.length>=1&&fields.length<=4&&ref&&
-      [ref.x,ref.y,ref.offset].every(Number.isFinite)&&Math.abs(ref.offset)<=30)
-    const grids=fields.map(load),main=grids[0]
-    const all=top(),steady=top(),curves=grids.map(()=>new Float64Array(H))
-    let time=0,place=0
-    for(let i=0;i<=56;i++)time=Math.max(time,add5(main.time,i)/main.total)
-    let visited=0
-    const picked=new Uint8Array(area)
-    for(const [k,mask] of masks.entries()){
-      const cells=[]
-      picked.fill(0)
-      for(const z of main.occupied){
-        const i=z%N,j=(z-i)/N
-        for(const [dx,dy] of mask.points){
-          const x=i-dx,y=j-dy,p=N*y+x
-          if(x>=0&&x<N&&y>=0&&y<N&&!picked[p]){
-            cells.push(p)
-            picked[p]=1
-          }
+        times[t]+=w
+        if(w>maximum||w===maximum&&start+t<first){
+          maximum=w;first=start+t
+          ref.x=(x+.5)*step-10000;ref.y=(y+.5)*step-10000;ref.offset=t-30
         }
       }
-      // Any positive minimum must contain a positive full-grid sample.
-      // A zero minimum is also considered on every such footprint.
-      for(let j=0;j<cells.length;j++){
-        if(!(j%2048))await progress("Checking possible regions",(k+j/cells.length)/masks.length)
-        const z=cells[j],x=z%N,y=(z-x)/N
-        const a=gather(main,mask,x,y,curves[0])
-        const marginal=sum(a)/main.total
-        place=Math.max(place,marginal)
-        for(let q=1;q<grids.length;q++)gather(grids[q],mask,x,y,curves[q])
-        for(let t=0;t<=56;t++){
-          const w=add5(a,t)/main.total
-          if(w===0)continue
-          take(all,w,w,x,y,k,t,ref)
-          if(grids.length>1&&w>=steady.value){
-            let worst=w
-            for(let q=1;q<grids.length;q++)worst=Math.min(worst,add5(curves[q],t)/grids[q].total)
-            take(steady,worst,w,x,y,k,t,ref)
-          }
+    }
+    guard(total>0&&Number.isFinite(total))
+    return {values,bySite,sites,times,total,ref}
+  }
+  function accumulate(hist,grid,cells,x,y){
+    hist.fill(0)
+    for(let i=0;i<cells.length;i++){
+      const a=x+cells[i][0],b=y+cells[i][1]
+      if(a<0||a>=N||b<0||b>=N)continue
+      const line=grid.bySite[b*N+a]
+      if(line)for(let m=0;m<line.length;m+=2)hist[line[m]]+=line[m+1]
+    }
+  }
+  function book(){
+    return Array.from({length:13},()=>({value:-1,primary:-1,distance:Infinity}))
+  }
+  function offer(best,v,primary,x,y,k,offset,ref){
+    if(v<best.value||v===best.value&&primary<best.primary)return
+    const point=coords(x,y,k)
+    const dx=(point[0]-ref.x)/250,dy=(point[1]-ref.y)/250,dt=(offset-ref.offset)/2
+    const d=dx*dx+dy*dy+dt*dt
+    if(v===best.value&&primary===best.primary&&d>=best.distance)return
+    best.value=v;best.primary=primary;best.distance=d
+    best.x=x;best.y=y;best.k=k;best.offset=offset
+  }
+  // For a positive bias bound, a single answer must cover every open
+  // clock cell intersected by its interval. Find each level's longest
+  // contiguous run with a monotone stack. Score all 12 lengths at once.
+  function spans(series,stack,output,x,y,k,ref){
+    let count=0
+    for(let j=0;j<=64;j++){
+      const z=j===64?-1:series[j]
+      while(count&&series[stack[count-1]]>=z){
+        const height=series[stack[--count]]
+        if(height===0||height===z)continue
+        const left=count?stack[count-1]+1:0
+        for(let L=Math.min(12,j-left);L>=1;L--){
+          const top=output[L]
+          if(height<top.value)continue
+          // Cell 0 is (-32,-31). The answer stays within [-30,30].
+          const low=Math.max(left-32,Math.ceil(-30-L/2))
+          const high=Math.min(j-L-32,Math.floor(30-L/2))
+          if(low>high)continue
+          const start=Math.max(low,Math.min(high,Math.floor(ref.offset-L/2+.5)))
+          offer(top,height,height,x,y,k,start+L/2,ref)
         }
       }
-      visited+=cells.length
+      stack[count++]=j
     }
-    guard(all.value>0)
-    return {place:limit(place),time:limit(time),full:describe(all,grids),
-      robust:grids.length===1?null:describe(steady,grids),
-      times:Array.from(main.time,v=>v/main.total),visited,samples:main.occupied.length}
+  }
+  const five=(h,i)=>h[i]+h[i+1]+h[i+2]+h[i+3]+h[i+4]
+  // slot i represents (i-32,i-31). It sees bins i-3 through i.
+  function four(h,i){
+    if(i>=3&&i<61)return h[i-3]+h[i-2]+h[i-1]+h[i]
+    let w=0
+    for(let t=Math.max(i-3,0);t<=Math.min(60,i);t++)w+=h[t]
+    return w
+  }
+  // Re-read a candidate using the original dense arrays and a direct
+  // geometric test. No search histograms, cached masks or stack are used.
+  function inspect(best,grids,L,omit){
+    if(L>0&&best.value<=0)return {value:0}
+    const {x,y,k,offset}=best,point=coords(x,y,k),lines=[]
+    const term=shapes[k],inside=new Float64Array(H)
+    let least=Infinity,drop=0,bias=0
+    for(let g=0;g<grids.length;g++){
+      const h=new Float64Array(H),grid=grids[g]
+      for(let a=Math.max(0,x-3);a<=Math.min(N-1,x+3);a++)
+        for(let b=Math.max(0,y-3);b<=Math.min(N-1,y+3);b++){
+          const u=25*(x-a)+term[0],v=25*(y-b)+term[1]
+          if(u*u+v*v>3600)continue
+          const base=index(a,b)
+          for(let t=0;t<H;t++)h[t]+=grid.values[base+t]
+        }
+      let place=0,time=0,both=0
+      for(let t=0;t<H;t++){
+        place+=h[t]
+        if(g===0)inside[t]=h[t]/grid.total
+        if(Math.abs(t-30-offset)<=2){
+          both+=h[t];time+=grid.times[t]
+        }
+      }
+      lines.push({place:bounded(place/grid.total),time:bounded(time/grid.total),both:bounded(both/grid.total)})
+      if(g&&!omit)continue
+      for(let i=0;i<Math.max(1,L);i++){
+        const shift=L?L/2-.5-i:0
+        let w=0
+        for(let t=0;t<H;t++)if(Math.abs(t-30+shift-offset)<=2)w+=h[t]
+        const value=bounded(w/grid.total)
+        if(value<least){least=value;drop=g;bias=shift}
+      }
+    }
+    agree(best.value,least)
+    const result={x:point[0],y:point[1],offset,mask:[x,y,k],value:least,drop,bias}
+    if(!L)Object.assign(result,{inside:Array.from(inside),lines,minimum:Math.min(...lines.map(q=>q.both))})
+    return result
+  }
+  async function optimize(fields,progress=async()=>{}){
+    guard(Array.isArray(fields)&&fields.length>0&&fields.length<=4)
+    for(const f of fields)peak(f)
+    const grids=fields.map(prepare),main=grids[0],ref=main.ref
+    const curves=grids.map(()=>new Float64Array(H))
+    const high=book(),safe=book(),all=new Float64Array(64),low=new Float64Array(64)
+    const stack=new Int16Array(65),marked=new Uint8Array(N*N)
+    let place=0,time=0,visited=0
+    for(let i=0;i<=56;i++)time=Math.max(time,five(main.times,i)/main.total)
+    for(let k=0;k<masks.length;k++){
+      const cells=masks[k]
+      marked.fill(0)
+      for(let j=0;j<main.sites.length;j++){
+        const z=main.sites[j],x=z%N,y=Math.floor(z/N)
+        for(let a=0;a<cells.length;a++){
+          const u=x-cells[a][0],v=y-cells[a][1]
+          if(u>=0&&u<N&&v>=0&&v<N)marked[v*N+u]=1
+        }
+      }
+      for(let site=0;site<N*N;site++){
+        if(!marked[site])continue
+        if(!(visited%1024))await progress("Checking locations and shared clock errors",(k+site/(N*N))/9)
+        const x=site%N,y=Math.floor(site/N)
+        for(let g=0;g<grids.length;g++)accumulate(curves[g],grids[g],cells,x,y)
+        visited++
+        let spatial=0
+        for(let i=0;i<H;i++)spatial+=curves[0][i]
+        place=Math.max(place,spatial/main.total)
+        for(let i=0;i<=56;i++){
+          const w=five(curves[0],i)/main.total
+          if(!w)continue
+          offer(high[0],w,w,x,y,k,i-28,ref)
+          if(grids.length>1&&w>=safe[0].value){
+            let smallest=w
+            for(let g=1;g<grids.length;g++)smallest=Math.min(smallest,five(curves[g],i)/grids[g].total)
+            offer(safe[0],smallest,w,x,y,k,i-28,ref)
+          }
+        }
+        for(let i=0;i<64;i++){
+          let w=all[i]=four(curves[0],i)/main.total
+          for(let g=1;g<grids.length&&w;g++)w=Math.min(w,four(curves[g],i)/grids[g].total)
+          low[i]=w
+        }
+        spans(all,stack,high,x,y,k,ref)
+        if(grids.length>1)spans(low,stack,safe,x,y,k,ref)
+      }
+    }
+    guard(high[0].value>0)
+    const full=inspect(high[0],grids,0,false)
+    const robust=grids.length>1?inspect(safe[0],grids,0,true):null
+    if(robust)guard(robust.minimum+2e-9>=full.minimum)
+    const brief=({x,y,offset,mask,value,drop,bias})=>({x,y,offset,mask,value,drop,bias})
+    const curve=[{full:brief(full),robust:robust?brief(robust):null}]
+    for(let L=1;L<=12;L++){
+      const regular=inspect(high[L],grids,L,false)
+      const adverse=robust?inspect(safe[L],grids,L,true):null
+      guard(regular.value<=curve[L-1].full.value+2e-9&&regular.value<=1/Math.ceil(L/4)+2e-9)
+      if(adverse)guard(adverse.value<=regular.value+2e-9&&adverse.value<=curve[L-1].robust.value+2e-9)
+      curve.push({full:regular,robust:adverse})
+    }
+    return {place:bounded(place),time:bounded(time),full,robust,curve,
+      times:Array.from(main.times,w=>w/main.total),visited,samples:main.sites.length}
   }
   async function run(task,progress=async()=>{}){
     guard(task?.type==="reach"&&Object.keys(task).sort().join()==="passes,type")
     const p=task.passes
     guard(Array.isArray(p)&&p.length>=1&&p.length<=3)
     if(p.some(q=>!q))return {reason:"One pass has no fit. No joint answer is available."}
-    const passes=p.map(joint=>({joint}))
-    const joint=passes.length===1?p[0]:M.combine(passes).joint
+    const maxima=p.map(peak)
+    const joint=combine(p,maxima,-1)
     if(!joint)return {reason:"These passes have no shared result. No joint answer is available."}
-    const ref=primary(joint)
     const fields=[joint],missing=[]
     if(p.length>1)for(let i=0;i<p.length;i++){
-      const rest=passes.filter((_,j)=>i!==j)
-      const field=rest.length===1?rest[0].joint:M.combine(rest).joint
-      if(!field)missing.push(i)
-      else fields.push(field)
+      const f=combine(p,maxima,i)
+      if(f)fields.push(f)
+      else missing.push(i)
     }
-    const answer=await optimize(missing.length?[joint]:fields,ref,progress)
+    const q=await optimize(missing.length?[joint]:fields,progress)
     await progress("Precision check ready",1)
-    return {...answer,missing}
-  }
-  function primary(joint){
-    guard(joint instanceof Float32Array&&joint.length===area*H)
-    let index=0
-    for(let j=1;j<joint.length;j++)if(joint[j]>joint[index])index=j
-    const probe=Math.floor(index/H)
-    return {...M.point(Math.floor(probe/9),probe%9),offset:index%H-30}
+    return {...q,missing}
   }
   function worker(scope){
     scope.onmessage=async({data})=>{
@@ -4086,7 +4402,254 @@ const SkyReach=(()=>{
       catch(e){scope.postMessage({error:e.message})}
     }
   }
-  return {run,worker,optimize,masks}
+  return {run,worker,optimize}
+})()
+
+;
+/* Project all viable starts, including isolated half seconds. A different
+   start may choose a different disk. Within a start the disk cannot move. */
+const SkyTimeOptions=(()=>{
+  "use strict"
+  const N=192,H=61,B=64,check=ok=>{if(!ok)throw Error("Inconsistent start-time support.")}
+  const masks=[]
+  for(let u=-9;u<=9;u++)for(let v=-9;v<=9;v++){
+    if((u||v)&&Math.abs(u*v)!==63)continue
+    const cells=[]
+    for(let x=-2;x<=2;x++)for(let y=-2;y<=2;y++)
+      if((25*x-u)**2+(25*y-v)**2<=3600)cells.push([x,y])
+    masks.push(cells)
+  }
+  check(masks.length===9)
+  const layers=()=>Array.from({length:14},()=>new Float64Array(B))
+  // Store occupied sites once. Zero padding at either edge handles
+  // centres beyond the last fitted second under a clock perturbation.
+  function sparse(values){
+    check(values instanceof Float32Array&&values.length===N*N*H)
+    let total=0
+    const sites=[]
+    for(let k=0;k<N*N;k++){
+      const base=k*H
+      let count=0
+      for(let i=base;i<base+H;i++)if(values[i]!==0){
+        check(Number.isFinite(values[i])&&values[i]>0)
+        total+=values[i];count++
+      }
+      if(!count)continue
+      const cell=Math.floor(k/9),p=k%9
+      const x=3*(cell%64)+p%3,y=3*Math.floor(cell/64)+Math.floor(p/3)
+      const times=new Uint8Array(count)
+      for(let t=0,j=0;t<H;t++)if(values[base+t])times[j++]=t
+      sites.push({x,y,base,times})
+    }
+    check(Number.isFinite(total)&&total>0)
+    return {sites,values,total}
+  }
+  function scatter(grid,mask,lookup,hist,first){
+    let n=0
+    for(let q=0;q<grid.sites.length;q++){
+      const {x,y,base,times}=grid.sites[q]
+      for(let m=0;m<mask.length;m++){
+        const a=x-mask[m][0],b=y-mask[m][1]
+        if(a<0||a>=N||b<0||b>=N)continue
+        const place=b*N+a
+        let id=lookup[place]
+        if(!id){
+          if(!first)continue
+          lookup[place]=id=++n
+        }
+        const off=(id-1)*B
+        for(let j=0;j<times.length;j++){
+          const t=times[j]
+          hist[off+t]+=grid.values[base+t]
+        }
+      }
+    }
+    return n
+  }
+  function project(best,point,open,base){
+    for(let k=0;k<61;k++){
+      const h=point[base+k]
+      if(h>best[0][k])best[0][k]=h
+    }
+    for(let start=0;start<B;start++){
+      let h=open[base+start]
+      const last=Math.min(B-start,13)
+      for(let len=1;len<=last&&h;len++){
+        h=Math.min(h,open[base+start+len-1])
+        if(h>best[len][start])best[len][start]=h
+      }
+    }
+  }
+  function expand(best){
+    const rows=[]
+    for(let level=0;level<=12;level++){
+      const scores=new Float64Array(121)
+      for(let i=0;i<scores.length;i++){
+        const len=level+((i+level)%2)
+        const k=!len?i/2:(i-len)/2+2
+        if(k>=0&&k+len<=64)scores[i]=Math.min(1,best[len][k])
+      }
+      rows.push(scores)
+    }
+    return rows
+  }
+  async function profile(fields,progress=async()=>{}){
+    check(Array.isArray(fields)&&fields.length>=1&&fields.length<=4)
+    const grids=fields.map(sparse)
+    const full=layers(),joint=grids.length>1?layers():null
+    const lookup=new Uint32Array(N*N)
+    const capacity=Math.min(N*N,grids[0].sites.length*21)
+    const hist=new Float64Array(capacity*B),open=new Float64Array(capacity*B),point=new Float64Array(capacity*B)
+    for(const [k,mask] of masks.entries()){
+      lookup.fill(0)
+      let used=0
+      for(let g=0;g<grids.length;g++){
+        await progress((k+g/grids.length)/masks.length)
+        const grid=grids[g]
+        hist.fill(0,0,g?used*B:hist.length)
+        const n=scatter(grid,mask,lookup,hist,!g)
+        if(!g)used=n
+        check(used>0&&used<=capacity)
+        for(let site=0;site<used;site++){
+          const off=site*B
+          let a=0,b=0,c=0,d=0
+          for(let j=0;j<B;j++){
+            const e=hist[off+j]
+            const v=(b+c+d+e)/grid.total
+            open[off+j]=g?Math.min(open[off+j],v):v
+            if(j>=2&&j<=62){
+              const w=(a+b+c+d+e)/grid.total,r=off+j-2
+              point[r]=g?Math.min(point[r],w):w
+            }
+            a=b;b=c;c=d;d=e
+          }
+          if(!g)project(full,point,open,off)
+          else if(g===grids.length-1)project(joint,point,open,off)
+        }
+      }
+    }
+    const out={full:expand(full),robust:joint?expand(joint):null}
+    await progress(1)
+    return out
+  }
+  // At odd L, breakpoints occur at half-integers. At even L they
+  // occur at integers. Qualifying open cells contain both endpoints
+  // in their closure because closed tolerances can only add samples.
+  function bands(scores,level,minimum){
+    check(scores.length===121&&Number.isInteger(level)&&level>=0&&level<=12&&minimum>0&&minimum<=1)
+    const result=[]
+    for(let j=0;j<=120;j++){
+      if(!scores[j]||scores[j]<minimum)continue
+      const radius=(level+j)%2
+      const lo=Math.max(-30,(j-radius)/2-30),hi=Math.min(30,(j+radius)/2-30)
+      if(result.length&&result.at(-1)[1]>=lo)result.at(-1)[1]=Math.max(result.at(-1)[1],hi)
+      else result.push([lo,hi])
+    }
+    return result
+  }
+  function intervals(scores,level){
+    const max=Math.max(...scores)
+    return max?bands(scores,level,Math.max(Number.MIN_VALUE,max-1e-9)):[]
+  }
+  function verify(profiles,curve){
+    for(const [i,r] of curve.entries()){
+      for(const k of ["full","robust"]){
+        if(!r[k]){check(!profiles[k]);continue}
+        const scores=profiles[k][i],best=Math.max(...scores)
+        check(Math.abs(best-r[k].value)<2e-9)
+        if(r[k].value)check(Math.abs(scores[2*(30+r[k].offset)]-best)<2e-9)
+      }
+    }
+  }
+  return {profile,bands,intervals,verify}
+})()
+
+;
+/* Evaluate the original grid point without moving it. This is an
+   independent read of the fit, kept separate from the sealed optimizer. */
+const SkyFixedAnswer=(()=>{
+  "use strict"
+  const check=ok=>{if(!ok)throw Error("The fixed-answer checks disagree.")}
+  const bound=x=>Math.max(0,Math.min(1,x))
+  // Keep the response clock, position and disc fixed for the entire curve.
+  // All discontinuities occur at integer biases for a supported grid time.
+  function scores(grid,point){
+    const {x,y,offset}=point
+    check(grid instanceof Float32Array&&grid.length===192*192*61&&Number.isInteger(offset)&&
+      Math.abs(offset)<=30&&Number.isFinite(x)&&Number.isFinite(y))
+    const line=new Float64Array(61)
+    let sum=0,centre=false
+    for(let start=0;start<grid.length;start+=61){
+      const k=start/61,p=SkyMatch.point(Math.floor(k/9),k%9)
+      const d=Math.hypot(p.x-x,p.y-y)
+      if(d===0)centre=grid[start+offset+30]>0
+      for(let t=0;t<61;t++){
+        const q=grid[start+t]
+        sum+=q
+        if(d<=250)line[t]+=q
+      }
+    }
+    check(Number.isFinite(sum)&&sum>0)
+    const fractions=[]
+    // The proposed time is integral. Half-second shifts therefore sample
+    // every discontinuity and one point in each intervening interval.
+    for(let i=-12;i<=12;i++){
+      let v=0
+      for(let t=0;t<61;t++)if(Math.abs(t-30+i/2-offset)<=2)v+=line[t]
+      fractions.push(bound(v/sum))
+    }
+    return {fractions,centre}
+  }
+  function evaluate(fields,point,curve){
+    const {x,y,offset}=point
+    const stats=fields.map(g=>scores(g,point))
+    check(stats[0].centre)
+    let full={value:Infinity},robust={value:Infinity}
+    const series=[]
+    for(let j=0;j<=12;j++){
+      for(const i of j?[j,-j]:[0])for(let g=0;g<stats.length;g++){
+        const w=stats[g].fractions[12+i]
+        if(!g&&w<full.value)full={value:w,bias:i/2,drop:0}
+        if(w<robust.value)robust={value:w,bias:i/2,drop:g}
+      }
+      check(full.value<=curve[j].full.value+2e-9)
+      if(fields.length>1)check(robust.value<=curve[j].robust.value+2e-9)
+      series.push({full,robust:fields.length===1?null:robust})
+    }
+    return {x,y,offset,series}
+  }
+  function prepare(passes,q){
+    const rows=passes.map(joint=>({joint}))
+    const fit=SkyMatch.combine(rows)
+    check(fit.joint&&fit.all?.parts?.[0])
+    const fields=[fit.joint]
+    if(q.robust)for(let i=0;i<rows.length;i++){
+      const reduced=rows.filter((_,j)=>i!==j)
+      const field=reduced.length===1?reduced[0].joint:SkyMatch.combine(reduced).joint
+      check(field)
+      fields.push(field)
+    }
+    return {fields,point:fit.all.parts[0]}
+  }
+  async function run(task,progress=async()=>{}){
+    const result=await SkyTolerance.run(task,(message,fraction)=>progress(message,.64*fraction))
+    if(!result.reason){
+      await progress("Checking the original grid point",.66)
+      const {fields,point}=task.passes.length>1?prepare(task.passes,result):{fields:task.passes}
+      if(point)result.grid=evaluate(fields,point,result.curve)
+      result.starts=await SkyTimeOptions.profile(fields,v=>progress("Finding every possible start",.69+.3*v))
+      SkyTimeOptions.verify(result.starts,result.curve)
+    }
+    await progress("Clock checks ready",1)
+    return result
+  }
+  function worker(scope){
+    scope.onmessage=async({data})=>{
+      try{scope.postMessage({result:await run(data,(message,fraction)=>scope.postMessage({message,fraction}))})}
+      catch(e){scope.postMessage({error:e.message})}
+    }
+  }
+  return {run,worker,evaluate,prepare}
 })()
 
 ;
@@ -4851,7 +5414,7 @@ const SkyJobs=(()=>{
     cancelJob=cancelThis
     try{
       if(typeof Worker!=="undefined"&&typeof URL.createObjectURL==="function"){
-        const entry=task.type==="reach"?"SkyReach":task.type==="transfer"?"SkySignature":task.type==="continuous"?"SkyCover":task.type==="limits"?"SkyLimits":task.type==="envelope"?"SkyEnvelope":"SkyCompute"
+        const entry=task.type==="reach"?"SkyFixedAnswer":task.type==="transfer"?"SkySignature":task.type==="continuous"?"SkyCover":task.type==="limits"?"SkyLimits":task.type==="envelope"?"SkyEnvelope":"SkyCompute"
         const source=document.getElementById("compute").textContent+"\n"+entry+".worker(self)"
         try{
           url=URL.createObjectURL(new Blob([source],{type:"text/javascript"}))
@@ -4875,7 +5438,7 @@ const SkyJobs=(()=>{
         worker.terminate();worker=null
       }
       let latest=-Infinity
-      const engine=task.type==="reach"?SkyReach:task.type==="transfer"?SkySignature:task.type==="continuous"?SkyCover:task.type==="limits"?SkyLimits:task.type==="envelope"?SkyEnvelope:SkyCompute
+      const engine=task.type==="reach"?SkyFixedAnswer:task.type==="transfer"?SkySignature:task.type==="continuous"?SkyCover:task.type==="limits"?SkyLimits:task.type==="envelope"?SkyEnvelope:SkyCompute
       return await engine.run(task,async(message,fraction)=>{
         if(stale)throw Error("Cancelled")
         const now=performance.now()
@@ -7635,6 +8198,262 @@ const SkyReference=(()=>{
 })()
 
 ;
+/* A separate view of the same fitted samples. Changing the clock limit
+   never edits the recording, the fit or the acceptance decision. */
+const SkyClockView=(()=>{
+  "use strict"
+  const el=k=>document.getElementById(k?"budget-"+k:"budget")
+  const put=(k,s)=>{el(k).textContent=s}
+  const bound=i=>i?"±"+i/2+" s":"Exact"
+  const delta=s=>(s<0?"−":s>0?"+":"")+Math.abs(s)+" s"
+  const side=(v,a,b)=>Math.round(Math.abs(v)).toLocaleString("en-US")+" m "+(v<0?a:b)
+  let current=null,missing=true
+  const ranges=groups=>groups.map(([a,b])=>a===b?delta(a):delta(a)+" to "+delta(b)).join(" · ")
+  function startTimes(scores,i,target,grid,pct){
+    const spans=SkyTimeOptions.bands(scores,i,target)
+    const best=SkyTimeOptions.intervals(scores,i)
+    put("feasible","Starts that can keep "+100*target+"%")
+    const rail=el("rail")
+    rail.replaceChildren()
+    for(const [a,b] of spans){
+      const mark=document.createElement("i")
+      mark.style.left=(a+30)/.6+"%"
+      if(a===b)mark.className="instant"
+      else mark.style.width=(b-a)/.6+"%"
+      rail.append(mark)
+    }
+    const possible=spans.length===0?"No start reaches this target.":ranges(spans)+" from the estimated start."
+    put("window",possible)
+    const fixed=scores[2*(grid.offset+30)]
+    const tied=best.length?(best.length===1&&best[0][0]===best[0][1]?"The best correction is ":"The highest share is possible at ")+ranges(best)+".":"No correction retains positive weight."
+    put("winners",tied+" Keeping the original grid time and moving only the location retains at most "+pct(fixed)+".")
+    return possible
+  }
+  function point(q,utc,label,original=false){
+    if(!original&&!q.value)return "No single answer retains positive weight for every allowed error."
+    const iso=new Date(1000*(utc+q.offset)).toISOString().replace(/\.000Z$/,"Z").replace(/\.500Z$/,".5Z")
+    return label+iso.slice(0,-1).replace("T"," ")+" UTC, "+
+      side(q.x,"west","east")+" and "+side(q.y,"south","north")+" of the search centre."+(original?"":" It can lie between fits.")
+  }
+  function render(){
+    if(!current)return
+    const {curve,n,utc,pct,failed,grid}=current
+    const has=!!curve[0].robust,robust=has&&missing,key=robust?"robust":"full"
+    const i=Math.round(2*el("bound").valueAsNumber),row=curve[i],pick=row[key]
+    const aim=Number(el("keep").value)
+    const target=aim/100
+    const limit=curve.reduce((best,v,k)=>v[key].value>=target?k:best,-1)
+    el("all").setAttribute("aria-pressed",String(!robust))
+    el("delete").hidden=!has
+    el("delete").setAttribute("aria-pressed",String(robust))
+    put("name",n===1?"This pass":"All passes")
+    put("high",pct(row.full.value))
+    put("low",has?pct(row.robust.value):"")
+    put("amount",bound(i))
+    el("bound").setAttribute("aria-valuetext",i?"Up to "+i/2+" seconds in either direction":"Exact shared clock")
+    el("target-line").style.bottom=aim+"%"
+    const columns=el("columns").children
+    for(const [j,q] of curve.entries()){
+      const column=columns[j],size=100*q[key].value
+      column.style.setProperty("--share",size+"%")
+      column.classList.toggle("active",j===i)
+      column.classList.toggle("enough",size>=aim)
+      const entry=el("rows").children[j]
+      entry.classList.toggle("current",j===i)
+      entry.children[1].textContent=pct(grid.series[j][key].value)
+    }
+    const next=limit+1
+    const atLimit=limit>=0&&i===limit
+    put("title",limit<0?"Timing alone cannot reach "+aim+"%":limit===0?"Only an exact clock reaches "+aim+"%":
+      limit===12?"At least "+bound(limit)+" is tolerable":"The limit is "+bound(limit))
+    const detail=limit<0?"Even with exact timing the best share is "+pct(curve[0][key].value)+". Check the flight evidence.":
+      "At "+(limit?bound(limit):"the exact time")+" one answer retains "+pct(curve[limit][key].value)+"."+
+      (next>12?" This is the widest error tested.":" At "+bound(next)+" the best share falls to "+pct(curve[next][key].value)+".")
+    put("detail",detail)
+    const go=limit<0?0:atLimit&&next<=12?next:limit
+    el("edge").disabled=go===i
+    put("edge",go?"Try "+bound(go):"Try exact timing")
+    el("edge").onclick=()=>{
+      el("bound").value=String(go/2)
+      render()
+      el("bound").focus({preventScroll:true})
+    }
+    const options=startTimes(current.starts[key][i],i,target,grid,pct)
+    const fixed=grid.series[i][key]
+    const distance=pick.value?Math.hypot(grid.x-pick.x,grid.y-pick.y):null
+    const movement=distance===null?"—":Math.round(distance).toLocaleString("en-US")+" m · "+delta(pick.offset-grid.offset)
+    put("fixed",pct(fixed.value));put("best",pct(pick.value));put("move",movement)
+    put("caption","Grid uses "+(robust?"every omission":"all selected passes")+". Other columns maximize weight within 250 m and two seconds.")
+    const when=i?"For errors up to "+bound(i):"With an exact clock"
+    const scenario=robust?", even if a pass is missing":""
+    const optimal=pick.value?pct(pick.value):"no positive share"
+    const ties=Math.abs(fixed.value-pick.value)<1e-9
+    const note=ties?"No other answer retains more weight.":"A different answer retains "+optimal+". A higher share can still be less accurate."
+    put("summary",when+scenario+", the original grid point retains "+pct(fixed.value)+". "+note)
+    const status=document.createElement("span")
+    status.className="sr";status.textContent=" Starts reaching "+aim+"%. "+options
+    el("summary").append(status)
+    const lost=pick.drop?"omit pass "+pick.drop:n===1?"use this pass":"keep every pass"
+    const move=pick.bias?"shift all start times by "+delta(pick.bias):"keep the clock unchanged"
+    put("case",failed?"At least one deletion has no shared fit. Only the complete fit can be tested.":
+      pick.value?"For the best model share, one worst case is to "+lost+" and "+move+".":
+      "Narrow the clock error or check the flight evidence. The original fit stays unchanged.")
+    put("base",point(grid,utc,"The original grid point is ",true))
+    put("point",point(pick,utc,"One optimized summary is "))
+    put("study","15 of 64 simulated sessions yielded a three-pass fit. Optimizing the weakest share raised it in all 15 at ±1.5 s. Across the entire clock range, the original point hit both targets 11 times and the optimized summary hit 6 times. Your match stays unchanged.")
+  }
+  function show(data,count,utc,pct){
+    current={curve:data.curve,grid:data.grid,starts:data.starts,n:count,utc,pct,failed:!!data.missing.length}
+    const rows=el("rows"),columns=el("columns")
+    rows.replaceChildren();columns.replaceChildren()
+    put("head",count===1?"This pass":"All passes")
+    el("omit").hidden=!data.robust
+    for(const [i,r] of data.curve.entries()){
+      columns.append(document.createElement("i"))
+      const row=document.createElement("tr")
+      const values=[bound(i),"",pct(r.full.value)]
+      if(r.robust)values.push(pct(r.robust.value))
+      for(const [k,v] of values.entries()){
+        const cell=document.createElement(k?"td":"th")
+        if(!k)cell.scope="row"
+        cell.textContent=v
+        row.append(cell)
+      }
+      rows.append(row)
+    }
+    render()
+  }
+  function clear(reset=false){
+    current=null
+    el("edge").onclick=null
+    el("options").open=false
+    el("bound").removeAttribute("aria-valuetext")
+    for(const k of ["summary","detail","case","rows","columns","title","amount","point","high","low","edge","base","fixed","best","move","study","caption","feasible","rail","window","winners"])put(k,"")
+    if(reset){
+      el("keep").value="50";el("bound").value="2";missing=true
+    }
+  }
+  el("bound").oninput=render
+  el("keep").onchange=render
+  el("all").onclick=()=>{missing=false;render()}
+  el("delete").onclick=()=>{missing=true;render()}
+  return {show,clear}
+})()
+
+;
+/* Independent teaching cases. Only checked aggregate figures. This
+   component has no access to files, current estimates or score inputs. */
+const SkyTimeCases=(()=>{
+  "use strict"
+  const data={"scheduled":64,"rows":[{"seed":31204,"weights":[358522528,537951821],"errors":[[5848,224],[5848,277]],"hits":[true,true],"cost":0,"other":null},{"seed":31210,"weights":[178108604,257418789],"errors":[[6622,291],[6622,210]],"hits":[true,true],"cost":0,"other":null},{"seed":31213,"weights":[778490356,786356017],"errors":[[5168,204],[5168,704]],"hits":[true,false],"cost":7865661,"other":null},{"seed":31214,"weights":[249517569,293415359],"errors":[[5481,155],[6331,655]],"hits":[true,false],"cost":0,"other":[7233,346]},{"seed":31217,"weights":[332328171,499777788],"errors":[[6440,90],[2302,411]],"hits":[true,true],"cost":0,"other":null},{"seed":31223,"weights":[308425374,535535147],"errors":[[6246,498],[6246,3]],"hits":[true,true],"cost":0,"other":null},{"seed":31228,"weights":[649951765,700376163],"errors":[[4134,141],[4134,641]],"hits":[true,false],"cost":50424399,"other":null},{"seed":31229,"weights":[289322998,433407127],"errors":[[7493,40],[6743,461]],"hits":[true,true],"cost":0,"other":null},{"seed":31231,"weights":[174255129,351607588],"errors":[[8516,269],[13026,769]],"hits":[true,false],"cost":67701394,"other":null},{"seed":31239,"weights":[657343471,743448178],"errors":[[3796,139],[3796,639]],"hits":[true,false],"cost":86104707,"other":null},{"seed":31241,"weights":[218572747,274677885],"errors":[[15206,574],[11550,927]],"hits":[false,false],"cost":5067696,"other":null},{"seed":31250,"weights":[313017812,544853940],"errors":[[9414,514],[9414,14]],"hits":[false,true],"cost":0,"other":null},{"seed":31252,"weights":[195219471,324149756],"errors":[[15214,744],[15214,1244]],"hits":[false,false],"cost":32196711,"other":null},{"seed":31257,"weights":[168965535,268052889],"errors":[[22142,1075],[40840,2575]],"hits":[false,false],"cost":268052889,"other":null},{"seed":31264,"weights":[145447549,245378932],"errors":[[2588,89],[7227,589]],"hits":[true,false],"cost":77123763,"other":null}]}
+  const rows=data.rows
+  const el=k=>document.getElementById(k?"trial-"+k:"trial")
+  const put=(k,s)=>{el(k).textContent=s}
+  const pc=w=>w===0?"0%":w<50000?"<0.01%":(w/1e7).toFixed(2)+"%"
+  const cards=["grid","best"]
+  const names=["Original point","Highest share"]
+  const metres=n=>(n/100).toFixed(2)+" m"
+  const time=n=>(n/1000).toFixed(3)+" s"
+  const hit=n=>n?"Hit":"Miss"
+  let trigger=null,at=0,choice=-1
+  function reset(){
+    choice=-1
+    el("reveal").hidden=true
+    el("skip").hidden=false
+    el("skip").textContent="Reveal without choosing"
+    for(const k of ["result","lesson","tie","status"])put(k,"")
+    for(const k of cards){
+      const button=el(k)
+      button.removeAttribute("aria-pressed")
+      button.removeAttribute("aria-disabled")
+      put(k+"-out","")
+      for(const name of ["distance","time","decision"])put(k+"-"+name,"")
+    }
+  }
+  function display(i,focus=false){
+    reset()
+    at=(i+rows.length)%rows.length
+    const row=rows[at]
+    el("id").value=String(row.seed)
+    put("number","Case "+(at+1)+" of "+rows.length)
+    for(const [j,k] of cards.entries()){
+      put(k+"-value",pc(row.weights[j]))
+      el(k+"-bar").style.width=(row.weights[j]/1e7)+"%"
+    }
+    put("status","Simulation "+row.seed+". "+names[0]+" "+pc(row.weights[0])+". "+names[1]+" "+pc(row.weights[1])+".")
+    el("").scrollTop=0
+    if(focus)el("grid").focus({preventScroll:true})
+  }
+  function reveal(pick){
+    if(choice!==-1)return
+    choice=pick
+    const row=rows[at]
+    const result=row.hits.every(Boolean)?"Both answers hit.":!row.hits.some(Boolean)?"Both answers miss.":
+      row.hits[0]?"Only the original point hits.":"Only the higher share hits."
+    const prefix=pick===2?"":(row.hits[pick]?"Your choice hits. ":"Your choice misses. ")
+    put("result",prefix+result)
+    for(const [j,k] of cards.entries()){
+      const button=el(k)
+      button.setAttribute("aria-disabled","true")
+      button.setAttribute("aria-pressed",String(pick===j))
+      put(k+"-out",(j===pick?"Your choice · ":"")+hit(row.hits[j]))
+      const [cm,ms]=row.errors[j]
+      put(k+"-distance",metres(cm))
+      put(k+"-time",time(ms))
+      put(k+"-decision",hit(row.hits[j]))
+    }
+    const why=row.hits[1]?"The highest share leaves enough room for every shift.":
+      row.other?"A different answer earns exactly the same model share and hits both targets.":
+      "Every start with the highest share is too far from the simulated time. A tie cannot rescue it."
+    put("lesson",why)
+    put("tie",row.other?"One tied answer has errors of "+metres(row.other[0])+" and "+time(row.other[1])+".":
+      row.cost?"Hitting the time target alone would cost at least "+(Math.floor((row.cost-.5)/100000)/100).toFixed(2)+" percentage points of model weight.":
+      "The distance limit is 250 m. With ±1.5 s of clock error, only 0.5 s of the two-second tolerance remains.")
+    el("reveal").hidden=false
+    el("skip").hidden=true
+    put("status",prefix+result+" "+why)
+    el("result").focus({preventScroll:true})
+    el("result").scrollIntoView({block:"nearest"})
+  }
+  function clear(){
+    trigger=null
+    if(el("").open)el("").close()
+    reset()
+  }
+  function close(){
+    const last=trigger
+    clear()
+    last?.focus({preventScroll:true})
+  }
+  function open(last){
+    if(el("").open)return
+    trigger=last
+    el("cohort").open=false
+    display(rows.findIndex(r=>r.other))
+    el("").showModal()
+    el("").scrollTop=0
+  }
+  for(const r of rows){
+    const option=document.createElement("option")
+    option.textContent="Simulation "+r.seed;option.value=String(r.seed)
+    el("id").append(option)
+  }
+  el("id").onchange=()=>display(rows.findIndex(r=>String(r.seed)===el("id").value))
+  el("prev").onclick=()=>display(at-1)
+  el("next").onclick=()=>display(at+1)
+  el("another").onclick=()=>display(at+1,true)
+  el("grid").onclick=()=>reveal(0)
+  el("best").onclick=()=>reveal(1)
+  el("skip").onclick=()=>reveal(2)
+  el("tie-open").onclick=()=>display(rows.findIndex(r=>r.other),true)
+  el("gain-open").onclick=()=>display(rows.findIndex(r=>!r.hits[0]&&r.hits[1]),true)
+  el("loss-open").onclick=()=>display(rows.findIndex(r=>r.hits[0]&&!r.hits[1]&&!r.other),true)
+  el("close").onclick=close
+  el("").addEventListener("cancel",e=>{e.preventDefault();close()})
+  return {open,clear}
+})()
+
+;
 /* Summarize the retained samples without changing the match. */
 const SkyReachView=(()=>{
   "use strict"
@@ -7643,6 +8462,22 @@ const SkyReachView=(()=>{
   const dialog=$(""),controls=["one","two","three"]
   let rev=0,context=null,data=null,steady=false,waiting=false
   const selected=()=>steady?data.robust:data.full
+  // Checked offline with all 41 disk patterns and rational sums.
+  const expected={"2":[[1000000000,1000000000,1000000000,832675717,672955751,327044249,167324283,0,0,0,0,0,0],[30416964,29775140,25748560,22895023,17805562,13993832,8904371,0,0,0,0,0,0]],"3":[[1000000000,1000000000,1000000000,891959507,890339498,109660502,108040493,0,0,0,0,0,0],[671472082,671472082,671472082,618760926,565833031,56131166,52711156,0,0,0,0,0,0]]}
+  function mode(clock){
+    if(!context)return
+    context.clock=clock
+    $("clock").setAttribute("aria-pressed",String(clock))
+    $("overview").setAttribute("aria-pressed",String(!clock))
+    $("standard").hidden=clock
+    document.getElementById("budget").hidden=!clock
+    put("title",clock?"How accurate must the clock be?":"What can one answer cover?")
+    put("intro",clock?"Choose one place and one start before testing every possible shared clock error. Count only samples within 250 m and two seconds of that answer.":
+      "Count a possible recording only if it falls within 250 m and two seconds of the same answer.")
+    if(data){
+      put("announcement",clock?"Clock check. "+document.getElementById("budget-summary").textContent:$("verdict").textContent)
+    }
+  }
   const seconds=x=>(x>0?"+":x<0?"−":"")+Math.abs(x)+" s"
   const pct=v=>v<=0?"0%":v<.00005?"<0.01%":v>=1?"100%":v>.99995?">99.99%":
     (100*v).toFixed(2).replace(/\.00$/,"")+"%"
@@ -7736,6 +8571,7 @@ const SkyReachView=(()=>{
     chart()
   }
   function wipe(){
+    SkyClockView.clear()
     data=null;steady=false
     $("work").hidden=true;$("progress").hidden=true
     $("lines").replaceChildren()
@@ -7750,18 +8586,27 @@ const SkyReachView=(()=>{
     if(waiting){SkyJobs.cancel();waiting=false}
   }
   // The public teaching grids have reference fractions computed independently
-  // in tests/test_reach.py. Only check agreement. Never substitute an answer.
+  // in tools/tolerance_exact.py. Only check agreement. Never substitute an answer.
   function agrees(q,n,example){
     const first=q.full.lines[0].both,r=q.robust
     if(!(first>0&&first<=q.time+1e-9&&first<=q.place+1e-9))return false
     if(r&&!(r.minimum<=first+1e-9&&r.minimum+1e-9>=q.full.minimum))return false
+    if(q.curve?.length!==13||!q.curve.every((row,i)=>{
+      const v=row?.full?.value,h=row?.robust?.value
+      return v>=0&&v<=1&&(!i||v<=q.curve[i-1].full.value+1e-9)&&
+        (!r||h>=0&&h<=v+1e-9&&(!i||h<=q.curve[i-1].robust.value+1e-9))
+    }))return false
+    if(Math.abs(first-q.curve[0].full.value)>1e-9||r&&Math.abs(r.minimum-q.curve[0].robust.value)>1e-9)return false
+    if(!q.grid?.series||q.grid.series.length!==13)return false
     if(!example||n===1)return true
-    return r&&Math.abs(first-1)<1e-9&&Math.round(1e7*r.minimum)===(n===2?304170:6714721)
+    return !!r&&q.curve.every((row,i)=>Math.round(1e9*row.full.value)===expected[n][0][i]&&
+      Math.round(1e9*row.robust.value)===expected[n][1][i])
   }
   async function analyze(n){
     const token=++rev
     wipe()
     context.count=n
+    mode(context.clock)
     put("origin",context.kind+" · "+(n===1?"1 pass":n+" passes"))
     controls.forEach((key,i)=>$(key).setAttribute("aria-pressed",String(i+1===n)))
     put("announcement","Checking the joint weight for every possible centre…")
@@ -7773,6 +8618,7 @@ const SkyReachView=(()=>{
       const q=context.cache[n]||await SkyJobs.start(task,(_,f)=>{if(token===rev)$("progress").value=f})
       if(token!==rev)return
       if(q.reason){put("announcement",q.reason);return}
+      if(n===1&&!q.grid)q.grid=SkyFixedAnswer.evaluate(task.passes,context.first,q.curve)
       if(!agrees(q,n,context.example)){
         put("announcement","The independent checks disagree. This summary is unavailable. Close to return to your original match.")
         return
@@ -7783,18 +8629,25 @@ const SkyReachView=(()=>{
       put("cover",pct(q.full.lines[0].both))
       put("floor",q.robust?pct(q.robust.minimum):"")
       choose(false)
-      if(context.inspectBias){
+      SkyClockView.show(data,n,context.utc,pct)
+      mode(context.clock)
+      if(context.inspectBias&&!context.clock){
         $("bias").open=true
         $("bound").focus({preventScroll:true});$("bias").scrollIntoView({block:"start"})
       }
     }catch{
-      if(token===rev)put("announcement","Could not check this grid. Close to return to the original result.")
+      if(token===rev){
+        $("work").hidden=true
+        put("announcement","Could not check this grid. Close to return to the original result.")
+        $("announcement").className=""
+      }
     }finally{
       if(token===rev){waiting=false;$("progress").hidden=true}
     }
   }
   function clear(){
     rev++;wipe();context=null
+    SkyClockView.clear(true)
     put("origin","");put("warning","")
     if(dialog.open)dialog.close()
   }
@@ -7802,10 +8655,10 @@ const SkyReachView=(()=>{
     const el=context?.trigger
     clear();el?.focus({preventScroll:true})
   }
-  function open(items,kind,example,warning,trigger,utc,inspectBias=false){
+  function open(items,kind,example,warning,trigger,utc,inspectBias=false,clock=false){
     if(!items.length||dialog.open)return
     clear()
-    context={kind,example,trigger,utc,inspectBias,passes:items.map(i=>i.result.joint||null),cache:{}}
+    context={kind,example,trigger,utc,inspectBias,clock,first:items[0].result.all?.parts?.[0],passes:items.map(i=>i.result.joint||null),cache:{}}
     $("demo").hidden=!example
     put("warning",(warning?warning+" ":"")+"Model weight cannot establish real-world accuracy. Your match stays unchanged.")
     dialog.showModal()
@@ -7813,6 +8666,8 @@ const SkyReachView=(()=>{
     return analyze(items.length)
   }
   for(const [i,k] of controls.entries())$(k).onclick=()=>{if(context?.example)return analyze(i+1)}
+  $("overview").onclick=()=>{if(context)context.inspectBias=false;mode(false)}
+  $("clock").onclick=()=>{if(context)context.inspectBias=false;mode(true)}
   $("bound").oninput=bias
   $("steady").onclick=()=>choose(true)
   $("full").onclick=()=>choose(false)
@@ -9260,7 +10115,7 @@ const SkyStudio=(()=>{
     }
   }
   function clearResults(){
-    SkyReachView.clear();SkyUnheard.clear();SkyStudio.clear();epoch++;SkyJobs.cancel();stop();busy(false)
+    SkyTimeCases.clear();SkyReachView.clear();SkyUnheard.clear();SkyStudio.clear();epoch++;SkyJobs.cancel();stop();busy(false)
     active=null;items=[];combined=null;focus=0
     SkyLab.clear();V.clear();V.compare([],null);R.display(null)
     $("hear-moments").hidden=$("test-invite").hidden=$("limit-open").hidden=$("limit-miss").hidden=true
@@ -9598,12 +10453,25 @@ const SkyStudio=(()=>{
       await execute("short",true)
       if(clip||scene||recording||items.length!==2||!items.every(d=>sampleIds.has(d)))return
     }
+    if(kind==="clock"){
+      await execute("short",true)
+      if(clip||scene||recording||items.length!==3||!items.every((d,i)=>sampleIds.get(d)===i))return
+      await openReach(false,true)
+      return
+    }
     if(kind==="bias"){await openReach(true);return}
     const trigger=$(kind==="reach"?"reach-open":kind==="turning"||kind==="refine"?"refine-open":"unheard-open")
     if(!trigger.hidden){trigger.focus();await trigger.click()}
   }
   function demo(){
-    if(["hold","turning","fault","reach","bias"].includes($("mode").value))return guided($("mode").value)
+    if($("mode").value==="cases"){
+      $("mode").value="crossing"
+      const ready=demo(),rev=epoch
+      return Promise.resolve(ready).then(()=>{
+        if(rev===epoch&&!clip&&!recording&&!scene&&$("cancel").hidden)SkyTimeCases.open($("mode"))
+      })
+    }
+    if(["hold","turning","fault","reach","bias","clock"].includes($("mode").value))return guided($("mode").value)
     reset()
     if($("mode").value==="precision"){
       $("mode").value="crossing"
@@ -9755,7 +10623,7 @@ const SkyStudio=(()=>{
     }
   }
   $("hear-moments").onclick=moments
-  function openReach(bias=false){
+  function openReach(bias=false,clock=false){
     if(!active||!$("cancel").hidden||!$("no").hidden||$("reach-open").hidden)return
     stop()
     const selected=joint()?items:[active]
@@ -9766,9 +10634,10 @@ const SkyStudio=(()=>{
       j&&scene?.donor?"The two sounds came from different places.":
       j&&scene?.omitted?"The generating flight is missing.":
       !joint()&&items.length>1?"Only pass "+(items.indexOf(active)+1)+" is selected.":""
-    return SkyReachView.open(selected,label,sample,warning,$("reach-open"),recording?recording.utc:selected[0].utc,bias)
+    return SkyReachView.open(selected,label,sample,warning,$("reach-open"),recording?recording.utc:selected[0].utc,bias,clock)
   }
   $("reach-open").onclick=()=>openReach()
+  $("budget-cases").onclick=()=>SkyTimeCases.open($("budget-cases"))
   $("unheard-open").onclick=()=>{
     if(items.length<2||!$("cancel").hidden)return
     const caution=scene?.slip?"Simulation with a four-second error in the second flight’s clock. These two passes do not share one correction.":scene?.donor?"Simulation with swapped audio. The two sounds came from different places.":
@@ -9808,10 +10677,11 @@ const SkyStudio=(()=>{
   window.addEventListener("pageshow",e=>{if(e.persisted)resetDemo()})
   // Only fixed teaching examples can open via a link. No inputs, times,
   // file names or location parameters are read from the URL.
-  const actions={"#refine":"refine","#reach":"reach","#clock-bias":"bias","#unheard":"hold","#turning":"turning","#clock-fault":"fault"}
-  const examples=["#twins","#limits","#moments","#pair-check","#precision","#swap","#mirror"]
+  const actions={"#refine":"refine","#reach":"reach","#clock-test":"clock","#clock-bias":"bias","#unheard":"hold","#turning":"turning","#clock-fault":"fault"}
+  const examples=["#clock-cases","#twins","#limits","#moments","#pair-check","#precision","#swap","#mirror"]
   function launch(hash){
     if(Object.hasOwn(actions,hash))return guided(actions[hash])
+    if(hash==="#clock-cases"){$("mode").value="cases";return demo()}
     if(hash==="#precision"||hash==="#mirror"){
       $("mode").value=hash.slice(1);return demo()
     }
