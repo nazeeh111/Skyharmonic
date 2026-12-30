@@ -70,3 +70,6 @@ body:has(#reach[open]){overflow:hidden}
  .reach-bounds strong{font-size:16px}
  .reach-bounds div{font-size:12px}
 }
+#reach-point time{white-space:nowrap;color:var(--soft);font-weight:540}
+#reach-verdict{text-wrap:pretty}
+#reach-intro{text-wrap:pretty}

@@ -314,6 +314,8 @@ async function replayArrival(s,real=false){
             $("lineup-ban").click()
             const forced=cells()
             assert.notEqual(forced[r][1],forced[r][2])
+            assert($("lineup-current").textContent.includes(forced[r][2]))
+            assert.equal($("lineup-current").classList.contains("wrong"),forced[r][3]==="No")
             assert.equal(new Set(forced.map(v=>v[2])).size,q.n)
             const total=forced.reduce((z,row,i)=>z+q.matrix[i][q.seeds.indexOf(Number(row[2]))][k],0)
             assert(total<best)
@@ -321,6 +323,7 @@ async function replayArrival(s,real=false){
             links++
           }
           $("lineup-ban").click()
+          assert.equal($("lineup-current").textContent,"")
           $("lineup-all").open=false;$("lineup-all").ontoggle()
           $("exchange-two").click()
           assert($("lineup-panel").hidden&&!$("exchange-panel").hidden)

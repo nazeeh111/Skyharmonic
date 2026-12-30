@@ -124,6 +124,8 @@ async function realDay(path){
    const before=$("varea").textContent
    assert.equal($("reach-cover").textContent,"100%")
    assert.equal($("reach-floor").textContent,"3.04%")
+   assert($("reach-verdict").textContent.includes("2.89%")&&$("reach-verdict").textContent.includes("3.04%"))
+   assert($("reach-point").querySelector("time").textContent.endsWith(" UTC"))
    assert.equal($("reach-lines").children.length,3)
    assert($("reach-point").textContent.includes("UTC"))
    // In this example the 250 m disk contains every positive sample.
@@ -145,6 +147,7 @@ async function realDay(path){
    }
    $("reach-steady").click()
    assert.equal($("reach-steady").getAttribute("aria-pressed"),"true")
+   assert(!$("reach-verdict").textContent.includes("2.89%")&&$("reach-verdict").textContent.includes("3.04%"))
    const initial=$("reach-reading").textContent
    for(let t=-30;t<=30;t++){
      $("reach-seek").value=String(t);$("reach-seek").oninput()

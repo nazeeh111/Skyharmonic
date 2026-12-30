@@ -25,7 +25,7 @@ const SkyReachView=(()=>{
       }
     }
     c.strokeStyle="#ffcb83";c.lineWidth=3;c.strokeRect((t+28)*dx,2,dx*5,h-4)
-    const caption=seconds(t)+" · "+pct(total)+" with all "+(context.count===1?"samples":"passes")
+    const caption=seconds(t)+" · "+pct(total)+(context.count===1?" on this pass":" with all passes")
     put("reading",caption)
     $("seek").setAttribute("aria-valuetext",caption+" within 250 metres and two seconds")
     canvas.setAttribute("aria-label","Clock weights for the original selection. "+caption+". Use the slider to inspect every second.")
@@ -42,7 +42,7 @@ const SkyReachView=(()=>{
     const why=d>2?" The extreme clock settings are more than four seconds apart. No answer can retain more than "+pct(measure.ceiling)+" across that range.":d?
       " One answer must withstand every error in the range.":" This keeps the original clock reference."
     const hint=measure.here.value===0?"No start at this place keeps positive weight for every allowed error.":
-      "At "+seconds(measure.here.offset)+", this place retains at least "+pct(measure.here.value)+" of the original weight."
+      "At "+seconds(measure.here.offset)+", this place retains "+(measure.here.value<1?"at least ":"")+pct(measure.here.value)+" of the original weight."
     put("bias-text",hint+why)
   }
   function choose(worst){
@@ -51,20 +51,24 @@ const SkyReachView=(()=>{
     const item=selected(),n=context.count
     $("full").setAttribute("aria-pressed",String(!steady))
     $("steady").setAttribute("aria-pressed",String(steady))
+    put("name",n===1?"This pass":"All passes")
     const title=steady?
-      "The best fixed answer covers "+pct(item.minimum)+" in its weakest comparison.":
-      "One answer can cover up to "+pct(item.lines[0].both)+" of the original model weight."
+      "This centre gives the highest minimum across all "+item.lines.length+" comparisons.":
+      "One answer covers "+pct(item.lines[0].both)+" of the model weight."
     let extra=""
     if(data.robust){
-      const shortfall=data.full.lines[0].both-data.robust.minimum
-      extra=steady?" It must work for every row below.":shortfall>.005?
-        " Allowing one missing pass lowers that to "+pct(data.robust.minimum)+".":" The best share barely changes if one pass is missing."
+      const weakest=pct(data.full.minimum),strongest=pct(data.robust.minimum)
+      if(steady)extra=" Its weakest share is "+strongest+"."
+      else if(weakest===strongest)extra=" It keeps at least "+weakest+" if a pass disappears."
+      else extra=" Its weakest share is "+weakest+". A different centre raises that to "+strongest+"."
     }
     put("verdict",title+extra)
     const stamp=new Date(1000*(context.utc+item.offset)).toISOString().slice(0,19).replace("T"," ")
     const side=(a,b,c)=>Math.abs(Math.round(a)).toLocaleString("en-US")+" m "+(a<0?c:b)
-    put("point","One possible centre · "+side(item.x,"east","west")+" and "+side(item.y,"north","south")+
-      " of the search centre · "+stamp+" UTC. This summary can lie between fits.")
+    const utc=document.createElement("time")
+    utc.textContent=stamp+" UTC";utc.dateTime=stamp.replace(" ","T")+"Z"
+    $("point").replaceChildren(utc," · "+side(item.x,"east","west")+", "+side(item.y,"north","south")+
+      " of the search centre. This summary can lie between fits.")
     bias()
     put("announcement",title+extra)
     $("announcement").className="sr"
@@ -73,7 +77,7 @@ const SkyReachView=(()=>{
       const row=document.createElement("div")
       row.setAttribute("role","listitem")
       const label=document.createElement("span"),rail=document.createElement("i"),bar=document.createElement("b"),value=document.createElement("span")
-      label.textContent=i?"Omit pass "+i:n===1?"This pass":"All "+n
+      label.textContent=i?"Omit pass "+i:n===1?"This pass":n===2?"Both passes":"All three"
       rail.setAttribute("aria-hidden","true")
       bar.style.width=100*l.both+"%"
       rail.append(bar)
@@ -83,7 +87,9 @@ const SkyReachView=(()=>{
       $("lines").append(row)
     }
     const low=item.lines.findIndex(x=>x.both===item.minimum)
-    const prompt=context.example&&n<3?"Try "+(n===1?"2":"3")+" passes to see what another flight adds.":
+    const prompt=!steady&&data.robust&&pct(data.full.minimum)!==pct(data.robust.minimum)?
+      "Choose Allow one missing to see the other centre.":
+      context.example&&n<3?"Try "+(n===1?"2":"3")+" passes to see what another flight adds.":
       n===1?"An independent crossing flight could distinguish the remaining possibilities.":
       low?"The smallest share occurs without pass "+low+". Check its timing and flight coverage.":"The complete comparison is among the weakest."
     put("action",data.missing.length?"Removing pass "+data.missing.map(k=>k+1).join(" or ")+" left no shared fit. The second score is unavailable.":prompt)

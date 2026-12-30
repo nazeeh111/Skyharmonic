@@ -130,6 +130,7 @@ const SkyLineupView=(()=>{
         <button type="button" id="lineup-ban" aria-pressed="false">Forbid this link</button>
         <button type="button" id="lineup-drop" aria-pressed="false">Remove two others</button>
        </div>
+       <p id="lineup-current" aria-live="polite"></p>
        <p id="lineup-effect" aria-live="polite"></p>
        <details id="lineup-all"><summary>Compare every assignment</summary>
         <div class="tablebox" role="region" tabindex="0" aria-label="All simulated assignments" id="lineup-ledger"></div>
@@ -175,7 +176,13 @@ const SkyLineupView=(()=>{
         }
       }
       for(let r=0;r<n;r++)if(r!==i)link(r,false)
+      if(mode){
+        c.strokeStyle="#e7edf3";c.lineWidth=3;c.setLineDash([8,9])
+        c.beginPath();c.moveTo(left,y(i));c.lineTo(right,y(sol.mate[i]));c.stroke()
+        c.setLineDash([])
+      }
       link(i,true)
+      put("key","Horizontal lines are correct. The bold line follows your selection."+(mode?" The white dashes show the original link.":" Slopes join different cases."))
       const hits=current.filter((c,r)=>c===r).length
       canvas.setAttribute("aria-label",hits+" correct links in this view. Forecast "+q.seeds[i]+
         " goes to sound "+q.seeds[current[i]]+". Use the forecast control or compare every assignment.")
@@ -212,8 +219,11 @@ const SkyLineupView=(()=>{
       for(const label of ["ban","drop"])$(label).setAttribute("aria-pressed",String(mode===label))
       highlight=mode==="ban"?e.rival:mode==="drop"?e.witness.shifted:sol.mate
       const count=highlight.filter((v,j)=>v!==null&&v!==sol.mate[j]).length
-      const changed=" Forecast "+q.seeds[i]+" now takes "+q.seeds[highlight[i]]+". "+
-        count+" remaining "+(count===1?"link changes.":"links change.")
+      const current=highlight[i]===i
+      put("current",mode?"Now · "+q.seeds[i]+" → sound "+q.seeds[highlight[i]]+
+        (current?" · Correct":" · Wrong"):"")
+      $("current").classList.toggle("wrong",!current)
+      const changed=" "+count+(mode==="drop"?" remaining":"")+(count===1?" link changes.":" links change.")
       const score=e.gap===0?"The score ties.":"The total score falls by "+(e.gap/1e6).toFixed(6)+
         (key%2?" log units.":" percentage points.")
       put("effect",mode==="drop"?"Remove forecast "+q.seeds[e.witness.row]+" and sound "+q.seeds[e.witness.sound]+"."+changed:
@@ -237,8 +247,9 @@ const SkyLineupView=(()=>{
         " links together. "+(q.attempts-q.n)+" of "+q.attempts+" cases lacked a usable forecast.")
       const rocks=sol.entries.filter(e=>e.necessary===sol.possible).length
       const mistakes=sol.entries.filter(bad).length
-      put("caveat",rocks+" links survive every deletion that keeps both endpoints. "+mistakes+
-        " of those links are wrong. This simulation forces a complete assignment. Real recordings can have no match.")
+      const outcome=!mistakes?"All are correct in this set.":mistakes===rocks?"Every one is wrong.":mistakes+" of those are wrong."
+      put("caveat",rocks+" links survive every deletion that keeps both endpoints. "+outcome+
+        " This simulation forces a complete assignment. Real recordings can have no match.")
       $("pick").replaceChildren()
       q.seeds.forEach((v,j)=>{
         const o=document.createElement("option")
