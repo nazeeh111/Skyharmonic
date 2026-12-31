@@ -442,6 +442,14 @@ body:has(#guide[open]){overflow:hidden}
  #guide a{min-height:44px}
 }
 
+#mix-review{padding:clamp(14px,2.4vw,24px);background:var(--lift);border:1px solid var(--line);border-inline-start:4px solid var(--warm);border-radius:12px;margin-block:16px;scroll-margin-block:24px}
+#mix-review h3{color:var(--warm);margin:0;font-size:1.1rem}
+#mix-review p{max-width:67ch;margin:8px 0 16px;color:var(--soft)}
+#mix-review .actions,#mix-used{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#mix-review button,#mix-reset{min-height:44px}
+#mix-used{margin-block:12px;color:var(--a)}
+#mix-used[hidden],#mix-review[hidden]{display:none}
+
 /* Measurement and geometry share two linked diagrams. All information
    in the charts is also available as numbers. */
 :root{--page:#0e151b;--sheet:#141e26;--lift:#202d38;--line:#31414e;--soft:#d2e0e7;--muted:#afc1ce;--warm:#ffca86}
@@ -1265,6 +1273,16 @@ body:has(#trial[open]){overflow:hidden}
   </div>
   <div class="actions"><button type="button" id="scan"><svg aria-hidden="true" class="icon"><use href="#wave-i"/></svg>Find flyovers</button><span class="muted">Scan a WAV locally, or use a short clip as it is</span></div>
  </fieldset>
+ <section id="mix-review" tabindex="-1" aria-labelledby="mix-title" aria-describedby="mix-why" hidden>
+  <h3 id="mix-title">The stereo channels nearly cancel out</h3>
+  <p id="mix-why">Mixing left and right removes at least 99% of their signal energy. Try one channel to hear what the mix hides. Your original file stays unchanged.</p>
+  <div class="actions">
+   <button type="button" id="mix-left">Use left channel</button>
+   <button type="button" id="mix-right">Use right channel</button>
+   <button type="button" id="mix-keep" class="plain">Keep original mix</button>
+  </div>
+ </section>
+ <div id="mix-used" class="actions" hidden><strong id="mix-summary"></strong><button type="button" id="mix-reset" class="plain">Reset channels</button></div>
  <section id="editor" aria-label="Pass selection" tabindex="-1" hidden>
   <div class="line"><h3>Select up to three distinct flyovers</h3><span id="length"></span></div>
   <p id="editor-info"></p>
@@ -3863,6 +3881,131 @@ const SkyCompute=(()=>{
 })()
 
 ;
+/* Check two-channel audio before the pitch detector. The normal mix and
+   original sample clock remain unchanged. A single side is used only after
+   the listener explicitly selects it. No names or descriptive chunks. */
+const SkyChannels=(()=>{
+  "use strict"
+  function check(ok){
+    if(!ok)throw Error("Check the stereo recording and channel selection.")
+  }
+  // Compare AC energy in the arithmetic mean with the mean AC energy
+  // of the individual channels. Remove DC in native one-second blocks
+  // so a pair of constant offsets alone cannot trigger the warning.
+  function meter(hz){
+    let firstL=0,firstR=0,n=0,l=0,r=0,l2=0,r2=0,m2=0,energy=0,mix=0
+    function finish(){
+      if(n>1){
+        energy+=Math.max(0,l2-l*l/n)+Math.max(0,r2-r*r/n)
+        mix+=Math.max(0,m2-(l+r)*(l+r)/n)
+      }
+      n=l=r=l2=r2=m2=0
+    }
+    function add(a,b){
+      if(!n){firstL=a;firstR=b}
+      a-=firstL;b-=firstR
+      l+=a;r+=b;l2+=a*a;r2+=b*b;m2+=(a+b)*(a+b)
+      if(++n===hz)finish()
+    }
+    function cancelled(){
+      finish()
+      // At least 20 dB down. Ignore roundoff on constant float signals.
+      return energy>1e-9&&mix<=.02*energy
+    }
+    return {add,cancelled}
+  }
+  function sample(view,p,w,floating){
+    if(floating)return view.getFloat32(p,true)
+    if(w===1)return (view.getUint8(p)-128)/128
+    if(w===2)return view.getInt16(p,true)/32768
+    if(w===3)return ((view.getUint16(p,true)|(view.getUint8(p+2)<<16))<<8)/2147483648
+    return view.getInt32(p,true)/2147483648
+  }
+  // Intercept only aligned sample ranges requested by the original WAV
+  // reader. It overlaps neighbouring chunks for resampling. Count every
+  // input frame once but apply an explicit channel choice to both margins.
+  function stereo(file,f,side){
+    const meter0=meter(f.hz)
+    const end=f.start+f.count*f.align,w=f.width
+    let seen=f.start
+    return {
+      size:file.size,
+      slice(a,b){
+        const buf=file.slice(a,b)
+        if(a<f.start||b>end)return buf
+        check((a-f.start)%f.align===0&&(b-a)%f.align===0)
+        return {async arrayBuffer(){
+          const bytes=await buf.arrayBuffer()
+          check(bytes.byteLength===b-a)
+          const view=new DataView(bytes)
+          if(side==="auto"){
+            check(a<=seen)
+            for(let j=Math.max(0,seen-a);j<view.byteLength;j+=f.align)
+              meter0.add(sample(view,j,w,f.floating),sample(view,j+w,w,f.floating))
+            seen=Math.max(seen,b)
+          }else{
+            // Blob.arrayBuffer returns a new buffer. Copy the selected side
+            // there before the normal decoder, without modifying the source.
+            const data=new Uint8Array(bytes),offset=side==="left"?0:w
+            for(let j=0;j<data.length;j+=f.align)
+              for(let i=0;i<w;i++)data[j+w-offset+i]=data[j+offset+i]
+          }
+          return bytes
+        }}
+      },
+      cancelled(){
+        check(side!=="auto"||seen===end)
+        return side==="auto"&&meter0.cancelled()
+      }
+    }
+  }
+  function decoded(buffer,side){
+    const n=buffer.numberOfChannels
+    check(n>0&&["auto","mix","left","right"].includes(side))
+    if(n===2){
+      const left=buffer.getChannelData(0),right=buffer.getChannelData(1)
+      if(side==="left"||side==="right")return side==="left"?left:right
+      if(side==="auto"){
+        const m=meter(buffer.sampleRate)
+        for(let j=0;j<left.length;j++)m.add(left[j],right[j])
+        if(m.cancelled())return null
+      }
+    }else check(side==="auto"||side==="mix")
+    const mono=new Float32Array(buffer.length)
+    for(let k=0;k<n;k++){
+      const channel=buffer.getChannelData(k)
+      for(let j=0;j<mono.length;j++)mono[j]+=channel[j]/n
+    }
+    return mono
+  }
+  async function run(task,progress=async()=>{}){
+    check(task.type==="channels"&&Object.keys(task).sort().join()==="scan,side,type,wave"&&
+      typeof task.scan==="boolean"&&["auto","mix","left","right"].includes(task.side))
+    const file=task.wave,side=task.side
+    const f=await SkyMatch.inspectWave(file)
+    if(!task.scan&&f.seconds>120)throw Error("Choose Find flyovers to review this long recording first.")
+    check(f.channels===2||side==="auto"||side==="mix")
+    const adapter=f.channels===2&&side!=="mix"?stereo(file,f,side):null
+    const y=await SkyMatch.readWave(adapter||file,fraction=>progress("Reading WAV",fraction*(task.scan ? .25 : 1)))
+    if(adapter?.cancelled()){
+      await progress("Review stereo channels",1)
+      return {cancellation:true}
+    }
+    if(!task.scan)return {y}
+    return SkyCompute.run({type:"scan",y},progress)
+  }
+  function worker(scope){
+    scope.onmessage=async({data})=>{
+      try{
+        const result=await run(data,(message,fraction)=>scope.postMessage({message,fraction}))
+        scope.postMessage({result},result.y?[result.y.buffer]:[])
+      }catch(e){scope.postMessage({error:e instanceof Error&&e.name==="Error"?e.message:"Check the recording format."})}
+    }
+  }
+  return {run,worker,decoded}
+})()
+
+;
 /* Hold an entire pass aside. Prediction and observation use different
    interfaces. No flight identity, GPS, absolute time or filenames are inputs. */
 const SkyTransfer=(()=>{
@@ -5414,7 +5557,7 @@ const SkyJobs=(()=>{
     cancelJob=cancelThis
     try{
       if(typeof Worker!=="undefined"&&typeof URL.createObjectURL==="function"){
-        const entry=task.type==="reach"?"SkyFixedAnswer":task.type==="transfer"?"SkySignature":task.type==="continuous"?"SkyCover":task.type==="limits"?"SkyLimits":task.type==="envelope"?"SkyEnvelope":"SkyCompute"
+        const entry=task.type==="channels"?"SkyChannels":task.type==="reach"?"SkyFixedAnswer":task.type==="transfer"?"SkySignature":task.type==="continuous"?"SkyCover":task.type==="limits"?"SkyLimits":task.type==="envelope"?"SkyEnvelope":"SkyCompute"
         const source=document.getElementById("compute").textContent+"\n"+entry+".worker(self)"
         try{
           url=URL.createObjectURL(new Blob([source],{type:"text/javascript"}))
@@ -5438,7 +5581,7 @@ const SkyJobs=(()=>{
         worker.terminate();worker=null
       }
       let latest=-Infinity
-      const engine=task.type==="reach"?SkyFixedAnswer:task.type==="transfer"?SkySignature:task.type==="continuous"?SkyCover:task.type==="limits"?SkyLimits:task.type==="envelope"?SkyEnvelope:SkyCompute
+      const engine=task.type==="channels"?SkyChannels:task.type==="reach"?SkyFixedAnswer:task.type==="transfer"?SkySignature:task.type==="continuous"?SkyCover:task.type==="limits"?SkyLimits:task.type==="envelope"?SkyEnvelope:SkyCompute
       return await engine.run(task,async(message,fraction)=>{
         if(stale)throw Error("Cancelled")
         const now=performance.now()
@@ -10114,7 +10257,50 @@ const SkyStudio=(()=>{
       if(id===epoch&&(!audio||audio===ctx)){stop();status("Playback unavailable here. The comparison still works.",true)}
     }
   }
+  // Bind each consented decision to one file, never to its name or timestamps.
+  const mixes=new Map()
+  let pendingMix=null
+  const passFile=k=>k===1?clip:$("clip"+k).files[0]
+  function dismissMix(){
+    pendingMix=null
+    $("mix-review").hidden=true
+  }
+  function channelLabels(){
+    const parts=[]
+    for(let k=1;k<=extra+1;k++){
+      const choice=mixes.get(k)
+      if(!choice||choice.file!==passFile(k))continue
+      const label={left:"Left channel",right:"Right channel",mix:"Original mix"}[choice.side]
+      parts.push((extra?"Clip "+k+" · ":"")+label)
+    }
+    $("mix-used").hidden=!parts.length
+    $("mix-summary").textContent=parts.join(" · ")
+    $("mix-reset").textContent=recording?"Reset channels and clear cuts":"Reset channels"
+    if(clip)$("source").textContent=["Local recording",...parts].join(" · ")
+  }
+  function reviewMix(file,k,action){
+    pendingMix={file,k,action}
+    $("mix-title").textContent=(extra?"Clip "+k+" · ":"")+"The stereo channels nearly cancel out"
+    $("mix-review").hidden=false
+    status("Choose a channel or keep the original mix to continue.")
+    jump("mix-review")
+  }
+  for(const [id,side] of [["mix-left","left"],["mix-right","right"],["mix-keep","mix"]]){
+    $(id).onclick=()=>{
+      const p=pendingMix
+      if(!p||$("analyze").disabled||p.file!==passFile(p.k)||!$("permit").checked)return
+      mixes.set(p.k,{file:p.file,side})
+      channelLabels()
+      return execute(p.action)
+    }
+  }
+  $("mix-reset").onclick=()=>{
+    clearResults();mixes.clear();editor.clear();recording=null;form(true);SkyRegion.preflight()
+    status("Channel choices cleared. Run the scan or comparison again.")
+    jump(extra?"analyze":"scan")
+  }
   function clearResults(){
+    dismissMix()
     SkyTimeCases.clear();SkyReachView.clear();SkyUnheard.clear();SkyStudio.clear();epoch++;SkyJobs.cancel();stop();busy(false)
     active=null;items=[];combined=null;focus=0
     SkyLab.clear();V.clear();V.compare([],null);R.display(null)
@@ -10130,7 +10316,10 @@ const SkyStudio=(()=>{
     $("play").disabled=true
   }
   function extras(n){
+    if(pendingMix){dismissMix();status("")}
     extra=n
+    for(const k of mixes.keys())if(k>n+1)mixes.delete(k)
+    channelLabels()
     for(const k of [2,3]){
       const used=k<=n+1
       $("row"+k).hidden=!used
@@ -10161,6 +10350,7 @@ const SkyStudio=(()=>{
     $("continuous").hidden=sample||!!scene
     $("source").hidden=!clip&&!open
     $("source").textContent=clip?"Local recording":open?"Simulated recording":""
+    channelLabels()
     $("reset").hidden=!clip||open
     $("steps").hidden=sample
     if(open)progressSteps()
@@ -10180,6 +10370,7 @@ const SkyStudio=(()=>{
   }
   function reset(){
     clearResults()
+    mixes.clear()
     clip=recording=scene=null;editor.clear();SkyRegion.reset()
     $("scene").hidden=true
     $("setup").reset()
@@ -10315,25 +10506,23 @@ const SkyStudio=(()=>{
     const text=new TextDecoder("utf-8",{fatal:true}).decode(await receipt.arrayBuffer())
     need(text.trim()&&!text.includes("\0"),"Choose the original non-empty text receipt.")
   }
-  async function decode(file,session=false){
+  async function decode(file,k,scan,alive,report){
+    const choice=mixes.get(k),side=choice&&choice.file===file?choice.side:"auto"
     need(file?.size>0&&file.size<=2**31,"Choose a local WAV up to 2 GiB.")
     const raw=await file.slice(0,4).arrayBuffer()
-    if(String.fromCharCode(...new Uint8Array(raw))==="RIFF"){
-      if(session)return {wave:file.slice(0,file.size)}
-      const header=await M.inspectWave(file)
-      need(header.seconds<=120,"Choose Find flyovers to review this long recording first.")
-      return {y:await M.readWave(file)}
-    }
+    alive()
+    if(String.fromCharCode(...new Uint8Array(raw))==="RIFF")
+      return SkyJobs.start({type:"channels",wave:file.slice(0,file.size),scan,side},report)
     need(file.size<=8*1024*1024,"Export compressed audio over 8 MiB as PCM WAV.")
     try{
       const decoder=new OfflineAudioContext(1,1,8192)
-      const buffer=await decoder.decodeAudioData(await file.arrayBuffer())
+      const bytes=await file.arrayBuffer()
+      alive()
+      const buffer=await decoder.decodeAudioData(bytes)
+      alive()
       need(buffer.duration<=120.001&&buffer.duration>=12,"Choose a 12–120 second clip.")
-      const mono=new Float32Array(buffer.length)
-      for(let k=0;k<buffer.numberOfChannels;k++){
-        const channel=buffer.getChannelData(k)
-        for(let j=0;j<mono.length;j++)mono[j]+=channel[j]/buffer.numberOfChannels
-      }
+      const mono=SkyChannels.decoded(buffer,side)
+      if(!mono)return {cancellation:true}
       return {y:M.resample(mono,buffer.sampleRate)}
     }catch{throw Error("Couldn’t decode this clip. Use a PCM WAV for long files, or a 12–120 second audio clip.")}
   }
@@ -10355,9 +10544,10 @@ const SkyStudio=(()=>{
       if(clip){await authorize();alive()}
       if(action==="scan"||action==="full"){
         const sample=action==="full"?SkyScan.demo():null
-        const input=sample?{y:sample.y}:await decode(clip,true)
+        const input=sample?{y:sample.y}:await decode(clip,1,true,alive,report)
         alive()
-        const scanned=await SkyJobs.start({type:"scan",...input},report)
+        if(input.cancellation)return reviewMix(clip,1,action)
+        const scanned=input.windows?input:await SkyJobs.start({type:"scan",...input},report)
         alive()
         recording={...scanned,utc:sample?.utc,tracks:sample?.tracks}
         editor.open(recording)
@@ -10381,8 +10571,11 @@ const SkyStudio=(()=>{
         for(let k=1;k<=extra+1;k++){
           status("Reading pass "+k+" locally…")
           const offset=k===1?0:$("gap"+k).valueAsNumber
-          const {y}=await decode(k===1?clip:$("clip"+k).files[0])
+          const file=passFile(k)
+          const decoded=await decode(file,k,false,alive,report)
           alive()
+          if(decoded.cancellation)return reviewMix(file,k,action)
+          const {y}=decoded
           const utc=region.utc+offset
           list.push({y,utc,area:{...region,utc}})
         }
@@ -10522,9 +10715,12 @@ const SkyStudio=(()=>{
   $("choose").onclick=()=>$("audio").click()
   $("audio").onchange=()=>prepareFiles($("audio").files)
   $("setup").oninput=e=>{
+    if(pendingMix){dismissMix();status("")}
+    for(const k of [2,3])if(e.target===$("clip"+k)){mixes.delete(k);channelLabels()}
     if($("analyze").disabled){clearResults();status("Inputs changed. Run the comparison again.")}
     progressSteps();SkyRegion.preflight()
     if(e.target===$("permit")||e.target===$("receipt")){
+      mixes.clear();channelLabels()
       stop()
       if(clip&&recording){editor.clear();recording=null;form(true);SkyRegion.preflight()}
       status("")
