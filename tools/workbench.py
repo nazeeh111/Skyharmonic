@@ -12,7 +12,7 @@ ROOT=Path(__file__).resolve().parents[1]
 VERSION=(3,12)
 NODE_MINIMUM=22
 OPTIONAL=('numpy','scipy','pypdf','reportlab')
-TEST_JS=('tests/listening.cjs','tests/search.cjs','tests/moments.cjs','tests/refinement.cjs','tests/turning.cjs','tests/unheard.cjs','tests/specificity.cjs','tests/interval.cjs','tests/reach.cjs','tests/lineup.cjs','tests/reference.cjs','tests/tolerance.cjs','tests/time-options.cjs','tests/replies.cjs','tests/forecast.cjs','tests/sound.cjs','tests/arrival.cjs',
+TEST_JS=('tests/channels.cjs','tests/listening.cjs','tests/search.cjs','tests/moments.cjs','tests/refinement.cjs','tests/turning.cjs','tests/unheard.cjs','tests/specificity.cjs','tests/interval.cjs','tests/reach.cjs','tests/lineup.cjs','tests/reference.cjs','tests/tolerance.cjs','tests/time-options.cjs','tests/replies.cjs','tests/forecast.cjs','tests/sound.cjs','tests/arrival.cjs',
          'tests/geometry.cjs','tests/turn.cjs','tests/envelope.cjs','tests/continuous.cjs','tests/disc.cjs')
 INTERACTION=('tests/match-ui.cjs','tests/interaction.cjs')
 
@@ -110,7 +110,7 @@ def main():
         return
     if a=='extended':
         for args in [('tools/examples.cjs',),('tests/forecast.cjs','--full'),
-                     ('tests/grid.cjs',),('tests/session.cjs','--long'),('tools/scenes.cjs',),
+                     ('tests/grid.cjs',),('tests/session.cjs','--long'),('tests/channels.cjs','--stress'),('tools/scenes.cjs',),
                      ('tools/pairing.cjs',),('tools/swap-audit.cjs',),('tools/mirror.cjs',)]:
             run('node',*args)
         return
@@ -127,7 +127,7 @@ def main():
         run(py,'-S','tools/check_projection.py')
         run(py,'tools/check_lineup.py')
         run('node','tools/cover-truth.cjs')
-    for flag in ('--refine','--turning','--clock-fault','--unheard','--reach','--cases','--studio'):
+    for flag in ('--channels','--refine','--turning','--clock-fault','--unheard','--reach','--cases','--studio'):
         run('node','tests/match-ui.cjs',flag)
     run('node','tests/interaction.cjs','Skyharmonic.html','--replies')
     for test in INTERACTION:run('node',test)

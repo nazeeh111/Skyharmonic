@@ -106,7 +106,50 @@
       if(id===epoch&&(!audio||audio===ctx)){stop();status("Playback unavailable here. The comparison still works.",true)}
     }
   }
+  // Bind each consented decision to one file, never to its name or timestamps.
+  const mixes=new Map()
+  let pendingMix=null
+  const passFile=k=>k===1?clip:$("clip"+k).files[0]
+  function dismissMix(){
+    pendingMix=null
+    $("mix-review").hidden=true
+  }
+  function channelLabels(){
+    const parts=[]
+    for(let k=1;k<=extra+1;k++){
+      const choice=mixes.get(k)
+      if(!choice||choice.file!==passFile(k))continue
+      const label={left:"Left channel",right:"Right channel",mix:"Original mix"}[choice.side]
+      parts.push((extra?"Clip "+k+" · ":"")+label)
+    }
+    $("mix-used").hidden=!parts.length
+    $("mix-summary").textContent=parts.join(" · ")
+    $("mix-reset").textContent=recording?"Reset channels and clear cuts":"Reset channels"
+    if(clip)$("source").textContent=["Local recording",...parts].join(" · ")
+  }
+  function reviewMix(file,k,action){
+    pendingMix={file,k,action}
+    $("mix-title").textContent=(extra?"Clip "+k+" · ":"")+"The stereo channels nearly cancel out"
+    $("mix-review").hidden=false
+    status("Choose a channel or keep the original mix to continue.")
+    jump("mix-review")
+  }
+  for(const [id,side] of [["mix-left","left"],["mix-right","right"],["mix-keep","mix"]]){
+    $(id).onclick=()=>{
+      const p=pendingMix
+      if(!p||$("analyze").disabled||p.file!==passFile(p.k)||!$("permit").checked)return
+      mixes.set(p.k,{file:p.file,side})
+      channelLabels()
+      return execute(p.action)
+    }
+  }
+  $("mix-reset").onclick=()=>{
+    clearResults();mixes.clear();editor.clear();recording=null;form(true);SkyRegion.preflight()
+    status("Channel choices cleared. Run the scan or comparison again.")
+    jump(extra?"analyze":"scan")
+  }
   function clearResults(){
+    dismissMix()
     SkyTimeCases.clear();SkyReachView.clear();SkyUnheard.clear();SkyStudio.clear();epoch++;SkyJobs.cancel();stop();busy(false)
     active=null;items=[];combined=null;focus=0
     SkyLab.clear();V.clear();V.compare([],null);R.display(null)
@@ -122,7 +165,10 @@
     $("play").disabled=true
   }
   function extras(n){
+    if(pendingMix){dismissMix();status("")}
     extra=n
+    for(const k of mixes.keys())if(k>n+1)mixes.delete(k)
+    channelLabels()
     for(const k of [2,3]){
       const used=k<=n+1
       $("row"+k).hidden=!used
@@ -153,6 +199,7 @@
     $("continuous").hidden=sample||!!scene
     $("source").hidden=!clip&&!open
     $("source").textContent=clip?"Local recording":open?"Simulated recording":""
+    channelLabels()
     $("reset").hidden=!clip||open
     $("steps").hidden=sample
     if(open)progressSteps()
@@ -172,6 +219,7 @@
   }
   function reset(){
     clearResults()
+    mixes.clear()
     clip=recording=scene=null;editor.clear();SkyRegion.reset()
     $("scene").hidden=true
     $("setup").reset()
@@ -307,25 +355,23 @@
     const text=new TextDecoder("utf-8",{fatal:true}).decode(await receipt.arrayBuffer())
     need(text.trim()&&!text.includes("\0"),"Choose the original non-empty text receipt.")
   }
-  async function decode(file,session=false){
+  async function decode(file,k,scan,alive,report){
+    const choice=mixes.get(k),side=choice&&choice.file===file?choice.side:"auto"
     need(file?.size>0&&file.size<=2**31,"Choose a local WAV up to 2 GiB.")
     const raw=await file.slice(0,4).arrayBuffer()
-    if(String.fromCharCode(...new Uint8Array(raw))==="RIFF"){
-      if(session)return {wave:file.slice(0,file.size)}
-      const header=await M.inspectWave(file)
-      need(header.seconds<=120,"Choose Find flyovers to review this long recording first.")
-      return {y:await M.readWave(file)}
-    }
+    alive()
+    if(String.fromCharCode(...new Uint8Array(raw))==="RIFF")
+      return SkyJobs.start({type:"channels",wave:file.slice(0,file.size),scan,side},report)
     need(file.size<=8*1024*1024,"Export compressed audio over 8 MiB as PCM WAV.")
     try{
       const decoder=new OfflineAudioContext(1,1,8192)
-      const buffer=await decoder.decodeAudioData(await file.arrayBuffer())
+      const bytes=await file.arrayBuffer()
+      alive()
+      const buffer=await decoder.decodeAudioData(bytes)
+      alive()
       need(buffer.duration<=120.001&&buffer.duration>=12,"Choose a 12–120 second clip.")
-      const mono=new Float32Array(buffer.length)
-      for(let k=0;k<buffer.numberOfChannels;k++){
-        const channel=buffer.getChannelData(k)
-        for(let j=0;j<mono.length;j++)mono[j]+=channel[j]/buffer.numberOfChannels
-      }
+      const mono=SkyChannels.decoded(buffer,side)
+      if(!mono)return {cancellation:true}
       return {y:M.resample(mono,buffer.sampleRate)}
     }catch{throw Error("Couldn’t decode this clip. Use a PCM WAV for long files, or a 12–120 second audio clip.")}
   }
@@ -347,9 +393,10 @@
       if(clip){await authorize();alive()}
       if(action==="scan"||action==="full"){
         const sample=action==="full"?SkyScan.demo():null
-        const input=sample?{y:sample.y}:await decode(clip,true)
+        const input=sample?{y:sample.y}:await decode(clip,1,true,alive,report)
         alive()
-        const scanned=await SkyJobs.start({type:"scan",...input},report)
+        if(input.cancellation)return reviewMix(clip,1,action)
+        const scanned=input.windows?input:await SkyJobs.start({type:"scan",...input},report)
         alive()
         recording={...scanned,utc:sample?.utc,tracks:sample?.tracks}
         editor.open(recording)
@@ -373,8 +420,11 @@
         for(let k=1;k<=extra+1;k++){
           status("Reading pass "+k+" locally…")
           const offset=k===1?0:$("gap"+k).valueAsNumber
-          const {y}=await decode(k===1?clip:$("clip"+k).files[0])
+          const file=passFile(k)
+          const decoded=await decode(file,k,false,alive,report)
           alive()
+          if(decoded.cancellation)return reviewMix(file,k,action)
+          const {y}=decoded
           const utc=region.utc+offset
           list.push({y,utc,area:{...region,utc}})
         }
@@ -514,9 +564,12 @@
   $("choose").onclick=()=>$("audio").click()
   $("audio").onchange=()=>prepareFiles($("audio").files)
   $("setup").oninput=e=>{
+    if(pendingMix){dismissMix();status("")}
+    for(const k of [2,3])if(e.target===$("clip"+k)){mixes.delete(k);channelLabels()}
     if($("analyze").disabled){clearResults();status("Inputs changed. Run the comparison again.")}
     progressSteps();SkyRegion.preflight()
     if(e.target===$("permit")||e.target===$("receipt")){
+      mixes.clear();channelLabels()
       stop()
       if(clip&&recording){editor.clear();recording=null;form(true);SkyRegion.preflight()}
       status("")

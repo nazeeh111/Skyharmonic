@@ -422,3 +422,11 @@ body:has(#guide[open]){overflow:hidden}
  #guide .guide-actions{gap:6px}
  #guide a{min-height:44px}
 }
+
+#mix-review{padding:clamp(14px,2.4vw,24px);background:var(--lift);border:1px solid var(--line);border-inline-start:4px solid var(--warm);border-radius:12px;margin-block:16px;scroll-margin-block:24px}
+#mix-review h3{color:var(--warm);margin:0;font-size:1.1rem}
+#mix-review p{max-width:67ch;margin:8px 0 16px;color:var(--soft)}
+#mix-review .actions,#mix-used{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#mix-review button,#mix-reset{min-height:44px}
+#mix-used{margin-block:12px;color:var(--a)}
+#mix-used[hidden],#mix-review[hidden]{display:none}

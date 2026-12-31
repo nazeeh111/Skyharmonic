@@ -10,7 +10,7 @@ const {parentPort}=require("node:worker_threads")
 const self={postMessage:(v,t)=>parentPort.postMessage(v,t)}
 `
 async function submit(task){
-  const entry=task.type==="reach"?"SkyFixedAnswer":task.type==="transfer"?"SkySignature":task.type==="continuous"?"SkyCover":task.type==="limits"?"SkyLimits":task.type==="envelope"?"SkyEnvelope":"SkyCompute"
+  const entry=task.type==="channels"?"SkyChannels":task.type==="reach"?"SkyFixedAnswer":task.type==="transfer"?"SkySignature":task.type==="continuous"?"SkyCover":task.type==="limits"?"SkyLimits":task.type==="envelope"?"SkyEnvelope":"SkyCompute"
   const worker=new Worker(shim+source+';'+entry+'.worker(self);parentPort.on("message",data=>self.onmessage({data}))',{eval:true})
   try{
     return await new Promise((resolve,reject)=>{
@@ -38,6 +38,14 @@ function wave(y){
   await assert.rejects(submit({type:"unknown"}),/Unknown operation/)
   await assert.rejects(submit({type:"scan",wave:new Blob(["malformed"])}),/WAV/)
   await assert.rejects(submit({type:"envelope",passes:[]}),/finer search/)
+  const {stereo}=require("./channels.cjs")
+  const signal=M.examplePass(0).y,waveform=stereo(signal)
+  const channel=(side,scan=true)=>submit({type:"channels",scan,side,wave:waveform})
+  assert.deepEqual(await channel("auto"),{cancellation:true})
+  const recovered=await channel("left")
+  assert.deepEqual(recovered.y,await M.readWave(stereo(signal,1)))
+  assert.equal(recovered.windows.length,1)
+  assert.deepEqual((await channel("left",false)).y,recovered.y)
   const item=M.examplePass(1),points=M.trace(M.spectrum(item.y)).path.map(({i,hz})=>({i,hz}))
   const passes=[{points,tracks:item.tracks}]
   const training=new Float32Array(64*64*9*61)

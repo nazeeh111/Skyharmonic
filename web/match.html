@@ -98,6 +98,16 @@
   </div>
   <div class="actions"><button type="button" id="scan"><svg aria-hidden="true" class="icon"><use href="#wave-i"/></svg>Find flyovers</button><span class="muted">Scan a WAV locally, or use a short clip as it is</span></div>
  </fieldset>
+ <section id="mix-review" tabindex="-1" aria-labelledby="mix-title" aria-describedby="mix-why" hidden>
+  <h3 id="mix-title">The stereo channels nearly cancel out</h3>
+  <p id="mix-why">Mixing left and right removes at least 99% of their signal energy. Try one channel to hear what the mix hides. Your original file stays unchanged.</p>
+  <div class="actions">
+   <button type="button" id="mix-left">Use left channel</button>
+   <button type="button" id="mix-right">Use right channel</button>
+   <button type="button" id="mix-keep" class="plain">Keep original mix</button>
+  </div>
+ </section>
+ <div id="mix-used" class="actions" hidden><strong id="mix-summary"></strong><button type="button" id="mix-reset" class="plain">Reset channels</button></div>
  <section id="editor" aria-label="Pass selection" tabindex="-1" hidden>
   <div class="line"><h3>Select up to three distinct flyovers</h3><span id="length"></span></div>
   <p id="editor-info"></p>

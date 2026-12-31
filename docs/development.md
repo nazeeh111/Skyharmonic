@@ -28,6 +28,9 @@ The quick path uses the Python standard library and Node built-ins. It checks th
 | Verify the saved-reply example and a generated portable index | `npm run test:replies` |
 | Replay the new common-error study | `python3 -S tools/repeat.py tolerance` |
 | Compare zero-error maxima with the original 408 decisions | `npm run bench:nominal` |
+| Reproduce loss and recovery in 12 simulated stereo passes | `npm run bench:channels` |
+| Check channel choice, cancellation and consent in the rebuilt matcher | `npm run test:channels` |
+| Repeat the fault on local reference waveforms | `python tools/check_channels.py` with the [verified recording inputs](recording-check.md) |
 | Edit the recording UI, then rebuild it | `python3 -S -m sky.matcher` |
 | Rebuild both self-contained apps | `python3 -S tools/workbench.py build` |
 | Recompute the synthetic starter grids | `node tools/examples.cjs --write` |
@@ -77,7 +80,7 @@ For a standalone saved-reply check, set `SKY_SNAPSHOTS` to the absolute path of 
 | Component | Entry points and invariants |
 | --- | --- |
 | Sound match | `web/match.html`, `web/match.css`, `web/match.js`. Use `sky/matcher.py` to assemble the single file. It denies network connections. |
-| Audio and motion | `web/inference.js`, `web/scan.js`, `web/compute.js`. Units are seconds, metres, hertz and metres per second. Never feed filenames, timestamps from tags, receipt text or an answer key into the worker. |
+| Audio and motion | `web/channels.js`, `web/inference.js`, `web/scan.js`, `web/compute.js`. Units are seconds, metres, hertz and metres per second. Never feed filenames, timestamps from tags, receipt text or an answer key into the worker. |
 | Whole-pass forecast | `web/transfer.js` forecasts from other-pass weights, duration and candidate tracks. `web/signature.js` groups intervals on complete curves. `web/interval.js` renders accessible pitch comparisons. `web/unheard.js` reveals the measured change only after the four forecasts are fixed. |
 | Finer estimates | `web/refine.js`, `web/adjustment.js`, `web/turning.js`. Changes apply to one probe. A refused fit stays refused. The matcher builder imports only the numerical bodies of the pinned turning scripts. |
 | Benchmark pages | `tools/benchmark_report.py` generates the tables and SVG. `node tools/benchmark_card.cjs --write` renders the preview with the pinned canvas package. Review the image before a release. |

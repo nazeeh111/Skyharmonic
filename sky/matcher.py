@@ -17,7 +17,7 @@ def build():
         html=html.replace('/assets/'+path,'data:'+mime+';base64,'+b64encode(raw).decode())
     # The exact same source runs in a short-lived worker or in the page
     # when the browser does not support blob workers. Never add a remote URL.
-    for group,names in (('compute',['map','library','inference','scan','forecast','transport','compute','transfer','signature','tolerance','time-options','fixed-answer','limits','envelope','continuous','cover']),
+    for group,names in (('compute',['map','library','inference','scan','forecast','transport','compute','channels','transfer','signature','tolerance','time-options','fixed-answer','limits','envelope','continuous','cover']),
                         ('ui',['jobs','examples','simulation','evidence','recording','listening','region','readout','pairs','results','lab','twins','turn','phase','refine','turning','adjustment','interval','unheard','reference','clock-view','time-cases','reach-view','mesh-cache','studio-draw','disc','space-time','moments','studio','match'])):
         script='\n;\n'.join((WEB/(name+'.js')).read_text() for name in names)
         if group=='ui':

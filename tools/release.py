@@ -71,7 +71,7 @@ REQUIRED={'Skyharmonic-Match.html','Skyharmonic.html',PAPER,'manuscript/Skyharmo
 SCORER_FILES={'NOTICE.md','.gitignore','requirements.txt','tools/verify.py','tools/prepare.py',
               'tests/__init__.py','tests/test_match_reports.py','tests/test_study.py','tests/test_field.py','tests/test_figures.py','tests/test_waveforms.py',
               'tools/prediction.cjs','tools/clock_fit.cjs','tools/check_prediction.py','tools/engine.cjs','tests/test_prediction.py','tests/test_scenes.py','tools/check_scenes.py',
-              'web/forecast.js','web/transport.js','web/compute.js','web/simulation.js','tools/scenes.cjs',
+              'web/forecast.js','web/transport.js','web/compute.js','web/channels.js','tests/channels.cjs','tools/check_channels.py','web/simulation.js','tools/scenes.cjs',
               'tools/check_pairs.py','tests/test_pairs.py','tools/pairing.cjs','tools/swap-audit.cjs','web/evidence.js','web/assets/examples.json',
               'tools/mirror.cjs','web/examples.js',
               'tools/limits.cjs','tools/enclosure.cjs','tools/enclosure-examples.cjs','tools/twin-grids.cjs',

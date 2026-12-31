@@ -90,6 +90,8 @@ Use only reviewed audio from your own consenting, enrolled stationary site. Star
 3. Use **Find flyovers** on a WAV up to 45 minutes. Listen to and edit up to three suggested passes. A short clip can go straight to comparison.
 4. Enter the declared area, elevation and approximate UTC. Compare the passes. Select a region, scrub the spectrogram or use **Undo Doppler** to hear a predicted correction. Choose **Test 250 m and 2 seconds** to see how much weight one answer can cover. The chart and its keyboard controls give the same readings.
 
+**A plane you can hear disappears in the scan?** Stereo microphones can record opposite waveforms. If mixing the channels nearly erases the sound, Skyharmonic pauses. Choose left, right or the original mix. In [12 simulated flyovers](docs/release.md#stereo-check-in-42), mixing opposite channels lost every suggestion. Either channel recovered all 12. This checks the scan stage only.
+
 The [offline matcher](docs/match.md) blocks network connections and holds files in memory. It cannot authenticate consent. Keep third-party recordings and identifying material out. Blind trials require the [separate custody protocol](docs/protocol/field.md).
 
 ## Explore civil flights

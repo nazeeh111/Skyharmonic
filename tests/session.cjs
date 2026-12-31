@@ -106,10 +106,12 @@ async function full(){
    }
    return new Blob([samples])
  }}
- const start=performance.now(),y=await M.readWave(f)
+ load("compute","SkyCompute")
+ const A=load("channels","SkyChannels")
+ const start=performance.now(),{y,windows:w}=await A.run({type:"channels",scan:true,side:"auto",wave:f})
  assert.equal(y.length,M.rate*2700)
  assert(f.largest<9*1024*1024)
- const w=(await S.suggest(y)).sort((a,b)=>a.start-b.start)
+ assert(f.read<f.size*1.01,"The stereo check reread the full recording")
  assert(w.length===3&&starts.every(t=>w.some(({start,end})=>t+21>=start&&t+21<=end)))
  const clips=S.cut(y,w,passes[0].utc)
  M.validateSession(clips)

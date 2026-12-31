@@ -118,6 +118,59 @@ async function realDay(path){
 }
 ;(async()=>{
  await wait(()=>!$("results").hidden&&!$("play").disabled&&$("cancel").hidden)
+ if(process.argv.includes("--channels")){
+   const {stereo}=require("./channels.cjs")
+   const file=stereo(M.examplePass(0).y)
+   const slice=file.slice.bind(file)
+   let reads=0
+   file.slice=(a,b)=>{reads++;return slice(a,b)}
+   const select=()=>{
+     input("audio",[file]);$("audio").onchange()
+     input("receipt",[new Blob(["synthetic interface test"])])
+   }
+   select()
+   await $("scan").onclick()
+   assert.equal(reads,0)
+   assert($("mix-review").hidden&&$("editor").hidden)
+   $("permit").checked=true
+   await $("scan").onclick()
+   assert(reads>0&&$("editor").hidden&&!$("mix-review").hidden&&$("results").hidden)
+   assert.equal(doc.activeElement,$("mix-review"))
+   await $("mix-left").onclick()
+   assert.equal($("sections").children.length,1)
+   assert($("mix-review").hidden&&!$("editor").hidden&&$("source").textContent.includes("Left channel"))
+   assert($("mix-reset").textContent.includes("clear cuts"))
+   $("mix-reset").click()
+   assert($("editor").hidden&&$("mix-used").hidden&&!$("sections").children.length)
+   await $("scan").onclick();await $("mix-keep").onclick()
+   assert(!$("editor").hidden&&$("source").textContent.includes("Original mix"))
+   assert($("state").textContent.includes("No clear candidate"))
+   $("mix-reset").click()
+   await $("scan").onclick()
+   $("permit").checked=false;$("setup").oninput({target:$("permit")})
+   const count=reads
+   await $("mix-right").onclick()
+   assert.equal(reads,count)
+   assert($("mix-review").hidden&&$("editor").hidden&&$("mix-used").hidden)
+   $("permit").checked=true
+   await $("scan").onclick();await $("mix-right").onclick()
+   assert.equal($("sections").children.length,1)
+   assert($("source").textContent.includes("Right channel"))
+   select()
+   assert(!$("permit").checked&&$("mix-used").hidden&&$("editor").hidden)
+   assert.equal($("source").textContent,"Local recording")
+   $("permit").checked=true
+   let resume
+   file.slice=()=>({arrayBuffer:()=>new Promise(r=>{resume=r})})
+   const pending=$("scan").onclick()
+   await wait(()=>!!resume)
+   $("cancel").click()
+   resume(await slice(0,4).arrayBuffer())
+   await pending
+   assert($("editor").hidden&&$("mix-review").hidden&&$("state").textContent.includes("stopped"))
+   console.log("PASS · stereo choice, focus, consent, silent mix, both channels, reset and interrupted read")
+   await win.happyDOM.abort();return
+ }
  if(trial){
    await wait(()=>$("trial").open)
    const data=JSON.parse(fs.readFileSync("results/time-witness.json"))
@@ -939,9 +992,13 @@ print(p.with_suffix(".sky"))
  assert(!$("setup").hidden&&$("results").hidden&&$("utc").value)
  $("add").click();$("add").click();$("remove").click()
  assert($("row3").hidden&&!$("row2").hidden)
- input("clip2",[new Blob([data(1)])]);$("gap2").value="480"
+ input("clip2",[require("./channels.cjs").stereo(M.examplePass(1).y)]);$("gap2").value="480"
  $("setup").onsubmit({preventDefault(){}})
+ await wait(()=>!$("mix-review").hidden&&$("cancel").hidden)
+ assert($("mix-title").textContent.includes("Clip 2"))
+ await $("mix-left").onclick()
  await wait(()=>!$("results").hidden&&!$("play").disabled&&$("cancel").hidden)
+ assert($("source").textContent.includes("Clip 2 · Left channel"))
  assert($("area").textContent.includes("1 region"))
  assert($("gain").textContent.includes("Combined"))
  assert($("range").textContent.includes("16:15"))

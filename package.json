@@ -1,13 +1,15 @@
 {
   "name": "skyharmonic",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "private": true,
   "description": "Local numerical, waveform, keyboard, canvas and archive checks for Skyharmonic",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "test": "node tests/replies.cjs && node tests/forecast.cjs && node tests/listening.cjs && node tests/match.cjs && node tests/session.cjs && node tests/worker.cjs && node tests/match-ui.cjs && node tests/sound.cjs && node tests/interaction.cjs && npm run test:studio && node tests/arrival.cjs && node tests/turn.cjs && node tests/envelope.cjs && node tests/continuous.cjs && node tests/disc.cjs && npm run test:benchmarks && npm run test:decisions",
+    "test": "npm run test:channels && node tests/replies.cjs && node tests/forecast.cjs && node tests/listening.cjs && node tests/match.cjs && node tests/session.cjs && node tests/worker.cjs && node tests/match-ui.cjs && node tests/sound.cjs && node tests/interaction.cjs && npm run test:studio && node tests/arrival.cjs && node tests/turn.cjs && node tests/envelope.cjs && node tests/continuous.cjs && node tests/disc.cjs && npm run test:benchmarks && npm run test:decisions",
+    "test:channels": "node tests/channels.cjs && node tests/match-ui.cjs --channels",
+    "bench:channels": "node tests/channels.cjs --stress",
     "test:extended": "node tests/grid.cjs && node tests/session.cjs --long",
     "test:quick": "node tests/replies.cjs && node tests/listening.cjs && node tests/forecast.cjs && node tests/sound.cjs && node tests/arrival.cjs && node tests/geometry.cjs && node tests/turn.cjs && node tests/envelope.cjs && node tests/continuous.cjs && node tests/disc.cjs",
     "test:ui": "node tests/match-ui.cjs --smoke",

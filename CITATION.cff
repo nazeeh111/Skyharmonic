@@ -7,7 +7,7 @@ authors:
     given-names: "Nazeeh"
     orcid: "https://orcid.org/0009-0002-8713-2577"
 repository-code: "https://github.com/nazeeh111/Skyharmonic"
-version: "4.1.0"
+version: "4.2.0"
 url: "https://nazeeh111.github.io/Skyharmonic/"
 abstract: "Skyharmonic compares aircraft sound with civil traffic records. It provides local playback, tests of Doppler evidence, explicit alternative places and times, and reproducible negative controls."
 keywords:

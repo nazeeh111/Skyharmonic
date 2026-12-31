@@ -28,6 +28,23 @@ The GitHub Pages branch is `codex/pages`. It contains `.nojekyll`, two copies of
 - Verify the live pointer using two distinct airport responses and the provider selector in both directions. The captions must identify saved data. Exercise a corrected timestamp, an older position in a newer feed and a stale position under an otherwise current feed. Use the [provider notes](data.md#live-response-and-replay) to distinguish measured behavior from access limitations.
 - The search speed ratio is specific to 320 prefix searches over the benchmark day. No end-to-end timing or field accuracy follows from it.
 
+## Stereo check in 4.2
+
+A mono mix can erase a flyover. We tested whether the [channel warning](match.md#when-the-channels-cancel) can catch this failure before the Doppler search. The tests use the same scan and scoring code as 4.1.
+
+| Input to the scanner | Pass suggestions on 12 synthetic recordings |
+| --- | ---: |
+| Identical left and right | 12 of 12 |
+| One side inverted, averaged as before | 0 of 12 |
+| Inverted pair, listener chooses left | 12 of 12 |
+| Inverted pair, listener chooses right | 12 of 12 |
+
+Run `node tests/channels.cjs --stress` in the source or scorer. Each row uses the same first pass from each turning simulation with seeds 41001 through 41012, written as two-channel 16-bit PCM. Each inversion triggered the warning. Either selection returned the same window boundaries as ordinary stereo. The ordinary stereo runs reproduced the original samples, windows and overview exactly. These deliberately constructed cases test recovery of a signal. They do not measure how frequently this fault occurs, whether a pass is correctly identified or where it was recorded.
+
+With the [local archive inputs](recording-check.md), `python tools/check_channels.py` uses the central 36 seconds or the full clip if shorter. The test converts each reference waveform to 4,096 Hz mono and constructs matching and opposite stereo pairs in memory using 32-bit floats. All 40 ordinary excerpts matched the prior decoder sample for sample. All 40 inverted pairs triggered the warning. Each selected side reproduced its own samples, including its sign. No padding was needed. The inversion was added for the test. Only the signal enters the comparison.
+
+Run `node tests/session.cjs --long` in the source checkout for the 45-minute, 48 kHz stereo simulation. The scanner selected three passes and kept the simulated site and clock in their shared region. The largest read was 2,304,572 bytes from a 518,400,116-byte virtual file.
+
 ## Clock check and saved replies in 4.1
 
 Run `npm run test:clock` with the optional UI packages. The three-pass [clock check](https://nazeeh111.github.io/Skyharmonic/#clock-test) should show 56.58% with one missing pass at ±2 s. The original grid point should retain 54.98%. The best share at the next setting should be 5.61%. Check the selected threshold, the worst case, numeric table, cancellation, switching pass counts and return to the original answer. The [independent calculation](tolerance-math.md) and [synthetic checks](tolerance-check.md) use distinct inputs.

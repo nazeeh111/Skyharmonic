@@ -132,6 +132,14 @@ The **Open recording** button and drag-and-drop accept one recording. You can al
 
 Use only a reviewed recording from your own enrolled, consenting site. Exclude third-party investigations and recordings containing bystanders or conversations. Keep blind trials under the [field protocol](protocol/field.md). This app can accept a local text receipt and an operator attestation. It cannot authenticate a receipt, independently verify consent or lock a field answer.
 
+### When the channels cancel
+
+If a recording sounds fine in headphones but almost disappears when the two sides are combined, the scan could miss a pass. Skyharmonic pauses before looking for pitches. Choose **Use left channel** or **Use right channel** to rerun the same action on that side. **Keep original mix** uses the usual average, even if silent. The label beside the recording shows your choice. Use **Reset channels** to start over. Once you have cuts, the reset button warns that it clears them too. Changing the recording or permission clears the choice. The original audio stays on your device and is never edited.
+
+This check applies to two-channel recordings. It compares the energy of the average waveform with the mean energy of the two sides after subtracting their separate means in one-second blocks. It triggers at a loss of at least 20 dB across the file, or at most 1% of the original energy left. Silence and constant offsets alone do not trigger it. A short cancellation surrounded by loud unrelated sounds can still go undetected. The check cannot tell which channel is better or whether a plane was present.
+
+For a blinded comparison, fix the channel rule before inspecting passes. Never choose a side by its location score or count a rescan as a new trial.
+
 ### Prepare the flight data first
 
 Download and unzip **Skyharmonic-Live.zip**. With Python 3.12 installed, open **Prepare Day.command** on Mac or **Prepare Day.cmd** on Windows. Enter a public UTC date. From a terminal, an equivalent command in the package folder is
@@ -164,7 +172,7 @@ Only retain a combined result when every pass fits at a common position and cloc
 
 ## Calculation
 
-1. Mix to mono and resample to 4,096 Hz. Use a 0.75 s Hann window every 0.25 s and a 4,096-point transform. Remove stationary frequency content and local spectral background. Follow a spectral ridge with a continuity cost. Refine each supported frequency by fitting through three bins.
+1. Mix to mono or use the selected channel, then resample to 4,096 Hz. Use a 0.75 s Hann window every 0.25 s and a 4,096-point transform. Remove stationary frequency content and local spectral background. Follow a spectral ridge with a continuity cost. Refine each supported frequency by fitting through three bins.
 2. Scan 36 s windows at 12 s steps, including the final window. For a shorter file, use its whole seconds. Require support in at least a third of the frames for an automatic suggestion. Rank by contour duration, support, contrast and direction. Separate suggested starts by at least 90 seconds. Use at most three proposals. Manual cuts still pass through the subsequent signal checks.
 3. Read nearby airborne track fragments from the local index. Prefer geometric altitude when available, fall back to pressure altitude and subtract the specified ground elevation. Reject unsupported gaps and speeds. Do not extrapolate. The solver uses a local tangent plane, a 64 × 64 grid of 312.5 m display cells, nine interior positions per cell, 61 integer clock offsets and sound speeds 333, 340 and 347 m/s.
 4. For each traced arrival time solve `t = u + distance(u) / c` on the supported straight segment. Here `u` is emission time and `c` is the sound speed. The predicted pitch is the source pitch times `c / (c + radial_velocity(u))`, where positive velocity means receding. Fit one unknown log source frequency by its mean residual. The graphic uses the same model. It can offer corrected playback only when the trajectory spans the full clip.
@@ -180,6 +188,8 @@ Run from the source checkout using Node 24. The first five checks use generated 
 
 ```sh
 node tests/listening.cjs
+node tests/channels.cjs
+node tests/channels.cjs --stress
 node tests/session.cjs --long
 node tests/worker.cjs
 node tests/grid.cjs
